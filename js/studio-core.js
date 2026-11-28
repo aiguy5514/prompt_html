@@ -2889,6 +2889,8 @@ let customDirection='';
 let extraNegative='';
 let outputType='single';
 let psCollagePack='auto';
+let psCollageLockHair=true;
+let psCollageLockOutfit=true;
 const COLLAGE_POSE_PACKS = {
   auto: {
     label: 'Auto / Default Pose (Use selected Pose & Expression across grid)',
@@ -4742,6 +4744,16 @@ const renderDirector = () => {
           </select>
         </div>
       </div>
+      <div class="collage-lock-toggles" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:8px;font-size:12px;">
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="psCollageLockHairChk" ${psCollageLockHair ? 'checked' : ''}>
+          <span>💇‍♀️ Same Haircut Across All Panels</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="psCollageLockOutfitChk" ${psCollageLockOutfit ? 'checked' : ''}>
+          <span>👗 Same Outfit Across All Panels</span>
+        </label>
+      </div>
       ${psCollagePack !== 'auto' ? `
         <div class="collage-quadrants-grid" style="margin-top:12px;">
           ${Array.from({length: panelCount}, (_, i) => {
@@ -4777,6 +4789,20 @@ const renderDirector = () => {
           syncPsCustomPanelsFromPack(psCollagePack);
         }
         renderDirector();
+        buildPrompt();
+      });
+    }
+    const lockHairChk = el('psCollageLockHairChk');
+    if(lockHairChk){
+      lockHairChk.addEventListener('change', e => {
+        psCollageLockHair = !!e.target.checked;
+        buildPrompt();
+      });
+    }
+    const lockOutfitChk = el('psCollageLockOutfitChk');
+    if(lockOutfitChk){
+      lockOutfitChk.addEventListener('change', e => {
+        psCollageLockOutfit = !!e.target.checked;
         buildPrompt();
       });
     }
@@ -8109,7 +8135,11 @@ if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePac
     : psFullHairDesc;
   lines.push('');
   lines.push('COLLAGE PANEL CHOREOGRAPHY');
-  lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelectedHairName} (${psSelectedHairBrief}) — with 100% consistent length, parting, layering, and texture.`);
+  if(psCollageLockHair){
+    lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelectedHairName} (${psSelectedHairBrief}) — with 100% consistent length, parting, layering, and texture.`);
+  } else {
+    lines.push(`HAIRCUT VARIATION ACROSS PANELS: Start from ${psSelectedHairName} (${psSelectedHairBrief}), allowing subtle natural hair styling or length/parting variations across panels.`);
+  }
   if(psCollagePack !== 'custom' && pack && pack.panels.length){
     pack.panels.slice(0, panelCount).forEach(p => lines.push(p));
   } else {
@@ -8120,7 +8150,14 @@ if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePac
       lines.push(`PANEL ${i + 1} (${panelPositions[i] || `Frame ${i + 1}`}): Pose: ${pObj?.text || pObj?.label || 'relaxed candid pose'}. Expression: ${eObj?.text || eObj?.label || 'soft natural expression'}.`);
     }
   }
-  lines.push(`CONTINUITY LOCK: Maintain the exact same subject identity, the exact selected haircut (${psSelectedHairName}), exact same outfit/garment, exact same glasses/accessories, and exact same room/lighting across every panel—only the pose, arm placement, head tilt, and facial expression change per panel.`);
+  const lockParts = ['exact same subject identity'];
+  if(psCollageLockHair) lockParts.push(`the exact selected haircut (${psSelectedHairName})`);
+  if(psCollageLockOutfit) lockParts.push('exact same outfit/garment');
+  lockParts.push('exact same glasses/accessories', 'exact same room/lighting');
+  const varyParts = ['pose', 'arm placement', 'head tilt', 'facial expression'];
+  if(!psCollageLockHair) varyParts.push('subtle hair styling');
+  if(!psCollageLockOutfit) varyParts.push('outfit/wardrobe variations');
+  lines.push(`CONTINUITY LOCK: Maintain ${lockParts.join(', ')} across every panel—only the ${varyParts.join(', ')} change per panel.`);
 }
 
 if(harmonizePalette && extractedPalette.length > 0){
