@@ -2917,6 +2917,42 @@ const COLLAGE_UPLOADED_LOOKS = {
     hairLabel: 'Wispy cheekbone-framing wolf cut with flipped collarbone ends',
     hairDesc: 'wispy cheekbone-framing wolf cut with soft parted bangs and subtly flipped collarbone-length layered ends',
     outfitDesc: 'fitted black sleeveless zip-front top with deep V-neckline'
+  },
+  airy_korean_cardigan: {
+    label: '🌸 Airy Korean Butterfly + Cropped Ribbed Cardigan',
+    hairLabel: 'Airy Korean butterfly layers with soft split curtain fringe',
+    hairDesc: 'airy Korean butterfly cut with lightweight crown volume, soft split curtain fringe, and bouncy face-framing cheek layers',
+    outfitDesc: 'soft pastel cropped ribbed button-up cardigan slightly unbuttoned at the collarbone'
+  },
+  bedroom_tousled_oversized: {
+    label: '🛏️ Bedroom-Tousled Layers + Off-Shoulder Lounge Tee',
+    hairLabel: 'Undone bedroom-tousled collarbone layers with temple wisps',
+    hairDesc: 'undone bedroom-tousled collarbone-length layers with delicate temple wisps and natural effortless movement',
+    outfitDesc: 'relaxed oversized heather-grey off-the-shoulder cotton lounge tee'
+  },
+  sideswept_tank_denim: {
+    label: '✨ Side-Swept Collarbone Cut + Ribbed Tank & Denim',
+    hairLabel: 'Deep side-swept feathered collarbone cut with lifted root',
+    hairDesc: 'deep side-swept feathered collarbone cut with lifted root volume and soft cascading cheek layers',
+    outfitDesc: 'fitted white ribbed scoop-neck tank top paired with high-waisted vintage blue denim'
+  },
+  v_layered_satin_slip: {
+    label: '🌙 Medium V-Layered Cut + Satin Slip Camisole',
+    hairLabel: 'Medium-length V-layered cut with soft parted cheek curtain',
+    hairDesc: 'medium-length V-layered cut with soft parted cheek-grazing curtain layers and silky feathered tips',
+    outfitDesc: 'delicate champagne-toned satin spaghetti-strap slip camisole'
+  },
+  wolf_oversized_shirt: {
+    label: '☀️ Cheekbone Wolf Cut + Unbuttoned Crisp White Shirt',
+    hairLabel: 'Wispy cheekbone-framing wolf cut with flipped collarbone ends',
+    hairDesc: 'wispy cheekbone-framing wolf cut with soft parted bangs and subtly flipped collarbone-length layered ends',
+    outfitDesc: 'relaxed crisp white cotton button-down shirt worn half-unbuttoned with rolled sleeves'
+  },
+  butterfly_bodysuit_hoops: {
+    label: '🔥 Feathered Butterfly Cut + Scoop Bodysuit & Gold Hoops',
+    hairLabel: 'Feathered butterfly wolf cut with wispy curtain bangs',
+    hairDesc: 'layered feathered butterfly wolf cut falling just past the collarbones with airy face-framing curtain bangs, lifted crown volume, and soft outward-flipped ends',
+    outfitDesc: 'sleek espresso-brown scoop-neck sleeveless bodysuit with small gold hoop earrings'
   }
 };
 const COLLAGE_POSE_PACKS = {
@@ -3017,6 +3053,82 @@ const COLLAGE_POSE_PACKS = {
       ['One shoulder nudged forward', 'Playful wink']
     ]
   },
+  mirror_selfie_tease: {
+    label: '🪞 Mirror & Vanity 2×2 (Hair Touch → Lip-Bite → Over-Shoulder → Playful Wink)',
+    panels: [
+      'PANEL 1 (Top-Left): Both hands raised softly near the temples framing the hair with a warm candid gaze.',
+      'PANEL 2 (Top-Right): Resting one hand lightly along the collarbone with a soft lip-bite and relaxed eyes.',
+      'PANEL 3 (Bottom-Left): Turned 3/4 sideways looking back over the shoulder with a coy half-smile.',
+      'PANEL 4 (Bottom-Right): Leaning slightly closer with a playful wink and warm parted-lip smile.'
+    ]
+  },
+  couch_lounging_sultry: {
+    label: '🛋️ Couch Lounging 2×2 (Back-Lean Arch → Chin on Knuckles → Collarbone Touch → Direct Gaze)',
+    panels: [
+      'PANEL 1 (Top-Left): Leaning casually back on one supporting palm with a relaxed torso arch and dreamy half-lidded gaze.',
+      'PANEL 2 (Top-Right): Seated forward with chin resting lightly on bent knuckles and a warm candid smile.',
+      'PANEL 3 (Bottom-Left): Resting fingertips lightly on the neck and collarbone with a sultry parted-lip half-smile.',
+      'PANEL 4 (Bottom-Right): Leaning slightly forward toward the lens with angled shoulders and an alluring gaze through lashes.'
+    ]
+  },
+  window_light_soft: {
+    label: '🪟 Window Light Soft 2×2 (Side Glance → Ear Tuck → Coy Downlook → Warm Smile)',
+    panels: [
+      'PANEL 1 (Top-Left): Seated near soft window light glancing sideways with a shy amused smile.',
+      'PANEL 2 (Top-Right): Lightly tucking a side strand behind the ear with a gentle head tilt and warm eyes.',
+      'PANEL 3 (Bottom-Left): Chin tilted softly downward in a coy smile as soft light traces her cheekbone.',
+      'PANEL 4 (Bottom-Right): Facing the camera squarely with a relaxed warm smile and natural posture.'
+    ]
+  },
+  fresh_tousled_vibe: {
+    label: '💧 Fresh & Tousled 2×2 (Crown Lift → Both Hands Framing → Shoulder Nudge → Soft Pout)',
+    panels: [
+      'PANEL 1 (Top-Left): One arm raised behind the head lifting the back crown naturally with a calm half-smile.',
+      'PANEL 2 (Top-Right): Both hands raised softly near the sides of the head framing the hair with relaxed eyes.',
+      'PANEL 3 (Bottom-Left): One shoulder nudged forward looking up through lashes with a flirty raised-brow smirk.',
+      'PANEL 4 (Bottom-Right): Leaning slightly forward with a soft parted-lip pout and effortless tousled texture.'
+    ]
+  },
+  editorial_close_portraits: {
+    label: '📸 Editorial Close Portraits 2×2 (Chin-Tilted Gaze → 3/4 Profile → Lip-Bite → Flirty Smirk)',
+    panels: [
+      'PANEL 1 (Top-Left): Close framing with chin tilted slightly down, looking up through lashes with an alluring gaze.',
+      'PANEL 2 (Top-Right): Turned 3/4 sideways showing sharp jawline contour and relaxed parted lips.',
+      'PANEL 3 (Bottom-Left): Fingertips grazing the neck with a subtle lip-bite and warm focused eyes.',
+      'PANEL 4 (Bottom-Right): Direct lens contact with a flirty raised-brow smirk and poised shoulders.'
+    ]
+  },
+  date_night_ready: {
+    label: '🌙 Date-Night Ready 2×2 (Neckline Touch → Over-Shoulder → Raised-Brow Smirk → Playful Wink)',
+    panels: [
+      'PANEL 1 (Top-Left): Resting one hand lightly near the neckline and collarbone with a sultry parted-lip half-smile.',
+      'PANEL 2 (Top-Right): Turned 3/4 sideways glancing back over the shoulder with a coy smile.',
+      'PANEL 3 (Bottom-Left): Leaning subtly forward with angled shoulders and a flirty raised-brow smirk.',
+      'PANEL 4 (Bottom-Right): Head tilted playfully in a warm wink with relaxed evening poise.'
+    ]
+  },
+  six_panel_bedroom_story: {
+    label: '🎞️ 6-Panel Bedroom Story 2×3 (Forward Lean → Back-Lean Arch → Chin on Hand → Ear Tuck → Coy Downlook → Wink)',
+    panels: [
+      'PANEL 1 (Top-Left): Leaning slightly forward toward the lens with angled shoulders and a sultry parted-lip half-smile.',
+      'PANEL 2 (Top-Center): Leaning back casually on one palm with a relaxed torso arch and dreamy half-lidded gaze.',
+      'PANEL 3 (Top-Right): Propping chin lightly on bent knuckles with a warm candid smile.',
+      'PANEL 4 (Bottom-Left): Tucking front hair lightly behind one ear with a shy amused smile.',
+      'PANEL 5 (Bottom-Center): Head tilted downward with eyes lowered in a soft coy smile.',
+      'PANEL 6 (Bottom-Right): Leaning closer with a playful wink and warm parted-lip smile.'
+    ]
+  },
+  six_panel_hair_showcase: {
+    label: '💇‍♀️ 6-Panel Hair Showcase 2×3 (Front Frame → Crown Lift → Left 3/4 → Right 3/4 → Hair Tousle → Over-Shoulder)',
+    panels: [
+      'PANEL 1 (Top-Left): Facing forward with both hands softly framing the sides of the hair and a warm smile.',
+      'PANEL 2 (Top-Center): One arm raised behind the head lifting crown volume with a confident half-smile.',
+      'PANEL 3 (Top-Right): Turned 3/4 left showcasing the side profile, jawline layering, and silhouette.',
+      'PANEL 4 (Bottom-Left): Turned 3/4 right glancing softly toward the camera with relaxed shoulders.',
+      'PANEL 5 (Bottom-Center): Running spread fingers lightly through the hair with a dreamy half-lidded gaze.',
+      'PANEL 6 (Bottom-Right): Looking back over the shoulder to clearly display the back length and ends of the cut.'
+    ]
+  },
   custom: {
     label: '✦ Custom Per-Panel Mix & Match (Choose Each Panel Below)',
     panels: []
@@ -3088,6 +3200,58 @@ const PACK_PANEL_PAIR_HINTS = {
     ['Turned 3/4 sideways', 'Flirty raised-brow'],
     ['neck/collarbone', 'Soft lip-bite'],
     ['One shoulder nudged forward', 'Playful wink']
+  ],
+  mirror_selfie_tease: [
+    ['Both hands raised softly', 'Warm candid smile'],
+    ['neck/collarbone', 'Soft lip-bite'],
+    ['Turned 3/4 sideways', 'Coy downward smile'],
+    ['One shoulder nudged forward', 'Playful wink']
+  ],
+  couch_lounging_sultry: [
+    ['Leaning back on one palm', 'Dreamy half-lidded'],
+    ['Chin resting lightly on knuckles', 'Warm candid smile'],
+    ['neck/collarbone', 'Sultry parted-lip'],
+    ['Leaning slightly forward', 'Chin-tilted alluring']
+  ],
+  window_light_soft: [
+    ['Turned 3/4 sideways', 'Shy amused smile'],
+    ['Tucking front hair', 'Warm candid smile'],
+    ['Seated relaxed leaning forward', 'Coy downward smile'],
+    ['Leaning slightly forward', 'Warm candid smile']
+  ],
+  fresh_tousled_vibe: [
+    ['Arm raised behind head', 'Sultry parted-lip'],
+    ['Both hands raised softly', 'Dreamy half-lidded'],
+    ['One shoulder nudged forward', 'Flirty raised-brow'],
+    ['Leaning slightly forward', 'Soft parted-lip pout']
+  ],
+  editorial_close_portraits: [
+    ['One shoulder nudged forward', 'Chin-tilted alluring'],
+    ['Turned 3/4 sideways', 'Sultry parted-lip'],
+    ['neck/collarbone', 'Soft lip-bite'],
+    ['Leaning slightly forward', 'Flirty raised-brow']
+  ],
+  date_night_ready: [
+    ['neck/collarbone', 'Sultry parted-lip'],
+    ['Turned 3/4 sideways', 'Coy downward smile'],
+    ['Leaning slightly forward', 'Flirty raised-brow'],
+    ['One shoulder nudged forward', 'Playful wink']
+  ],
+  six_panel_bedroom_story: [
+    ['Leaning slightly forward', 'Sultry parted-lip'],
+    ['Leaning back on one palm', 'Dreamy half-lidded'],
+    ['Chin resting lightly on knuckles', 'Warm candid smile'],
+    ['Tucking front hair', 'Shy amused smile'],
+    ['Seated relaxed leaning forward', 'Coy downward smile'],
+    ['One shoulder nudged forward', 'Playful wink']
+  ],
+  six_panel_hair_showcase: [
+    ['Both hands raised softly', 'Warm candid smile'],
+    ['Arm raised behind head', 'Sultry parted-lip'],
+    ['Turned 3/4 sideways', 'Coy downward smile'],
+    ['One shoulder nudged forward', 'Shy amused smile'],
+    ['Running spread fingers', 'Dreamy half-lidded'],
+    ['Looking back over her shoulder', 'Chin-tilted alluring']
   ]
 };
 
