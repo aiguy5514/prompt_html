@@ -2892,68 +2892,104 @@ let psCollagePack='auto';
 let psCollageLockHair=true;
 let psCollageLockOutfit=true;
 let psCollageOverlapLook=false;
-let psCollagePresetLookKey='butterfly_zip';
-const COLLAGE_UPLOADED_LOOKS = {
-  butterfly_zip: {
-    label: '🦋 Feathered Butterfly Wolf Cut + Charcoal Pinstripe Zip Top & Clear Glasses',
+let psCollagePresetHairKey='butterfly';
+let psCollagePresetOutfitKey='charcoal_zip';
+let psCollagePresetGlassesKey='clear_frames';
+
+const COLLAGE_UPLOADED_HAIRS = {
+  keep: { label: 'Keep Selected Haircut (From Look & Hair tab)', hairLabel: '', hairDesc: '' },
+  butterfly: {
+    label: '🦋 Feathered Butterfly Wolf Cut with Wispy Curtain Bangs',
     hairLabel: 'Feathered butterfly wolf cut with wispy curtain bangs',
-    hairDesc: 'layered feathered butterfly wolf cut falling just past the collarbones with airy face-framing curtain bangs, lifted crown volume, and soft outward-flipped ends',
-    outfitDesc: 'sleeveless charcoal-grey pinstripe zip-front top with fitted waist and subtle collar, paired with thin clear-frame glasses'
+    hairDesc: 'layered feathered butterfly wolf cut falling just past the collarbones with airy face-framing curtain bangs, lifted crown volume, and soft outward-flipped ends'
   },
-  collarbone_romper: {
-    label: '🐺 Soft Layered Collarbone Shag + Brown Ribbed Button Romper',
+  collarbone_shag: {
+    label: '🐺 Soft Layered Collarbone Shag with Parted Curtain',
     hairLabel: 'Soft layered collarbone shag with parted face-framing curtain',
-    hairDesc: 'softly layered collarbone-length shag with natural parted face-framing bangs, effortless bedroom texture, and feathered ends',
+    hairDesc: 'softly layered collarbone-length shag with natural parted face-framing bangs, effortless bedroom texture, and feathered ends'
+  },
+  feathered_90s: {
+    label: '🌸 Voluminous 90s Feathered Shoulder Cut',
+    hairLabel: 'Voluminous 90s feathered shoulder cut with brow-skimming curtain bangs',
+    hairDesc: 'voluminous 90s feathered shoulder-length cut with brow-skimming side-swept curtain bangs, glossy blowout bounce, and curved ends'
+  },
+  cheekbone_wolf: {
+    label: '✨ Wispy Cheekbone-Framing Wolf Cut',
+    hairLabel: 'Wispy cheekbone-framing wolf cut with flipped collarbone ends',
+    hairDesc: 'wispy cheekbone-framing wolf cut with soft parted bangs and subtly flipped collarbone-length layered ends'
+  },
+  korean_butterfly: {
+    label: '🌿 Airy Korean Butterfly Layers with Split Fringe',
+    hairLabel: 'Airy Korean butterfly layers with soft split curtain fringe',
+    hairDesc: 'airy Korean butterfly cut with lightweight crown volume, soft split curtain fringe, and bouncy face-framing cheek layers'
+  },
+  bedroom_tousled: {
+    label: '🛏️ Undone Bedroom-Tousled Collarbone Layers',
+    hairLabel: 'Undone bedroom-tousled collarbone layers with temple wisps',
+    hairDesc: 'undone bedroom-tousled collarbone-length layers with delicate temple wisps and natural effortless movement'
+  },
+  sideswept_collarbone: {
+    label: '💫 Deep Side-Swept Feathered Collarbone Cut',
+    hairLabel: 'Deep side-swept feathered collarbone cut with lifted root',
+    hairDesc: 'deep side-swept feathered collarbone cut with lifted root volume and soft cascading cheek layers'
+  },
+  v_layered: {
+    label: '🌙 Medium V-Layered Cut with Cheek Curtain',
+    hairLabel: 'Medium-length V-layered cut with soft parted cheek curtain',
+    hairDesc: 'medium-length V-layered cut with soft parted cheek-grazing curtain layers and silky feathered tips'
+  }
+};
+
+const COLLAGE_UPLOADED_OUTFITS = {
+  keep: { label: 'Keep Selected Outfit (From Wardrobe tab)', outfitDesc: '' },
+  charcoal_zip: {
+    label: '🖤 Charcoal Pinstripe Zip-Front Top',
+    outfitDesc: 'sleeveless charcoal-grey pinstripe zip-front top with fitted waist and subtle collar'
+  },
+  brown_romper: {
+    label: '🤎 Dark-Brown Ribbed Button-Front Romper',
     outfitDesc: 'fitted dark-brown ribbed sleeveless scoop-neck button-front romper'
   },
-  feathered_polkadot: {
-    label: '🌸 90s Feathered Shoulder Cut + Navy Polka-Dot Dress & Pearl Drops',
-    hairLabel: 'Voluminous 90s feathered shoulder cut with brow-skimming curtain bangs',
-    hairDesc: 'voluminous 90s feathered shoulder-length cut with brow-skimming side-swept curtain bangs, glossy blowout bounce, and curved ends',
-    outfitDesc: 'navy-blue white polka-dot puff-sleeve button-front casual dress with small pearl drop earrings'
+  navy_polkadot: {
+    label: '💙 Navy Polka-Dot Puff-Sleeve Dress',
+    outfitDesc: 'navy-blue white polka-dot puff-sleeve button-front casual dress'
   },
-  wolf_black_zip: {
-    label: '✨ Cheekbone Wolf Cut + Black Zip-Front Top',
-    hairLabel: 'Wispy cheekbone-framing wolf cut with flipped collarbone ends',
-    hairDesc: 'wispy cheekbone-framing wolf cut with soft parted bangs and subtly flipped collarbone-length layered ends',
+  black_zip: {
+    label: '🖤 Fitted Black Sleeveless Zip-Front Top',
     outfitDesc: 'fitted black sleeveless zip-front top with deep V-neckline'
   },
-  airy_korean_cardigan: {
-    label: '🌸 Airy Korean Butterfly + Cropped Ribbed Cardigan',
-    hairLabel: 'Airy Korean butterfly layers with soft split curtain fringe',
-    hairDesc: 'airy Korean butterfly cut with lightweight crown volume, soft split curtain fringe, and bouncy face-framing cheek layers',
+  pastel_cardigan: {
+    label: '🌸 Cropped Ribbed Button-Up Cardigan',
     outfitDesc: 'soft pastel cropped ribbed button-up cardigan slightly unbuttoned at the collarbone'
   },
-  bedroom_tousled_oversized: {
-    label: '🛏️ Bedroom-Tousled Layers + Off-Shoulder Lounge Tee',
-    hairLabel: 'Undone bedroom-tousled collarbone layers with temple wisps',
-    hairDesc: 'undone bedroom-tousled collarbone-length layers with delicate temple wisps and natural effortless movement',
+  offshoulder_tee: {
+    label: '🩶 Oversized Off-Shoulder Lounge Tee',
     outfitDesc: 'relaxed oversized heather-grey off-the-shoulder cotton lounge tee'
   },
-  sideswept_tank_denim: {
-    label: '✨ Side-Swept Collarbone Cut + Ribbed Tank & Denim',
-    hairLabel: 'Deep side-swept feathered collarbone cut with lifted root',
-    hairDesc: 'deep side-swept feathered collarbone cut with lifted root volume and soft cascading cheek layers',
+  white_tank_denim: {
+    label: '🤍 White Ribbed Tank & Vintage Blue Denim',
     outfitDesc: 'fitted white ribbed scoop-neck tank top paired with high-waisted vintage blue denim'
   },
-  v_layered_satin_slip: {
-    label: '🌙 Medium V-Layered Cut + Satin Slip Camisole',
-    hairLabel: 'Medium-length V-layered cut with soft parted cheek curtain',
-    hairDesc: 'medium-length V-layered cut with soft parted cheek-grazing curtain layers and silky feathered tips',
+  satin_slip: {
+    label: '🌙 Champagne Satin Slip Camisole',
     outfitDesc: 'delicate champagne-toned satin spaghetti-strap slip camisole'
   },
-  wolf_oversized_shirt: {
-    label: '☀️ Cheekbone Wolf Cut + Unbuttoned Crisp White Shirt',
-    hairLabel: 'Wispy cheekbone-framing wolf cut with flipped collarbone ends',
-    hairDesc: 'wispy cheekbone-framing wolf cut with soft parted bangs and subtly flipped collarbone-length layered ends',
+  white_shirt: {
+    label: '☀️ Unbuttoned Crisp White Poplin Shirt',
     outfitDesc: 'relaxed crisp white cotton button-down shirt worn half-unbuttoned with rolled sleeves'
   },
-  butterfly_bodysuit_hoops: {
-    label: '🔥 Feathered Butterfly Cut + Scoop Bodysuit & Gold Hoops',
-    hairLabel: 'Feathered butterfly wolf cut with wispy curtain bangs',
-    hairDesc: 'layered feathered butterfly wolf cut falling just past the collarbones with airy face-framing curtain bangs, lifted crown volume, and soft outward-flipped ends',
-    outfitDesc: 'sleek espresso-brown scoop-neck sleeveless bodysuit with small gold hoop earrings'
+  espresso_bodysuit: {
+    label: '🔥 Espresso Scoop-Neck Bodysuit',
+    outfitDesc: 'sleek espresso-brown scoop-neck sleeveless bodysuit'
   }
+};
+
+const COLLAGE_UPLOADED_GLASSES = {
+  keep: { label: 'Keep Selected Accessories (From Styling tab)', glassesDesc: '' },
+  clear_frames: { label: '👓 Thin Clear-Frame Glasses', glassesDesc: 'thin clear-frame optical glasses' },
+  tortoise_frames: { label: '🕶️ Tortoiseshell Optical Frames', glassesDesc: 'lightweight tortoiseshell optical glasses' },
+  wire_gold: { label: '✨ Thin Gold-Wire Round Glasses', glassesDesc: 'delicate thin gold-wire round optical glasses' },
+  none: { label: '🚫 No Glasses (Clear Face)', glassesDesc: 'strictly zero eyeglasses or sunglasses' }
 };
 const COLLAGE_POSE_PACKS = {
   auto: {
@@ -5053,16 +5089,34 @@ const renderDirector = () => {
         </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="psCollageOverlapLookChk" ${psCollageOverlapLook ? 'checked' : ''}>
-          <span>✨ Overlap Predefined Collage Haircut &amp; Outfit (Uploaded Looks)</span>
+          <span>✨ Overlap Uploaded Haircut, Outfit &amp; Glasses</span>
         </label>
       </div>
       ${psCollageOverlapLook ? `
-        <div class="collage-preset-bar" style="margin-top:8px;">
-          <label for="psCollageUploadedLookSelect">Uploaded Look:</label>
-          <div class="select-wrap">
-            <select id="psCollageUploadedLookSelect" class="director-preset-select" aria-label="Predefined Uploaded Collage Look">
-              ${Object.entries(COLLAGE_UPLOADED_LOOKS).map(([k, v]) => `<option value="${k}" ${psCollagePresetLookKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
-            </select>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
+          <div>
+            <label for="psCollageUploadedHairSelect" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Haircut:</label>
+            <div class="select-wrap">
+              <select id="psCollageUploadedHairSelect" class="director-preset-select" aria-label="Uploaded Collage Haircut">
+                ${Object.entries(COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${k}" ${psCollagePresetHairKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="psCollageUploadedOutfitSelect" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Outfit:</label>
+            <div class="select-wrap">
+              <select id="psCollageUploadedOutfitSelect" class="director-preset-select" aria-label="Uploaded Collage Outfit">
+                ${Object.entries(COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${k}" ${psCollagePresetOutfitKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="psCollageUploadedGlassesSelect" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Glasses / Eyewear:</label>
+            <div class="select-wrap">
+              <select id="psCollageUploadedGlassesSelect" class="director-preset-select" aria-label="Uploaded Collage Glasses">
+                ${Object.entries(COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${k}" ${psCollagePresetGlassesKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+              </select>
+            </div>
           </div>
         </div>
       ` : ''}
@@ -5138,10 +5192,24 @@ const renderDirector = () => {
         buildPrompt();
       });
     }
-    const uploadedLookSel = el('psCollageUploadedLookSelect');
-    if(uploadedLookSel){
-      uploadedLookSel.addEventListener('change', e => {
-        psCollagePresetLookKey = e.target.value;
+    const uploadedHairSel = el('psCollageUploadedHairSelect');
+    if(uploadedHairSel){
+      uploadedHairSel.addEventListener('change', e => {
+        psCollagePresetHairKey = e.target.value;
+        buildPrompt();
+      });
+    }
+    const uploadedOutfitSel = el('psCollageUploadedOutfitSelect');
+    if(uploadedOutfitSel){
+      uploadedOutfitSel.addEventListener('change', e => {
+        psCollagePresetOutfitKey = e.target.value;
+        buildPrompt();
+      });
+    }
+    const uploadedGlassesSel = el('psCollageUploadedGlassesSelect');
+    if(uploadedGlassesSel){
+      uploadedGlassesSel.addEventListener('change', e => {
+        psCollagePresetGlassesKey = e.target.value;
         buildPrompt();
       });
     }
@@ -8270,12 +8338,13 @@ const psHairFinish = (photoHairMoisture === 'wet')
   ? (rawHairFinish.replace(/airy ends.*|soft polished blowout.*|freshly blown-out.*|subtle natural static flyaways/gi, 'high-gloss wet finish with clumped strand separation and natural liquid sheen') || 'high-gloss wet finish with clumped strand separation and natural liquid sheen')
   : rawHairFinish;
 
-const activeOverlapLook = (currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto' && psCollageOverlapLook)
-  ? (COLLAGE_UPLOADED_LOOKS[psCollagePresetLookKey] || COLLAGE_UPLOADED_LOOKS.butterfly_zip)
-  : null;
+const isOverlapActive = (currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto' && psCollageOverlapLook);
+const overlapHairObj = (isOverlapActive && psCollagePresetHairKey !== 'keep') ? (COLLAGE_UPLOADED_HAIRS[psCollagePresetHairKey] || null) : null;
+const overlapOutfitObj = (isOverlapActive && psCollagePresetOutfitKey !== 'keep') ? (COLLAGE_UPLOADED_OUTFITS[psCollagePresetOutfitKey] || null) : null;
+const overlapGlassesObj = (isOverlapActive && psCollagePresetGlassesKey !== 'keep') ? (COLLAGE_UPLOADED_GLASSES[psCollagePresetGlassesKey] || null) : null;
 
-if(activeOverlapLook){
-  const psHairDesc = sanitizeHairForVeil(activeOverlapLook.hairDesc, psTier);
+if(overlapHairObj && overlapHairObj.hairDesc){
+  const psHairDesc = sanitizeHairForVeil(overlapHairObj.hairDesc, psTier);
   lines.push(`Hairstyle: ${psHairDesc}.${psFaceCovVal ? ' Face-behind-hair veil: ' + psFaceCovVal + ' (preserve back haircut length and silhouette intact).' : ''} Hair texture: ${textureDirective}. Hair color: ${hairColorDirective}. Finish: ${psHairFinish}. Makeup: ${makeupDirective}. Make the haircut immediately readable, with a convincing silhouette, realistic strand separation, natural volume and movement.`);
 } else if(isRefHaircut){
   const hcBase = window.AfterglowRefPicker.getInheritedFieldText('haircut').replace(/\.+$/, '');
@@ -8302,7 +8371,7 @@ if(psFaceCovVal && psTier !== 'auto' && (!(styleRef && transferToggles && transf
   lines.push(`• Selected Tier: ${psFaceCovLabel}`);
   lines.push(`• Drape & Coverage: ${psFaceCovVal}`);
   lines.push(`• Strict Enforcement: ${strictEnforce}`);
-  lines.push(`• Silhouette Integrity: Strictly keep the chosen haircut (${activeOverlapLook ? activeOverlapLook.hairLabel : (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'selected style'))}) authentic in length, crown, and shape—integrate this cohesive veil cleanly without spawning mismatched loose strings.`);
+  lines.push(`• Silhouette Integrity: Strictly keep the chosen haircut (${overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'selected style'))}) authentic in length, crown, and shape—integrate this cohesive veil cleanly without spawning mismatched loose strings.`);
   lines.push('');
 }
 lines.push('');
@@ -8314,15 +8383,19 @@ const accDirective = isRefAccessories
       ? "tasteful contemporary accessories chosen to complement the outfit (strictly zero reference jewelry or nose ring)"
       : rawAccVal);
 
-if(activeOverlapLook){
-  lines.push(`Outfit: ${activeOverlapLook.outfitDesc}. Accessories: ${accDirective}. Preserve realistic garment construction and fabric behavior.`);
+const accWithGlasses = overlapGlassesObj?.glassesDesc
+  ? (psCollagePresetGlassesKey === 'none' ? `${accDirective}, ${overlapGlassesObj.glassesDesc}` : `${overlapGlassesObj.glassesDesc}, ${accDirective}`)
+  : accDirective;
+
+if(overlapOutfitObj && overlapOutfitObj.outfitDesc){
+  lines.push(`Outfit: ${overlapOutfitObj.outfitDesc}. Accessories: ${accWithGlasses}. Preserve realistic garment construction and fabric behavior.`);
 } else if(isRefWardrobe){
-  lines.push(`Outfit: ${window.AfterglowRefPicker.getInheritedFieldText('wardrobe')} Accessories: ${accDirective}. Let the wardrobe feel bold, fashion-forward, sophisticated and adult without looking costume-like. Preserve realistic garment construction and fabric behavior.`);
+  lines.push(`Outfit: ${window.AfterglowRefPicker.getInheritedFieldText('wardrobe')} Accessories: ${accWithGlasses}. Let the wardrobe feel bold, fashion-forward, sophisticated and adult without looking costume-like. Preserve realistic garment construction and fabric behavior.`);
 } else if(wardrobeMode === 'separates'){
   const fitText = val('outfitFit');
-  lines.push(`Outfit: ${outfitSummary}. Garment fit: ${fitText}. Accessories: ${accDirective}. Let the wardrobe feel bold, fashion-forward, sophisticated and adult without looking costume-like. Preserve realistic garment construction, midriff proportions, and fabric behavior.`);
+  lines.push(`Outfit: ${outfitSummary}. Garment fit: ${fitText}. Accessories: ${accWithGlasses}. Let the wardrobe feel bold, fashion-forward, sophisticated and adult without looking costume-like. Preserve realistic garment construction, midriff proportions, and fabric behavior.`);
 } else {
-  lines.push(`Outfit: ${outfitSummary}. Garment fit: ${val('outfitFit')}. Accessories: ${accDirective}. Let the wardrobe feel bold, fashion-forward, sophisticated and adult without looking costume-like. Preserve realistic garment construction and fabric behavior.`);
+  lines.push(`Outfit: ${outfitSummary}. Garment fit: ${val('outfitFit')}. Accessories: ${accWithGlasses}. Let the wardrobe feel bold, fashion-forward, sophisticated and adult without looking costume-like. Preserve realistic garment construction and fabric behavior.`);
 }
 lines.push('');
 const exprRawPs = S(val('expression'));
@@ -8520,11 +8593,9 @@ if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePac
     : (outputType === 'triptych'
         ? ['Left Panel', 'Center Panel', 'Right Panel']
         : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
-  const overlapLookObj = activeOverlapLook;
-  const psSelectedHairName = overlapLookObj ? overlapLookObj.hairLabel : (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
-  const psSelectedHairBrief = overlapLookObj
-    ? overlapLookObj.hairDesc
-    : (isRefHaircut
+  const psSelectedHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
+  const psSelectedHairBrief = overlapHairObj?.hairDesc
+    || (isRefHaircut
         ? (window.AfterglowRefPicker?.getInheritedFieldText('haircut') || 'the exact haircut from the reference image')
         : psFullHairDesc);
   const sanitizeCollageLine = (line) => {
@@ -8538,8 +8609,12 @@ if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePac
   };
   lines.push('');
   lines.push('COLLAGE PANEL CHOREOGRAPHY');
-  if(overlapLookObj){
-    lines.push(`PREDEFINED COLLAGE LOOK OVERLAP: Apply the exact predefined haircut — ${overlapLookObj.hairLabel} (${overlapLookObj.hairDesc}) — and outfit (${overlapLookObj.outfitDesc}) from the signature collage style.`);
+  if(overlapHairObj || overlapOutfitObj || overlapGlassesObj){
+    const parts = [];
+    if(overlapHairObj) parts.push(`haircut: ${overlapHairObj.hairLabel} (${overlapHairObj.hairDesc})`);
+    if(overlapOutfitObj) parts.push(`outfit: ${overlapOutfitObj.outfitDesc}`);
+    if(overlapGlassesObj) parts.push(`eyewear: ${overlapGlassesObj.glassesDesc}`);
+    lines.push(`PREDEFINED COLLAGE LOOK OVERLAP: Apply ${parts.join('; ')}.`);
   }
   if(psCollageLockHair){
     lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelectedHairName} (${psSelectedHairBrief}) — with 100% consistent length, parting, layering, and texture.`);
@@ -9227,7 +9302,9 @@ try{
     pclh:psCollageLockHair,
     pclo:psCollageLockOutfit,
     pcol:psCollageOverlapLook,
-    pcpl:psCollagePresetLookKey,
+    pcph:psCollagePresetHairKey,
+    pcpo:psCollagePresetOutfitKey,
+    pcpg:psCollagePresetGlassesKey,
     pt:preserveHairTexture,
     lb:false,
     tt:transferToggles,
@@ -9263,7 +9340,9 @@ try{
   if(o.pclh !== undefined) psCollageLockHair = !!o.pclh;
   if(o.pclo !== undefined) psCollageLockOutfit = !!o.pclo;
   if(o.pcol !== undefined) psCollageOverlapLook = !!o.pcol;
-  if(o.pcpl) psCollagePresetLookKey = o.pcpl;
+  if(o.pcph) psCollagePresetHairKey = o.pcph;
+  if(o.pcpo) psCollagePresetOutfitKey = o.pcpo;
+  if(o.pcpg) psCollagePresetGlassesKey = o.pcpg;
   if(o.pt !== undefined) preserveHairTexture=!!o.pt;
   lookbookMode=false;
   activeShot='all';
