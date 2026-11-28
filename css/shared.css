@@ -75,13 +75,15 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
   font: 14px/1.5 "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+  max-width: 100vw;
 }
 button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -586,7 +588,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   white-space: nowrap;
 }
 
-.select-wrap { position: relative; }
+.select-wrap { position: relative; min-width: 0; max-width: 100%; }
 .select-wrap:after {
   content: "⌄";
   position: absolute;
@@ -603,6 +605,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .field textarea {
   width: 100%;
   min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
   appearance: none;
   background: var(--bg);
   color: var(--ink);
@@ -1436,7 +1440,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 }
 
 @media (max-width: 960px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .layout.atelier-has-rail { grid-template-columns: minmax(0, 1fr); }
   .atelier-rail { display: none; }
   .atelier-rail.mobile-open {
     display: flex;
@@ -1444,7 +1449,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
     top: 54px;
     left: 0;
     bottom: 58px;
-    width: 270px;
+    width: min(280px, 82vw);
+    height: auto;
     z-index: 125;
     box-shadow: var(--shadow-lg);
   }
@@ -1458,11 +1464,19 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
     z-index: 95;
     border-left: none;
     display: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
   .preview.drawer-open { display: flex; }
-  .builder { padding: 14px 14px 78px; }
-  .field-grid, .checks, .collage-quadrants-grid, .preset-grid { grid-template-columns: 1fr; }
-  .atelier-cmd-right .btn-label-hide-mobile { display: none; }
+  .preview.drawer-open .prompt-area { min-height: 200px; flex: 0 0 auto; }
+  .builder { padding: 12px 12px 76px; max-width: 100%; overflow-x: hidden; }
+  .step-card { padding: 14px; max-width: 100%; overflow: hidden; }
+  .field-grid, .checks, .collage-quadrants-grid, .preset-grid { grid-template-columns: minmax(0, 1fr); }
+  .atelier-cmd-right .btn-label-hide-mobile,
+  .atelier-brand-link .btn-label-hide-mobile { display: none; }
+  .atelier-search-trigger { flex: 0 0 auto; width: 34px; height: 34px; padding: 0; justify-content: center; }
+  .atelier-search-trigger .atelier-search-left span:last-child,
+  .atelier-search-trigger .atelier-kbd { display: none; }
 
   .atelier-mobile-nav {
     display: grid;
@@ -1493,10 +1507,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 }
 
 @media (max-width: 560px) {
-  .atelier-cmdbar { padding: 0 10px; gap: 8px; }
-  .atelier-search-trigger { max-width: none; }
-  .atelier-kbd { display: none; }
-  .step-card { padding: 14px; }
+  .atelier-cmdbar { padding: 0 8px; gap: 6px; }
+  .atelier-cmd-left { gap: 6px; min-width: 0; flex: 1 1 auto; }
+  .atelier-studio-switcher-wrap { min-width: 0; max-width: 100%; }
+  .atelier-studio-btn { max-width: 148px; padding: 5px 8px; font-size: 12px; }
+  .atelier-studio-btn span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .atelier-cmd-right { gap: 4px; }
+  .atelier-cmd-right .btn { padding: 5px 7px; font-size: 12px; }
   .step-foot { flex-direction: column; align-items: stretch; }
   .step-buttons { width: 100%; }
   .step-buttons .btn { flex: 1; }

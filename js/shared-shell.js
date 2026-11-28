@@ -145,14 +145,24 @@
       const previewEl = shell.querySelector('.preview');
       const setMobileTab = (key) => {
         mobileNav.querySelectorAll('.atelier-mobile-tab').forEach(b => b.classList.toggle('active', b.dataset.mtab === key));
-        if (rail) rail.classList.toggle('mobile-open', key === 'sections');
+        const showRail = (key === 'sections');
+        if (rail) rail.classList.toggle('mobile-open', showRail);
         if (previewEl) previewEl.classList.toggle('drawer-open', key === 'output');
-        if (key === 'search') openSearch();
+        if (key === 'search') {
+          openSearch();
+        } else {
+          backdrop.classList.toggle('open', showRail);
+        }
       };
 
       mobileNav.querySelectorAll('.atelier-mobile-tab').forEach(btn => {
         btn.addEventListener('click', () => setMobileTab(btn.dataset.mtab));
       });
+
+      const closeDrawerBtn = document.getElementById('closeDrawer');
+      if (closeDrawerBtn) {
+        closeDrawerBtn.addEventListener('click', () => setMobileTab('build'));
+      }
 
       if (rail) {
         rail.addEventListener('click', (e) => {
@@ -161,6 +171,11 @@
           }
         });
       }
+      backdrop.addEventListener('click', () => {
+        if (rail && rail.classList.contains('mobile-open')) {
+          setMobileTab('build');
+        }
+      });
     }
 
     // 6. Wire Command Bar Actions
