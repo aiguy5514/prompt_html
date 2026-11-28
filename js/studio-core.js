@@ -8048,6 +8048,12 @@ const outputText={
         : 'Create one six-frame contact sheet with varied candid poses and facial expressions; maintain the same identity, hairstyle, outfit, setting and mood in every frame (solo female subject only).')
 }[outputType];
 
+let finalOutputText = outputText;
+if(currentStudioMode === 'photoshoot' && outputType !== 'single'){
+  if(!psCollageLockHair) finalOutputText = finalOutputText.replace(/,?\s*(?:her )?(?:haircut|hairstyle)/gi, '');
+  if(!psCollageLockOutfit) finalOutputText = finalOutputText.replace(/,?\s*outfit/gi, '');
+}
+
 const detail=detailLevel||'full';
 const lines=[];
 
@@ -8278,7 +8284,7 @@ if(psFaceCovVal && psTier !== 'auto' && (!(styleRef && transferToggles && transf
   lines.push(`• Selected Tier: ${psFaceCovLabel}`);
   lines.push(`• Drape & Coverage: ${psFaceCovVal}`);
   lines.push(`• Strict Enforcement: ${strictEnforce}`);
-  lines.push(`• Silhouette Integrity: Strictly keep the chosen haircut (${isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'selected style')}) authentic in length, crown, and shape—integrate this cohesive veil cleanly without spawning mismatched loose strings.`);
+  lines.push(`• Silhouette Integrity: Strictly keep the chosen haircut (${activeOverlapLook ? activeOverlapLook.hairLabel : (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'selected style'))}) authentic in length, crown, and shape—integrate this cohesive veil cleanly without spawning mismatched loose strings.`);
   lines.push('');
 }
 lines.push('');
@@ -8306,7 +8312,10 @@ let exprCleaned = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(exprRawP
 const poseRawPs = S(val('pose'));
 const poseCleaned = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(poseRawPs) : poseRawPs, hideEyes, psTier, psObfuscMode);
 const maleInterSafe = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(S(val('maleInteraction'))) : S(val('maleInteraction')), hideEyes, psTier, psObfuscMode);
-if(isRefPose){
+if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto'){
+  lines.push('POSE AND EXPRESSION');
+  lines.push('Pose & Expression: Controlled individually per panel in COLLAGE PANEL CHOREOGRAPHY below (varies naturally across panels while preserving shared continuity).');
+} else if(isRefPose){
   lines.push('POSE AND EXPRESSION');
   const psExprFinal = isPsAiFace
     ? 'calm composed gaze and neutral closed lips (zero visible teeth)'
@@ -8340,9 +8349,6 @@ if(isRefPose){
   lines.push('POSE AND EXPRESSION');
   const soloSoloSubjectDesc = isPsAiFace ? 'The newly synthesized female model' : 'The adult woman';
   lines.push(`Pose: ${poseCleaned}. Expression: ${exprCleaned}. Hand / gesture detail: ${val('gesture')}. Solo subject composition: ${soloSoloSubjectDesc} is completely alone in the frame with her finished hair resting naturally; strictly no hairdresser standing beside or behind her, no man in the background, and zero stylist hands touching, holding, or styling her hair.`);
-} else if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto'){
-  lines.push('POSE AND EXPRESSION');
-  lines.push('Pose & Expression: Controlled individually per panel in COLLAGE PANEL CHOREOGRAPHY below (varies naturally across panels while preserving identity, haircut, outfit, glasses, and room).');
 } else {
   lines.push('POSE AND EXPRESSION');
   lines.push(`Pose: ${poseCleaned}. Expression: ${exprCleaned}. Hand / gesture detail: ${val('gesture')}. Keep the body language open, believable and relaxed; capture a specific spontaneous moment rather than a generic stock pose.`);
@@ -8475,17 +8481,17 @@ if(detail==='full'){
     : (isPsAiFace
         ? 'Keep this newly synthesized model\'s distinct facial features and the exact hairstyle in clear focus, with photographic detail and natural imperfections'
         : 'Keep the face and hairstyle in clear focus, with photographic detail and natural imperfections');
-  lines.push(`${outputText} ${val('quality')}. ${focusClause}.`);
+  lines.push(`${finalOutputText} ${val('quality')}. ${focusClause}.`);
 }else if(detail==='balanced'){
   lines.push('');
   lines.push('OUTPUT');
-  lines.push(outputText);
+  lines.push(finalOutputText);
 }else{
   lines.push('');
   lines.push('OUTPUT');
   lines.push(isPsAiFace
-    ? `${outputText} Synthesize the distinct autonomous face, keep the bold styling and pose, and prioritize natural photorealism.`
-    : `${outputText} Preserve identity, keep the bold styling and pose, and prioritize natural photorealism.`);
+    ? `${finalOutputText} Synthesize the distinct autonomous face, keep the bold styling and pose, and prioritize natural photorealism.`
+    : `${finalOutputText} Preserve identity, keep the bold styling and pose, and prioritize natural photorealism.`);
 }
 
 if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto'){
