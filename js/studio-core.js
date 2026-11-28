@@ -3054,7 +3054,7 @@ const COLLAGE_POSE_PACKS = {
     ]
   },
   mirror_selfie_tease: {
-    label: '🪞 Mirror & Vanity 2×2 (Hair Touch → Lip-Bite → Over-Shoulder → Playful Wink)',
+    label: '✨ Mirror & Vanity 2×2',
     panels: [
       'PANEL 1 (Top-Left): Both hands raised softly near the temples framing the hair with a warm candid gaze.',
       'PANEL 2 (Top-Right): Resting one hand lightly along the collarbone with a soft lip-bite and relaxed eyes.',
@@ -3072,7 +3072,7 @@ const COLLAGE_POSE_PACKS = {
     ]
   },
   window_light_soft: {
-    label: '🪟 Window Light Soft 2×2 (Side Glance → Ear Tuck → Coy Downlook → Warm Smile)',
+    label: '☀️ Window Light Soft 2×2',
     panels: [
       'PANEL 1 (Top-Left): Seated near soft window light glancing sideways with a shy amused smile.',
       'PANEL 2 (Top-Right): Lightly tucking a side strand behind the ear with a gentle head tilt and warm eyes.',
@@ -3139,7 +3139,7 @@ const COLLAGE_POSE_PACKS = {
     ]
   },
   elevator_mirror_selfie: {
-    label: '🪞 Elevator / Full-Length Mirror 2×2 (Hip Tilt → Hair Fix → Side Glance → Half-Smile)',
+    label: '📸 Elevator / Full-Length Mirror 2×2',
     panels: [
       'PANEL 1 (Top-Left): Standing relaxed with one hip tilted and a confident sultry half-smile.',
       'PANEL 2 (Top-Right): Raising one arm lightly to adjust the back crown of her hair while gazing steadily at the lens.',
@@ -5020,7 +5020,25 @@ const renderDirector = () => {
         <label for="psCollagePackSelect">Pose Pack:</label>
         <div class="select-wrap">
           <select id="psCollagePackSelect" class="director-preset-select" aria-label="Collage Pose Pack">
-            ${Object.entries(COLLAGE_POSE_PACKS).map(([k, v]) => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+            ${(() => {
+              const packGroups = [
+                { label: '⚙️ Mode & Custom', keys: ['auto', 'custom'] },
+                { label: '🔥 Seductive & Flirty (2×2)', keys: ['casual_seductive', 'playful_wink', 'over_shoulder_tease', 'glasses_flirty', 'date_night_ready', 'editorial_close_portraits'] },
+                { label: '🏠 Indoor, Bedroom & Lifestyle (2×2)', keys: ['bedroom_candid', 'couch_lounging_sultry', 'mirror_selfie_tease', 'elevator_mirror_selfie', 'window_light_soft', 'morning_golden_selfie', 'fresh_tousled_vibe', 'coy_shy_smile', 'cafe_table_candid', 'car_golden_hour'] },
+                { label: '🎞️ 6-Panel Contact & Story (2×3)', keys: ['six_panel_candid', 'six_panel_flirty_mix', 'six_panel_bedroom_story', 'six_panel_hair_showcase', 'balcony_breeze_six'] }
+              ];
+              const used = new Set();
+              const html = packGroups.map(g => {
+                const opts = g.keys.filter(k => COLLAGE_POSE_PACKS[k]).map(k => {
+                  used.add(k);
+                  const shortLbl = COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim();
+                  return `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${escapeHtml(shortLbl)}</option>`;
+                }).join('');
+                return opts ? `<optgroup label="${escapeHtml(g.label)}">${opts}</optgroup>` : '';
+              }).join('');
+              const rest = Object.keys(COLLAGE_POSE_PACKS).filter(k => !used.has(k));
+              return html + (rest.length ? `<optgroup label="More Packs">${rest.map(k => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${escapeHtml(COLLAGE_POSE_PACKS[k].label)}</option>`).join('')}</optgroup>` : '');
+            })()}
           </select>
         </div>
       </div>
