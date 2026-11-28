@@ -4681,8 +4681,47 @@ const renderDirector = () => {
     const packObj = COLLAGE_POSE_PACKS[psCollagePack] || COLLAGE_POSE_PACKS.auto;
     const card = document.createElement('div');
     card.className = 'collage-director-card';
-    const buildPoseOpts = (selIdx) => pose.map((o, idx) => `<option value="${idx}" ${idx === selIdx ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('');
-    const buildExprOpts = (selIdx) => expression.map((o, idx) => `<option value="${idx}" ${idx === selIdx ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('');
+
+    const categorizeOpt = (arr, groups, classifyFn, selIdx) => {
+      const buckets = groups.map(g => ({ label: g, items: [] }));
+      arr.forEach((o, idx) => {
+        const gIdx = classifyFn(o, idx);
+        (buckets[gIdx] || buckets[buckets.length - 1]).items.push({ o, idx });
+      });
+      return buckets
+        .filter(b => b.items.length > 0)
+        .map(b => `<optgroup label="${escapeHtml(b.label)}">${b.items.map(({ o, idx }) => `<option value="${idx}" ${idx === selIdx ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</optgroup>`)
+        .join('');
+    };
+
+    const poseGroups = [
+      '🔥 Casual Seductive & Candid',
+      '💇‍♀️ Hair & Face Framing',
+      '🪑 Seated & Leaning',
+      '✨ Editorial, Standing & Motion'
+    ];
+    const classifyPose = (o, idx) => {
+      const s = (o.label || '').toLowerCase();
+      if (idx >= 44 || /collarbone|knuckles|nudged forward|wink|arch|3\/4 sideways|leaning slightly forward/.test(s)) return 0;
+      if (/hair|chin|earring|neckline|collar|bracelet/.test(s)) return 1;
+      if (/seat|sit|stool|chair|lean|wall|table|window|floor/.test(s)) return 2;
+      return 3;
+    };
+
+    const exprGroups = [
+      '🔥 Flirty, Sultry & Playful',
+      '😊 Warm, Candid & Smiling',
+      '✨ Editorial, Poised & Dreamy'
+    ];
+    const classifyExpr = (o) => {
+      const s = (o.label || '').toLowerCase();
+      if (/wink|coy|sultry|alluring|lip-bite|flirty|pout|smirk|mischievous|eyebrow|playful|enigmatic|half-lidded/.test(s)) return 0;
+      if (/smile|laugh|grin|happiness|warm|shy amused/.test(s)) return 1;
+      return 2;
+    };
+
+    const buildPoseOpts = (selIdx) => categorizeOpt(pose, poseGroups, classifyPose, selIdx);
+    const buildExprOpts = (selIdx) => categorizeOpt(expression, exprGroups, classifyExpr, selIdx);
 
     card.innerHTML = `
       <div class="collage-director-header">
