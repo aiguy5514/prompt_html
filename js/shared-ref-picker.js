@@ -860,7 +860,7 @@
             </div>
 
             <div style="margin-top: 4px;">
-              <span style="font-size: 10.5px; color: #ccc; font-weight: 600; display: block; margin-bottom: 5px;">Facial Bone Structure Archetype:</span>
+              <span style="font-size: 10.5px; color: var(--ink-2, #ccc); font-weight: 700; display: block; margin-bottom: 5px;">Facial Bone Structure Archetype:</span>
               <div class="ref-archetype-grid">
                 ${Object.values(FACE_ARCHETYPES).map(a => {
                   const active = (state.faceArchetype === a.id);
@@ -870,6 +870,13 @@
             </div>
 
             <input type="text" class="ref-custom-input" id="refCustomFaceTraits" placeholder="Optional specific facial features (e.g. sharp jawline, beauty mark, deep hazel eyes)" value="${escapeHtml(state.customFaceTraits || '')}">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="ref-preset-btn" id="btnRandomStrangerTraits" title="Generate concrete contrasting facial traits so the AI never copies the reference face">🎲 Randomize Stranger Face</button>
+              <button type="button" class="ref-preset-btn ref-stranger-preset" data-stranger="sharp upturned hazel-green cat-eyes, straight feathered brows, slender straight nasal bridge, high sculpted cheekbones, warm golden-olive skin with subtle cheek freckles">🌿 Olive Hazel Cat-Eye</button>
+              <button type="button" class="ref-preset-btn ref-stranger-preset" data-stranger="large wide-set light amber-brown doe eyes, delicate softly arched thin brows, petite refined button nose, heart-shaped tapered chin, fair luminous warm-ivory skin">✨ Ivory Heart Doe-Eye</button>
+              <button type="button" class="ref-preset-btn ref-stranger-preset" data-stranger="deep-set almond dark espresso eyes with heavy-lidded gaze, bold thick straight brows, strong angular square jawline, fuller wide bow lips, rich deep bronze skin tone">🔥 Bronze Square Jaw</button>
+              <button type="button" class="ref-preset-btn ref-stranger-preset" data-stranger="narrow tilted slate-hazel eyes, high sharp brow arch, defined aquiline nasal bridge, prominent wide diamond cheekbones, warm caramel-tan skin with a small left cheek mole">🌙 Caramel Diamond</button>
+            </div>
 
             <div class="ref-tip-box">
               <details class="ref-tip-details">
@@ -1014,6 +1021,31 @@
           }
         });
       }
+
+      const randomStrangerBtn = card.querySelector('#btnRandomStrangerTraits');
+      if (randomStrangerBtn) {
+        randomStrangerBtn.addEventListener('click', () => {
+          const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+          const eyes = ['sharp upturned hazel-green cat-eyes', 'large wide-set light amber doe eyes', 'narrow deep-set slate-brown almond eyes', 'heavy-lidded warm honey-brown eyes', 'bright wide-set expressive dark eyes'];
+          const brows = ['straight feathered thick brows', 'delicate high-arched thin brows', 'softly angled dense natural brows', 'sculpted elongated editorial brows'];
+          const noses = ['slender high-bridged straight nose', 'petite upturned button nose', 'defined sculpted aquiline nasal bridge', 'narrow refined nasal tip'];
+          const jaws = ['sharp angular square jawline', 'delicate heart-shaped tapered chin', 'wide prominent diamond cheekbones with narrow chin', 'softly rounded full cheeks with gentle jaw'];
+          const skins = ['warm golden-olive skin with faint cheek freckles', 'fair luminous warm-ivory skin', 'rich deep bronze skin with natural sheen', 'warm caramel-tan skin with a small left cheek beauty mark'];
+          state.customFaceTraits = `${pick(eyes)}, ${pick(brows)}, ${pick(noses)}, ${pick(jaws)}, ${pick(skins)}`;
+          save();
+          renderContent();
+          if (typeof onChangeCallback === 'function') onChangeCallback();
+        });
+      }
+
+      card.querySelectorAll('.ref-stranger-preset').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.customFaceTraits = btn.dataset.stranger || '';
+          save();
+          renderContent();
+          if (typeof onChangeCallback === 'function') onChangeCallback();
+        });
+      });
 
       card.querySelectorAll('[data-feature]').forEach(btn => {
         btn.addEventListener('click', () => {
