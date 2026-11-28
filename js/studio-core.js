@@ -5024,7 +5024,7 @@ const renderDirector = () => {
           </select>
         </div>
       </div>
-      <div class="collage-lock-toggles" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:8px;font-size:12px;">
+      <div class="collage-lock-toggles" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;">
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="psCollageLockHairChk" ${psCollageLockHair ? 'checked' : ''}>
           <span>💇‍♀️ Same Haircut Across All Panels</span>

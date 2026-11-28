@@ -1127,6 +1127,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 10px;
+  min-width: 0;
+  overflow: hidden;
 }
 .quadrant-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 11px; font-weight: 750; }
 .quadrant-pin { color: var(--accent); }
@@ -1135,15 +1137,45 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .collage-director-card select,
 .field .collage-director-card select,
 .collage-director-card .quadrant-select,
-.field .collage-director-card .quadrant-select {
+.field .collage-director-card .quadrant-select,
+.collage-director-card .director-preset-select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   min-height: 36px;
   font-size: 12px;
-  padding: 6px 28px 6px 9px;
+  padding: 6px 30px 6px 10px;
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .collage-lock-toggles {
   background: var(--surface) !important;
   border: 1px solid var(--border) !important;
-  color: var(--ink);
+  color: var(--ink) !important;
+}
+.collage-redirect-hint {
+  background: var(--accent-soft) !important;
+  border: 1px solid var(--accent-border) !important;
+  color: var(--ink) !important;
+}
+.step-card .seg-control {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--border) !important;
+}
+.step-card .seg-control .seg-btn {
+  color: var(--muted) !important;
+  background: transparent !important;
+}
+.step-card .seg-control .seg-btn.active {
+  background: var(--ink) !important;
+  color: var(--surface) !important;
 }
 
 /* ==========================================================================
