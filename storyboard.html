@@ -543,7 +543,14 @@ const sbFrameActions = O_list([
   ['✨ Reveal · Direct unwavering eye-level lens stare holding sleek sculptural presence', 'straight-on fearless editorial gaze holding sharp symmetry and effortless natural posture', '', 'act_reveal'],
   ['✨ Reveal · Candid spontaneous warm laugh tilting chin softly back between final takes', 'relaxed authentic post-session joy with shoulders dropped and crinkled natural smile', '', 'act_reveal'],
   ['✨ Reveal · Walking peacefully away down illuminated corridor leaving backlit hair glow', 'striding unhurriedly toward warm deep corridor bokeh while rim light traces sculpted back silhouette', '', 'act_reveal'],
-  ['✨ Reveal · Close quiet check of lip tint / hydrated dewy glow under vanity bulbs', 'soft peaceful calm admiring luminous hydrated texture as ambient vanity haze glows gently around contours', '', 'act_reveal']
+  ['✨ Reveal · Close quiet check of lip tint / hydrated dewy glow under vanity bulbs', 'soft peaceful calm admiring luminous hydrated texture as ambient vanity haze glows gently around contours', '', 'act_reveal'],
+  // Casual Seductive & Candid Selfies (6)
+  ['🔥 Candid · Leaning slightly forward toward lens with angled shoulders & sultry half-smile', 'leaning gently forward toward the camera with angled shoulders, chin tilted slightly down, and a relaxed sultry parted-lip half-smile', '', 'act_reveal'],
+  ['🔥 Candid · One arm raised behind head lifting crown hair volume effortlessly', 'raising one arm casually behind her head to lift layered crown volume while looking steadily at the camera with relaxed confidence', '', 'act_reveal'],
+  ['🔥 Candid · Turned 3/4 sideways glancing back over shoulder with coy smile', 'turned three-quarters sideways with one shoulder nudged forward, glancing back over her shoulder with a soft coy smile', '', 'act_reveal'],
+  ['🔥 Candid · Playful wink with head tilted & warm parted-lip smile', 'tilting her head slightly forward in a playful wink with a warm parted-lip smile and relaxed indoor posture', '', 'act_reveal'],
+  ['🔥 Candid · Resting chin lightly on knuckles with tilted head & warm eyes', 'seated relaxed leaning forward with chin resting lightly on her knuckles, head tilted slightly, and warm direct eyes', '', 'act_reveal'],
+  ['🔥 Candid · Fingertips resting lightly on neck/collarbone with dreamy gaze', 'resting delicate fingertips lightly along her neck and collarbone with a dreamy half-lidded gaze and soft parted lips', '', 'act_reveal']
 ]);
 
 const sbFrameVeilOverrides = [
@@ -700,6 +707,52 @@ const storyArcPresets = [
       makeFrame(1, 2, 13, 3, 0, 0, 'Three-quarter stride showing tailored separates movement cleanly'),
       makeFrame(4, 1, 11, 2, 0, 1, 'Tight macro highlighting cheekbone pores, curls & minimalist cuff'),
       makeFrame(5, 4, 17, 1, 0, 5, 'Closing rear silhouette turn showing sleek ponytail drop & neckline')
+    ]
+  },
+  {
+    id: 'casual-seductive-selfie-2x2',
+    title: 'Casual Seductive 2×2 Selfie',
+    sub: '4 Frames · Forward lean → Arm-lift crown → 3/4 over-shoulder → Playful wink',
+    icon: '🔥',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('Feathered butterfly wolf cut')) || hair[hair.length - 1],
+      sbHairMoisture: 'dry',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[0]
+    },
+    frames: [
+      makeFrame(2, 0, 36, 0, 1, 0, 'Leaning slightly forward with angled shoulders and sultry half-smile'),
+      makeFrame(2, 1, 37, 0, 1, 0, 'One arm raised behind head lifting feathered crown layers'),
+      makeFrame(2, 2, 38, 0, 1, 0, 'Turned 3/4 sideways glancing back over shoulder with coy smile'),
+      makeFrame(2, 0, 39, 0, 1, 0, 'Head tilted slightly forward in a playful wink with parted-lip smile')
+    ]
+  },
+  {
+    id: 'six-panel-flirty-arm-lift',
+    title: '6-Panel Flirty Side & Arm-Lift (2×3)',
+    sub: '6 Frames · Forward lean → Arm raise → Hair tuck → 3/4 glance → Collarbone touch → Wink',
+    icon: '📸',
+    frameCount: 6,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('Wispy cheekbone-framing wolf cut')) || hair[hair.length - 1],
+      sbHairMoisture: 'dry',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[0]
+    },
+    frames: [
+      makeFrame(2, 0, 36, 0, 1, 0, 'Leaning forward toward lens with sultry half-smile'),
+      makeFrame(2, 1, 37, 0, 1, 0, 'One arm raised behind head lifting crown volume'),
+      makeFrame(2, 1, 21, 0, 1, 0, 'Tucking wispy front bang behind ear exposing cheekbone'),
+      makeFrame(2, 2, 38, 0, 1, 0, 'Turned 3/4 sideways glancing back with coy smile'),
+      makeFrame(2, 0, 41, 0, 1, 0, 'Fingertips resting lightly on collarbone with dreamy gaze'),
+      makeFrame(2, 0, 39, 0, 1, 0, 'Playful wink with warm parted-lip smile')
     ]
   }
 ];

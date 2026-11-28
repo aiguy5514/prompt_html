@@ -333,7 +333,15 @@ const hair = [
   {"label": "Half-up messy knot with natural lengths", "text": "a casual half-up messy top knot with the remaining natural lengths falling freely over the shoulders", "desc": "", "cat": "braid"},
   {"label": "Relaxed low everyday ponytail with temple strands", "text": "a comfortable low everyday ponytail at the nape with soft unstyled temple strands framing the face", "desc": "", "cat": "pony"},
   {"label": "Classic single three-strand back braid with soft flyaways", "text": "a traditional single three-strand plait resting down the back with realistic natural flyaways and soft crown tension", "desc": "", "cat": "braid"},
-  {"label": "Twin loose everyday braids", "text": "twin relaxed three-strand braids resting over the shoulders with natural parting and soft temple baby hairs", "desc": "", "cat": "braid"}
+  {"label": "Twin loose everyday braids", "text": "twin relaxed three-strand braids resting over the shoulders with natural parting and soft temple baby hairs", "desc": "", "cat": "braid"},
+  {"label": "Feathered butterfly wolf cut with wispy curtain bangs", "text": "a feathered collarbone-to-shoulder butterfly wolf cut with voluminous airy crown layers, wispy brow-skimming curtain bangs, and softly flipped feathered ends", "desc": "", "cat": "layer"},
+  {"label": "Soft layered collarbone shag with parted face-framing curtain", "text": "a soft layered collarbone shag with natural parted face-framing curtain strands, airy texture, and unforced volume", "desc": "", "cat": "shag"},
+  {"label": "Voluminous 90s feathered shoulder cut with brow-skimming curtain bangs", "text": "a voluminous 1990s feathered shoulder-length haircut with soft brow-skimming curtain bangs and breezy outward-flipped ends", "desc": "", "cat": "layer"},
+  {"label": "Wispy cheekbone-framing wolf cut with flipped collarbone ends", "text": "a wispy cheekbone-framing wolf cut with light layered crown lift, soft bangs, and flipped collarbone-grazing ends", "desc": "", "cat": "shag"},
+  {"label": "Airy Korean butterfly layers with soft split curtain fringe", "text": "airy Korean-style butterfly layers cascading past the collarbones with a soft split curtain fringe framing the cheekbones", "desc": "", "cat": "layer"},
+  {"label": "Undone bedroom-tousled collarbone layers with temple wisps", "text": "undone naturally tousled collarbone layers with soft temple wisps and effortless lived-in volume", "desc": "", "cat": "layer"},
+  {"label": "Deep side-swept feathered collarbone cut with lifted root", "text": "a deep side-swept feathered collarbone cut with natural lifted root volume and soft face-framing tapers", "desc": "", "cat": "layer"},
+  {"label": "Medium-length V-layered cut with soft parted cheek curtain", "text": "a medium-length V-layered haircut with soft parted cheek-grazing curtain layers and natural strand movement", "desc": "", "cat": "layer"}
 ];
 
 const hairFaceCoverageOpts = [

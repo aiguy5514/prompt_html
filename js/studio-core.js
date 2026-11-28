@@ -29,7 +29,17 @@ const outfitFit=[O('Keep believable garment fit','natural garment fit with reali
 const accessories=[O('Minimal reference-consistent jewelry','minimal accessories consistent with the reference image'),O('Statement hoops','bold statement hoop earrings'),O('Sculptural earrings','sculptural designer-style earrings'),O('Layered necklaces','layered necklaces that complement the neckline'),O('Cuff bracelet + rings','a cuff bracelet and a few coordinated rings'),O('Statement ring only','one tasteful statement ring'),O('Sleek watch','a sleek watch with understated jewelry'),O('Delicate ankle chain','a delicate minimalist ankle chain and subtle ring'),O('Pearl accents','modern pearl accents and small statement earrings'),O('Metallic accessories','coordinated metallic accessories'),O('Traditional jhumkas','traditional jhumka earrings styled with the outfit'),O('No visible accessories','no added accessories; keep the look clean'),O('Retain reference jewelry','retain any signature jewelry or nose ring visible in the reference'),O('Editorial ear cuff','an editorial ear cuff with minimal additional jewelry'),O('Minimalist pendant necklace','a minimalist fine-chain pendant necklace')];
 const makeup=[O('Keep reference makeup','makeup consistent with the reference image'),O('Soft glam','soft glam makeup with realistic skin texture and defined eyes'),O('Bold winged liner','bold winged eyeliner with a clean, confident eye look'),O('Smoky eyes + nude lip','smoky eyes paired with a natural nude lip'),O('Classic red lip','a classic red lip and softly defined eyes'),O('Berry lip editorial','a berry-toned lip with refined editorial eye makeup'),O('Bronzed editorial makeup','bronzed editorial makeup with believable skin texture'),O('Fresh dewy makeup','fresh dewy makeup with restrained shine, not artificial gloss'),O('Matte sculpted glam','matte sculpted makeup with natural texture and subtle contour'),O('Soft rose makeup','soft rose-toned makeup with gently defined eyes'),O('Graphic liner','modern graphic eyeliner with otherwise understated makeup'),O('Warm brown smoky look','warm brown smoky eye makeup and a softly neutral lip'),O('Minimal clean makeup','minimal clean makeup with natural skin texture'),O('Statement lashes','defined lashes and subtle eye emphasis without changing eye shape'),O('Classic wing + soft lips','classic winged liner and soft neutral lips'),O('Metallic eye accent','a restrained metallic eye accent for fashion-editorial impact'),O('Muted mauve glam','muted mauve makeup with gently sculpted eyes'),O('Bold monochrome makeup','coordinated monochrome makeup in a rich, sophisticated shade'),O('Soft shimmer lids','soft shimmer lids with natural-looking skin'),O('Candid after-makeup touch-up','freshly finished makeup with a tiny imperfect touch-up detail')];
 const pose=[
-O('Over-the-shoulder power glance','turning over her shoulder to give the camera a confident, daring glance'),O('Hand on hip, strong stance','standing with one hand on her hip and a relaxed, powerful stance'),O('Walking toward camera','walking naturally toward the camera, captured mid-step'),O('Seated sideways on a stool','sitting sideways on a stool with relaxed shoulders and confident posture'),O('Hand running through hair','casually running one hand through her newly styled hair'),O('Leaning against a wall','leaning casually against a textured wall with an assured expression'),O('Candid laugh, looking away','laughing naturally while looking away from the camera'),O('Side profile, chin raised','posing in side profile with her chin slightly raised'),O('Arms folded, fierce stance','standing with folded arms and a bold, self-assured stance'),O('Adjusting an earring','adjusting an earring during a spontaneous behind-the-scenes moment'),O('Walking away, looking back','walking away before turning her head back toward the camera'),O('Seated forward, eye contact','sitting forward slightly and holding strong eye contact with the camera'),O('Mid-turn, hair in motion','caught mid-turn with loose hair moving naturally between poses'),O('Shoulder against wall','resting one shoulder against a wall with relaxed, confident body language'),O('Hands at hips, relaxed','standing casually with hands resting near her hips in a relaxed editorial stance'),O('One hand near neckline','casually resting one hand near her neckline while looking confidently toward camera'),O('Sitting on studio floor','sitting comfortably on the studio floor in a composed fashion pose'),O('Crossed-leg seated pose','sitting with legs comfortably crossed and shoulders relaxed'),O('Looking down, soft grin','looking down with a small spontaneous grin during a candid moment'),O('Looking back over her shoulder','looking back over her shoulder in a tasteful fashion pose'),O('Resting hand near chin','resting one hand lightly near her chin while holding the photographer’s gaze'),O('Both hands adjusting hair','using both hands to lightly arrange her hair'),O('Half-step into the light','taking a small step into a patch of natural light'),O('Turning toward photographer','turning toward the photographer as if someone just called her name'),O('Laughing with head slightly back','laughing freely with her head tilted slightly back'),O('Sitting on chair backwards','sitting sideways on a chair with one arm resting on its back'),O('Straight-on commanding stance','standing straight toward the camera with a poised, commanding stance'),O('Relaxed shoulder tilt','tilting one shoulder slightly with loose, natural posture'),O('One arm draped casually','standing with one arm bent casually over her shoulder/back'),O('Adjusting a bracelet','adjusting a bracelet while glancing toward the camera'),O('Mid-conversation candid','captured mid-conversation with an animated, confident expression'),O('Hands at waist, relaxed','resting her hands naturally at her waist with an open, confident stance'),O('Seated near window','sitting beside a window, turned slightly toward the light'),O('One foot forward editorial stance','standing with one foot slightly forward in a balanced editorial stance'),O('Caught between poses','a spontaneous in-between pose as she resets for the next shot'),O('Touching the ends of haircut','lightly touching the ends of her hairstyle'),O('Casual collar adjustment','adjusting her neckline or shoulder edge with effortless confidence'),O('Looking to the side mid-smile','looking off to the side with a natural smile'),O('Leaning on high table','leaning casually against a high table with relaxed posture'),O('Hands behind back, shoulder turn','standing with hands loosely behind her back and shoulders turned slightly'),O('Seated on studio stool','seated relaxed on a low backless studio stool with poised natural posture'),O('Pausing mid-restyle brushing collarbone','leaning softly forward while brushing fingertips lightly near her collarbone'),O('Candid relaxed pause in studio light','standing candidly in soft studio light in a relaxed mid-take pause'),O('Running spread fingers lightly through hair','tilting her chin subtly while sliding spread fingertips lightly through her hair')];
+O('Over-the-shoulder power glance','turning over her shoulder to give the camera a confident, daring glance'),O('Hand on hip, strong stance','standing with one hand on her hip and a relaxed, powerful stance'),O('Walking toward camera','walking naturally toward the camera, captured mid-step'),O('Seated sideways on a stool','sitting sideways on a stool with relaxed shoulders and confident posture'),O('Hand running through hair','casually running one hand through her newly styled hair'),O('Leaning against a wall','leaning casually against a textured wall with an assured expression'),O('Candid laugh, looking away','laughing naturally while looking away from the camera'),O('Side profile, chin raised','posing in side profile with her chin slightly raised'),O('Arms folded, fierce stance','standing with folded arms and a bold, self-assured stance'),O('Adjusting an earring','adjusting an earring during a spontaneous behind-the-scenes moment'),O('Walking away, looking back','walking away before turning her head back toward the camera'),O('Seated forward, eye contact','sitting forward slightly and holding strong eye contact with the camera'),O('Mid-turn, hair in motion','caught mid-turn with loose hair moving naturally between poses'),O('Shoulder against wall','resting one shoulder against a wall with relaxed, confident body language'),O('Hands at hips, relaxed','standing casually with hands resting near her hips in a relaxed editorial stance'),O('One hand near neckline','casually resting one hand near her neckline while looking confidently toward camera'),O('Sitting on studio floor','sitting comfortably on the studio floor in a composed fashion pose'),O('Crossed-leg seated pose','sitting with legs comfortably crossed and shoulders relaxed'),O('Looking down, soft grin','looking down with a small spontaneous grin during a candid moment'),O('Looking back over her shoulder','looking back over her shoulder in a tasteful fashion pose'),O('Resting hand near chin','resting one hand lightly near her chin while holding the photographer’s gaze'),O('Both hands adjusting hair','using both hands to lightly arrange her hair'),O('Half-step into the light','taking a small step into a patch of natural light'),O('Turning toward photographer','turning toward the photographer as if someone just called her name'),O('Laughing with head slightly back','laughing freely with her head tilted slightly back'),O('Sitting on chair backwards','sitting sideways on a chair with one arm resting on its back'),O('Straight-on commanding stance','standing straight toward the camera with a poised, commanding stance'),O('Relaxed shoulder tilt','tilting one shoulder slightly with loose, natural posture'),O('One arm draped casually','standing with one arm bent casually over her shoulder/back'),O('Adjusting a bracelet','adjusting a bracelet while glancing toward the camera'),O('Mid-conversation candid','captured mid-conversation with an animated, confident expression'),O('Hands at waist, relaxed','resting her hands naturally at her waist with an open, confident stance'),O('Seated near window','sitting beside a window, turned slightly toward the light'),O('One foot forward editorial stance','standing with one foot slightly forward in a balanced editorial stance'),O('Caught between poses','a spontaneous in-between pose as she resets for the next shot'),O('Touching the ends of haircut','lightly touching the ends of her hairstyle'),O('Casual collar adjustment','adjusting her neckline or shoulder edge with effortless confidence'),O('Looking to the side mid-smile','looking off to the side with a natural smile'),O('Leaning on high table','leaning casually against a high table with relaxed posture'),O('Hands behind back, shoulder turn','standing with hands loosely behind her back and shoulders turned slightly'),O('Seated on studio stool','seated relaxed on a low backless studio stool with poised natural posture'),O('Pausing mid-restyle brushing collarbone','leaning softly forward while brushing fingertips lightly near her collarbone'),O('Candid relaxed pause in studio light','standing candidly in soft studio light in a relaxed mid-take pause'),O('Running spread fingers lightly through hair','tilting her chin subtly while sliding spread fingertips lightly through her hair'),
+O('Arm raised behind head lifting crown hair','raising one arm behind her head to run her fingers lightly through the back crown of her hair with relaxed alluring posture'),
+O('Leaning slightly forward toward lens with angled shoulders','leaning subtly forward toward the camera with one shoulder angled softly ahead and chin dipped slightly down'),
+O('Resting one hand lightly on neck/collarbone','resting her fingertips lightly along the side of her neck and collarbone with poised relaxed grace'),
+O('Seated relaxed leaning forward with chin tilted down','seated casually leaning slightly forward with her chin tilted softly downward, looking up toward the lens'),
+O('Chin resting lightly on knuckles with tilted head','propping her chin lightly on bent knuckles with a gentle head tilt and relaxed shoulders'),
+O('One shoulder nudged forward looking up through lashes','nudging one shoulder subtly forward while dipping her chin and looking up through her lashes'),
+O('Leaning back on one palm with relaxed torso arch','leaning casually back onto one supporting palm with a natural relaxed torso arch'),
+O('Tucking front hair behind ear with coy head tilt','tucking a loose front strand lightly behind one ear with a soft coy head tilt'),
+O('Both hands raised softly framing hair','lifting both hands gently near her temples to frame her freshly styled hair layers'),
+O('Turned 3/4 sideways glancing back toward lens','turning her torso 3/4 sideways while glancing back softly over her shoulder toward the camera')];
 const expression=[O('Playful smirk','a playful smirk and confident eyes'),O('Fierce direct gaze','a fierce, unwavering direct gaze'),O('Bold natural smile','a bold, natural smile'),O('Mischievous grin','a mischievous grin with a raised eyebrow'),O('Serious fashion expression','a composed, serious high-fashion expression'),O('Candid laughter','genuine laughter with relaxed facial muscles'),O('Poised editorial confidence','a poised, confident editorial expression'),O('Carefree look-away','a carefree expression while looking away from the lens'),O('Subtle closed-lip smile','a subtle closed-lip smile and relaxed eyes'),O('Confident half-smile','a confident half-smile with calm eye contact'),O('Surprised playful reaction','a playful, surprised reaction as if responding to the photographer'),O('Soft thoughtful gaze','a soft, thoughtful gaze directed slightly off camera'),O('Raised eyebrow','one raised eyebrow and a knowing smile'),O('Relaxed post-makeover happiness','a relaxed, happy expression just after the makeover'),O('Smiling with eyes','a warm smile that reaches her eyes'),O('Cool unbothered expression','a cool, unbothered expression with effortless confidence'),O('Candid mid-sentence','a natural mid-sentence expression in a behind-the-scenes moment'),O('Tiny laugh and lowered gaze','a tiny laugh with a briefly lowered gaze'),O('Determined strong gaze','a determined, strong gaze with a relaxed jaw'),O('Quiet confident expression','quiet confidence with natural facial asymmetry'),O('Playful side glance','a playful side glance toward the photographer'),O('Bright excited grin','a bright, excited grin at the reveal of her new look'),O('Calm direct expression','a calm direct expression with no exaggerated posing'),O('Elegant composed smile','an elegant, composed smile with a polished editorial feel'),
   O('Quiet sultry contemplation (parted lips)','a quiet sultry contemplative expression with gently parted lips, relaxed jawline, and deep focused gaze'),
   O('Enigmatic Mona Lisa smirk with knowing eyes','an enigmatic, subtle Mona Lisa smirk with a knowing, magnetic look and faint cheek dimple'),
@@ -46,7 +56,17 @@ const expression=[O('Playful smirk','a playful smirk and confident eyes'),O('Fie
   O('Wry amused micro-smile with one raised eyebrow','a wry, amused micro-smile with one subtly arched eyebrow and sharp discerning eyes'),
   O('Calm meditative stillness & soft tranquil breath','a tranquil meditative stillness with soft natural breathing, serene lips, and complete facial peace'),
   O('Intense editorial stare with razor-sharp focus','an intense, piercing editorial stare with razor-sharp eye catchlights and striking facial tension'),
-  O('Joyful candid grin mid-conversation','a vibrant, spontaneous candid grin captured mid-conversation with radiant natural warmth')];
+  O('Joyful candid grin mid-conversation','a vibrant, spontaneous candid grin captured mid-conversation with radiant natural warmth'),
+  O('Playful wink with warm parted-lip smile','a cheeky playful wink with one eye closed and a warm, parted-lip smile'),
+  O('Coy downward smile as front hair drapes cheek','a soft coy downward smile with lowered gaze as loose front hair drapes gently across her cheek'),
+  O('Sultry parted-lip half-smile with relaxed eyes','a sultry, relaxed half-smile with softly parted lips and calm, inviting eye contact'),
+  O('Chin-tilted alluring gaze through lashes','a quiet alluring gaze looking slightly upward through her lashes with her chin tilted softly down'),
+  O('Soft lip-bite with warm eyes','a subtle, playful lower-lip bite paired with warm, inviting eyes'),
+  O('Dreamy half-lidded gaze','a dreamy, relaxed half-lidded expression with soft parted lips'),
+  O('Shy amused smile glancing sideways','a shy, amused smile while glancing softly off to the side'),
+  O('Warm candid smile with chin on hand','a bright, warm candid smile with relaxed cheeks and genuine sparkle'),
+  O('Flirty raised-brow smirk','a light, flirty smirk with one subtly raised eyebrow and playful eyes'),
+  O('Soft parted-lip pout with relaxed gaze','a natural, relaxed parted-lip pout with soft unforced eye contact')];
 const gesture=[O('Natural loose hands','natural, relaxed hands with believable finger positions'),O('One hand touching hair','one hand lightly touching the hairstyle'),O('Hands holding outfit detail','hands naturally adjusting a cuff, lapel or fabric edge'),O('Subtle jewelry gesture','a small gesture with an earring or bracelet'),O('Hands in pockets','hands resting casually in pockets where the outfit allows'),O('Arms relaxed by sides','arms resting naturally by her sides'),O('One hand at waist','one hand resting casually at the waist'),O('Mid-gesture conversation','hands caught mid-gesture in conversation'),O('Hands gently folded','hands loosely folded without tension'),O('Hair tuck behind ear','tucking a loose strand behind one ear'),O('Holding steel pintail comb at parting','holding the slender handle of a carbon tail comb lightly near her hairline mid-parting change'),O('Popping open a butterfly section clip near crown','reaching up gracefully with two fingers to unclip a dark salon butterfly clamp from freshly styled upper layers')];
 const framing=[O('Close-up beauty portrait','a close-up beauty portrait framed tightly around the face and head'),O('Head-and-shoulders portrait','a head-and-shoulders portrait framed cleanly from shoulders up'),O('Waist-up editorial portrait','a waist-up editorial portrait framing the upper body'),O('Three-quarter fashion portrait','a three-quarter fashion portrait framed from mid-thigh up'),O('Knee-up fashion photograph','a knee-up fashion photograph framed from the knees up'),O('Full-body editorial photograph','a full-body editorial photograph framing head to toe with realistic proportions'),O('Candid medium shot','a candid medium shot with balanced subject-to-environment framing'),O('Tight side-profile portrait','a tight side-profile portrait framed closely around the head and shoulders'),O('Wide environmental portrait','a wider environmental portrait with the surrounding setting visible around the subject'),O('Detail crop: upper portrait','a close upper-torso fashion crop focused tightly on the subject')];
 const angle=[O('Eye-level candid angle','an eye-level candid camera angle','','angled'),O('Slightly low angle','a slightly low camera angle for a powerful editorial feel','','angled'),O('Three-quarter side angle','a three-quarter side camera angle','','side'),O('Slightly elevated angle','a slightly elevated camera angle with a natural perspective','','angled'),O('Over-the-shoulder viewpoint','a camera viewpoint just behind and beside the subject\'s shoulder; subject remains the sole person in frame','','back'),O('Side profile angle','a clean side-profile camera angle','','side'),O('Diagonal candid composition','a gently diagonal candid composition','','angled'),O('Photographer just off-center','a slightly off-center photographer viewpoint, as if caught spontaneously','','angled'),O('Straight-on centered angle','a straight-on camera angle facing the subject directly','','front'),O('Low oblique angle','a subtly low oblique camera angle looking up slightly toward the subject','','angled'),
@@ -1615,6 +1635,10 @@ const salonCollageScenes = makeOpts([
   ["Model on Low Stool · Barber Combing & Guiding Head from Behind", "stool_combing_intimate", "male barber leaning over model on small stool from behind, fingers gently through her hair with comb", "Intimate Stool & Close Barber Work"],
   ["Model on Small Stool · Barber Spray Misting & Smoothing Strands", "stool_mist_close", "male barber standing millimeters behind model on stool, spritzing fine mist and smoothing hair over shoulders", "Intimate Stool & Close Barber Work"],
   ["Model on Low Stool · Barber Detailing Nape & Collarbone Strands", "stool_nape_intimate", "barber bent close over model's shoulders from behind on low stool, detailing nape taper with razor/shears", "Intimate Stool & Close Barber Work"],
+  ["Post-Cut Casual · Leaning Forward Chin-Dipped Parted-Lip Smile", "postcut_leaning_smirk", "client leaning subtly forward toward camera with chin dipped and warm parted-lip smile showing finished cut", "Mirror Reveal & Inspection"],
+  ["Post-Cut Casual · Arm Raised Behind Head Running Fingers Through Crown", "postcut_arm_lift", "client raising one arm behind her head running fingers lightly through freshly cut back layers with sultry gaze", "Mirror Reveal & Inspection"],
+  ["Post-Cut Casual · 3/4 Sideways Coy Turn with Layers Across Cheek", "postcut_coy_turn", "client turned 3/4 sideways with coy downward smile as freshly cut front layers drape across her cheek", "Mirror Reveal & Inspection"],
+  ["Post-Cut Casual · Playful Wink Leaning Toward Lens", "postcut_playful_wink", "client leaning casually forward with a cheeky playful wink and parted-lip smile showcasing finished cut", "Mirror Reveal & Inspection"]
 ]);
 
 const salonCollageFlow = makeOpts([
@@ -1632,6 +1656,8 @@ const salonCollageFlow = makeOpts([
   ['Artisan Razor & Clipper Sculpt (Clips → Feather Razor → Foil Nape → Rear Mirror)', 'razor_sculpt_flow'],
   ['Backstage Editorial Session (Wide Shop → Macro Shears → Diffuser → Master Finish)', 'backstage_editorial_flow'],
   ['Close Sensory Macro Flow (Parting → Finger Pivot → Pin Wave → Talc Duster)', 'close_sensory_macro'],
+  ['🔥 Casual Seductive Post-Cut Pose 2×2 (Lean → Arm Lift → Coy Turn → Wink)', 'casual_seductive_reveal'],
+  ['😉 Playful Wink & Hair-Play Post-Cut 2×2 (Smile → 3/4 Turn → Arm Lift → Wink)', 'flirty_wink_reveal'],
   ['✦ Custom 4-Panel Selection (Individually Chosen Below)', 'custom']
 ]);
 
@@ -1649,7 +1675,9 @@ const COLLAGE_PRESETS = {
   glass_bob_transformation: ['spray_misting', 'scissor_blunt_perimeter', 'flat_iron_c_bevel', 'side_profile_check'],
   razor_sculpt_flow: ['sectioning_clips', 'feathering_razor_ends', 'foil_nape_shave', 'handheld_mirror_reveal'],
   backstage_editorial_flow: ['wide_shop_bustle', 'macro_hands_tools', 'diffuser_volume', 'barber_satisfied_finish'],
-  close_sensory_macro: ['carbon_comb_parting', 'macro_hands_tools', 'duckbill_wave_set', 'talcum_neck_duster']
+  close_sensory_macro: ['carbon_comb_parting', 'macro_hands_tools', 'duckbill_wave_set', 'talcum_neck_duster'],
+  casual_seductive_reveal: ['postcut_leaning_smirk', 'postcut_arm_lift', 'postcut_coy_turn', 'postcut_playful_wink'],
+  flirty_wink_reveal: ['front_mirror_admire', 'postcut_coy_turn', 'postcut_arm_lift', 'postcut_playful_wink']
 };
 
 const STAGE_SCENE_MAP = {
@@ -2052,7 +2080,11 @@ function getCollageSceneDirective(sceneId, ctx){
     steam_towel_nape: `Spa barber transition: the male barber (${sl}) presses a steaming aromatic white cotton towel gently around the female client's exposed nape and shoulders between nape razor passes in ${v}, with delicate warmth misting in soft ${l}.${pStr}`,
     paddle_cape_sweep: `Mid-makeover transformation milestone: thick cut dark hair ribbons resting prominently across the glossy shoulders of ${c} while the male barber sweeps a wide soft-bristle paddle brush across the front cape slope onto the tiled floor in ${v}.${pStr}`,
     channel_carving_crown: `Internal channel weight carving: elevating crisp diagonal crown panels of ${h} gracefully upward from behind as open cutting shear blades slide cleanly down mid-lengths to remove heavy bulk while thick hair dust drops onto ${c}.${pStr}`,
-    comb_down_veil_soak: `Pre-cut veil saturation: the male barber spritzes generous cooling mist from an aluminum bottle across front bangs of ${h} and combs saturated gleaming dark strands flat forward across her forehead and brows before precision fringe slicing under ${l}.${pStr}`
+    comb_down_veil_soak: `Pre-cut veil saturation: the male barber spritzes generous cooling mist from an aluminum bottle across front bangs of ${h} and combs saturated gleaming dark strands flat forward across her forehead and brows before precision fringe slicing under ${l}.${pStr}`,
+    postcut_leaning_smirk: `Casual post-cut pose 1 in ${v}: the female client leans slightly forward toward the camera with her chin dipped softly down, offering a warm, alluring parted-lip half-smile while showcasing the front layers and face-framing movement of her completed ${h} under ${l}.${collageVeilClause}`,
+    postcut_arm_lift: `Casual post-cut pose 2 in ${v}: the female client raises one arm gracefully behind her head, running her fingers lightly through the back crown of her completed ${h} with a relaxed, sultry gaze into the lens under ${l}.${collageVeilClause}`,
+    postcut_coy_turn: `Casual post-cut pose 3 in ${v}: the female client turns her torso 3/4 sideways with a soft coy downward smile as freshly cut front layers of ${h} drape lightly across her cheek and jawline under ${l}.${collageVeilClause}`,
+    postcut_playful_wink: `Casual post-cut pose 4 in ${v}: the female client leans forward with shoulders angled softly, giving a cheeky playful wink and warm parted-lip smile while her finished ${h} frames her collarbone cleanly under ${l}.${collageVeilClause}`
   };
 
     let res = templates[sceneId];
@@ -2856,6 +2888,98 @@ let activePreset='';
 let customDirection='';
 let extraNegative='';
 let outputType='single';
+let psCollagePack='auto';
+const COLLAGE_POSE_PACKS = {
+  auto: {
+    label: 'Auto / Default Pose (Use selected Pose & Expression across grid)',
+    panels: []
+  },
+  casual_seductive: {
+    label: '🔥 Casual Seductive 2×2 (Forward Lean → Arm-Lift → 3/4 Glance → Playful Wink)',
+    panels: [
+      'PANEL 1 (Top-Left): Leaning slightly forward toward the lens with angled shoulders, chin tilted slightly down, relaxed sultry half-smile, direct eye contact through wispy front curtain bangs.',
+      'PANEL 2 (Top-Right): Raising one arm behind the head to lift crown hair naturally, torso turned subtly, looking steadily toward the camera with a confident parted-lip expression.',
+      'PANEL 3 (Bottom-Left): Turned 3/4 sideways with one shoulder nudged forward, glancing back over the shoulder toward the lens with a soft coy smile as layered ends drape across the collarbone.',
+      'PANEL 4 (Bottom-Right): Head tilted slightly forward in a playful wink with a warm parted-lip smile, one shoulder angled inward toward the lens.'
+    ]
+  },
+  bedroom_candid: {
+    label: '🛏️ Bedroom Candid 2×2 (Chin on Hand → Knees-Up Lean → Downward Shy Smile → Hair Tuck)',
+    panels: [
+      'PANEL 1 (Top-Left): Seated relaxed leaning slightly forward, chin resting lightly on knuckles, warm candid smile looking straight at the lens.',
+      'PANEL 2 (Top-Right): Raising one arm behind the head while leaning slightly back onto the other palm, relaxed torso arch and soft alluring gaze.',
+      'PANEL 3 (Bottom-Left): Head tilted downward with eyes lowered in a shy amused smile as front curtain bangs drape across the cheek.',
+      'PANEL 4 (Bottom-Right): Tucking one side of front hair behind the ear with delicate fingers, glancing softly up toward the camera through lashes.'
+    ]
+  },
+  playful_wink: {
+    label: '😉 Playful Wink & Smirk 2×2 (Warm Smile → Collarbone Touch → Coy Chin-Down → Cheeky Wink)',
+    panels: [
+      'PANEL 1 (Top-Left): Seated leaning slightly forward with relaxed shoulders and a bright warm candid smile toward the camera.',
+      'PANEL 2 (Top-Right): Resting one hand lightly along the neck and collarbone, head tilted slightly, sultry parted-lip half-smile.',
+      'PANEL 3 (Bottom-Left): Chin tilted down looking up through lashes with a flirty raised-brow smirk and soft parted lips.',
+      'PANEL 4 (Bottom-Right): Playful wink with one eye closed and a warm parted-lip smile, leaning slightly closer into the frame.'
+    ]
+  },
+  glasses_flirty: {
+    label: '👓 Glasses & Curtain Bangs 2×2 (Peek Over Frames → Arm Behind Head → Side Profile → Wink)',
+    panels: [
+      'PANEL 1 (Top-Left): Leaning gently forward peeking over eyewear frames with a soft parted-lip pout and wispy curtain bangs grazing the brow.',
+      'PANEL 2 (Top-Right): One arm raised behind the head lifting layered crown volume, gazing steadily through the glasses toward the camera.',
+      'PANEL 3 (Bottom-Left): Turned 3/4 sideways showing cheekbone contour and eyewear side temple, glancing back with a coy half-smile.',
+      'PANEL 4 (Bottom-Right): Subtle head tilt and playful wink behind the frames with relaxed shoulders and natural indoor light.'
+    ]
+  },
+  over_shoulder_tease: {
+    label: '💃 Over-Shoulder Tease 2×2 (Front Lean → 3/4 Turn → Back-Glance → Soft Lip-Bite)',
+    panels: [
+      'PANEL 1 (Top-Left): Leaning forward with elbows relaxed, shoulders angled, and an alluring gaze through lashes.',
+      'PANEL 2 (Top-Right): Turned 3/4 sideways with one shoulder raised softly, glancing toward the camera with a calm parted-lip half-smile.',
+      'PANEL 3 (Bottom-Left): Turned further away looking back over the shoulder as feathered collarbone layers sweep across the back and shoulder.',
+      'PANEL 4 (Bottom-Right): Facing back toward the lens with a soft lip-bite and warm relaxed eyes.'
+    ]
+  },
+  coy_shy_smile: {
+    label: '🌸 Coy Shy Smile 2×2 (Chin on Knuckles → Sideways Laugh → Bangs-Veil Downlook → Direct Smile)',
+    panels: [
+      'PANEL 1 (Top-Left): Chin resting lightly on knuckles with a tilted head and warm candid smile.',
+      'PANEL 2 (Top-Right): Glancing sideways off-camera with a shy amused smile and relaxed posture.',
+      'PANEL 3 (Bottom-Left): Chin tilted downward in a coy downward smile as soft front curtain hair drapes naturally across the cheek.',
+      'PANEL 4 (Bottom-Right): Facing the camera squarely with a gentle direct smile and calm relaxed shoulders.'
+    ]
+  },
+  morning_golden_selfie: {
+    label: '☀️ Morning Golden Selfie 2×2 (Hair Tousle → Relaxed Back-Lean → Collarbone Frame → Warm Gaze)',
+    panels: [
+      'PANEL 1 (Top-Left): Both hands raised softly framing and tousling the sides of the hair with a dreamy half-lidded gaze.',
+      'PANEL 2 (Top-Right): Leaning back casually on one palm with a relaxed torso arch and soft parted-lip smile.',
+      'PANEL 3 (Bottom-Left): Resting fingertips lightly on the collarbone while looking sideways toward window light with a gentle smile.',
+      'PANEL 4 (Bottom-Right): Leaning closer toward the lens with warm eyes and effortless natural skin glow.'
+    ]
+  },
+  six_panel_candid: {
+    label: '🎞️ 6-Panel Candid Series 2×3 (Side Glance → Shoulder Nudge → Arm-Lift → Crown Lift → Chin-Down → Soft Smile)',
+    panels: [
+      'PANEL 1 (Top-Left): Turned slightly sideways looking down-left with a serene coy smile as wispy front hair sweeps across the cheek.',
+      'PANEL 2 (Top-Center): One shoulder nudged forward, head angled down with a soft relaxed smile and feathered collarbone ends visible.',
+      'PANEL 3 (Top-Right): One arm raised behind the head lifting the hair softly, looking sideways in relaxed 3/4 profile.',
+      'PANEL 4 (Bottom-Left): Arm raised gently touching the crown, chin tilted slightly down with a calm half-smile.',
+      'PANEL 5 (Bottom-Center): Head tilted downward toward the shoulder with eyes lowered and a quiet dreamy expression.',
+      'PANEL 6 (Bottom-Right): Angled 3/4 toward the light with a gentle unposed smile and natural tousled hair volume.'
+    ]
+  },
+  six_panel_flirty_mix: {
+    label: '✨ 6-Panel Flirty Mix 2×3 (Forward Lean → Arm Behind Head → Hair Tuck → 3/4 Glance → Lip-Bite → Playful Wink)',
+    panels: [
+      'PANEL 1 (Top-Left): Leaning slightly forward toward the lens with angled shoulders and a sultry parted-lip half-smile.',
+      'PANEL 2 (Top-Center): One arm raised behind the head lifting crown volume, looking steadily through lashes.',
+      'PANEL 3 (Top-Right): Tucking front hair behind the ear with a coy head tilt and warm eyes.',
+      'PANEL 4 (Bottom-Left): Turned 3/4 sideways glancing back toward the camera with a flirty raised-brow smirk.',
+      'PANEL 5 (Bottom-Center): Resting one hand lightly on the collarbone with a soft lip-bite and relaxed gaze.',
+      'PANEL 6 (Bottom-Right): Head tilted playfully in a warm wink with a parted-lip smile.'
+    ]
+  }
+};
 let lookbookMode = false;
 let activeShot = 'all';
 let lookbookShots = { all: '', '1': '', '2': '', '3': '', '4': '' };
@@ -4407,7 +4531,7 @@ const visibleChecks=finishChecks.filter(c => {
   if (window.AfterglowRefPicker?.getFaceMode() === 'ai_generated' && c.id === 'identity') return false;
   return true;
 });
-const showCollageDirector = (currentStudioMode === 'salon' && outputType === 'collage');
+const showCollageDirector = (currentStudioMode === 'salon' && outputType === 'collage') || (currentStudioMode === 'photoshoot' && outputType !== 'single');
 return `<div class="field-grid" style="margin-top:22px"><div class="field full"><div class="label-row"><label for="customDirection">Your own creative direction</label><span class="option-count">Optional</span></div><textarea id="customDirection" placeholder="Add details: hairstyle length, jewelry to retain, room details, exact outfit color, pose adjustments…"></textarea><p class="help">This text is added to the generated prompt as your custom instructions.</p></div><div class="field full"><div class="label-row"><label for="negative">Extra exclusions / negative prompt</label><span class="option-count">Optional</span></div><textarea id="negative" placeholder="e.g. no mirror, no blurry face, no extra fingers, no artificial hair…"></textarea><p class="help">Additional things the image model should avoid.</p></div><div class="field full"><label>Identity, realism and output safeguards</label><div class="checks" id="finishChecks">${visibleChecks.map(c=>`<label class="check"><input type="checkbox" data-check="${c.id}" ${checkState[c.id]?'checked':''}><span>${c.label}<small>${c.detail}</small></span></label>`).join('')}</div></div><div class="field"><div class="label-row"><label for="numImages">Output format</label></div><div class="select-wrap"><select id="numImages"><option value="single">One final image</option>${currentStudioMode === 'salon' ? '<option value="collage">One 2×2 collage · 4 haircut stages</option>' : '<option value="collage">One 2×2 collage · 4 poses</option>'}<option value="set">Four separate images</option><option value="triptych">Three-panel editorial triptych</option><option value="contact">Six-frame contact sheet</option></select></div></div><div class="field"><div class="label-row"><label for="detailLevel">Prompt detail</label></div><div class="select-wrap"><select id="detailLevel"><option value="full">Highly detailed</option><option value="balanced">Balanced detail</option><option value="compact">Compact prompt</option></select></div></div><div class="collage-director-wrap full" id="finishCollageDirectorWrap" style="${showCollageDirector?'':'display:none;'}"></div></div>`;
 }
 
@@ -4423,11 +4547,43 @@ const renderDirector = () => {
   const wrap = el('finishCollageDirectorWrap');
   if(!wrap) return;
   const isSalonCollage = (currentStudioMode === 'salon' && outputType === 'collage');
-  wrap.style.display = isSalonCollage ? '' : 'none';
+  const isPsCollage = (currentStudioMode === 'photoshoot' && outputType !== 'single');
+  wrap.style.display = (isSalonCollage || isPsCollage) ? '' : 'none';
   wrap.innerHTML = '';
   if(isSalonCollage){
     wrap.appendChild(createCollageDirectorCard());
     syncCollageDirectorCardUI();
+  } else if(isPsCollage){
+    const packObj = COLLAGE_POSE_PACKS[psCollagePack] || COLLAGE_POSE_PACKS.auto;
+    const card = document.createElement('div');
+    card.className = 'collage-director-card';
+    card.innerHTML = `
+      <div class="collage-director-header">
+        <div class="collage-director-title-group">
+          <span class="collage-director-badge">✨ Collage Pose Pack</span>
+          <h4 class="collage-director-title">Per-Panel Casual &amp; Seductive Pose Choreography</h4>
+          <p class="collage-director-subtitle">Assign distinct poses, arm placements, head tilts, and expressions per panel while keeping the exact haircut, outfit, glasses, and room locked across every frame.</p>
+        </div>
+      </div>
+      <div class="collage-preset-bar">
+        <label for="psCollagePackSelect">Pose Pack:</label>
+        <div class="select-wrap">
+          <select id="psCollagePackSelect" class="director-preset-select" aria-label="Collage Pose Pack">
+            ${Object.entries(COLLAGE_POSE_PACKS).map(([k, v]) => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      ${packObj.panels.length ? `<div class="quadrant-desc" style="margin-top:8px;line-height:1.45;">${packObj.panels.map(p => `<div>• ${escapeHtml(p)}</div>`).join('')}</div>` : ''}
+    `;
+    wrap.appendChild(card);
+    const sel = el('psCollagePackSelect');
+    if(sel){
+      sel.addEventListener('change', e => {
+        psCollagePack = e.target.value;
+        renderDirector();
+        buildPrompt();
+      });
+    }
   }
 };
 
@@ -4913,6 +5069,8 @@ function createCollageDirectorCard(){
           <option value="razor_sculpt_flow" ${curPreset==='razor_sculpt_flow'?'selected':''}>Razor Sculpting Arc (Strop → Feathering → Temple Lineup → Nape Finish)</option>
           <option value="backstage_editorial_flow" ${curPreset==='backstage_editorial_flow'?'selected':''}>Editorial Backstage Arc (Wave Set → Clips Drop → Diffuser → Mirror)</option>
           <option value="close_sensory_macro" ${curPreset==='close_sensory_macro'?'selected':''}>Close Sensory Macro Arc (Misting → Macro Shears → Clippings → Talc Cloud)</option>
+          <option value="casual_seductive_reveal" ${curPreset==='casual_seductive_reveal'?'selected':''}>Casual Seductive Selfie Collage (Arm Lift → Hair Tuck → Over-Shoulder → Wink)</option>
+          <option value="flirty_wink_reveal" ${curPreset==='flirty_wink_reveal'?'selected':''}>Flirty Candid Reveal Arc (Forward Lean → Arm Raise → Side Glance → Playful Wink)</option>
           <option value="custom" ${curPreset==='custom'?'selected':''}>✦ Custom 4-Panel Selection (Individually Chosen Below)</option>
         </select>
       </div>
@@ -7695,6 +7853,14 @@ if(detail==='full'){
   lines.push(isPsAiFace
     ? `${outputText} Synthesize the distinct autonomous face, keep the bold styling and pose, and prioritize natural photorealism.`
     : `${outputText} Preserve identity, keep the bold styling and pose, and prioritize natural photorealism.`);
+}
+
+if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto' && COLLAGE_POSE_PACKS[psCollagePack] && COLLAGE_POSE_PACKS[psCollagePack].panels.length){
+  const pack = COLLAGE_POSE_PACKS[psCollagePack];
+  lines.push('');
+  lines.push('COLLAGE PANEL CHOREOGRAPHY');
+  pack.panels.forEach(p => lines.push(p));
+  lines.push('CONTINUITY LOCK: Maintain the exact same subject identity, exact same haircut and curtain-bang silhouette, exact same outfit/garment, exact same glasses/accessories, and exact same room/lighting across every panel—only the pose, arm placement, head tilt, and facial expression change per panel.');
 }
 
 if(harmonizePalette && extractedPalette.length > 0){
