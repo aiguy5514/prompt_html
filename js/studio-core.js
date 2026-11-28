@@ -8246,7 +8246,14 @@ const psHairFinish = (photoHairMoisture === 'wet')
   ? (rawHairFinish.replace(/airy ends.*|soft polished blowout.*|freshly blown-out.*|subtle natural static flyaways/gi, 'high-gloss wet finish with clumped strand separation and natural liquid sheen') || 'high-gloss wet finish with clumped strand separation and natural liquid sheen')
   : rawHairFinish;
 
-if(isRefHaircut){
+const activeOverlapLook = (currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto' && psCollageOverlapLook)
+  ? (COLLAGE_UPLOADED_LOOKS[psCollagePresetLookKey] || COLLAGE_UPLOADED_LOOKS.butterfly_zip)
+  : null;
+
+if(activeOverlapLook){
+  const psHairDesc = sanitizeHairForVeil(activeOverlapLook.hairDesc, psTier);
+  lines.push(`Hairstyle: ${psHairDesc}.${psFaceCovVal ? ' Face-behind-hair veil: ' + psFaceCovVal + ' (preserve back haircut length and silhouette intact).' : ''} Hair texture: ${textureDirective}. Hair color: ${hairColorDirective}. Finish: ${psHairFinish}. Makeup: ${makeupDirective}. Make the haircut immediately readable, with a convincing silhouette, realistic strand separation, natural volume and movement.`);
+} else if(isRefHaircut){
   const hcBase = window.AfterglowRefPicker.getInheritedFieldText('haircut').replace(/\.+$/, '');
   const texBase = textureDirective.replace(/\.+$/, '');
   const colBase = hairColorDirective.replace(/\.+$/, '');
@@ -8283,7 +8290,9 @@ const accDirective = isRefAccessories
       ? "tasteful contemporary accessories chosen to complement the outfit (strictly zero reference jewelry or nose ring)"
       : rawAccVal);
 
-if(isRefWardrobe){
+if(activeOverlapLook){
+  lines.push(`Outfit: ${activeOverlapLook.outfitDesc}. Accessories: ${accDirective}. Preserve realistic garment construction and fabric behavior.`);
+} else if(isRefWardrobe){
   lines.push(`Outfit: ${window.AfterglowRefPicker.getInheritedFieldText('wardrobe')} Accessories: ${accDirective}. Let the wardrobe feel bold, fashion-forward, sophisticated and adult without looking costume-like. Preserve realistic garment construction and fabric behavior.`);
 } else if(wardrobeMode === 'separates'){
   const fitText = val('outfitFit');
@@ -8487,13 +8496,22 @@ if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePac
     : (outputType === 'triptych'
         ? ['Left Panel', 'Center Panel', 'Right Panel']
         : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
-  const overlapLookObj = psCollageOverlapLook ? (COLLAGE_UPLOADED_LOOKS[psCollagePresetLookKey] || COLLAGE_UPLOADED_LOOKS.butterfly_zip) : null;
+  const overlapLookObj = activeOverlapLook;
   const psSelectedHairName = overlapLookObj ? overlapLookObj.hairLabel : (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
   const psSelectedHairBrief = overlapLookObj
     ? overlapLookObj.hairDesc
     : (isRefHaircut
         ? (window.AfterglowRefPicker?.getInheritedFieldText('haircut') || 'the exact haircut from the reference image')
         : psFullHairDesc);
+  const sanitizeCollageLine = (line) => {
+    let out = isPsAiFace ? sanitizeForAiFace(line) : line;
+    if(isPsAiFace){
+      out = out.replace(/playful wink with (?:one eye closed and )?(?:a )?warm parted-lip smile/gi, 'calm composed poise with neutral closed lips')
+               .replace(/playful wink/gi, 'composed editorial gaze')
+               .replace(/parted-lip half-smile|parted-lip smile|warm candid smile|shy amused smile|coy downward smile|coy half-smile|coy smile|soft relaxed smile|gentle direct smile|unposed smile|flirty raised-brow smirk|soft lip-bite|soft parted-lip pout/gi, 'calm composed gaze with neutral closed lips');
+    }
+    return sanitizeHiddenFaceText(out, hideEyes, psTier, psObfuscMode);
+  };
   lines.push('');
   lines.push('COLLAGE PANEL CHOREOGRAPHY');
   if(overlapLookObj){
@@ -8505,13 +8523,13 @@ if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePac
     lines.push(`HAIRCUT VARIATION ACROSS PANELS: Start from ${psSelectedHairName} (${psSelectedHairBrief}), allowing subtle natural hair styling or length/parting variations across panels.`);
   }
   if(psCollagePack !== 'custom' && pack && pack.panels.length){
-    pack.panels.slice(0, panelCount).forEach(p => lines.push(p));
+    pack.panels.slice(0, panelCount).forEach(p => lines.push(sanitizeCollageLine(p)));
   } else {
     for(let i = 0; i < panelCount; i++){
       const pState = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
       const pObj = pose[pState.poseIdx] || pose[0];
       const eObj = expression[pState.exprIdx] || expression[0];
-      lines.push(`PANEL ${i + 1} (${panelPositions[i] || `Frame ${i + 1}`}): Pose: ${pObj?.text || pObj?.label || 'relaxed candid pose'}. Expression: ${eObj?.text || eObj?.label || 'soft natural expression'}.`);
+      lines.push(sanitizeCollageLine(`PANEL ${i + 1} (${panelPositions[i] || `Frame ${i + 1}`}): Pose: ${pObj?.text || pObj?.label || 'relaxed candid pose'}. Expression: ${eObj?.text || eObj?.label || 'soft natural expression'}.`));
     }
   }
   const lockParts = ['exact same subject identity'];
@@ -9163,7 +9181,7 @@ if(e.key==='Escape')document.querySelectorAll('.custom-select.open').forEach(c=>
 });
 });
 
-const KEY='afterglow-prompt-studio-v2';
+const KEY = DEFAULT_MODE === 'salon' ? 'afterglow-prompt-studio-v2-salon' : 'afterglow-prompt-studio-v2';
 
 function save(){
 try{
@@ -9215,7 +9233,6 @@ try{
   if(o.sm) salonSeatingMode=o.sm;
   syncSalonStageWithSeatingMode();
   if(o.wm==='ensemble'||o.wm==='separates') wardrobeMode=o.wm;
-  if(o.mode && (o.mode === 'salon' || o.mode === 'photoshoot')) currentStudioMode=o.mode;
   if(o.sec && sections.some(s => s.id === o.sec)) activeSection = o.sec;
   if(o.pcp) psCollagePack = o.pcp;
   if(Array.isArray(o.pcpanels) && o.pcpanels.length) psCustomPanels = o.pcpanels;

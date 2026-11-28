@@ -291,7 +291,9 @@
         const panelMatches = txt.match(/^(?:PANEL \d+|• FRAME \d+|SHOT \d+)[\s\S]*?(?=^(?:PANEL \d+|• FRAME \d+|SHOT \d+|CONTINUITY LOCK|COLOR HARMONY|$))/gm);
         let out = txt;
         if (panelMatches && panelMatches.length > 1) {
-          const baseHeader = txt.split(/COLLAGE PANEL CHOREOGRAPHY|2×2 EDITORIAL COLLAGE/)[0].trim();
+          const baseHeader = txt.split(/COLLAGE PANEL CHOREOGRAPHY|2×2 EDITORIAL COLLAGE/)[0]
+            .replace(/^(?:Create|Generate)[^\n]*(?:2×2 collage|contact sheet|triptych|four separate)[^\n]*/gim, 'Create one single standalone photorealistic frame matching the shared subject, haircut, outfit, and scene continuity.')
+            .trim();
           out = panelMatches.map((p, idx) => `================ SHOT ${idx + 1} ================\n${baseHeader}\n\nACTIVE SHOT:\n${p.trim()}\n`).join('\n');
         }
         const blob = new Blob([out], { type: 'text/plain;charset=utf-8' });
