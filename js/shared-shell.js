@@ -105,6 +105,7 @@
       tabsEl.classList.add('atelier-vertical-tabs');
       rail.appendChild(tabsEl);
       layout.insertBefore(rail, layout.firstChild);
+      layout.classList.add('atelier-has-rail');
     }
 
     // 4. Backdrop & Global ⌘K Search Modal
