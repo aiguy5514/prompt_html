@@ -2891,6 +2891,34 @@ let outputType='single';
 let psCollagePack='auto';
 let psCollageLockHair=true;
 let psCollageLockOutfit=true;
+let psCollageOverlapLook=false;
+let psCollagePresetLookKey='butterfly_zip';
+const COLLAGE_UPLOADED_LOOKS = {
+  butterfly_zip: {
+    label: '🦋 Feathered Butterfly Wolf Cut + Charcoal Pinstripe Zip Top & Clear Glasses',
+    hairLabel: 'Feathered butterfly wolf cut with wispy curtain bangs',
+    hairDesc: 'layered feathered butterfly wolf cut falling just past the collarbones with airy face-framing curtain bangs, lifted crown volume, and soft outward-flipped ends',
+    outfitDesc: 'sleeveless charcoal-grey pinstripe zip-front top with fitted waist and subtle collar, paired with thin clear-frame glasses'
+  },
+  collarbone_romper: {
+    label: '🐺 Soft Layered Collarbone Shag + Brown Ribbed Button Romper',
+    hairLabel: 'Soft layered collarbone shag with parted face-framing curtain',
+    hairDesc: 'softly layered collarbone-length shag with natural parted face-framing bangs, effortless bedroom texture, and feathered ends',
+    outfitDesc: 'fitted dark-brown ribbed sleeveless scoop-neck button-front romper'
+  },
+  feathered_polkadot: {
+    label: '🌸 90s Feathered Shoulder Cut + Navy Polka-Dot Dress & Pearl Drops',
+    hairLabel: 'Voluminous 90s feathered shoulder cut with brow-skimming curtain bangs',
+    hairDesc: 'voluminous 90s feathered shoulder-length cut with brow-skimming side-swept curtain bangs, glossy blowout bounce, and curved ends',
+    outfitDesc: 'navy-blue white polka-dot puff-sleeve button-front casual dress with small pearl drop earrings'
+  },
+  wolf_black_zip: {
+    label: '✨ Cheekbone Wolf Cut + Black Zip-Front Top',
+    hairLabel: 'Wispy cheekbone-framing wolf cut with flipped collarbone ends',
+    hairDesc: 'wispy cheekbone-framing wolf cut with soft parted bangs and subtly flipped collarbone-length layered ends',
+    outfitDesc: 'fitted black sleeveless zip-front top with deep V-neckline'
+  }
+};
 const COLLAGE_POSE_PACKS = {
   auto: {
     label: 'Auto / Default Pose (Use selected Pose & Expression across grid)',
@@ -4753,7 +4781,21 @@ const renderDirector = () => {
           <input type="checkbox" id="psCollageLockOutfitChk" ${psCollageLockOutfit ? 'checked' : ''}>
           <span>👗 Same Outfit Across All Panels</span>
         </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="psCollageOverlapLookChk" ${psCollageOverlapLook ? 'checked' : ''}>
+          <span>✨ Overlap Predefined Collage Haircut &amp; Outfit (Uploaded Looks)</span>
+        </label>
       </div>
+      ${psCollageOverlapLook ? `
+        <div class="collage-preset-bar" style="margin-top:8px;">
+          <label for="psCollageUploadedLookSelect">Uploaded Look:</label>
+          <div class="select-wrap">
+            <select id="psCollageUploadedLookSelect" class="director-preset-select" aria-label="Predefined Uploaded Collage Look">
+              ${Object.entries(COLLAGE_UPLOADED_LOOKS).map(([k, v]) => `<option value="${k}" ${psCollagePresetLookKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      ` : ''}
       ${psCollagePack !== 'auto' ? `
         <div class="collage-quadrants-grid" style="margin-top:12px;">
           ${Array.from({length: panelCount}, (_, i) => {
@@ -4803,6 +4845,21 @@ const renderDirector = () => {
     if(lockOutfitChk){
       lockOutfitChk.addEventListener('change', e => {
         psCollageLockOutfit = !!e.target.checked;
+        buildPrompt();
+      });
+    }
+    const overlapLookChk = el('psCollageOverlapLookChk');
+    if(overlapLookChk){
+      overlapLookChk.addEventListener('change', e => {
+        psCollageOverlapLook = !!e.target.checked;
+        renderDirector();
+        buildPrompt();
+      });
+    }
+    const uploadedLookSel = el('psCollageUploadedLookSelect');
+    if(uploadedLookSel){
+      uploadedLookSel.addEventListener('change', e => {
+        psCollagePresetLookKey = e.target.value;
         buildPrompt();
       });
     }
@@ -8129,12 +8186,18 @@ if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePac
     : (outputType === 'triptych'
         ? ['Left Panel', 'Center Panel', 'Right Panel']
         : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
-  const psSelectedHairName = isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut');
-  const psSelectedHairBrief = isRefHaircut
-    ? (window.AfterglowRefPicker?.getInheritedFieldText('haircut') || 'the exact haircut from the reference image')
-    : psFullHairDesc;
+  const overlapLookObj = psCollageOverlapLook ? (COLLAGE_UPLOADED_LOOKS[psCollagePresetLookKey] || COLLAGE_UPLOADED_LOOKS.butterfly_zip) : null;
+  const psSelectedHairName = overlapLookObj ? overlapLookObj.hairLabel : (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
+  const psSelectedHairBrief = overlapLookObj
+    ? overlapLookObj.hairDesc
+    : (isRefHaircut
+        ? (window.AfterglowRefPicker?.getInheritedFieldText('haircut') || 'the exact haircut from the reference image')
+        : psFullHairDesc);
   lines.push('');
   lines.push('COLLAGE PANEL CHOREOGRAPHY');
+  if(overlapLookObj){
+    lines.push(`PREDEFINED COLLAGE LOOK OVERLAP: Apply the exact predefined haircut — ${overlapLookObj.hairLabel} (${overlapLookObj.hairDesc}) — and outfit (${overlapLookObj.outfitDesc}) from the signature collage style.`);
+  }
   if(psCollageLockHair){
     lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelectedHairName} (${psSelectedHairBrief}) — with 100% consistent length, parting, layering, and texture.`);
   } else {
