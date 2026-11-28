@@ -1616,11 +1616,21 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .pony-quick-label { font-size: 11px; font-weight: 700; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
 .pony-subtext, .moisture-hint { font-size: 11.5px; color: var(--muted); margin: 4px 0 0; }
 
-.texture-protect-left { display: flex; flex-direction: column; gap: 3px; flex: 1 1 320px; }
+.texture-protect-left { display: flex; flex-direction: column; gap: 4px; flex: 1 1 320px; }
 .texture-protect-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .texture-protect-title { font-size: 13px; font-weight: 750; color: var(--ink); }
-.texture-protect-desc { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
-.texture-protect-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.texture-protect-desc { margin: 0; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+.texture-protect-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-top: 4px; }
+.hair-texture-protect-card,
+.image2-hair-notice,
+.wardrobe-mode-card,
+.quick-chips-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
 
 .notice-left { display: flex; align-items: center; gap: 10px; }
 .notice-icon { font-size: 18px; }
