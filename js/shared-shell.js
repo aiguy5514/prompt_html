@@ -1,0 +1,404 @@
+/* ==========================================================================
+   AFTERGLOW ATELIER SHELL (js/shared-shell.js)
+   Transforms any studio page into the 3-column Swiss Workbench + ⌘K Search
+   while preserving 100% of existing DOM IDs and studio logic.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const THEME_KEY = 'afterglow-atelier-theme';
+
+  function getSavedTheme() {
+    try {
+      return localStorage.getItem(THEME_KEY) || 'light';
+    } catch (e) {
+      return 'light';
+    }
+  }
+
+  function applyTheme(theme) {
+    const t = theme === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
+    const btn = document.getElementById('atelierThemeBtn');
+    if (btn) btn.textContent = t === 'dark' ? '☀' : '☾';
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function initAtelierShell() {
+    const shell = document.querySelector('.shell');
+    if (!shell || document.getElementById('atelierCmdBar')) return;
+
+    applyTheme(getSavedTheme());
+
+    // 1. Collect studio links from legacy .suite-nav
+    const navLinks = Array.from(document.querySelectorAll('.suite-nav a.suite-nav-link'));
+    const activeLink = navLinks.find(a => a.classList.contains('active')) || navLinks[0];
+    const activeTitle = activeLink ? activeLink.textContent.trim() : 'Afterglow Studio';
+
+    const hasPresets = !!document.getElementById('presets');
+    const hasRandom = !!document.getElementById('randomTop');
+    const hasReset = !!document.getElementById('resetTop');
+    const hasCopy = !!(document.getElementById('copy') || document.getElementById('copyTop'));
+
+    // 2. Build Slim Command Bar
+    const cmdbar = document.createElement('header');
+    cmdbar.className = 'atelier-cmdbar';
+    cmdbar.id = 'atelierCmdBar';
+    cmdbar.innerHTML = `
+      <div class="atelier-cmd-left">
+        <a href="index.html" class="atelier-brand-link" title="All Studios Directory">
+          <span class="atelier-brand-dot">A</span>
+          <span class="btn-label-hide-mobile">Atelier</span>
+        </a>
+        ${navLinks.length ? `
+          <div class="atelier-studio-switcher-wrap">
+            <button type="button" class="atelier-studio-btn" id="atelierStudioSwitchBtn" aria-expanded="false">
+              <span>${escapeHtml(activeTitle)}</span>
+              <span style="opacity:.6">▾</span>
+            </button>
+            <div class="atelier-studio-popover" id="atelierStudioPopover" role="menu">
+              ${navLinks.map(a => `
+                <a href="${escapeHtml(a.getAttribute('href') || '#')}" class="atelier-studio-item ${a.classList.contains('active') ? 'active' : ''}">
+                  ${escapeHtml(a.textContent.trim())}
+                </a>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+
+      <button type="button" class="atelier-search-trigger" id="atelierSearchTrigger" title="Search tabs, fields, options, or presets (Ctrl+K)">
+        <span class="atelier-search-left">
+          <span>🔍</span>
+          <span>Search settings, haircuts, poses, presets…</span>
+        </span>
+        <span class="atelier-kbd">⌘K</span>
+      </button>
+
+      <div class="atelier-cmd-right">
+        ${hasPresets ? `<button type="button" class="btn btn-secondary btn-small" id="atelierPresetsBtn" title="Browse starter presets &amp; saved looks">🎨 <span class="btn-label-hide-mobile">Presets</span></button>` : ''}
+        ${hasRandom ? `<button type="button" class="btn btn-secondary btn-small" id="atelierSurpriseBtn" title="Randomize look">✦ <span class="btn-label-hide-mobile">Surprise</span></button>` : ''}
+        ${hasReset ? `<button type="button" class="btn btn-quiet btn-small" id="atelierResetBtn" title="Reset to defaults">↺</button>` : ''}
+        <button type="button" class="btn btn-quiet btn-small" id="atelierThemeBtn" title="Toggle Daylight / Dark theme">${getSavedTheme() === 'dark' ? '☀' : '☾'}</button>
+        ${hasCopy ? `<button type="button" class="btn btn-primary btn-small" id="atelierQuickCopyBtn" title="Copy prompt">▣ <span class="btn-label-hide-mobile">Copy</span></button>` : ''}
+      </div>
+    `;
+    shell.insertBefore(cmdbar, shell.firstChild);
+
+    // 3. Move #tabs into Left Vertical Outline Rail (if .layout & #tabs exist)
+    const layout = shell.querySelector('.layout');
+    const tabsEl = document.getElementById('tabs');
+    let rail = null;
+    if (layout && tabsEl) {
+      rail = document.createElement('aside');
+      rail.className = 'atelier-rail';
+      rail.id = 'atelierRail';
+      rail.innerHTML = `<div class="atelier-rail-label">Sections</div>`;
+      tabsEl.classList.add('atelier-vertical-tabs');
+      rail.appendChild(tabsEl);
+      layout.insertBefore(rail, layout.firstChild);
+    }
+
+    // 4. Backdrop & Global ⌘K Search Modal
+    const backdrop = document.createElement('div');
+    backdrop.className = 'atelier-search-backdrop';
+    backdrop.id = 'atelierSearchBackdrop';
+
+    const searchModal = document.createElement('div');
+    searchModal.className = 'atelier-search-modal';
+    searchModal.id = 'atelierSearchModal';
+    searchModal.setAttribute('role', 'dialog');
+    searchModal.setAttribute('aria-label', 'Global Studio Search');
+    searchModal.innerHTML = `
+      <div class="atelier-search-input-wrap">
+        <span>🔍</span>
+        <input type="search" class="atelier-search-input" id="atelierSearchInput" placeholder="Jump to any section, field, option, or preset…" autocomplete="off">
+        <button type="button" class="btn btn-quiet btn-small" id="atelierSearchCloseBtn">Esc</button>
+      </div>
+      <div class="atelier-search-results" id="atelierSearchResults"></div>
+    `;
+    document.body.append(backdrop, searchModal);
+
+    // 5. Mobile 4-Tab Bottom Navigation
+    if (layout) {
+      const mobileNav = document.createElement('nav');
+      mobileNav.className = 'atelier-mobile-nav';
+      mobileNav.id = 'atelierMobileNav';
+      mobileNav.setAttribute('aria-label', 'Mobile Studio Navigation');
+      mobileNav.innerHTML = `
+        <button type="button" class="atelier-mobile-tab" data-mtab="sections"><span>☰</span><span>Sections</span></button>
+        <button type="button" class="atelier-mobile-tab active" data-mtab="build"><span>◫</span><span>Build</span></button>
+        <button type="button" class="atelier-mobile-tab" data-mtab="search"><span>🔍</span><span>Search</span></button>
+        <button type="button" class="atelier-mobile-tab" data-mtab="output"><span>▣</span><span>Prompt</span></button>
+      `;
+      document.body.appendChild(mobileNav);
+
+      const previewEl = shell.querySelector('.preview');
+      const setMobileTab = (key) => {
+        mobileNav.querySelectorAll('.atelier-mobile-tab').forEach(b => b.classList.toggle('active', b.dataset.mtab === key));
+        if (rail) rail.classList.toggle('mobile-open', key === 'sections');
+        if (previewEl) previewEl.classList.toggle('drawer-open', key === 'output');
+        if (key === 'search') openSearch();
+      };
+
+      mobileNav.querySelectorAll('.atelier-mobile-tab').forEach(btn => {
+        btn.addEventListener('click', () => setMobileTab(btn.dataset.mtab));
+      });
+
+      if (rail) {
+        rail.addEventListener('click', (e) => {
+          if (e.target.closest('.tab') && window.innerWidth <= 960) {
+            setMobileTab('build');
+          }
+        });
+      }
+    }
+
+    // 6. Wire Command Bar Actions
+    const switchBtn = document.getElementById('atelierStudioSwitchBtn');
+    const popover = document.getElementById('atelierStudioPopover');
+    if (switchBtn && popover) {
+      switchBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = popover.classList.toggle('open');
+        switchBtn.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.atelier-studio-switcher-wrap')) {
+          popover.classList.remove('open');
+          switchBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    const presetStrip = shell.querySelector('.preset-strip');
+    const presetsBtn = document.getElementById('atelierPresetsBtn');
+    const closePresetsDrawer = () => {
+      if (presetStrip) presetStrip.classList.remove('atelier-presets-open');
+      if (!searchModal.classList.contains('open')) backdrop.classList.remove('open');
+    };
+    if (presetsBtn && presetStrip) {
+      // Add close button inside preset strip header if not present
+      const stripActions = presetStrip.querySelector('.strip-actions');
+      if (stripActions && !document.getElementById('atelierClosePresetsBtn')) {
+        const cBtn = document.createElement('button');
+        cBtn.type = 'button';
+        cBtn.id = 'atelierClosePresetsBtn';
+        cBtn.className = 'btn btn-quiet btn-small';
+        cBtn.textContent = '✕';
+        cBtn.title = 'Close presets';
+        cBtn.addEventListener('click', closePresetsDrawer);
+        stripActions.appendChild(cBtn);
+      }
+      presetsBtn.addEventListener('click', () => {
+        const willOpen = !presetStrip.classList.contains('atelier-presets-open');
+        if (willOpen) {
+          presetStrip.classList.add('atelier-presets-open');
+          backdrop.classList.add('open');
+        } else {
+          closePresetsDrawer();
+        }
+      });
+      presetStrip.addEventListener('click', (e) => {
+        if (e.target.closest('.preset') && !e.target.closest('.preset-del')) {
+          closePresetsDrawer();
+        }
+      });
+    }
+
+    const bindProxy = (newId, targetIds) => {
+      const elBtn = document.getElementById(newId);
+      if (!elBtn) return;
+      elBtn.addEventListener('click', () => {
+        for (const tid of targetIds) {
+          const target = document.getElementById(tid);
+          if (target) { target.click(); return; }
+        }
+      });
+    };
+    bindProxy('atelierSurpriseBtn', ['randomTop']);
+    bindProxy('atelierResetBtn', ['resetTop']);
+    bindProxy('atelierQuickCopyBtn', ['copy', 'copyTop']);
+
+    const themeBtn = document.getElementById('atelierThemeBtn');
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') || 'light';
+        applyTheme(cur === 'dark' ? 'light' : 'dark');
+      });
+    }
+
+    // 7. Global Search Engine (Tabs + Visible Fields + Presets + Options)
+    const searchInput = document.getElementById('atelierSearchInput');
+    const searchResults = document.getElementById('atelierSearchResults');
+    const searchTrigger = document.getElementById('atelierSearchTrigger');
+    const searchCloseBtn = document.getElementById('atelierSearchCloseBtn');
+
+    function collectSearchItems(query) {
+      const q = (query || '').trim().toLowerCase();
+      const hits = { sections: [], fields: [], presets: [] };
+
+      // Sections (#tabs .tab)
+      document.querySelectorAll('#tabs .tab').forEach(tab => {
+        const label = tab.textContent.replace(/\s+/g, ' ').trim();
+        if (!q || label.toLowerCase().includes(q)) {
+          hits.sections.push({ label, el: tab });
+        }
+      });
+
+      // Fields: index across ALL sections if AfterglowStudio is available, otherwise current DOM #fields
+      const seenFieldIds = new Set();
+      if (window.AfterglowStudio && typeof window.AfterglowStudio.getSections === 'function' && typeof window.AfterglowStudio.getFields === 'function') {
+        const allSecs = window.AfterglowStudio.getSections() || [];
+        const allFields = window.AfterglowStudio.getFields() || {};
+        allSecs.forEach(sec => {
+          (sec.fields || []).forEach(fid => {
+            if (seenFieldIds.has(fid)) return;
+            const fDef = allFields[fid];
+            if (!fDef || !fDef.label) return;
+            seenFieldIds.add(fid);
+            let matchedOpt = '';
+            if (q && Array.isArray(fDef.opts)) {
+              const found = fDef.opts.find(o => (o.label || '').toLowerCase().includes(q) || (o.text || '').toLowerCase().includes(q));
+              if (found) matchedOpt = found.label;
+            }
+            if (!q || fDef.label.toLowerCase().includes(q) || matchedOpt) {
+              hits.fields.push({ label: fDef.label, secId: sec.id, secName: sec.name, fieldId: fid, matchedOpt });
+            }
+          });
+        });
+      }
+
+      document.querySelectorAll('#fields .field').forEach(field => {
+        const lbl = field.querySelector('.label-row label, > label');
+        const label = lbl ? lbl.textContent.trim() : '';
+        if (!label) return;
+        const forAttr = lbl.getAttribute('for') || '';
+        const fid = forAttr.replace(/^field-/, '');
+        if (fid && seenFieldIds.has(fid)) return;
+        let matchedOpt = '';
+        if (q) {
+          field.querySelectorAll('option, .choice').forEach(opt => {
+            if (!matchedOpt && opt.textContent.toLowerCase().includes(q)) {
+              matchedOpt = opt.textContent.trim();
+            }
+          });
+        }
+        if (!q || label.toLowerCase().includes(q) || matchedOpt) {
+          hits.fields.push({ label, matchedOpt, el: field });
+        }
+      });
+
+      // Presets (#presets .preset)
+      document.querySelectorAll('#presets .preset').forEach(preset => {
+        const title = (preset.querySelector('strong')?.textContent || preset.textContent || '').trim();
+        const sub = (preset.querySelector('small')?.textContent || '').trim();
+        if (!q || title.toLowerCase().includes(q) || sub.toLowerCase().includes(q)) {
+          hits.presets.push({ label: title, sub, el: preset });
+        }
+      });
+
+      return hits;
+    }
+
+    function renderSearchResults(query) {
+      const hits = collectSearchItems(query);
+      const parts = [];
+
+      if (hits.sections.length) {
+        parts.push(`<div class="atelier-search-group">Sections (${hits.sections.length})</div>`);
+        hits.sections.slice(0, 8).forEach((h, i) => {
+          parts.push(`<button type="button" class="atelier-search-hit" data-kind="section" data-idx="${i}"><span><strong>${escapeHtml(h.label)}</strong></span><span class="atelier-search-hit-tag">Section</span></button>`);
+        });
+      }
+      if (hits.fields.length) {
+        parts.push(`<div class="atelier-search-group">Controls (${hits.fields.length})</div>`);
+        hits.fields.slice(0, 12).forEach((h, i) => {
+          const sub = [h.secName ? `in ${h.secName}` : '', h.matchedOpt ? `Matches: ${h.matchedOpt}` : ''].filter(Boolean).join(' · ');
+          parts.push(`<button type="button" class="atelier-search-hit" data-kind="field" data-idx="${i}"><span><strong>${escapeHtml(h.label)}</strong>${sub ? `<small>${escapeHtml(sub)}</small>` : ''}</span><span class="atelier-search-hit-tag">Control</span></button>`);
+        });
+      }
+      if (hits.presets.length) {
+        parts.push(`<div class="atelier-search-group">Presets (${hits.presets.length})</div>`);
+        hits.presets.slice(0, 8).forEach((h, i) => {
+          parts.push(`<button type="button" class="atelier-search-hit" data-kind="preset" data-idx="${i}"><span><strong>${escapeHtml(h.label)}</strong>${h.sub ? `<small>${escapeHtml(h.sub)}</small>` : ''}</span><span class="atelier-search-hit-tag">Preset</span></button>`);
+        });
+      }
+
+      if (!parts.length) {
+        parts.push(`<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">No matching sections, controls, or presets found for "${escapeHtml(query)}".</div>`);
+      }
+
+      searchResults.innerHTML = parts.join('');
+      searchResults.querySelectorAll('.atelier-search-hit').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const kind = btn.dataset.kind;
+          const idx = Number(btn.dataset.idx);
+          closeSearch();
+          if (kind === 'section' && hits.sections[idx]) {
+            hits.sections[idx].el.click();
+          } else if (kind === 'field' && hits.fields[idx]) {
+            const h = hits.fields[idx];
+            if (h.secId && window.AfterglowStudio && typeof window.AfterglowStudio.goSection === 'function') {
+              window.AfterglowStudio.goSection(h.secId);
+            }
+            const target = h.el || (h.fieldId ? document.querySelector(`[data-field-id="${h.fieldId}"], #field-${h.fieldId}`)?.closest('.field') : null);
+            if (target) {
+              target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              target.classList.add('atelier-flash');
+              setTimeout(() => target.classList.remove('atelier-flash'), 1400);
+            }
+          } else if (kind === 'preset' && hits.presets[idx]) {
+            hits.presets[idx].el.click();
+          }
+        });
+      });
+    }
+
+    function openSearch() {
+      closePresetsDrawer();
+      backdrop.classList.add('open');
+      searchModal.classList.add('open');
+      searchInput.value = '';
+      renderSearchResults('');
+      setTimeout(() => searchInput.focus(), 20);
+    }
+
+    function closeSearch() {
+      searchModal.classList.remove('open');
+      if (!presetStrip || !presetStrip.classList.contains('atelier-presets-open')) {
+        backdrop.classList.remove('open');
+      }
+    }
+
+    if (searchTrigger) searchTrigger.addEventListener('click', openSearch);
+    if (searchCloseBtn) searchCloseBtn.addEventListener('click', closeSearch);
+    backdrop.addEventListener('click', () => { closeSearch(); closePresetsDrawer(); });
+    searchInput.addEventListener('input', () => renderSearchResults(searchInput.value));
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (searchModal.classList.contains('open')) closeSearch();
+        else openSearch();
+      } else if (e.key === 'Escape') {
+        if (searchModal.classList.contains('open')) closeSearch();
+        else closePresetsDrawer();
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAtelierShell);
+  } else {
+    initAtelierShell();
+  }
+})();

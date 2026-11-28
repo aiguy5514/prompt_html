@@ -3296,6 +3296,16 @@ let customPresets=[];
 
 const totalOptions=Object.values(fields).reduce((sum,f)=>sum+f.opts.length,0);
 el('totalOptionCount').textContent=totalOptions.toLocaleString()+' searchable choices';
+function getSectionSubtitle(s){
+  if(!s) return '';
+  if(s.id === 'finish') return `${outputType} · ${detailLevel}`;
+  const pickIds = (s.fields || []).filter(fid => !fid.endsWith('Category'));
+  for(const fid of pickIds){
+    if(values[fid]?.label) return values[fid].label;
+  }
+  return s.desc || '';
+}
+
 function renderTabs(){
   const tabs=el('tabs');
   if(!tabs)return;
@@ -3305,7 +3315,8 @@ function renderTabs(){
     b.type='button';
     b.className='tab'+(s.id===activeSection?' active':'');
     b.dataset.section=s.id;
-    b.innerHTML=`<span class="tab-no">${String(i+1).padStart(2,'0')}</span>${s.name}`;
+    const subText = getSectionSubtitle(s);
+    b.innerHTML=`<span class="tab-no">${String(i+1).padStart(2,'0')}</span><span class="tab-text-wrap"><span>${s.name}</span>${subText ? `<span class="tab-sub">${escapeHtml(subText)}</span>` : ''}</span>`;
     b.addEventListener('click',()=>goSection(s.id));
     tabs.appendChild(b);
   });
@@ -9147,6 +9158,7 @@ window.AfterglowStudio = {
   getDateVenues: () => dateVenues,
   getCoupleInteractions: () => coupleInteractions,
   getFields: () => fields,
+  getSections: () => sections,
   getValues: () => values,
   getCheckState: () => checkState,
   getMoisture: () => getActiveHairMoisture(),
