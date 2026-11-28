@@ -2977,9 +2977,109 @@ const COLLAGE_POSE_PACKS = {
       'PANEL 4 (Bottom-Left): Turned 3/4 sideways glancing back toward the camera with a flirty raised-brow smirk.',
       'PANEL 5 (Bottom-Center): Resting one hand lightly on the collarbone with a soft lip-bite and relaxed gaze.',
       'PANEL 6 (Bottom-Right): Head tilted playfully in a warm wink with a parted-lip smile.'
+    ],
+    panelPairs: [
+      ['Leaning slightly forward', 'Sultry parted-lip'],
+      ['Arm raised behind head', 'Chin-tilted alluring'],
+      ['Tucking front hair', 'Coy downward smile'],
+      ['Turned 3/4 sideways', 'Flirty raised-brow'],
+      ['neck/collarbone', 'Soft lip-bite'],
+      ['One shoulder nudged forward', 'Playful wink']
     ]
+  },
+  custom: {
+    label: '✦ Custom Per-Panel Mix & Match (Choose Each Panel Below)',
+    panels: []
   }
 };
+
+function findOptIdx(arr, substr, fallback = 0){
+  if(!Array.isArray(arr) || !arr.length) return 0;
+  const q = String(substr || '').toLowerCase();
+  const idx = q ? arr.findIndex(o => (o.label || '').toLowerCase().includes(q) || (o.text || '').toLowerCase().includes(q)) : -1;
+  return idx >= 0 ? idx : (fallback % arr.length);
+}
+
+const PACK_PANEL_PAIR_HINTS = {
+  casual_seductive: [
+    ['Leaning slightly forward', 'Sultry parted-lip'],
+    ['Arm raised behind head', 'Chin-tilted alluring'],
+    ['Turned 3/4 sideways', 'Coy downward smile'],
+    ['One shoulder nudged forward', 'Playful wink']
+  ],
+  bedroom_candid: [
+    ['Chin resting lightly on knuckles', 'Warm candid smile'],
+    ['Arm raised behind head', 'Chin-tilted alluring'],
+    ['Seated relaxed leaning forward', 'Coy downward smile'],
+    ['Tucking front hair', 'Shy amused smile']
+  ],
+  playful_wink: [
+    ['Leaning slightly forward', 'Warm candid smile'],
+    ['neck/collarbone', 'Sultry parted-lip'],
+    ['One shoulder nudged forward', 'Flirty raised-brow'],
+    ['Tucking front hair', 'Playful wink']
+  ],
+  glasses_flirty: [
+    ['Leaning slightly forward', 'Soft parted-lip pout'],
+    ['Arm raised behind head', 'Chin-tilted alluring'],
+    ['Turned 3/4 sideways', 'Coy downward smile'],
+    ['One shoulder nudged forward', 'Playful wink']
+  ],
+  over_shoulder_tease: [
+    ['Leaning slightly forward', 'Chin-tilted alluring'],
+    ['One shoulder nudged forward', 'Sultry parted-lip'],
+    ['Turned 3/4 sideways', 'Coy downward smile'],
+    ['Leaning back on one palm', 'Soft lip-bite']
+  ],
+  coy_shy_smile: [
+    ['Chin resting lightly on knuckles', 'Warm candid smile'],
+    ['Tucking front hair', 'Shy amused smile'],
+    ['Seated relaxed leaning forward', 'Coy downward smile'],
+    ['Both hands raised softly', 'Warm candid smile']
+  ],
+  morning_golden_selfie: [
+    ['Both hands raised softly', 'Dreamy half-lidded'],
+    ['Leaning back on one palm', 'Sultry parted-lip'],
+    ['neck/collarbone', 'Shy amused smile'],
+    ['Leaning slightly forward', 'Chin-tilted alluring']
+  ],
+  six_panel_candid: [
+    ['Turned 3/4 sideways', 'Coy downward smile'],
+    ['One shoulder nudged forward', 'Warm candid smile'],
+    ['Arm raised behind head', 'Dreamy half-lidded'],
+    ['Both hands raised softly', 'Shy amused smile'],
+    ['Seated relaxed leaning forward', 'Coy downward smile'],
+    ['Leaning slightly forward', 'Warm candid smile']
+  ],
+  six_panel_flirty_mix: [
+    ['Leaning slightly forward', 'Sultry parted-lip'],
+    ['Arm raised behind head', 'Chin-tilted alluring'],
+    ['Tucking front hair', 'Coy downward smile'],
+    ['Turned 3/4 sideways', 'Flirty raised-brow'],
+    ['neck/collarbone', 'Soft lip-bite'],
+    ['One shoulder nudged forward', 'Playful wink']
+  ]
+};
+
+let psCustomPanels = Array.from({length: 6}, (_, i) => {
+  const hints = PACK_PANEL_PAIR_HINTS.six_panel_flirty_mix[i] || ['', ''];
+  return {
+    poseIdx: findOptIdx(pose, hints[0], i),
+    exprIdx: findOptIdx(expression, hints[1], i)
+  };
+});
+
+function syncPsCustomPanelsFromPack(packKey){
+  const hints = PACK_PANEL_PAIR_HINTS[packKey];
+  if(!hints) return;
+  for(let i = 0; i < 6; i++){
+    const pair = hints[i % hints.length];
+    psCustomPanels[i] = {
+      poseIdx: findOptIdx(pose, pair[0], i),
+      exprIdx: findOptIdx(expression, pair[1], i)
+    };
+  }
+}
 let lookbookMode = false;
 let activeShot = 'all';
 let lookbookShots = { all: '', '1': '', '2': '', '3': '', '4': '' };
@@ -3657,7 +3757,8 @@ label.textContent=f.label;
 label.htmlFor='field-'+id;
 
 const isRefLocked = !!(window.AfterglowRefPicker && window.AfterglowRefPicker.isFieldLocked(id));
-if(isRefLocked){
+const isCollagePoseLocked = (currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto' && (id === 'pose' || id === 'expression'));
+if(isRefLocked || isCollagePoseLocked){
   wrap.classList.add('ref-locked');
 }
 
@@ -3693,6 +3794,22 @@ if(isRefLocked){
     }
   });
   titleWrap.appendChild(unlockBtn);
+} else if(isCollagePoseLocked){
+  const badge = document.createElement('span');
+  badge.className = 'ref-locked-badge';
+  badge.textContent = '🎬 Controlled by Collage Panels';
+  titleWrap.appendChild(badge);
+
+  const editPanelsBtn = document.createElement('button');
+  editPanelsBtn.type = 'button';
+  editPanelsBtn.className = 'btn-ref-unlock';
+  editPanelsBtn.textContent = 'Edit Panels ➔';
+  editPanelsBtn.title = 'Customize per-panel poses & expressions in Finish & Export';
+  editPanelsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    goSection('finish');
+  });
+  titleWrap.appendChild(editPanelsBtn);
 }
 
 // Determine options to display (filtered by category if applicable)
@@ -3787,6 +3904,7 @@ const trigger=document.createElement('button');
 trigger.type='button';
 trigger.className='select-trigger';
 trigger.setAttribute('aria-expanded','false');
+if(isCollagePoseLocked) trigger.disabled = true;
 trigger.innerHTML=`<span class="current"></span><span class="chevron">⌄</span>`;
 
 const menu=document.createElement('div');
@@ -4554,15 +4672,27 @@ const renderDirector = () => {
     wrap.appendChild(createCollageDirectorCard());
     syncCollageDirectorCardUI();
   } else if(isPsCollage){
+    const panelCount = outputType === 'contact' ? 6 : (outputType === 'triptych' ? 3 : 4);
+    const panelPositions = outputType === 'contact'
+      ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right']
+      : (outputType === 'triptych'
+          ? ['Left Panel', 'Center Panel', 'Right Panel']
+          : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
     const packObj = COLLAGE_POSE_PACKS[psCollagePack] || COLLAGE_POSE_PACKS.auto;
     const card = document.createElement('div');
     card.className = 'collage-director-card';
+    const buildPoseOpts = (selIdx) => pose.map((o, idx) => `<option value="${idx}" ${idx === selIdx ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('');
+    const buildExprOpts = (selIdx) => expression.map((o, idx) => `<option value="${idx}" ${idx === selIdx ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('');
+
     card.innerHTML = `
       <div class="collage-director-header">
         <div class="collage-director-title-group">
-          <span class="collage-director-badge">✨ Collage Pose Pack</span>
-          <h4 class="collage-director-title">Per-Panel Casual &amp; Seductive Pose Choreography</h4>
-          <p class="collage-director-subtitle">Assign distinct poses, arm placements, head tilts, and expressions per panel while keeping the exact haircut, outfit, glasses, and room locked across every frame.</p>
+          <span class="collage-director-badge">✨ Collage Pose Director (${panelCount} Panels)</span>
+          <h4 class="collage-director-title">Mix &amp; Match Per-Panel Poses and Expressions</h4>
+          <p class="collage-director-subtitle">Start from a curated pose pack or customize each panel's pose &amp; expression individually. Haircut, outfit, glasses, and room stay locked across every frame.</p>
+        </div>
+        <div class="collage-director-actions">
+          <button type="button" class="btn-director-sync" id="btnShufflePsPanels" title="Shuffle candid poses and expressions across panels">🎲 Shuffle Panels</button>
         </div>
       </div>
       <div class="collage-preset-bar">
@@ -4573,17 +4703,81 @@ const renderDirector = () => {
           </select>
         </div>
       </div>
-      ${packObj.panels.length ? `<div class="quadrant-desc" style="margin-top:8px;line-height:1.45;">${packObj.panels.map(p => `<div>• ${escapeHtml(p)}</div>`).join('')}</div>` : ''}
+      ${psCollagePack !== 'auto' ? `
+        <div class="collage-quadrants-grid" style="margin-top:12px;">
+          ${Array.from({length: panelCount}, (_, i) => {
+            const pState = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
+            return `
+              <div class="quadrant-card">
+                <div class="quadrant-header">
+                  <span class="quadrant-pin">Panel ${i + 1}</span>
+                  <span class="quadrant-pos">${panelPositions[i] || ''}</span>
+                </div>
+                <div class="select-wrap" style="margin-bottom:6px;">
+                  <select id="psPanelPose${i}" class="quadrant-select ps-panel-pose" data-panel="${i}" aria-label="Panel ${i + 1} Pose">
+                    ${buildPoseOpts(pState.poseIdx)}
+                  </select>
+                </div>
+                <div class="select-wrap">
+                  <select id="psPanelExpr${i}" class="quadrant-select ps-panel-expr" data-panel="${i}" aria-label="Panel ${i + 1} Expression">
+                    ${buildExprOpts(pState.exprIdx)}
+                  </select>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      ` : '<div class="quadrant-desc" style="margin-top:8px;">Using the single Pose &amp; Expression selected in the <strong>Pose &amp; attitude</strong> tab across the grid. Choose a Pose Pack or ✦ Custom above to mix &amp; match per panel.</div>'}
     `;
     wrap.appendChild(card);
     const sel = el('psCollagePackSelect');
     if(sel){
       sel.addEventListener('change', e => {
         psCollagePack = e.target.value;
+        if(psCollagePack !== 'auto' && psCollagePack !== 'custom'){
+          syncPsCustomPanelsFromPack(psCollagePack);
+        }
         renderDirector();
         buildPrompt();
       });
     }
+    const shuffleBtn = el('btnShufflePsPanels');
+    if(shuffleBtn){
+      shuffleBtn.addEventListener('click', () => {
+        for(let i = 0; i < panelCount; i++){
+          psCustomPanels[i] = {
+            poseIdx: Math.floor(Math.random() * pose.length),
+            exprIdx: Math.floor(Math.random() * expression.length)
+          };
+        }
+        psCollagePack = 'custom';
+        renderDirector();
+        buildPrompt();
+        toast('🎲 Shuffled poses & expressions across all panels!');
+      });
+    }
+    card.querySelectorAll('.ps-panel-pose').forEach(pSel => {
+      pSel.addEventListener('change', e => {
+        const idx = Number(e.target.dataset.panel);
+        if(!psCustomPanels[idx]) psCustomPanels[idx] = { poseIdx: 0, exprIdx: 0 };
+        psCustomPanels[idx].poseIdx = Number(e.target.value);
+        psCollagePack = 'custom';
+        const packSel = el('psCollagePackSelect');
+        if(packSel) packSel.value = 'custom';
+        buildPrompt();
+      });
+    });
+    card.querySelectorAll('.ps-panel-expr').forEach(eSel => {
+      eSel.addEventListener('change', e => {
+        const idx = Number(e.target.dataset.panel);
+        if(!psCustomPanels[idx]) psCustomPanels[idx] = { poseIdx: 0, exprIdx: 0 };
+        psCustomPanels[idx].exprIdx = Number(e.target.value);
+        psCollagePack = 'custom';
+        const packSel = el('psCollagePackSelect');
+        if(packSel) packSel.value = 'custom';
+        buildPrompt();
+      });
+    });
   }
 };
 
@@ -4591,6 +4785,10 @@ renderDirector();
 
 el('numImages').addEventListener('change',e=>{
   outputType=e.target.value;
+  if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack === 'auto'){
+    psCollagePack = (outputType === 'contact') ? 'six_panel_flirty_mix' : 'casual_seductive';
+    syncPsCustomPanelsFromPack(psCollagePack);
+  }
   renderDirector();
   buildPrompt();
 });
@@ -7710,6 +7908,9 @@ if(isRefPose){
   lines.push('POSE AND EXPRESSION');
   const soloSoloSubjectDesc = isPsAiFace ? 'The newly synthesized female model' : 'The adult woman';
   lines.push(`Pose: ${poseCleaned}. Expression: ${exprCleaned}. Hand / gesture detail: ${val('gesture')}. Solo subject composition: ${soloSoloSubjectDesc} is completely alone in the frame with her finished hair resting naturally; strictly no hairdresser standing beside or behind her, no man in the background, and zero stylist hands touching, holding, or styling her hair.`);
+} else if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto'){
+  lines.push('POSE AND EXPRESSION');
+  lines.push('Pose & Expression: Controlled individually per panel in COLLAGE PANEL CHOREOGRAPHY below (varies naturally across panels while preserving identity, haircut, outfit, glasses, and room).');
 } else {
   lines.push('POSE AND EXPRESSION');
   lines.push(`Pose: ${poseCleaned}. Expression: ${exprCleaned}. Hand / gesture detail: ${val('gesture')}. Keep the body language open, believable and relaxed; capture a specific spontaneous moment rather than a generic stock pose.`);
@@ -7855,11 +8056,26 @@ if(detail==='full'){
     : `${outputText} Preserve identity, keep the bold styling and pose, and prioritize natural photorealism.`);
 }
 
-if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto' && COLLAGE_POSE_PACKS[psCollagePack] && COLLAGE_POSE_PACKS[psCollagePack].panels.length){
+if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto'){
   const pack = COLLAGE_POSE_PACKS[psCollagePack];
+  const panelCount = outputType === 'contact' ? 6 : (outputType === 'triptych' ? 3 : 4);
+  const panelPositions = outputType === 'contact'
+    ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right']
+    : (outputType === 'triptych'
+        ? ['Left Panel', 'Center Panel', 'Right Panel']
+        : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
   lines.push('');
   lines.push('COLLAGE PANEL CHOREOGRAPHY');
-  pack.panels.forEach(p => lines.push(p));
+  if(psCollagePack !== 'custom' && pack && pack.panels.length){
+    pack.panels.slice(0, panelCount).forEach(p => lines.push(p));
+  } else {
+    for(let i = 0; i < panelCount; i++){
+      const pState = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
+      const pObj = pose[pState.poseIdx] || pose[0];
+      const eObj = expression[pState.exprIdx] || expression[0];
+      lines.push(`PANEL ${i + 1} (${panelPositions[i] || `Frame ${i + 1}`}): Pose: ${pObj?.text || pObj?.label || 'relaxed candid pose'}. Expression: ${eObj?.text || eObj?.label || 'soft natural expression'}.`);
+    }
+  }
   lines.push('CONTINUITY LOCK: Maintain the exact same subject identity, exact same haircut and curtain-bang silhouette, exact same outfit/garment, exact same glasses/accessories, and exact same room/lighting across every panel—only the pose, arm placement, head tilt, and facial expression change per panel.');
 }
 
