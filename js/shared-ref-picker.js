@@ -624,10 +624,14 @@
             break;
         }
 
+        const intensityBoost = isDramatic
+          ? ' High-impact structural shift: boldly sculpted facial planes, sharp bone-contour contrast, unmistakable editorial jawline and cheekbone transformation, and zero subtle middle-ground.'
+          : ' Natural everyday photographic realism: unforced organic facial proportions and believable real-world asymmetry.';
+
         const decouplingClause = ' Construct a visibly different, unrelated stranger\'s identity with different eye shape, tilt, and spacing, different eyebrow thickness and arch, different nose bridge, width, and tip, different lip fullness and mouth width, different jaw angle and chin shape, different cheekbone height and placement, and different face width-to-height ratio; no facial feature or proportion may be reused from the reference person.';
 
         primaryBullets.push(
-          `• FULL AUTONOMOUS FACIAL ANATOMY (MANDATORY 100% INDEPENDENT IDENTITY): An entirely new female model, distinct unique face featuring ${arch.tokens}.${customTraits}${intensityClause}${decouplingClause} Authentic photographic skin rendering: natural micro-pores, realistic facial asymmetry, and dermal depth.`
+          `• FULL AUTONOMOUS FACIAL ANATOMY (MANDATORY 100% INDEPENDENT IDENTITY): An entirely new female model, distinct unique face featuring ${arch.tokens}.${customTraits}${intensityClause}${intensityBoost}${decouplingClause} Authentic photographic skin rendering: natural micro-pores, realistic facial asymmetry, and dermal depth.`
         );
         negativeAdditions.push(
           'cloned face, duplicate face, twin likeness, identical facial structure, duplicate facial geometry, artificial face twin, digital face swap mask, facial identity bleed, face transplant, identity transfer, facial embedding reuse, character reference face lock, lookalike, resembling the reference person, same face with different makeup, same eye shape as reference, same nose as reference, same jawline as reference, open mouth smile, visible teeth'
