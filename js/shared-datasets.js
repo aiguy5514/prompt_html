@@ -341,7 +341,12 @@ const hair = [
   {"label": "Airy Korean butterfly layers with soft split curtain fringe", "text": "airy Korean-style butterfly layers cascading past the collarbones with a soft split curtain fringe framing the cheekbones", "desc": "", "cat": "layer"},
   {"label": "Undone bedroom-tousled collarbone layers with temple wisps", "text": "undone naturally tousled collarbone layers with soft temple wisps and effortless lived-in volume", "desc": "", "cat": "layer"},
   {"label": "Deep side-swept feathered collarbone cut with lifted root", "text": "a deep side-swept feathered collarbone cut with natural lifted root volume and soft face-framing tapers", "desc": "", "cat": "layer"},
-  {"label": "Medium-length V-layered cut with soft parted cheek curtain", "text": "a medium-length V-layered haircut with soft parted cheek-grazing curtain layers and natural strand movement", "desc": "", "cat": "layer"}
+  {"label": "Medium-length V-layered cut with soft parted cheek curtain", "text": "a medium-length V-layered haircut with soft parted cheek-grazing curtain layers and natural strand movement", "desc": "", "cat": "layer"},
+  {"label": "Hime cut with sleek cheek-framing sidelocks and blunt fringe", "text": "a Japanese-inspired hime cut featuring sharp jaw-length cheek-framing sidelocks, soft brow-skimming blunt bangs, and sleek long back lengths", "desc": "", "cat": "bob"},
+  {"label": "Jellyfish cut with disconnected bob crown and wispy long tail", "text": "a sculptural jellyfish haircut pairing a rounded cheek-grazing bob crown with wispy, textured long lower layers", "desc": "", "cat": "shag"},
+  {"label": "90s blowout claw-clip half-up with loose face-framing tendrils", "text": "a bouncy 1990s blowout gathered half-up in a matte tortoiseshell claw clip with loose cheek-skimming tendrils", "desc": "", "cat": "braid"},
+  {"label": "Messy French twist with soft wispy nape and temple tendrils", "text": "an effortless undone French twist updo with soft wispy nape strands and delicate face-framing temple tendrils", "desc": "", "cat": "braid"},
+  {"label": "Sleek micro-bangs chin-length French bob", "text": "a sharp chin-length French bob paired with wispy high micro-bangs and natural inward-curved ends", "desc": "", "cat": "bob"}
 ];
 
 const hairFaceCoverageOpts = [

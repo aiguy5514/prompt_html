@@ -38,6 +38,11 @@
 
     applyTheme(getSavedTheme());
 
+    // Remember last visited studio & restore/save active section tab
+    const pageName = (location.pathname.split('/').pop() || 'photoshoot.html').split('?')[0];
+    try { localStorage.setItem('afterglow-last-studio', pageName); } catch (e) {}
+    const TAB_KEY = 'afterglow-last-tab-' + pageName;
+
     // 1. Collect studio links from legacy .suite-nav
     const navLinks = Array.from(document.querySelectorAll('.suite-nav a.suite-nav-link'));
     const activeLink = navLinks.find(a => a.classList.contains('active')) || navLinks[0];
@@ -166,10 +171,29 @@
 
       if (rail) {
         rail.addEventListener('click', (e) => {
-          if (e.target.closest('.tab') && window.innerWidth <= 960) {
+          const clickedTab = e.target.closest('.tab');
+          if (clickedTab) {
+            const tabKey = clickedTab.dataset.section || clickedTab.dataset.sec || clickedTab.textContent.trim();
+            try { localStorage.setItem(TAB_KEY, tabKey); } catch (err) {}
+          }
+          if (clickedTab && window.innerWidth <= 960) {
             setMobileTab('build');
           }
         });
+        // Restore last active tab on standalone studios (studio-core.js restores its own via load())
+        if (!window.AfterglowStudio) {
+          try {
+            const savedTab = localStorage.getItem(TAB_KEY);
+            if (savedTab) {
+              const targetTab = Array.from(rail.querySelectorAll('.tab')).find(t =>
+                (t.dataset.section || t.dataset.sec || t.textContent.trim()) === savedTab
+              );
+              if (targetTab && !targetTab.classList.contains('active')) {
+                targetTab.click();
+              }
+            }
+          } catch (err) {}
+        }
       }
       backdrop.addEventListener('click', () => {
         if (rail && rail.classList.contains('mobile-open')) {
@@ -250,6 +274,34 @@
         const cur = document.documentElement.getAttribute('data-theme') || 'light';
         applyTheme(cur === 'dark' ? 'light' : 'dark');
       });
+    }
+
+    // Batch Series Exporter button inside .preview-buttons
+    const previewBtns = shell.querySelector('.preview-buttons');
+    if (previewBtns && !document.getElementById('atelierExportSeriesBtn')) {
+      const expBtn = document.createElement('button');
+      expBtn.type = 'button';
+      expBtn.id = 'atelierExportSeriesBtn';
+      expBtn.className = 'btn btn-secondary span2';
+      expBtn.textContent = '📦 Export Multi-Shot Series (.txt)';
+      expBtn.addEventListener('click', () => {
+        const promptEl = document.getElementById('prompt');
+        const txt = promptEl ? promptEl.value : '';
+        if (!txt.trim()) return;
+        const panelMatches = txt.match(/^(?:PANEL \d+|• FRAME \d+|SHOT \d+)[\s\S]*?(?=^(?:PANEL \d+|• FRAME \d+|SHOT \d+|CONTINUITY LOCK|COLOR HARMONY|$))/gm);
+        let out = txt;
+        if (panelMatches && panelMatches.length > 1) {
+          const baseHeader = txt.split(/COLLAGE PANEL CHOREOGRAPHY|2×2 EDITORIAL COLLAGE/)[0].trim();
+          out = panelMatches.map((p, idx) => `================ SHOT ${idx + 1} ================\n${baseHeader}\n\nACTIVE SHOT:\n${p.trim()}\n`).join('\n');
+        }
+        const blob = new Blob([out], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `afterglow-series-${Date.now()}.txt`;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      });
+      previewBtns.appendChild(expBtn);
     }
 
     // 7. Global Search Engine (Tabs + Visible Fields + Presets + Options)

@@ -330,7 +330,13 @@
     <span class="brand-mark">A</span>
     <span>Afterglow Atelier</span>
   </div>
-  <button type="button" class="btn btn-quiet btn-small" id="hubThemeBtn" title="Toggle Daylight / Dark theme">☾</button>
+  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+    <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;">
+      <input type="checkbox" id="hubAutoResumeChk"> Auto-open last studio
+    </label>
+    <a href="#" class="btn btn-primary btn-small hidden" id="hubResumeBtn">Resume Last Studio →</a>
+    <button type="button" class="btn btn-quiet btn-small" id="hubThemeBtn" title="Toggle Daylight / Dark theme">☾</button>
+  </div>
   <nav class="suite-nav" aria-label="Studio Switcher">
     <a href="index.html" class="suite-nav-link active" title="Afterglow Hub">✦ Hub</a>
     <a href="photoshoot.html" class="suite-nav-link"><span class="studio-btn-icon">📸</span> Photoshoot</a>
@@ -607,6 +613,33 @@
       card.style.display = (!q || card.textContent.toLowerCase().includes(q)) ? '' : 'none';
     });
   });
+
+  // Last-studio resume & optional auto-redirect
+  try {
+    const lastStudio = localStorage.getItem('afterglow-last-studio');
+    const autoResume = localStorage.getItem('afterglow-auto-resume') === '1';
+    const chk = document.getElementById('hubAutoResumeChk');
+    const resumeBtn = document.getElementById('hubResumeBtn');
+    if (chk) {
+      chk.checked = autoResume;
+      chk.addEventListener('change', e => {
+        localStorage.setItem('afterglow-auto-resume', e.target.checked ? '1' : '0');
+      });
+    }
+    if (lastStudio && lastStudio !== 'index.html' && resumeBtn) {
+      resumeBtn.href = lastStudio;
+      resumeBtn.classList.remove('hidden');
+      const studioTitleMap = {
+        'photoshoot.html': 'Photoshoot', 'salon.html': 'Salon', 'tattoo.html': 'Tattoo',
+        'makeup_spa.html': 'Makeup & Spa', 'video.html': 'Video', 'storyboard.html': 'Storyboarder',
+        'romance.html': 'Romance', 'image_doctor.html': 'Image Doctor', 'gym.html': 'Gym'
+      };
+      resumeBtn.textContent = `Resume ${studioTitleMap[lastStudio] || 'Last Studio'} →`;
+      if (autoResume && !location.search.includes('hub=1')) {
+        location.replace(lastStudio);
+      }
+    }
+  } catch (e) {}
 })();
 </script>
 </body>

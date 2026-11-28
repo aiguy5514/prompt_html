@@ -118,7 +118,7 @@ const style=[O('Candid luxury editorial','candid luxury fashion editorial photog
 const mood=[O('Fearless and self-assured','fearless, self-assured energy'),O('Playful and cheeky','playful, cheeky energy'),O('Cool and unbothered','cool, unbothered confidence'),O('Glamorous and composed','glamorous, composed energy'),O('Fresh makeover excitement','fresh post-makeover excitement'),O('Edgy rock-chic','edgy rock-chic attitude'),O('Quietly powerful','quietly powerful and grounded mood'),O('Relaxed and spontaneous','relaxed, spontaneous energy'),O('Celebratory reveal','a celebratory makeover-reveal mood'),O('Mysterious and cinematic','a mysterious, cinematic mood'),O('Warm and approachable','warm, approachable confidence'),O('High-fashion intensity','high-fashion intensity without exaggerated posing')];
 const grade=[O('Natural true-to-life color','natural, true-to-life color with balanced skin tones'),O('Warm film warmth','subtle warm film-inspired color'),O('Cool editorial tones','cool editorial color tones with skin kept natural'),O('Rich jewel tones','rich jewel tones with controlled saturation'),O('Soft neutral palette','soft neutral palette with natural contrast'),O('Deep blacks, gentle highlights','deep blacks and gentle highlights without crushed detail'),O('Classic analog grain','subtle classic analog grain'),O('Clean crisp digital','clean crisp digital color with realistic contrast'),O('Muted cinematic palette','muted cinematic color grading'),O('Warm skin, cool shadows','warm natural skin tones with slightly cooler shadows')];
 const aspect=[O('Vertical 9:16','vertical 9:16 portrait composition'),O('Portrait 4:5','portrait 4:5 composition for a social-media post'),O('Classic portrait 3:4','classic 3:4 portrait composition'),O('Square 1:1','square 1:1 composition'),O('Landscape 3:2','landscape 3:2 composition')];
-const quality=[O('Photorealistic 35mm optical detail','natural 35mm optical sensor fidelity with unclipped dynamic range and gentle highlight roll-off'),O('Natural DSLR realism','natural DSLR realism with believable optical depth'),O('High-quality phone realism','high-quality smartphone realism with natural texture'),O('Magazine-quality finish','magazine-quality finish while preserving photographic authenticity'),O('Subtle film grain','subtle film grain and realistic tonal texture'),O('Crisp but not oversharpened','crisp details without artificial oversharpening')];
+const quality=[O('Photorealistic 35mm optical detail','natural 35mm optical sensor fidelity with unclipped dynamic range and gentle highlight roll-off'),O('Natural DSLR realism','natural DSLR realism with believable optical depth'),O('High-quality phone realism','high-quality smartphone realism with natural texture'),O('Magazine-quality finish','magazine-quality finish while preserving photographic authenticity'),O('Subtle film grain','subtle film grain and realistic tonal texture'),O('Crisp but not oversharpened','crisp details without artificial oversharpening'),O('35mm Portra 400 warm daylight','warm 35mm Portra 400 film stock with creamy skin tones, gentle halation, and fine organic grain'),O('90s direct-flash disposable candid','direct on-camera 90s disposable flash pop with crisp foreground highlights and soft dark falloff'),O('Dim bedroom lamp smartphone grain','low-light indoor smartphone sensor grain under warm bedside lamp glow with natural shadow noise'),O('Soft overcast north-window daylight','diffused overcast north-window daylight with soft shadow transitions and true-to-life skin pores')];
 
 // EXTENDED OPTION LIBRARY — expanded curated combinations plus new micro-control fields.
 
@@ -3129,6 +3129,44 @@ const COLLAGE_POSE_PACKS = {
       'PANEL 6 (Bottom-Right): Looking back over the shoulder to clearly display the back length and ends of the cut.'
     ]
   },
+  car_golden_hour: {
+    label: '🚗 Car Passenger Golden-Hour 2×2 (Window Lean → Seatbelt Glance → Visor Smile → Wink)',
+    panels: [
+      'PANEL 1 (Top-Left): Leaning gently against the passenger car window bathed in warm golden-hour sunlight with a dreamy half-lidded gaze.',
+      'PANEL 2 (Top-Right): Glancing sideways toward the driver-side camera with one hand resting lightly on the collarbone and a soft half-smile.',
+      'PANEL 3 (Bottom-Left): Chin tilted slightly down with sun-kissed highlights across her cheekbones and a shy amused smile.',
+      'PANEL 4 (Bottom-Right): Leaning closer toward the lens with a playful wink and warm parted-lip smile.'
+    ]
+  },
+  elevator_mirror_selfie: {
+    label: '🪞 Elevator / Full-Length Mirror 2×2 (Hip Tilt → Hair Fix → Side Glance → Half-Smile)',
+    panels: [
+      'PANEL 1 (Top-Left): Standing relaxed with one hip tilted and a confident sultry half-smile.',
+      'PANEL 2 (Top-Right): Raising one arm lightly to adjust the back crown of her hair while gazing steadily at the lens.',
+      'PANEL 3 (Bottom-Left): Turned 3/4 sideways glancing back over the shoulder with a coy smile.',
+      'PANEL 4 (Bottom-Right): Leaning slightly forward with one shoulder nudged ahead and a warm candid smile.'
+    ]
+  },
+  cafe_table_candid: {
+    label: '☕ Café Table Candid 2×2 (Chin on Hand → Relaxed Lean → Laugh Away → Direct Gaze)',
+    panels: [
+      'PANEL 1 (Top-Left): Seated at a cozy café table with chin resting lightly on bent knuckles and a warm candid smile.',
+      'PANEL 2 (Top-Right): Leaning slightly forward over the table with angled shoulders and an alluring gaze through lashes.',
+      'PANEL 3 (Bottom-Left): Glancing sideways toward the window with a shy amused smile and soft natural light.',
+      'PANEL 4 (Bottom-Right): Facing the camera with fingertips resting lightly near the neck and a soft lip-bite.'
+    ]
+  },
+  balcony_breeze_six: {
+    label: '🌇 Balcony Breeze 2×3 (Railing Lean → Hair Tuck → Wind Tousle → Over-Shoulder → Soft Smile → Wink)',
+    panels: [
+      'PANEL 1 (Top-Left): Leaning lightly forward against a sunlit balcony railing with a sultry parted-lip half-smile.',
+      'PANEL 2 (Top-Center): Tucking a loose strand behind her ear with a coy head tilt.',
+      'PANEL 3 (Top-Right): Raising one arm behind her head as gentle evening breeze lifts her hair naturally.',
+      'PANEL 4 (Bottom-Left): Turned 3/4 sideways looking back over her shoulder at golden dusk.',
+      'PANEL 5 (Bottom-Center): Resting fingertips lightly on her collarbone with a dreamy half-lidded gaze.',
+      'PANEL 6 (Bottom-Right): Head tilted playfully in a warm wink with relaxed shoulders.'
+    ]
+  },
   custom: {
     label: '✦ Custom Per-Panel Mix & Match (Choose Each Panel Below)',
     panels: []
@@ -3252,6 +3290,32 @@ const PACK_PANEL_PAIR_HINTS = {
     ['One shoulder nudged forward', 'Shy amused smile'],
     ['Running spread fingers', 'Dreamy half-lidded'],
     ['Looking back over her shoulder', 'Chin-tilted alluring']
+  ],
+  car_golden_hour: [
+    ['Seated near window', 'Dreamy half-lidded'],
+    ['neck/collarbone', 'Sultry parted-lip'],
+    ['Seated relaxed leaning forward', 'Shy amused smile'],
+    ['Leaning slightly forward', 'Playful wink']
+  ],
+  elevator_mirror_selfie: [
+    ['Hand on hip, strong stance', 'Sultry parted-lip'],
+    ['Arm raised behind head', 'Chin-tilted alluring'],
+    ['Turned 3/4 sideways', 'Coy downward smile'],
+    ['One shoulder nudged forward', 'Warm candid smile']
+  ],
+  cafe_table_candid: [
+    ['Chin resting lightly on knuckles', 'Warm candid smile'],
+    ['Leaning slightly forward', 'Chin-tilted alluring'],
+    ['Turned 3/4 sideways', 'Shy amused smile'],
+    ['neck/collarbone', 'Soft lip-bite']
+  ],
+  balcony_breeze_six: [
+    ['Leaning slightly forward', 'Sultry parted-lip'],
+    ['Tucking front hair', 'Coy downward smile'],
+    ['Arm raised behind head', 'Dreamy half-lidded'],
+    ['Turned 3/4 sideways', 'Chin-tilted alluring'],
+    ['neck/collarbone', 'Shy amused smile'],
+    ['One shoulder nudged forward', 'Playful wink']
   ]
 };
 
@@ -4935,10 +4999,23 @@ const renderDirector = () => {
           <h4 class="collage-director-title">Mix &amp; Match Per-Panel Poses and Expressions</h4>
           <p class="collage-director-subtitle">Start from a curated pose pack or customize each panel's pose &amp; expression individually. Haircut, outfit, glasses, and room stay locked across every frame.</p>
         </div>
-        <div class="collage-director-actions">
+        <div class="collage-director-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn-director-sync" id="btnShufflePsPanels" title="Shuffle candid poses and expressions across panels">🎲 Shuffle Panels</button>
+          <button type="button" class="btn-director-sync" id="btnSavePoseMix" title="Save current per-panel pose mix as a reusable recipe">💾 Save Pose Mix</button>
         </div>
       </div>
+      ${(() => {
+        let mixes = [];
+        try { mixes = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]'); } catch(e){}
+        if (!Array.isArray(mixes) || !mixes.length) return '';
+        return `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          <span style="font-size:11px;font-weight:700;color:var(--muted);">Saved Mixes:</span>
+          ${mixes.map((m, mi) => `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:11px;">
+            <button type="button" class="ps-load-mix" data-mix="${mi}" style="background:none;border:none;padding:0;font-weight:650;color:var(--accent);">${escapeHtml(m.name)}</button>
+            <button type="button" class="ps-del-mix" data-mix="${mi}" style="background:none;border:none;padding:0;color:var(--muted);" title="Delete">✕</button>
+          </span>`).join('')}
+        </div>`;
+      })()}
       <div class="collage-preset-bar">
         <label for="psCollagePackSelect">Pose Pack:</label>
         <div class="select-wrap">
@@ -4972,6 +5049,18 @@ const renderDirector = () => {
         </div>
       ` : ''}
       ${psCollagePack !== 'auto' ? `
+        <div class="atelier-grid-mockup" style="display:grid;grid-template-columns:repeat(${outputType==='contact'?3:(outputType==='triptych'?3:2)},minmax(0,1fr));gap:6px;margin-top:10px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);">
+          ${Array.from({length: panelCount}, (_, i) => {
+            const pState = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
+            const pLbl = (pose[pState.poseIdx]?.label || 'Pose').split('(')[0].trim();
+            const eLbl = (expression[pState.exprIdx]?.label || 'Expression').split('(')[0].trim();
+            return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:6px 8px;min-width:0;">
+              <div style="font-size:10px;font-weight:800;color:var(--accent);text-transform:uppercase;">P${i+1} · ${escapeHtml(panelPositions[i] || '')}</div>
+              <div style="font-size:11px;font-weight:650;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(pLbl)}</div>
+              <div style="font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(eLbl)}</div>
+            </div>`;
+          }).join('')}
+        </div>
         <div class="collage-quadrants-grid" style="margin-top:12px;">
           ${Array.from({length: panelCount}, (_, i) => {
             const pState = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
@@ -5053,6 +5142,43 @@ const renderDirector = () => {
         toast('🎲 Shuffled poses & expressions across all panels!');
       });
     }
+    const saveMixBtn = el('btnSavePoseMix');
+    if(saveMixBtn){
+      saveMixBtn.addEventListener('click', () => {
+        const name = prompt('Name this reusable pose mix:', 'Mix ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}));
+        if(!name || !name.trim()) return;
+        let mixes = [];
+        try { mixes = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]'); } catch(e){}
+        if(!Array.isArray(mixes)) mixes = [];
+        mixes.unshift({ name: name.trim(), panels: psCustomPanels.map(x => ({...x})) });
+        try { localStorage.setItem('afterglow-saved-pose-mixes-v1', JSON.stringify(mixes.slice(0, 12))); } catch(e){}
+        renderDirector();
+        toast(`Saved pose mix "${name.trim()}"!`);
+      });
+    }
+    card.querySelectorAll('.ps-load-mix').forEach(b => {
+      b.addEventListener('click', () => {
+        let mixes = [];
+        try { mixes = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]'); } catch(e){}
+        const m = mixes[Number(b.dataset.mix)];
+        if(m && Array.isArray(m.panels)){
+          psCustomPanels = m.panels.map(x => ({...x}));
+          psCollagePack = 'custom';
+          renderDirector();
+          buildPrompt();
+          toast(`Loaded pose mix "${m.name}"!`);
+        }
+      });
+    });
+    card.querySelectorAll('.ps-del-mix').forEach(b => {
+      b.addEventListener('click', () => {
+        let mixes = [];
+        try { mixes = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]'); } catch(e){}
+        mixes.splice(Number(b.dataset.mix), 1);
+        try { localStorage.setItem('afterglow-saved-pose-mixes-v1', JSON.stringify(mixes)); } catch(e){}
+        renderDirector();
+      });
+    });
     card.querySelectorAll('.ps-panel-pose').forEach(pSel => {
       pSel.addEventListener('change', e => {
         const idx = Number(e.target.dataset.panel);
@@ -8656,9 +8782,11 @@ function renderHistoryList(){
       <div class="history-item-sub">${item.sub} · ${item.words} words</div>
       <div class="history-item-actions">
         <button class="btn btn-secondary btn-small restore-hist" data-idx="${idx}" type="button">Restore look ↺</button>
+        <button class="btn btn-secondary btn-small diff-hist" data-idx="${idx}" type="button">⇄ Compare</button>
         <button class="btn btn-primary btn-small copy-hist" data-idx="${idx}" type="button">Copy ▣</button>
         <button class="btn-quiet btn-small del-hist" data-idx="${idx}" type="button" title="Delete entry">✕</button>
       </div>
+      <div class="history-diff-box hidden" id="histDiff${idx}" style="margin-top:8px;padding:8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);font:11px/1.45 ui-monospace,monospace;max-height:180px;overflow:auto;"></div>
     </div>
   `).join('');
   l.querySelectorAll('.restore-hist').forEach(b=>{
@@ -8679,6 +8807,21 @@ function renderHistoryList(){
         closeHistory();
         toast('Restored look from history!');
       }
+    });
+  });
+  l.querySelectorAll('.diff-hist').forEach(b=>{
+    b.addEventListener('click',()=>{
+      const box = el('histDiff'+b.dataset.idx);
+      const item = promptHistory[b.dataset.idx];
+      if(!box || !item) return;
+      if(!box.classList.contains('hidden')){ box.classList.add('hidden'); return; }
+      const oldLines = new Set((item.text||'').split('\n').map(x=>x.trim()).filter(Boolean));
+      const curLines = new Set((el('prompt')?.value||'').split('\n').map(x=>x.trim()).filter(Boolean));
+      const diffs = [];
+      oldLines.forEach(line => { if(!curLines.has(line)) diffs.push(`<div style="color:#dc2626;">- ${escapeHtml(line)}</div>`); });
+      curLines.forEach(line => { if(!oldLines.has(line)) diffs.push(`<div style="color:#15803d;">+ ${escapeHtml(line)}</div>`); });
+      box.innerHTML = diffs.length ? diffs.join('') : '<div style="color:var(--muted);">No differences from current prompt.</div>';
+      box.classList.remove('hidden');
     });
   });
   l.querySelectorAll('.copy-hist').forEach(b=>{
@@ -9036,6 +9179,13 @@ try{
     sm:salonSeatingMode,
     wm:wardrobeMode,
     mode:currentStudioMode,
+    sec:activeSection,
+    pcp:psCollagePack,
+    pcpanels:psCustomPanels,
+    pclh:psCollageLockHair,
+    pclo:psCollageLockOutfit,
+    pcol:psCollageOverlapLook,
+    pcpl:psCollagePresetLookKey,
     pt:preserveHairTexture,
     lb:false,
     tt:transferToggles,
@@ -9066,6 +9216,13 @@ try{
   syncSalonStageWithSeatingMode();
   if(o.wm==='ensemble'||o.wm==='separates') wardrobeMode=o.wm;
   if(o.mode && (o.mode === 'salon' || o.mode === 'photoshoot')) currentStudioMode=o.mode;
+  if(o.sec && sections.some(s => s.id === o.sec)) activeSection = o.sec;
+  if(o.pcp) psCollagePack = o.pcp;
+  if(Array.isArray(o.pcpanels) && o.pcpanels.length) psCustomPanels = o.pcpanels;
+  if(o.pclh !== undefined) psCollageLockHair = !!o.pclh;
+  if(o.pclo !== undefined) psCollageLockOutfit = !!o.pclo;
+  if(o.pcol !== undefined) psCollageOverlapLook = !!o.pcol;
+  if(o.pcpl) psCollagePresetLookKey = o.pcpl;
   if(o.pt !== undefined) preserveHairTexture=!!o.pt;
   lookbookMode=false;
   activeShot='all';
@@ -9094,6 +9251,8 @@ el('fab').addEventListener('click',()=>{
 }
 
 load();
+renderTabs();
+goSection(activeSection, false);
 
 if(window.AfterglowRefPicker){
   if(window.AfterglowRefPicker.getFaceMode() === 'ai_generated'){
