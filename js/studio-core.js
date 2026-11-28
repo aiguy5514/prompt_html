@@ -2897,9 +2897,9 @@ const COLLAGE_POSE_PACKS = {
   casual_seductive: {
     label: '🔥 Casual Seductive 2×2 (Forward Lean → Arm-Lift → 3/4 Glance → Playful Wink)',
     panels: [
-      'PANEL 1 (Top-Left): Leaning slightly forward toward the lens with angled shoulders, chin tilted slightly down, relaxed sultry half-smile, direct eye contact through wispy front curtain bangs.',
-      'PANEL 2 (Top-Right): Raising one arm behind the head to lift crown hair naturally, torso turned subtly, looking steadily toward the camera with a confident parted-lip expression.',
-      'PANEL 3 (Bottom-Left): Turned 3/4 sideways with one shoulder nudged forward, glancing back over the shoulder toward the lens with a soft coy smile as layered ends drape across the collarbone.',
+      'PANEL 1 (Top-Left): Leaning slightly forward toward the lens with angled shoulders, chin tilted slightly down, relaxed sultry half-smile, direct eye contact.',
+      'PANEL 2 (Top-Right): Raising one arm behind the head lightly touching the back of the hair, torso turned subtly, looking steadily toward the camera with a confident parted-lip expression.',
+      'PANEL 3 (Bottom-Left): Turned 3/4 sideways with one shoulder nudged forward, glancing back over the shoulder toward the lens with a soft coy smile.',
       'PANEL 4 (Bottom-Right): Head tilted slightly forward in a playful wink with a warm parted-lip smile, one shoulder angled inward toward the lens.'
     ]
   },
@@ -2908,8 +2908,8 @@ const COLLAGE_POSE_PACKS = {
     panels: [
       'PANEL 1 (Top-Left): Seated relaxed leaning slightly forward, chin resting lightly on knuckles, warm candid smile looking straight at the lens.',
       'PANEL 2 (Top-Right): Raising one arm behind the head while leaning slightly back onto the other palm, relaxed torso arch and soft alluring gaze.',
-      'PANEL 3 (Bottom-Left): Head tilted downward with eyes lowered in a shy amused smile as front curtain bangs drape across the cheek.',
-      'PANEL 4 (Bottom-Right): Tucking one side of front hair behind the ear with delicate fingers, glancing softly up toward the camera through lashes.'
+      'PANEL 3 (Bottom-Left): Head tilted downward with eyes lowered in a shy amused smile as front hair drapes naturally.',
+      'PANEL 4 (Bottom-Right): Lightly tucking a side strand near the ear with delicate fingers, glancing softly up toward the camera through lashes.'
     ]
   },
   playful_wink: {
@@ -2922,10 +2922,10 @@ const COLLAGE_POSE_PACKS = {
     ]
   },
   glasses_flirty: {
-    label: '👓 Glasses & Curtain Bangs 2×2 (Peek Over Frames → Arm Behind Head → Side Profile → Wink)',
+    label: '👓 Glasses & Flirty Candid 2×2 (Peek Over Frames → Arm Behind Head → Side Profile → Wink)',
     panels: [
-      'PANEL 1 (Top-Left): Leaning gently forward peeking over eyewear frames with a soft parted-lip pout and wispy curtain bangs grazing the brow.',
-      'PANEL 2 (Top-Right): One arm raised behind the head lifting layered crown volume, gazing steadily through the glasses toward the camera.',
+      'PANEL 1 (Top-Left): Leaning gently forward peeking over eyewear frames with a soft parted-lip pout and natural front hair framing.',
+      'PANEL 2 (Top-Right): One arm raised behind the head resting lightly near the crown, gazing steadily through the glasses toward the camera.',
       'PANEL 3 (Bottom-Left): Turned 3/4 sideways showing cheekbone contour and eyewear side temple, glancing back with a coy half-smile.',
       'PANEL 4 (Bottom-Right): Subtle head tilt and playful wink behind the frames with relaxed shoulders and natural indoor light.'
     ]
@@ -2935,45 +2935,45 @@ const COLLAGE_POSE_PACKS = {
     panels: [
       'PANEL 1 (Top-Left): Leaning forward with elbows relaxed, shoulders angled, and an alluring gaze through lashes.',
       'PANEL 2 (Top-Right): Turned 3/4 sideways with one shoulder raised softly, glancing toward the camera with a calm parted-lip half-smile.',
-      'PANEL 3 (Bottom-Left): Turned further away looking back over the shoulder as feathered collarbone layers sweep across the back and shoulder.',
+      'PANEL 3 (Bottom-Left): Turned further away looking back over the shoulder, clearly showing the back and side silhouette of the selected haircut.',
       'PANEL 4 (Bottom-Right): Facing back toward the lens with a soft lip-bite and warm relaxed eyes.'
     ]
   },
   coy_shy_smile: {
-    label: '🌸 Coy Shy Smile 2×2 (Chin on Knuckles → Sideways Laugh → Bangs-Veil Downlook → Direct Smile)',
+    label: '🌸 Coy Shy Smile 2×2 (Chin on Knuckles → Sideways Laugh → Downlook → Direct Smile)',
     panels: [
       'PANEL 1 (Top-Left): Chin resting lightly on knuckles with a tilted head and warm candid smile.',
       'PANEL 2 (Top-Right): Glancing sideways off-camera with a shy amused smile and relaxed posture.',
-      'PANEL 3 (Bottom-Left): Chin tilted downward in a coy downward smile as soft front curtain hair drapes naturally across the cheek.',
+      'PANEL 3 (Bottom-Left): Chin tilted downward in a coy downward smile with eyes lowered softly.',
       'PANEL 4 (Bottom-Right): Facing the camera squarely with a gentle direct smile and calm relaxed shoulders.'
     ]
   },
   morning_golden_selfie: {
-    label: '☀️ Morning Golden Selfie 2×2 (Hair Tousle → Relaxed Back-Lean → Collarbone Frame → Warm Gaze)',
+    label: '☀️ Morning Golden Selfie 2×2 (Hair Touch → Relaxed Back-Lean → Collarbone Frame → Warm Gaze)',
     panels: [
-      'PANEL 1 (Top-Left): Both hands raised softly framing and tousling the sides of the hair with a dreamy half-lidded gaze.',
+      'PANEL 1 (Top-Left): Both hands raised softly near the sides of the head framing the hair with a dreamy half-lidded gaze.',
       'PANEL 2 (Top-Right): Leaning back casually on one palm with a relaxed torso arch and soft parted-lip smile.',
       'PANEL 3 (Bottom-Left): Resting fingertips lightly on the collarbone while looking sideways toward window light with a gentle smile.',
       'PANEL 4 (Bottom-Right): Leaning closer toward the lens with warm eyes and effortless natural skin glow.'
     ]
   },
   six_panel_candid: {
-    label: '🎞️ 6-Panel Candid Series 2×3 (Side Glance → Shoulder Nudge → Arm-Lift → Crown Lift → Chin-Down → Soft Smile)',
+    label: '🎞️ 6-Panel Candid Series 2×3 (Side Glance → Shoulder Nudge → Arm-Lift → Crown Touch → Chin-Down → Soft Smile)',
     panels: [
-      'PANEL 1 (Top-Left): Turned slightly sideways looking down-left with a serene coy smile as wispy front hair sweeps across the cheek.',
-      'PANEL 2 (Top-Center): One shoulder nudged forward, head angled down with a soft relaxed smile and feathered collarbone ends visible.',
-      'PANEL 3 (Top-Right): One arm raised behind the head lifting the hair softly, looking sideways in relaxed 3/4 profile.',
+      'PANEL 1 (Top-Left): Turned slightly sideways looking down-left with a serene coy smile.',
+      'PANEL 2 (Top-Center): One shoulder nudged forward, head angled down with a soft relaxed smile.',
+      'PANEL 3 (Top-Right): One arm raised behind the head resting lightly near the crown, looking sideways in relaxed 3/4 profile.',
       'PANEL 4 (Bottom-Left): Arm raised gently touching the crown, chin tilted slightly down with a calm half-smile.',
       'PANEL 5 (Bottom-Center): Head tilted downward toward the shoulder with eyes lowered and a quiet dreamy expression.',
-      'PANEL 6 (Bottom-Right): Angled 3/4 toward the light with a gentle unposed smile and natural tousled hair volume.'
+      'PANEL 6 (Bottom-Right): Angled 3/4 toward the light with a gentle unposed smile and natural posture.'
     ]
   },
   six_panel_flirty_mix: {
-    label: '✨ 6-Panel Flirty Mix 2×3 (Forward Lean → Arm Behind Head → Hair Tuck → 3/4 Glance → Lip-Bite → Playful Wink)',
+    label: '✨ 6-Panel Flirty Mix 2×3 (Forward Lean → Arm Behind Head → Ear Tuck → 3/4 Glance → Lip-Bite → Playful Wink)',
     panels: [
       'PANEL 1 (Top-Left): Leaning slightly forward toward the lens with angled shoulders and a sultry parted-lip half-smile.',
-      'PANEL 2 (Top-Center): One arm raised behind the head lifting crown volume, looking steadily through lashes.',
-      'PANEL 3 (Top-Right): Tucking front hair behind the ear with a coy head tilt and warm eyes.',
+      'PANEL 2 (Top-Center): One arm raised behind the head resting lightly near the hair, looking steadily through lashes.',
+      'PANEL 3 (Top-Right): Touching lightly near the ear with a coy head tilt and warm eyes.',
       'PANEL 4 (Bottom-Left): Turned 3/4 sideways glancing back toward the camera with a flirty raised-brow smirk.',
       'PANEL 5 (Bottom-Center): Resting one hand lightly on the collarbone with a soft lip-bite and relaxed gaze.',
       'PANEL 6 (Bottom-Right): Head tilted playfully in a warm wink with a parted-lip smile.'
@@ -8103,8 +8103,13 @@ if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePac
     : (outputType === 'triptych'
         ? ['Left Panel', 'Center Panel', 'Right Panel']
         : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
+  const psSelectedHairName = isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut');
+  const psSelectedHairBrief = isRefHaircut
+    ? (window.AfterglowRefPicker?.getInheritedFieldText('haircut') || 'the exact haircut from the reference image')
+    : psFullHairDesc;
   lines.push('');
   lines.push('COLLAGE PANEL CHOREOGRAPHY');
+  lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelectedHairName} (${psSelectedHairBrief}) — with 100% consistent length, parting, layering, and texture.`);
   if(psCollagePack !== 'custom' && pack && pack.panels.length){
     pack.panels.slice(0, panelCount).forEach(p => lines.push(p));
   } else {
@@ -8115,7 +8120,7 @@ if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePac
       lines.push(`PANEL ${i + 1} (${panelPositions[i] || `Frame ${i + 1}`}): Pose: ${pObj?.text || pObj?.label || 'relaxed candid pose'}. Expression: ${eObj?.text || eObj?.label || 'soft natural expression'}.`);
     }
   }
-  lines.push('CONTINUITY LOCK: Maintain the exact same subject identity, exact same haircut and curtain-bang silhouette, exact same outfit/garment, exact same glasses/accessories, and exact same room/lighting across every panel—only the pose, arm placement, head tilt, and facial expression change per panel.');
+  lines.push(`CONTINUITY LOCK: Maintain the exact same subject identity, the exact selected haircut (${psSelectedHairName}), exact same outfit/garment, exact same glasses/accessories, and exact same room/lighting across every panel—only the pose, arm placement, head tilt, and facial expression change per panel.`);
 }
 
 if(harmonizePalette && extractedPalette.length > 0){
