@@ -1732,12 +1732,16 @@ function buildPrompt(){
     }
     if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
     if(refDirectives?.hasAnyFeature){
-      ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'].forEach(fKey => {
-        if(window.AfterglowRefPicker?.isFeatureInherited(fKey)){
-          const bullet = refDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label));
-          if(bullet && !lines.includes(bullet)) lines.push(bullet);
-        }
-      });
+      const prepEx = [];
+      if(numMode === 'collage' && prepOverlapLook){
+        if(prepHairKey !== 'keep') prepEx.push('haircut');
+        if(prepOutfitKey !== 'keep') prepEx.push('wardrobe');
+        if(prepGlassesKey !== 'keep') prepEx.push('accessories');
+      }
+      const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
+        ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], prepEx)
+        : [];
+      selBullets.forEach(b => lines.push(b));
     }
   }
   lines.push(isAiFace
@@ -1828,7 +1832,10 @@ function buildPrompt(){
   const effPrepPose = isPrepRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : safePoseText;
 
   lines.push(isPrepRefBg ? `Environment: ${effPrepLoc}` : `Environment: ${loc}. Atmosphere: ${atmo}. Room humidity: ${steamDensityText}.`);
-  lines.push(`Treatment Phase: ${phaseText}. Active Prep Moment: ${effActionText}.`);
+  const safePrepAction = (isTwoPersonPrep && /seated comfortably alone|solo skincare/i.test(effActionText))
+    ? 'intimate two-person vanity and spa preparation session as depicted in the collage panels'
+    : effActionText;
+  lines.push(`Treatment Phase: ${phaseText}. Active Prep Moment: ${safePrepAction}.`);
   lines.push('');
 
   lines.push('HAIR, APPAREL & GLAM PREPARATION');
@@ -1849,7 +1856,7 @@ function buildPrompt(){
     lines.push(`• Selected Tier: ${covLabel}`);
     lines.push(`• Drape & Coverage: ${covVal}`);
     lines.push(`• Strict Enforcement: ${veilRuleObj?.strict || ''}`);
-    lines.push(`• Silhouette Integrity: Preserve chosen haircut (${isPrepRefHaircut ? 'the reference haircut' : (values.prepHair?.label || 'cut')}) architecture cleanly.`);
+    lines.push(`• Silhouette Integrity: Preserve chosen haircut (${prepOv.hairLabel || (isPrepRefHaircut ? 'the reference haircut' : (values.prepHair?.label || 'cut'))}) architecture cleanly.`);
     lines.push('');
   }
 
@@ -1904,6 +1911,9 @@ function buildPrompt(){
   else if(!isExplicitWetCut) negs.push('soaked wet dripping hair, drenched slicked clumps');
   if(checkState.noMirror) negs.push('mirrors, mirror reflections, duplicated faces in glass');
   if(checkState.noText) negs.push('text overlays, brand names, cosmetic packaging fonts, watermarks');
+  if(numMode === 'collage' && prepOverlapLook && prepGlassesKey === 'none'){
+    negs.push('eyeglasses, sunglasses, glasses, spectacles');
+  }
   if(extraNegative.trim()) negs.push(extraNegative.trim());
 
   const dedupedNegs = dedupeNegatives(negs);

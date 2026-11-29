@@ -1240,6 +1240,37 @@
     }
   }
 
+  function getSelectiveRefBullets(refDirectives, featureKeys, excludeKeys) {
+    if (!refDirectives || !Array.isArray(refDirectives.primaryBullets)) return [];
+    const ex = new Set(excludeKeys || []);
+    const active = (featureKeys || []).filter(k => isFeatureInherited(k) && !ex.has(k));
+    if (!active.length) return [];
+    const out = [];
+    const labels = active.map(k => FEATURES[k]?.label || k).join(', ');
+    out.push(`• Selective Reference Inheritance: In addition to her face, strictly transfer and preserve her [${labels}] from the reference image.`);
+    const PREFIX_MAP = {
+      haircut: '• Hairstyle & Silhouette',
+      hairTexture: '• Hair Texture & Density',
+      hairColor: '• Hair Color',
+      wardrobe: '• Wardrobe & Clothing',
+      makeup: '• Makeup Styling',
+      accessories: '• Accessories & Jewelry',
+      pose: '• Pose & Stance',
+      background: '• Setting & Background'
+    };
+    const seen = new Set(out);
+    active.forEach(k => {
+      const pref = PREFIX_MAP[k];
+      if (!pref) return;
+      const b = refDirectives.primaryBullets.find(x => x.startsWith(pref));
+      if (b && !seen.has(b)) {
+        seen.add(b);
+        out.push(b);
+      }
+    });
+    return out;
+  }
+
   // Export public API
   root.AfterglowRefPicker = {
     FEATURES,
@@ -1263,6 +1294,7 @@
     toggleFeature,
     getFeatureForField,
     isFieldLocked,
+    getSelectiveRefBullets,
     isFieldInherited,
     getInheritedFieldText,
     resetAll,

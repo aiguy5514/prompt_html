@@ -1548,13 +1548,8 @@ function buildPrompt(){
       if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
         lines.push('• Hairstyle & Silhouette (From Reference Photo): Strictly replicate and sculpt the exact hairstyle, haircut, length, and silhouette from the reference image.');
       }
-      if(refDirectives?.hasAnyFeature){
-        ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'].forEach(fKey => {
-          if(window.AfterglowRefPicker?.isFeatureInherited(fKey)){
-            const bullet = refDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label));
-            if(bullet) lines.push(bullet);
-          }
-        });
+      if(refDirectives?.hasAnyFeature && window.AfterglowRefPicker?.getSelectiveRefBullets){
+        window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background']).forEach(b => lines.push(b));
       }
     }
     lines.push(`• Hair Architecture & Motion Weight: ${effVidHair}${covVal ? '. Active face-veil tier: ' + covVal : ''}.`);

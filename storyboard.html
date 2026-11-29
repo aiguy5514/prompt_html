@@ -1984,8 +1984,8 @@ function buildShotPrompt(det, globalCtx){
     if(det.isConcealed && typeof sanitizeHiddenFaceText === 'function') s = sanitizeHiddenFaceText(s, true, det.veilTier, values.sbFaceObfuscMode?.text || 'none');
     return s;
   };
-  const extraRefBullets = (!isAiFace && refDirectives?.hasAnyFeature)
-    ? ['hairTexture', 'hairColor', 'makeup', 'accessories', 'pose'].map(fKey => window.AfterglowRefPicker?.isFeatureInherited(fKey) ? refDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label)) : '').filter(Boolean)
+  const extraRefBullets = (!isAiFace && refDirectives?.hasAnyFeature && window.AfterglowRefPicker?.getSelectiveRefBullets)
+    ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'makeup', 'accessories', 'pose'])
     : [];
 
   const lines = [
@@ -2099,6 +2099,10 @@ function buildPrompt(){
     ? neutralizeHeritageForAiFace(grade)
     : grade;
 
+  const sbOv = (outputMode === 'grid' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides(sbOverlapLook, sbHairKey, sbOutfitKey, sbGlassesKey)
+    : {};
+  const isTwoPersonSb = /flirt|afterhours|candlelight-tease|morning-after|date-night/i.test(activePreset || '') || frames.slice(0, frameCount).some(f => /\b(barber|partner|artist|mua|coach)\b/i.test(f?.note || ''));
   const checks = [];
   if(hasSbGlobalObfusc) checks.push(`Apply strict face privacy (${values.sbFaceObfuscMode?.label || sbGlobalObfuscMode}): facial features must remain concealed per chosen obfuscation method across all panels.`);
   if(isAiFace){
@@ -2106,8 +2110,13 @@ function buildPrompt(){
   } else if(checkState.strictIdentity){
     checks.push('Strictly preserve identical facial features, Indian skin tone, and bone structure from the reference image.');
   }
-  if(checkState.strictWardrobe) checks.push(`Keep the exact same haircut (${isSbRefHaircut ? 'from reference' : hairLabel}) and core wardrobe unbroken across all frames.`);
-  if(checkState.solitarySubject) checks.push('Solitary female subject: strictly zero secondary women anywhere in frame or background.');
+  const activeSbHairLabel = sbOv.hairLabel || (isSbRefHaircut ? 'from reference' : hairLabel);
+  if(checkState.strictWardrobe) checks.push(`Keep the exact same haircut (${activeSbHairLabel}) and core wardrobe unbroken across all frames.`);
+  if(isTwoPersonSb){
+    checks.push('Duo composition: female protagonist with one male partner/practitioner as depicted in the panels; strictly zero secondary women.');
+  } else if(checkState.solitarySubject){
+    checks.push('Solitary female subject: strictly zero secondary women anywhere in frame or background.');
+  }
   if(checkState.naturalSkin) checks.push('Visible natural skin micro-pores, natural crease detail, zero waxy plastic airbrushing.');
 
   const getNegatives = (singleDet) => {
@@ -2117,6 +2126,7 @@ function buildPrompt(){
         : 'identity drift, different face across shots, inconsistent haircut length, swapped wardrobe colors',
       'secondary women, multiple women in background, plastic CGI airbrushed skin, wig-like hairline, plastic mannequin hair, uniform CGI hair sheen, deformed extra fingers'
     ];
+    if(outputMode === 'grid' && sbOverlapLook && sbGlassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses, spectacles');
     if(isAiFace && refDirectives?.negativeAdditions?.length) negs.push(...refDirectives.negativeAdditions);
     const sbObfuscNegs = getObfuscNegatives(sbGlobalObfuscMode);
     if(sbObfuscNegs.length) negs.push(...sbObfuscNegs);
@@ -2128,9 +2138,6 @@ function buildPrompt(){
     return negs;
   };
 
-  const sbOv = (outputMode === 'grid' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides(sbOverlapLook, sbHairKey, sbOutfitKey, sbGlassesKey)
-    : {};
   const effSbWardrobe = sbOv.outfitDesc
     ? sbOv.outfitDesc
     : (isSbRefWardrobe
@@ -2161,8 +2168,16 @@ function buildPrompt(){
     const protagonistBullet = isAiFace
       ? `• Protagonist: ${refDirectives.primaryBullets[0]} (${effSbHairCol}; cut: ${effSbHair}).`
       : `• Protagonist: Identical adult Indian woman from supplied reference image (${effSbHairCol}; cut: ${effSbHair}).`;
-    const gExtraBullets = (!isAiFace && refDirectives?.hasAnyFeature)
-      ? ['hairTexture', 'hairColor', 'makeup', 'accessories', 'pose'].map(fKey => window.AfterglowRefPicker?.isFeatureInherited(fKey) ? refDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label)) : '').filter(Boolean)
+    const gExtraBullets = (!isAiFace && refDirectives?.hasAnyFeature && window.AfterglowRefPicker?.getSelectiveRefBullets)
+      ? (() => {
+          const sbEx = [];
+          if(sbOverlapLook){
+            if(sbHairKey !== 'keep') sbEx.push('haircut');
+            if(sbOutfitKey !== 'keep') sbEx.push('wardrobe');
+            if(sbGlassesKey !== 'keep') sbEx.push('accessories');
+          }
+          return window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'makeup', 'accessories', 'pose'], sbEx);
+        })()
       : [];
     const gLines = [
       (isAiFace && refDirectives?.frontLoadedSubject) ? refDirectives.frontLoadedSubject : '',

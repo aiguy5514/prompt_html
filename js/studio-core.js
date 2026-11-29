@@ -7616,22 +7616,27 @@ function buildSalonPrompt(){
     if(moisturePrimaryBullet) lines.push(moisturePrimaryBullet);
   }
   if(!isAiFace && refDirectives?.hasAnyFeature){
-    const pushedBullets = new Set();
-    ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'].forEach(fKey => {
-      if(window.AfterglowRefPicker?.isFeatureInherited(fKey)){
-        const bullet = refDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label));
-        if(bullet && !pushedBullets.has(bullet)){
-          pushedBullets.add(bullet);
-          lines.push(bullet);
-        }
-      }
-    });
+    const salonEx = [];
+    if(outputType === 'collage' && salonCollageOverlapLook){
+      if(salonCollageHairKey !== 'keep') salonEx.push('haircut');
+      if(salonCollageOutfitKey !== 'keep') salonEx.push('wardrobe');
+      if(salonCollageGlassesKey !== 'keep') salonEx.push('accessories');
+    }
+    const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
+      ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], salonEx)
+      : [];
+    selBullets.forEach(b => lines.push(b));
   }
   lines.push('');
 
   const rawStylistLabel = values['salonStylist']?.label || 'Male barber';
   const stylistLabel = S(rawStylistLabel);
-  const isSoloClient = !isFemaleModelBarber && !isStool && (rawStylistLabel || '').toLowerCase().includes('solo client');
+  const salonOv = (outputType === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides(salonCollageOverlapLook, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey)
+    : {};
+  const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
+  const hasTwoPersonCollageFrame = (outputType === 'collage') && activeSalonFrames.some(f => /^(flirt_|stool_|barber_satisfied_finish)/.test(f || ''));
+  const isSoloClient = !isFemaleModelBarber && !isStool && !hasTwoPersonCollageFrame && (rawStylistLabel || '').toLowerCase().includes('solo client');
 
   if(isFemaleModelBarber){
     lines.push('SOLITARY FEMALE PRACTITIONER & ALL-MALE ENVIRONMENT:');
@@ -7848,9 +7853,9 @@ function buildSalonPrompt(){
   } else {
     lines.push('HAIRSTYLE BEING CUT');
     const isSalonRefTexture = window.AfterglowRefPicker?.isFeatureInherited('hairTexture');
-    const effCutText = isSalonRefHaircut
-      ? window.AfterglowRefPicker.getInheritedFieldText('haircut')
-      : haircutDisplay;
+    const effCutText = salonOv.hairDesc
+      ? `${salonOv.hairLabel} (${salonOv.hairDesc})`
+      : (isSalonRefHaircut ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : haircutDisplay);
     const effTexText = isSalonRefTexture
       ? window.AfterglowRefPicker.getInheritedFieldText('hairTexture')
       : hairTextureText;
@@ -7858,13 +7863,14 @@ function buildSalonPrompt(){
     if(moistureEnforceDirective) lines.push(moistureEnforceDirective);
     if(salonFaceCovVal && salonVeilTier !== 'auto'){
       const strictEnforce = salonVeilRuleObj?.strict || '';
-      lines.push(`Face-behind-hair veil: ${salonFaceCovVal}. Keep the base haircut silhouette (${isSalonRefHaircut ? 'the reference haircut' : (values.salonHaircut?.label || 'selected cut')}) intact while applying this exact percentage of facial hair coverage.`);
+      const activeCutLbl = salonOv.hairLabel || (isSalonRefHaircut ? 'the reference haircut' : (values.salonHaircut?.label || 'selected cut'));
+      lines.push(`Face-behind-hair veil: ${salonFaceCovVal}. Keep the base haircut silhouette (${activeCutLbl}) intact while applying this exact percentage of facial hair coverage.`);
       lines.push('');
       lines.push('HAIR VEIL DIRECTIVE (MANDATORY — STRICT FACIAL COVERAGE ENFORCEMENT):');
       lines.push(`• Selected Tier: ${salonFaceCovLabel}`);
       lines.push(`• Drape & Coverage: ${salonFaceCovVal}`);
       lines.push(`• Strict Enforcement: ${strictEnforce}`);
-      lines.push(`• Silhouette Integrity: Strictly keep the chosen haircut (${isSalonRefHaircut ? 'the reference haircut' : (values.salonHaircut?.label || 'selected cut')}) authentic in length, crown, and shape—integrate this cohesive veil cleanly without spawning mismatched loose strings.`);
+      lines.push(`• Silhouette Integrity: Strictly keep the chosen haircut (${activeCutLbl}) authentic in length, crown, and shape—integrate this cohesive veil cleanly without spawning mismatched loose strings.`);
     }
   }
   lines.push('');
@@ -7899,7 +7905,9 @@ function buildSalonPrompt(){
   const isCapeRevealing = values.salonCape?.cat === 'reveal'
     || /translucent frosted|sheer|loosely draped|partially unsnapped|parted/i.test(val('salonCape'));
   const isSalonRefWardrobe = window.AfterglowRefPicker?.isFeatureInherited('wardrobe');
-  if(!isFemaleModelBarber && !isCapeRevealing){
+  if(salonOv.outfitDesc){
+    lines.push(`Client wardrobe (Collage Overlap Override): Wearing ${salonOv.outfitDesc} with natural fabric drape visible.`);
+  } else if(!isFemaleModelBarber && !isCapeRevealing){
     lines.push('Client under-cape coverage: The client is completely covered from the sealed sanitary neck strip down past the knees by the closed cutting cape; her under-cape clothing is fully concealed beneath the opaque cape with zero exposed shirt, collar, midriff, or shorts.');
   } else if(isSalonRefWardrobe){
     lines.push(`Client under-cape wardrobe: ${window.AfterglowRefPicker.getInheritedFieldText('wardrobe')}`);
@@ -7936,10 +7944,11 @@ function buildSalonPrompt(){
     : (isAiFace && /reference/i.test(rawSalonAcc)
         ? "tasteful contemporary accessories chosen to complement the styling (strictly zero reference jewelry or nose ring)"
         : rawSalonAcc);
-  if(salonMakeupVal || salonAccVal){
+  if(salonMakeupVal || salonAccVal || salonOv.glassesDesc){
     const stylingBits = [];
     if(salonMakeupVal) stylingBits.push(`Makeup: ${isSalonRefMakeup ? salonMakeupVal : sanitizeMakeupForVeil(salonMakeupVal, salonVeilTier)}`);
-    if(salonAccVal) stylingBits.push(`Accessories: ${salonAccVal}`);
+    if(salonOv.glassesDesc) stylingBits.push(`Eyewear: ${salonOv.glassesDesc}`);
+    else if(salonAccVal) stylingBits.push(`Accessories: ${salonAccVal}`);
     lines.push(`Styling & details: ${stylingBits.join('. ')}.`);
   }
   lines.push('');
@@ -8342,8 +8351,14 @@ function buildSalonPrompt(){
     'over-airbrushed skin, waxy plastic sheen, heavy beauty retouching, fake studio glamour glow'
   ];
 
-  if(!isFemaleModelBarber && !isCapeRevealing){
+  if(!isFemaleModelBarber && !isCapeRevealing && !salonOv.outfitDesc){
     salonNegatives.push('exposed shirt under closed cape, visible crop top or denim shorts under closed cape, outfit peeking out beneath fastened cape');
+  }
+  if(outputType === 'collage' && salonCollageOverlapLook && salonCollageGlassesKey === 'none'){
+    salonNegatives.push('eyeglasses, sunglasses, glasses, spectacles');
+  }
+  if(outputType === 'collage' && salonCollageHideBust && window.AfterglowCollages?.getBustNegatives){
+    salonNegatives.push(...window.AfterglowCollages.getBustNegatives(true));
   }
   if(isSoloClient){
     salonNegatives.push('barber standing beside chair, hair stylist hands touching hair, second person beside chair');
@@ -8683,12 +8698,16 @@ if(isPsAiFace){
   }
 
   if(psRefDirectives?.hasAnyFeature){
-    ['hairTexture', 'hairColor', 'makeup', 'accessories', 'pose', 'background'].forEach(fKey => {
-      if(window.AfterglowRefPicker?.isFeatureInherited(fKey)){
-        const bullet = psRefDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label));
-        if(bullet) lines.push(bullet);
-      }
-    });
+    const psEx = [];
+    if(outputType !== 'single' && psCollageOverlapLook){
+      if(psCollagePresetHairKey !== 'keep') psEx.push('haircut');
+      if(psCollagePresetOutfitKey !== 'keep') psEx.push('wardrobe');
+      if(psCollagePresetGlassesKey !== 'keep') psEx.push('accessories');
+    }
+    const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
+      ? window.AfterglowRefPicker.getSelectiveRefBullets(psRefDirectives, ['hairTexture', 'hairColor', 'makeup', 'accessories', 'pose', 'background'], psEx)
+      : [];
+    selBullets.forEach(b => lines.push(b));
   }
 }
 
@@ -8934,9 +8953,9 @@ const extraLines=detail==='compact'?[]:Object.entries(extraFields).filter(([id])
   if(isTightFraming && id === 'footwear') return false;
   if(hideEyes && (id === 'eyewear' || id === 'eyeLook' || id === 'gaze' || id === 'browStyle')) return false;
   if((psTier === '95_100' || psObfuscMode === 'turned_away' || psObfuscMode === 'chiaroscuro_shadow') && id === 'lipLook') return false;
-  if(checkState.soloSubject && id === 'sceneActivity' && /crew|production activity|someone|stylist|assistant/i.test(val(id))) return false;
-  if(isRefWardrobe && (id === 'outfitFit' || id === 'fabric' || id === 'neckline' || id === 'sleeves' || id === 'layering' || id === 'palette')) return false;
-  if(isRefAccessories && (id === 'accessories' || id === 'eyewear' || id === 'bag' || id === 'footwear' || id === 'nailStyle' || id === 'hairAccessories')) return false;
+  if(checkState.soloSubject && !hasMalePresence && id === 'sceneActivity' && /crew|production activity|someone|stylist|assistant/i.test(val(id))) return false;
+  if((isRefWardrobe || overlapOutfitObj) && (id === 'outfitFit' || id === 'fabric' || id === 'neckline' || id === 'sleeves' || id === 'layering' || id === 'palette')) return false;
+  if((isRefAccessories || overlapGlassesObj) && (id === 'accessories' || id === 'eyewear' || id === 'bag' || id === 'footwear' || id === 'nailStyle' || id === 'hairAccessories')) return false;
   if(isRefMakeup && (id === 'makeup' || id === 'lipLook' || id === 'eyeLook' || id === 'browStyle' || id === 'complexion')) return false;
   if(isRefPose && (id === 'pose' || id === 'stance' || id === 'gesture' || id === 'motion')) return false;
   if(isRefBg && (id === 'background' || id === 'placeDetail' || id === 'sceneCategory')) return false;
@@ -8972,10 +8991,13 @@ if(hasMalePresence){
 } else if(checkState.soloSubject || (styleRef && transferToggles && transferToggles.hair) || styleRef){
   negatives.push('hairdresser, hair stylist, barber, salon staff, man working on hair, secondary person, extra person, man in background, stylist hands, hands touching hair, hands holding hair, hands styling hair, scissors, comb in hair, salon cape, two people, multiple people, male figure, companion, bystander, photobomb');
 }
-if(styleRef && transferToggles && transferToggles.hair){
+if(styleRef && transferToggles && transferToggles.hair && !overlapHairObj){
   negatives.push(hasActiveHeavyVeil
     ? 'loose hair down, hair down, un-tied hair, messy bun, topknot bun, curly afro, pixie cut, short crop'
     : 'loose hair down, hair down, un-tied hair, messy bun, topknot bun, curly afro, pixie cut, short crop, blunt straight fringe, hair covering eyes');
+}
+if(isOverlapActive && psCollagePresetGlassesKey === 'none'){
+  negatives.push('eyeglasses, sunglasses, glasses, spectacles');
 }
 if(isFaceHidden){
   negatives.push('visible face, front facial view, frontal eyes, open direct eye contact, revealing hidden face, artificial frontal facial features');

@@ -1431,7 +1431,7 @@
     if (!pack) return false;
     if ((pack.cat || '').includes('2-Person')) return true;
     const txt = (pack.label + ' ' + (pack.panels || []).join(' ')).toLowerCase();
-    return /\b(partner|tattoo artist|makeup artist|mua|barber|coach|therapist|couple)\b/.test(txt);
+    return /\b(partner|tattoo artist|artist|makeup artist|mua|barber|coach|therapist|couple)\b/.test(txt);
   }
 
   function escapeHtml(str) {

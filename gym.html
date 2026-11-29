@@ -1955,6 +1955,7 @@ function buildPrompt(){
   const film = val('gymFilmFeel');
   const aspText = val('aspect');
   const numMode = val('numImages');
+  const isTwoPersonGym = (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('gym', gymPackKey));
 
   if(isAiFace){
     if(refDirectives?.frontLoadedSubject) lines.push(refDirectives.frontLoadedSubject);
@@ -1969,7 +1970,9 @@ function buildPrompt(){
     lines.push('• Proportions & Athletic Form: Natural, lean feminine athletic build with realistic human bone structure, graceful muscle tone, and believable joint articulation; strictly zero exaggerated bodybuilding hypertrophy or distorted limb proportions.');
     if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
   } else {
-    lines.push('• Strictly preserve the adult woman from the reference image as the solitary female model and athletic protagonist in the scene.');
+    lines.push(isTwoPersonGym
+      ? '• Strictly preserve the adult woman from the reference image as the female model and athletic protagonist in the scene.'
+      : '• Strictly preserve the adult woman from the reference image as the solitary female model and athletic protagonist in the scene.');
     lines.push('• Proportions & Athletic Form: Retain her authentic natural female body proportions, healthy lean athletic muscle tone, authentic height, and realistic waist-to-hip contour without exaggerated bodybuilding bulk, muscle swelling, or anatomically distorted limbs.');
     if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Cut (From Reference Photo): Strictly replicate and sculpt the exact haircut, hair length, and silhouette from the reference image.');
@@ -1991,12 +1994,16 @@ function buildPrompt(){
     }
     if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
     if(refDirectives?.hasAnyFeature){
-      ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'].forEach(fKey => {
-        if(window.AfterglowRefPicker?.isFeatureInherited(fKey)){
-          const bullet = refDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label));
-          if(bullet && !lines.includes(bullet)) lines.push(bullet);
-        }
-      });
+      const gymEx = [];
+      if(numMode === 'collage' && gymOverlapLook){
+        if(gymHairKey !== 'keep') gymEx.push('haircut');
+        if(gymOutfitKey !== 'keep') gymEx.push('wardrobe');
+        if(gymGlassesKey !== 'keep') gymEx.push('accessories');
+      }
+      const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
+        ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], gymEx)
+        : [];
+      selBullets.forEach(b => lines.push(b));
     }
   }
   lines.push(isAiFace
@@ -2011,7 +2018,6 @@ function buildPrompt(){
   }
   lines.push('');
 
-  const isTwoPersonGym = (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('gym', gymPackKey));
   if(isTwoPersonGym){
     lines.push('DUO PROTAGONIST RULE:');
     lines.push('• Feature the female athletic protagonist alongside her one male training partner/coach as depicted in the collage panels; strictly zero secondary women, gym crowd, or unrelated bystanders.');
@@ -2102,7 +2108,7 @@ function buildPrompt(){
   if(gymOv.glassesDesc){
     lines.push(`• Eyewear: ${gymOv.glassesDesc}.`);
   }
-  if(isGymRefAcc){
+  if(isGymRefAcc && !gymOv.glassesDesc){
     lines.push(`• Accessories & Gear: ${window.AfterglowRefPicker.getInheritedFieldText('accessories')}.`);
   } else {
     lines.push(`• Footwear: ${footText}.`);
@@ -2118,7 +2124,7 @@ function buildPrompt(){
     lines.push(`• Selected Tier: ${covLabel}`);
     lines.push(`• Drape & Coverage: ${covVal}`);
     lines.push(`• Strict Enforcement: ${veilRuleObj?.strict || ''}`);
-    lines.push(`• Silhouette Integrity: Preserve chosen haircut (${isGymRefHaircut ? 'the reference haircut' : (values.gymHair?.label || 'cut')}) architecture cleanly.`);
+    lines.push(`• Silhouette Integrity: Preserve chosen haircut (${gymOv.hairLabel || (isGymRefHaircut ? 'the reference haircut' : (values.gymHair?.label || 'cut'))}) architecture cleanly.`);
     lines.push('');
   }
 
@@ -2207,8 +2213,11 @@ function buildPrompt(){
     negs.push('dry hair, blown-out fluffy volume, static flyaways, dry cottony strands');
   } else if(gymHairMoisture === 'damp'){
     negs.push('bone dry fluffy hair, static flyaways, frizzy dryness');
-  } else {
+  } else if(!isExplicitWetGymCut){
     negs.push('soaked wet dripping hair, heavy wet clumping');
+  }
+  if(numMode === 'collage' && gymOverlapLook && gymGlassesKey === 'none'){
+    negs.push('eyeglasses, sunglasses, glasses, spectacles');
   }
   if(checkState.noMirror){
     negs.push('confusing mirror reflection, second woman in mirror, duplicate face');

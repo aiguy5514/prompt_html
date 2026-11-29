@@ -1800,12 +1800,16 @@ function buildPrompt(){
       lines.push(tattooVeilRuleObj.primary);
     }
     if(refDirectives?.hasAnyFeature){
-      ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'].forEach(fKey => {
-        if(window.AfterglowRefPicker?.isFeatureInherited(fKey)){
-          const bullet = refDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label));
-          if(bullet && !lines.includes(bullet)) lines.push(bullet);
-        }
-      });
+      const tatEx = [];
+      if(numMode === 'collage' && tattooOverlapLook){
+        if(tattooHairKey !== 'keep') tatEx.push('haircut');
+        if(tattooOutfitKey !== 'keep') tatEx.push('wardrobe');
+        if(tattooGlassesKey !== 'keep') tatEx.push('accessories');
+      }
+      const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
+        ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], tatEx)
+        : [];
+      selBullets.forEach(b => lines.push(b));
     }
   }
   const isExplicitWetTattooCut = /\bwet\b|\bdamp\b|hydro|ocean-soaked|drenched|post-swim|wet-look/i.test((values.tattooHair?.label || '') + ' ' + hairVal);
@@ -1895,11 +1899,15 @@ function buildPrompt(){
     lines.push(`• Selected Tier: ${tattooFaceCovLabel}`);
     lines.push(`• Drape & Coverage: ${tattooFaceCovVal}`);
     lines.push(`• Strict Enforcement: ${strictEnforce}`);
-    lines.push(`• Silhouette Integrity: Strictly keep the chosen haircut (${isTatRefHaircut ? 'the reference haircut' : (values.tattooHair?.label || 'selected style')}) authentic in length, crown, and shape—integrate this cohesive veil cleanly without spawning mismatched loose strings.`);
+    lines.push(`• Silhouette Integrity: Strictly keep the chosen haircut (${tatOv.hairLabel || (isTatRefHaircut ? 'the reference haircut' : (values.tattooHair?.label || 'selected style'))}) authentic in length, crown, and shape—integrate this cohesive veil cleanly without spawning mismatched loose strings.`);
     lines.push('');
   }
 
-  lines.push(`Session moment: ${act}. Shoot location & environment: ${effLoc}.`);
+  const isTwoPersonTattoo = (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('tattoo', tattooPackKey));
+  const effAct = (isTwoPersonTattoo && /solitary female model is alone/i.test(act))
+    ? 'close two-person tattoo studio session with the female model and male tattoo artist / partner as depicted in the collage panels'
+    : act;
+  lines.push(`Session moment: ${effAct}. Shoot location & environment: ${effLoc}.`);
   lines.push(`Camera direction & optics (MANDATORY CAMERA OVERRIDE — ignore reference photo's camera angle & crop; re-shoot from this exact position): ${safeCam}. Color grade & film feel: ${film}.`);
   lines.push(`Lighting & ambiance: ${light}.${asp ? ' Aspect ratio: ' + asp + '.' : ''}`);
   if(isFaceHidden){
@@ -1973,6 +1981,9 @@ function buildPrompt(){
     negs.push('completely dry fluffy hair, static flyaways, frizzy bone dryness');
   } else if(!isExplicitWetTattooCut){
     negs.push('soaked wet hair, dripping hair, wet slicked scalp, waterlogged clumps');
+  }
+  if(numMode === 'collage' && tattooOverlapLook && tattooGlassesKey === 'none'){
+    negs.push('eyeglasses, sunglasses, glasses, spectacles');
   }
   if(extraNegative.trim()){
     negs.push(extraNegative.trim());
