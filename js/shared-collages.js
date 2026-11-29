@@ -3928,11 +3928,24 @@
     none: { label: '🚫 No Glasses (Clear Face)', glassesDesc: 'strictly zero eyeglasses or sunglasses' }
   };
 
-  function getOverlapLookClause(overlapLook, hairKey = 'butterfly', outfitKey = 'charcoal_zip', glassesKey = 'clear_frames') {
-    if (!overlapLook) return '';
-    const hObj = hairKey && hairKey !== 'keep' ? COLLAGE_UPLOADED_HAIRS[hairKey] : null;
-    const oObj = outfitKey && outfitKey !== 'keep' ? COLLAGE_UPLOADED_OUTFITS[outfitKey] : null;
-    const gObj = glassesKey && glassesKey !== 'keep' ? COLLAGE_UPLOADED_GLASSES[glassesKey] : null;
+  function resolveOverlapFlags(overlapSpec) {
+    if (overlapSpec && typeof overlapSpec === 'object') {
+      return {
+        hair: !!overlapSpec.hair,
+        outfit: !!overlapSpec.outfit,
+        glasses: !!overlapSpec.glasses
+      };
+    }
+    const b = !!overlapSpec;
+    return { hair: b, outfit: b, glasses: b };
+  }
+
+  function getOverlapLookClause(overlapSpec, hairKey = 'butterfly', outfitKey = 'charcoal_zip', glassesKey = 'clear_frames') {
+    const flags = resolveOverlapFlags(overlapSpec);
+    if (!flags.hair && !flags.outfit && !flags.glasses) return '';
+    const hObj = (flags.hair && hairKey && hairKey !== 'keep') ? COLLAGE_UPLOADED_HAIRS[hairKey] : null;
+    const oObj = (flags.outfit && outfitKey && outfitKey !== 'keep') ? COLLAGE_UPLOADED_OUTFITS[outfitKey] : null;
+    const gObj = (flags.glasses && glassesKey && glassesKey !== 'keep') ? COLLAGE_UPLOADED_GLASSES[glassesKey] : null;
     const parts = [];
     if (hObj) parts.push(`haircut: ${hObj.hairLabel} (${hObj.hairDesc})`);
     if (oObj) parts.push(`outfit: ${oObj.outfitDesc}`);
@@ -3940,11 +3953,12 @@
     return parts.length ? `PREDEFINED COLLAGE LOOK OVERLAP: Apply ${parts.join('; ')}.` : '';
   }
 
-  function getOverlapOverrides(overlapLook, hairKey = 'butterfly', outfitKey = 'charcoal_zip', glassesKey = 'clear_frames') {
-    if (!overlapLook) return { hairLabel: '', hairDesc: '', outfitDesc: '', glassesDesc: '' };
-    const hObj = hairKey && hairKey !== 'keep' ? COLLAGE_UPLOADED_HAIRS[hairKey] : null;
-    const oObj = outfitKey && outfitKey !== 'keep' ? COLLAGE_UPLOADED_OUTFITS[outfitKey] : null;
-    const gObj = glassesKey && glassesKey !== 'keep' ? COLLAGE_UPLOADED_GLASSES[glassesKey] : null;
+  function getOverlapOverrides(overlapSpec, hairKey = 'butterfly', outfitKey = 'charcoal_zip', glassesKey = 'clear_frames') {
+    const flags = resolveOverlapFlags(overlapSpec);
+    if (!flags.hair && !flags.outfit && !flags.glasses) return { hairLabel: '', hairDesc: '', outfitDesc: '', glassesDesc: '' };
+    const hObj = (flags.hair && hairKey && hairKey !== 'keep') ? COLLAGE_UPLOADED_HAIRS[hairKey] : null;
+    const oObj = (flags.outfit && outfitKey && outfitKey !== 'keep') ? COLLAGE_UPLOADED_OUTFITS[outfitKey] : null;
+    const gObj = (flags.glasses && glassesKey && glassesKey !== 'keep') ? COLLAGE_UPLOADED_GLASSES[glassesKey] : null;
     return {
       hairLabel: hObj?.hairLabel || '',
       hairDesc: hObj?.hairDesc || '',
@@ -4047,11 +4061,18 @@
       lockHair = true,
       lockOutfit = true,
       overlapLook = false,
+      overlapHair,
+      overlapOutfit,
+      overlapGlasses,
       hairKey = 'butterfly',
       outfitKey = 'charcoal_zip',
       glassesKey = 'clear_frames',
       onChange
     } = opts || {};
+    const useOverlapHair = overlapHair !== undefined ? !!overlapHair : !!overlapLook;
+    const useOverlapOutfit = overlapOutfit !== undefined ? !!overlapOutfit : !!overlapLook;
+    const useOverlapGlasses = overlapGlasses !== undefined ? !!overlapGlasses : !!overlapLook;
+    const anyOverlap = useOverlapHair || useOverlapOutfit || useOverlapGlasses;
     const packs = STUDIO_COLLAGE_PACKS[studio] || {};
     const packKeys = Object.keys(packs);
     const activePackKey = (packKey && packs[packKey]) ? packKey : (packKeys[0] || '');
@@ -4120,16 +4141,25 @@
           <span>👗 Same Outfit Across All Panels</span>
         </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="studioCollageOverlapLookChk" ${overlapLook ? 'checked' : ''}>
-          <span>✨ Overlap Uploaded Haircut, Outfit &amp; Glasses</span>
+          <input type="checkbox" id="studioCollageOverlapHairChk" ${useOverlapHair ? 'checked' : ''}>
+          <span>✂️ Override Haircut</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="studioCollageOverlapOutfitChk" ${useOverlapOutfit ? 'checked' : ''}>
+          <span>👗 Override Outfit</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="studioCollageOverlapGlassesChk" ${useOverlapGlasses ? 'checked' : ''}>
+          <span>👓 Override Glasses</span>
         </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="studioCollageHideBustChk" ${hideBust ? 'checked' : ''}>
           <span>🚫 Hide Bust / Modest Above-Collarbone Crop</span>
         </label>
       </div>
-      ${overlapLook ? `
+      ${anyOverlap ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
+          ${useOverlapHair ? `
           <div>
             <label for="studioCollageUploadedHairSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Haircut:</label>
             <div class="select-wrap">
@@ -4137,7 +4167,8 @@
                 ${Object.entries(COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${k}" ${hairKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
               </select>
             </div>
-          </div>
+          </div>` : ''}
+          ${useOverlapOutfit ? `
           <div>
             <label for="studioCollageUploadedOutfitSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Outfit:</label>
             <div class="select-wrap">
@@ -4145,7 +4176,8 @@
                 ${Object.entries(COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${k}" ${outfitKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
               </select>
             </div>
-          </div>
+          </div>` : ''}
+          ${useOverlapGlasses ? `
           <div>
             <label for="studioCollageUploadedGlassesSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Glasses / Eyewear:</label>
             <div class="select-wrap">
@@ -4153,7 +4185,7 @@
                 ${Object.entries(COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${k}" ${glassesKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
               </select>
             </div>
-          </div>
+          </div>` : ''}
         </div>
       ` : ''}
       ${activePack ? `
@@ -4171,7 +4203,10 @@
           hideBust,
           lockHair,
           lockOutfit,
-          overlapLook,
+          overlapHair: useOverlapHair,
+          overlapOutfit: useOverlapOutfit,
+          overlapGlasses: useOverlapGlasses,
+          overlapLook: anyOverlap,
           hairKey,
           outfitKey,
           glassesKey
@@ -4198,7 +4233,9 @@
     }
     card.querySelector('#studioCollageLockHairChk')?.addEventListener('change', e => emitChange({ lockHair: !!e.target.checked }));
     card.querySelector('#studioCollageLockOutfitChk')?.addEventListener('change', e => emitChange({ lockOutfit: !!e.target.checked }));
-    card.querySelector('#studioCollageOverlapLookChk')?.addEventListener('change', e => emitChange({ overlapLook: !!e.target.checked }));
+    card.querySelector('#studioCollageOverlapHairChk')?.addEventListener('change', e => emitChange({ overlapHair: !!e.target.checked }));
+    card.querySelector('#studioCollageOverlapOutfitChk')?.addEventListener('change', e => emitChange({ overlapOutfit: !!e.target.checked }));
+    card.querySelector('#studioCollageOverlapGlassesChk')?.addEventListener('change', e => emitChange({ overlapGlasses: !!e.target.checked }));
     card.querySelector('#studioCollageUploadedHairSel')?.addEventListener('change', e => emitChange({ hairKey: e.target.value }));
     card.querySelector('#studioCollageUploadedOutfitSel')?.addEventListener('change', e => emitChange({ outfitKey: e.target.value }));
     card.querySelector('#studioCollageUploadedGlassesSel')?.addEventListener('change', e => emitChange({ glassesKey: e.target.value }));

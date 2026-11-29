@@ -517,7 +517,9 @@ let prepPackKey = 'prep_vanity_arc';
 let prepHideBust = false;
 let prepLockHair = true;
 let prepLockOutfit = true;
-let prepOverlapLook = false;
+let prepOverlapHair = false;
+let prepOverlapOutfit = false;
+let prepOverlapGlasses = false;
 let prepHairKey = 'butterfly';
 let prepOutfitKey = 'charcoal_zip';
 let prepGlassesKey = 'clear_frames';
@@ -1399,7 +1401,9 @@ function renderFields(){
           hideBust: prepHideBust,
           lockHair: prepLockHair,
           lockOutfit: prepLockOutfit,
-          overlapLook: prepOverlapLook,
+          overlapHair: prepOverlapHair,
+          overlapOutfit: prepOverlapOutfit,
+          overlapGlasses: prepOverlapGlasses,
           hairKey: prepHairKey,
           outfitKey: prepOutfitKey,
           glassesKey: prepGlassesKey,
@@ -1409,7 +1413,9 @@ function renderFields(){
             prepHideBust = next.hideBust;
             prepLockHair = next.lockHair !== false;
             prepLockOutfit = next.lockOutfit !== false;
-            prepOverlapLook = !!next.overlapLook;
+            prepOverlapHair = !!next.overlapHair;
+            prepOverlapOutfit = !!next.overlapOutfit;
+            prepOverlapGlasses = !!next.overlapGlasses;
             prepHairKey = next.hairKey || 'butterfly';
             prepOutfitKey = next.outfitKey || 'charcoal_zip';
             prepGlassesKey = next.glassesKey || 'clear_frames';
@@ -1733,10 +1739,10 @@ function buildPrompt(){
     if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
     if(refDirectives?.hasAnyFeature){
       const prepEx = [];
-      if(numMode === 'collage' && prepOverlapLook){
-        if(prepHairKey !== 'keep') prepEx.push('haircut');
-        if(prepOutfitKey !== 'keep') prepEx.push('wardrobe');
-        if(prepGlassesKey !== 'keep') prepEx.push('accessories');
+      if(numMode === 'collage'){
+        if(prepOverlapHair && prepHairKey !== 'keep') prepEx.push('haircut');
+        if(prepOverlapOutfit && prepOutfitKey !== 'keep') prepEx.push('wardrobe');
+        if(prepOverlapGlasses && prepGlassesKey !== 'keep') prepEx.push('accessories');
       }
       const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
         ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], prepEx)
@@ -1798,7 +1804,7 @@ function buildPrompt(){
       : (pPack?.panels || []).slice(0, pLayoutMeta.count);
     pPanels.forEach(pl => lines.push('• ' + pl));
     if(window.AfterglowCollages?.getOverlapLookClause){
-      const ov = window.AfterglowCollages.getOverlapLookClause(prepOverlapLook, prepHairKey, prepOutfitKey, prepGlassesKey);
+      const ov = window.AfterglowCollages.getOverlapLookClause({ hair: prepOverlapHair, outfit: prepOverlapOutfit, glasses: prepOverlapGlasses }, prepHairKey, prepOutfitKey, prepGlassesKey);
       if(ov) lines.push(ov);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
@@ -1820,7 +1826,7 @@ function buildPrompt(){
   const isPrepRefPose = window.AfterglowRefPicker?.isFeatureInherited('pose');
 
   const prepOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides(prepOverlapLook, prepHairKey, prepOutfitKey, prepGlassesKey)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: prepOverlapHair, outfit: prepOverlapOutfit, glasses: prepOverlapGlasses }, prepHairKey, prepOutfitKey, prepGlassesKey)
     : {};
   const effPrepLoc = isPrepRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `Environment: ${loc}. Atmosphere: ${atmo}. Room humidity: ${steamDensityText}.`;
   const effPrepHair = prepOv.hairDesc
@@ -1912,7 +1918,7 @@ function buildPrompt(){
   else if(!isExplicitWetCut) negs.push('soaked wet dripping hair, drenched slicked clumps');
   if(checkState.noMirror) negs.push('mirrors, mirror reflections, duplicated faces in glass');
   if(checkState.noText) negs.push('text overlays, brand names, cosmetic packaging fonts, watermarks');
-  if(numMode === 'collage' && prepOverlapLook && prepGlassesKey === 'none'){
+  if(numMode === 'collage' && prepOverlapGlasses && prepGlassesKey === 'none'){
     negs.push('eyeglasses, sunglasses, glasses, spectacles');
   }
   if(extraNegative.trim()) negs.push(extraNegative.trim());

@@ -339,7 +339,9 @@ let tfPackKey = 'bob_chop_reveal';
 let tfHideBust = false;
 let tfLockHair = false; // in transformation, haircut changes from Before -> After unless locked
 let tfLockOutfit = false;
-let tfOverlapLook = false;
+let tfOverlapHair = false;
+let tfOverlapOutfit = false;
+let tfOverlapGlasses = false;
 let tfHairKey = 'butterfly';
 let tfOutfitKey = 'charcoal_zip';
 let tfGlassesKey = 'clear_frames';
@@ -470,7 +472,7 @@ function save(){
     const out = {
       activeSection, wardrobeMode, tfMoisture,
       tfGridLayout, tfPackKey, tfHideBust,
-      tfLockHair, tfLockOutfit, tfOverlapLook,
+      tfLockHair, tfLockOutfit, tfOverlapHair, tfOverlapOutfit, tfOverlapGlasses,
       tfHairKey, tfOutfitKey, tfGlassesKey,
       customDirection, extraNegative, checkState,
       customPresets, values: {}
@@ -492,7 +494,10 @@ function load(){
       if(typeof d.tfHideBust === 'boolean') tfHideBust = d.tfHideBust;
       if(typeof d.tfLockHair === 'boolean') tfLockHair = d.tfLockHair;
       if(typeof d.tfLockOutfit === 'boolean') tfLockOutfit = d.tfLockOutfit;
-      if(typeof d.tfOverlapLook === 'boolean') tfOverlapLook = d.tfOverlapLook;
+      if(typeof d.tfOverlapLook === 'boolean') { tfOverlapHair = d.tfOverlapLook; tfOverlapOutfit = d.tfOverlapLook; tfOverlapGlasses = d.tfOverlapLook; }
+      if(typeof d.tfOverlapHair === 'boolean') tfOverlapHair = d.tfOverlapHair;
+      if(typeof d.tfOverlapOutfit === 'boolean') tfOverlapOutfit = d.tfOverlapOutfit;
+      if(typeof d.tfOverlapGlasses === 'boolean') tfOverlapGlasses = d.tfOverlapGlasses;
       if(d.tfHairKey) tfHairKey = d.tfHairKey;
       if(d.tfOutfitKey) tfOutfitKey = d.tfOutfitKey;
       if(d.tfGlassesKey) tfGlassesKey = d.tfGlassesKey;
@@ -592,7 +597,9 @@ function appendCollageCard(container){
     hideBust: tfHideBust,
     lockHair: tfLockHair,
     lockOutfit: tfLockOutfit,
-    overlapLook: tfOverlapLook,
+    overlapHair: tfOverlapHair,
+    overlapOutfit: tfOverlapOutfit,
+    overlapGlasses: tfOverlapGlasses,
     hairKey: tfHairKey,
     outfitKey: tfOutfitKey,
     glassesKey: tfGlassesKey,
@@ -602,7 +609,9 @@ function appendCollageCard(container){
       tfHideBust = next.hideBust;
       tfLockHair = !!next.lockHair;
       tfLockOutfit = !!next.lockOutfit;
-      tfOverlapLook = !!next.overlapLook;
+      tfOverlapHair = !!next.overlapHair;
+      tfOverlapOutfit = !!next.overlapOutfit;
+      tfOverlapGlasses = !!next.overlapGlasses;
       tfHairKey = next.hairKey || 'butterfly';
       tfOutfitKey = next.outfitKey || 'charcoal_zip';
       tfGlassesKey = next.glassesKey || 'clear_frames';
@@ -805,10 +814,10 @@ function buildPrompt(){
     if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
     if(refDirectives?.hasAnyFeature){
       const ex = [];
-      if(numMode === 'collage' && tfOverlapLook){
-        if(tfHairKey !== 'keep') ex.push('haircut');
-        if(tfOutfitKey !== 'keep') ex.push('wardrobe');
-        if(tfGlassesKey !== 'keep') ex.push('accessories');
+      if(numMode === 'collage'){
+        if(tfOverlapHair && tfHairKey !== 'keep') ex.push('haircut');
+        if(tfOverlapOutfit && tfOutfitKey !== 'keep') ex.push('wardrobe');
+        if(tfOverlapGlasses && tfGlassesKey !== 'keep') ex.push('accessories');
       }
       const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
         ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories'], ex)
@@ -828,7 +837,7 @@ function buildPrompt(){
   lines.push('');
 
   const ov = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides(tfOverlapLook, tfHairKey, tfOutfitKey, tfGlassesKey)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: tfOverlapHair, outfit: tfOverlapOutfit, glasses: tfOverlapGlasses }, tfHairKey, tfOutfitKey, tfGlassesKey)
     : {};
 
   if(numMode === 'split2x1'){
@@ -846,7 +855,7 @@ function buildPrompt(){
     else lines.push('FOUR-IMAGE TRANSFORMATION SERIES:');
     gPanels.forEach(pl => lines.push('• ' + pl));
     if(window.AfterglowCollages?.getOverlapLookClause){
-      const ovC = window.AfterglowCollages.getOverlapLookClause(tfOverlapLook, tfHairKey, tfOutfitKey, tfGlassesKey);
+      const ovC = window.AfterglowCollages.getOverlapLookClause({ hair: tfOverlapHair, outfit: tfOverlapOutfit, glasses: tfOverlapGlasses }, tfHairKey, tfOutfitKey, tfGlassesKey);
       if(ovC) lines.push(ovC);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
@@ -903,7 +912,7 @@ function buildPrompt(){
     'text labels, BEFORE AFTER captions, arrows, watermarks, logos',
     'plastic waxy skin, CGI rendering, deformed fingers, warped mirror reflections'
   ];
-  if(numMode === 'collage' && tfOverlapLook && tfGlassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses');
+  if(numMode === 'collage' && tfOverlapGlasses && tfGlassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses');
   if(numMode === 'collage' && window.AfterglowCollages?.getBustNegatives) negs.push(...window.AfterglowCollages.getBustNegatives(tfHideBust));
   if(extraNegative.trim()) negs.push(extraNegative.trim());
   dedupeNegatives(negs).forEach(n => lines.push(`• ${n}`));

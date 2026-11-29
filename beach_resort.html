@@ -504,7 +504,9 @@ let beachPackKey = 'infinity_pool_emerge';
 let beachHideBust = false;
 let beachLockHair = true;
 let beachLockOutfit = true;
-let beachOverlapLook = false;
+let beachOverlapHair = false;
+let beachOverlapOutfit = false;
+let beachOverlapGlasses = false;
 let beachHairKey = 'butterfly';
 let beachOutfitKey = 'charcoal_zip';
 let beachGlassesKey = 'clear_frames';
@@ -689,7 +691,7 @@ function save(){
     const out = {
       activeSection, wardrobeMode, beachHairMoisture,
       beachGridLayout, beachPackKey, beachHideBust,
-      beachLockHair, beachLockOutfit, beachOverlapLook,
+      beachLockHair, beachLockOutfit, beachOverlapHair, beachOverlapOutfit, beachOverlapGlasses,
       beachHairKey, beachOutfitKey, beachGlassesKey,
       customDirection, extraNegative, checkState,
       customPresets, values: {}
@@ -712,7 +714,10 @@ function load(){
       if(typeof d.beachHideBust === 'boolean') beachHideBust = d.beachHideBust;
       if(typeof d.beachLockHair === 'boolean') beachLockHair = d.beachLockHair;
       if(typeof d.beachLockOutfit === 'boolean') beachLockOutfit = d.beachLockOutfit;
-      if(typeof d.beachOverlapLook === 'boolean') beachOverlapLook = d.beachOverlapLook;
+      if(typeof d.beachOverlapLook === 'boolean') { beachOverlapHair = d.beachOverlapLook; beachOverlapOutfit = d.beachOverlapLook; beachOverlapGlasses = d.beachOverlapLook; }
+      if(typeof d.beachOverlapHair === 'boolean') beachOverlapHair = d.beachOverlapHair;
+      if(typeof d.beachOverlapOutfit === 'boolean') beachOverlapOutfit = d.beachOverlapOutfit;
+      if(typeof d.beachOverlapGlasses === 'boolean') beachOverlapGlasses = d.beachOverlapGlasses;
       if(d.beachHairKey) beachHairKey = d.beachHairKey;
       if(d.beachOutfitKey) beachOutfitKey = d.beachOutfitKey;
       if(d.beachGlassesKey) beachGlassesKey = d.beachGlassesKey;
@@ -834,7 +839,9 @@ function appendCollageCard(container){
     hideBust: beachHideBust,
     lockHair: beachLockHair,
     lockOutfit: beachLockOutfit,
-    overlapLook: beachOverlapLook,
+    overlapHair: beachOverlapHair,
+    overlapOutfit: beachOverlapOutfit,
+    overlapGlasses: beachOverlapGlasses,
     hairKey: beachHairKey,
     outfitKey: beachOutfitKey,
     glassesKey: beachGlassesKey,
@@ -844,7 +851,9 @@ function appendCollageCard(container){
       beachHideBust = next.hideBust;
       beachLockHair = next.lockHair !== false;
       beachLockOutfit = next.lockOutfit !== false;
-      beachOverlapLook = !!next.overlapLook;
+      beachOverlapHair = !!next.overlapHair;
+      beachOverlapOutfit = !!next.overlapOutfit;
+      beachOverlapGlasses = !!next.overlapGlasses;
       beachHairKey = next.hairKey || 'butterfly';
       beachOutfitKey = next.outfitKey || 'charcoal_zip';
       beachGlassesKey = next.glassesKey || 'clear_frames';
@@ -1094,10 +1103,10 @@ function buildPrompt(){
 
     if(refDirectives?.hasAnyFeature){
       const ex = [];
-      if(numMode === 'collage' && beachOverlapLook){
-        if(beachHairKey !== 'keep') ex.push('haircut');
-        if(beachOutfitKey !== 'keep') ex.push('wardrobe');
-        if(beachGlassesKey !== 'keep') ex.push('accessories');
+      if(numMode === 'collage'){
+        if(beachOverlapHair && beachHairKey !== 'keep') ex.push('haircut');
+        if(beachOverlapOutfit && beachOutfitKey !== 'keep') ex.push('wardrobe');
+        if(beachOverlapGlasses && beachGlassesKey !== 'keep') ex.push('accessories');
       }
       const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
         ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], ex)
@@ -1125,7 +1134,7 @@ function buildPrompt(){
   lines.push('');
 
   const ov = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides(beachOverlapLook, beachHairKey, beachOutfitKey, beachGlassesKey)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: beachOverlapHair, outfit: beachOverlapOutfit, glasses: beachOverlapGlasses }, beachHairKey, beachOutfitKey, beachGlassesKey)
     : {};
 
   if(numMode === 'collage'){
@@ -1138,7 +1147,7 @@ function buildPrompt(){
     else lines.push('FOUR-IMAGE RESORT SERIES:');
     gPanels.forEach(pl => lines.push('• ' + pl));
     if(window.AfterglowCollages?.getOverlapLookClause){
-      const ovClause = window.AfterglowCollages.getOverlapLookClause(beachOverlapLook, beachHairKey, beachOutfitKey, beachGlassesKey);
+      const ovClause = window.AfterglowCollages.getOverlapLookClause({ hair: beachOverlapHair, outfit: beachOverlapOutfit, glasses: beachOverlapGlasses }, beachHairKey, beachOutfitKey, beachGlassesKey);
       if(ovClause) lines.push(ovClause);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
@@ -1235,7 +1244,7 @@ function buildPrompt(){
   if(veilRuleObj?.neg) negs.push(veilRuleObj.neg);
   if(beachHairMoisture === 'wet') negs.push('dry fluffy hair, static flyaways');
   else if(beachHairMoisture === 'dry') negs.push('soaked wet dripping hair');
-  if(numMode === 'collage' && beachOverlapLook && beachGlassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses');
+  if(numMode === 'collage' && beachOverlapGlasses && beachGlassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses');
   if(numMode === 'collage' && window.AfterglowCollages?.getBustNegatives) negs.push(...window.AfterglowCollages.getBustNegatives(beachHideBust));
   if(extraNegative.trim()) negs.push(extraNegative.trim());
 

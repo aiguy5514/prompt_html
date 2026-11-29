@@ -728,7 +728,9 @@ let romPackKey = 'romance_pillion_sunset';
 let romHideBust = false;
 let romLockHair = true;
 let romLockOutfit = true;
-let romOverlapLook = false;
+let romOverlapHair = false;
+let romOverlapOutfit = false;
+let romOverlapGlasses = false;
 let romHairKey = 'butterfly';
 let romOutfitKey = 'charcoal_zip';
 let romGlassesKey = 'clear_frames';
@@ -1231,7 +1233,9 @@ function renderFields(){
           hideBust: romHideBust,
           lockHair: romLockHair,
           lockOutfit: romLockOutfit,
-          overlapLook: romOverlapLook,
+          overlapHair: romOverlapHair,
+          overlapOutfit: romOverlapOutfit,
+          overlapGlasses: romOverlapGlasses,
           hairKey: romHairKey,
           outfitKey: romOutfitKey,
           glassesKey: romGlassesKey,
@@ -1241,7 +1245,9 @@ function renderFields(){
             romHideBust = next.hideBust;
             romLockHair = next.lockHair !== false;
             romLockOutfit = next.lockOutfit !== false;
-            romOverlapLook = !!next.overlapLook;
+            romOverlapHair = !!next.overlapHair;
+            romOverlapOutfit = !!next.overlapOutfit;
+            romOverlapGlasses = !!next.overlapGlasses;
             romHairKey = next.hairKey || 'butterfly';
             romOutfitKey = next.outfitKey || 'charcoal_zip';
             romGlassesKey = next.glassesKey || 'clear_frames';
@@ -1262,7 +1268,9 @@ function renderFields(){
         hideBust: romHideBust,
         lockHair: romLockHair,
         lockOutfit: romLockOutfit,
-        overlapLook: romOverlapLook,
+        overlapHair: romOverlapHair,
+        overlapOutfit: romOverlapOutfit,
+        overlapGlasses: romOverlapGlasses,
         hairKey: romHairKey,
         outfitKey: romOutfitKey,
         glassesKey: romGlassesKey,
@@ -1272,7 +1280,9 @@ function renderFields(){
           romHideBust = next.hideBust;
           romLockHair = next.lockHair !== false;
           romLockOutfit = next.lockOutfit !== false;
-          romOverlapLook = !!next.overlapLook;
+          romOverlapHair = !!next.overlapHair;
+          romOverlapOutfit = !!next.overlapOutfit;
+          romOverlapGlasses = !!next.overlapGlasses;
           romHairKey = next.hairKey || 'butterfly';
           romOutfitKey = next.outfitKey || 'charcoal_zip';
           romGlassesKey = next.glassesKey || 'clear_frames';
@@ -1368,7 +1378,7 @@ function buildPrompt(){
   const isRomRefMakeup = window.AfterglowRefPicker?.isFeatureInherited('makeup');
 
   const romOv = (romCollageMode && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides(romOverlapLook, romHairKey, romOutfitKey, romGlassesKey)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: romOverlapHair, outfit: romOverlapOutfit, glasses: romOverlapGlasses }, romHairKey, romOutfitKey, romGlassesKey)
     : {};
   const effRomWardrobe = romOv.outfitDesc
     ? romOv.outfitDesc
@@ -1438,11 +1448,9 @@ function buildPrompt(){
       lines.push(`• Female Model (Reference Subject): Identical adult woman wearing ${effRomWardrobe}; haircut: ${effRomHair}${covVal ? ' (' + covVal + ')' : ''}.${romOv.glassesDesc ? ' Eyewear: ' + romOv.glassesDesc + '.' : ''}`);
       if(refDirectives?.hasAnyFeature && window.AfterglowRefPicker?.getSelectiveRefBullets){
         const romEx = [];
-        if(romOverlapLook){
-          if(romHairKey !== 'keep') romEx.push('haircut');
-          if(romOutfitKey !== 'keep') romEx.push('wardrobe');
-          if(romGlassesKey !== 'keep') romEx.push('accessories');
-        }
+        if(romOverlapHair && romHairKey !== 'keep') romEx.push('haircut');
+        if(romOverlapOutfit && romOutfitKey !== 'keep') romEx.push('wardrobe');
+        if(romOverlapGlasses && romGlassesKey !== 'keep') romEx.push('accessories');
         window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], romEx).forEach(b => lines.push(b));
       }
     }
@@ -1452,7 +1460,7 @@ function buildPrompt(){
       : (rPack?.panels || []).slice(0, rLayoutMeta.count);
     rPanels.forEach(pl => lines.push('• ' + pl));
     if(window.AfterglowCollages?.getOverlapLookClause){
-      const ov = window.AfterglowCollages.getOverlapLookClause(romOverlapLook, romHairKey, romOutfitKey, romGlassesKey);
+      const ov = window.AfterglowCollages.getOverlapLookClause({ hair: romOverlapHair, outfit: romOverlapOutfit, glasses: romOverlapGlasses }, romHairKey, romOutfitKey, romGlassesKey);
       if(ov) lines.push(ov);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){

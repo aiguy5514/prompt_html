@@ -471,7 +471,9 @@ let tattooPackKey = 'tattoo_macro_context';
 let tattooHideBust = false;
 let tattooLockHair = true;
 let tattooLockOutfit = true;
-let tattooOverlapLook = false;
+let tattooOverlapHair = false;
+let tattooOverlapOutfit = false;
+let tattooOverlapGlasses = false;
 let tattooHairKey = 'butterfly';
 let tattooOutfitKey = 'charcoal_zip';
 let tattooGlassesKey = 'clear_frames';
@@ -1457,7 +1459,9 @@ function renderFields(){
           hideBust: tattooHideBust,
           lockHair: tattooLockHair,
           lockOutfit: tattooLockOutfit,
-          overlapLook: tattooOverlapLook,
+          overlapHair: tattooOverlapHair,
+          overlapOutfit: tattooOverlapOutfit,
+          overlapGlasses: tattooOverlapGlasses,
           hairKey: tattooHairKey,
           outfitKey: tattooOutfitKey,
           glassesKey: tattooGlassesKey,
@@ -1467,7 +1471,9 @@ function renderFields(){
             tattooHideBust = next.hideBust;
             tattooLockHair = next.lockHair !== false;
             tattooLockOutfit = next.lockOutfit !== false;
-            tattooOverlapLook = !!next.overlapLook;
+            tattooOverlapHair = !!next.overlapHair;
+            tattooOverlapOutfit = !!next.overlapOutfit;
+            tattooOverlapGlasses = !!next.overlapGlasses;
             tattooHairKey = next.hairKey || 'butterfly';
             tattooOutfitKey = next.outfitKey || 'charcoal_zip';
             tattooGlassesKey = next.glassesKey || 'clear_frames';
@@ -1801,8 +1807,8 @@ function buildPrompt(){
     }
     if(refDirectives?.hasAnyFeature){
       const tatEx = [];
-      if(numMode === 'collage' && tattooOverlapLook){
-        if(tattooHairKey !== 'keep') tatEx.push('haircut');
+      if(numMode === 'collage'){
+        if(tattooOverlapHair && tattooHairKey !== 'keep') tatEx.push('haircut');
         if(tattooOutfitKey !== 'keep') tatEx.push('wardrobe');
         if(tattooGlassesKey !== 'keep') tatEx.push('accessories');
       }
@@ -1842,7 +1848,7 @@ function buildPrompt(){
       : (tPack?.panels || []).slice(0, tLayoutMeta.count);
     tPanels.forEach(pl => lines.push(pl));
     if(window.AfterglowCollages?.getOverlapLookClause){
-      const ov = window.AfterglowCollages.getOverlapLookClause(tattooOverlapLook, tattooHairKey, tattooOutfitKey, tattooGlassesKey);
+      const ov = window.AfterglowCollages.getOverlapLookClause({ hair: tattooOverlapHair, outfit: tattooOverlapOutfit, glasses: tattooOverlapGlasses }, tattooHairKey, tattooOutfitKey, tattooGlassesKey);
       if(ov) lines.push(ov);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
@@ -1876,7 +1882,7 @@ function buildPrompt(){
   const isTatRefBg = window.AfterglowRefPicker?.isFeatureInherited('background');
 
   const tatOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides(tattooOverlapLook, tattooHairKey, tattooOutfitKey, tattooGlassesKey)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: tattooOverlapHair, outfit: tattooOverlapOutfit, glasses: tattooOverlapGlasses }, tattooHairKey, tattooOutfitKey, tattooGlassesKey)
     : {};
   const rawEffPose = isTatRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : pose;
   const effPose = sanitizeHiddenFaceText(isAiFace && !isTatRefPose && typeof sanitizeForAiFace === 'function' ? sanitizeForAiFace(rawEffPose) : rawEffPose, hideEyes, tattooTier, tattooObfuscMode);
@@ -1983,7 +1989,7 @@ function buildPrompt(){
   } else if(!isExplicitWetTattooCut){
     negs.push('soaked wet hair, dripping hair, wet slicked scalp, waterlogged clumps');
   }
-  if(numMode === 'collage' && tattooOverlapLook && tattooGlassesKey === 'none'){
+  if(numMode === 'collage' && tattooOverlapGlasses && tattooGlassesKey === 'none'){
     negs.push('eyeglasses, sunglasses, glasses, spectacles');
   }
   if(extraNegative.trim()){

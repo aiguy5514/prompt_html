@@ -3019,13 +3019,17 @@ let outputType='single';
 let psCollagePack='auto';
 let psCollageLockHair=true;
 let psCollageLockOutfit=true;
-let psCollageOverlapLook=false;
+let psCollageOverlapHair=false;
+let psCollageOverlapOutfit=false;
+let psCollageOverlapGlasses=false;
 let psCollageGridLayout='2x2';
 let psCollageHideBust=false;
 let salonCollageHideBust=false;
 let salonCollageLockHair=true;
 let salonCollageLockOutfit=true;
-let salonCollageOverlapLook=false;
+let salonCollageOverlapHair=false;
+let salonCollageOverlapOutfit=false;
+let salonCollageOverlapGlasses=false;
 let salonCollageHairKey='butterfly';
 let salonCollageOutfitKey='charcoal_zip';
 let salonCollageGlassesKey='clear_frames';
@@ -5294,24 +5298,24 @@ const renderDirector = () => {
     const bustBar = document.createElement('div');
     bustBar.className = 'collage-lock-toggles';
     bustBar.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;';
-    bustBar.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageLockHairChk" ${salonCollageLockHair ? 'checked' : ''}><span>💇‍♀️ Same Haircut Across All Panels</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageLockOutfitChk" ${salonCollageLockOutfit ? 'checked' : ''}><span>👗 Same Outfit Across All Panels</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapLookChk" ${salonCollageOverlapLook ? 'checked' : ''}><span>✨ Overlap Uploaded Haircut, Outfit &amp; Glasses</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>`;
+    bustBar.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageLockHairChk" ${salonCollageLockHair ? 'checked' : ''}><span>💇‍♀️ Same Haircut Across All Panels</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageLockOutfitChk" ${salonCollageLockOutfit ? 'checked' : ''}><span>👗 Same Outfit Across All Panels</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapHairChk" ${salonCollageOverlapHair ? 'checked' : ''}><span>✂️ Override Haircut</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapOutfitChk" ${salonCollageOverlapOutfit ? 'checked' : ''}><span>👗 Override Outfit</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapGlassesChk" ${salonCollageOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>`;
     wrap.appendChild(bustBar);
-    if(salonCollageOverlapLook){
+    if(salonCollageOverlapHair || salonCollageOverlapOutfit || salonCollageOverlapGlasses){
       const ovGrid = document.createElement('div');
       ovGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;';
       ovGrid.innerHTML = `
-        <div>
+        ${salonCollageOverlapHair ? `<div>
           <label for="salonCollageUploadedHairSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Haircut:</label>
           <div class="select-wrap"><select id="salonCollageUploadedHairSel" class="director-preset-select">${Object.entries(COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${k}" ${salonCollageHairKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select></div>
-        </div>
-        <div>
+        </div>` : ''}
+        ${salonCollageOverlapOutfit ? `<div>
           <label for="salonCollageUploadedOutfitSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Outfit:</label>
           <div class="select-wrap"><select id="salonCollageUploadedOutfitSel" class="director-preset-select">${Object.entries(COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${k}" ${salonCollageOutfitKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select></div>
-        </div>
-        <div>
+        </div>` : ''}
+        ${salonCollageOverlapGlasses ? `<div>
           <label for="salonCollageUploadedGlassesSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Glasses / Eyewear:</label>
           <div class="select-wrap"><select id="salonCollageUploadedGlassesSel" class="director-preset-select">${Object.entries(COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${k}" ${salonCollageGlassesKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select></div>
-        </div>
+        </div>` : ''}
       `;
       wrap.appendChild(ovGrid);
       el('salonCollageUploadedHairSel')?.addEventListener('change', e => { salonCollageHairKey = e.target.value; buildPrompt(); });
@@ -5326,8 +5330,18 @@ const renderDirector = () => {
       salonCollageLockOutfit = !!e.target.checked;
       buildPrompt();
     });
-    el('salonCollageOverlapLookChk')?.addEventListener('change', e => {
-      salonCollageOverlapLook = !!e.target.checked;
+    el('salonCollageOverlapHairChk')?.addEventListener('change', e => {
+      salonCollageOverlapHair = !!e.target.checked;
+      renderDirector();
+      buildPrompt();
+    });
+    el('salonCollageOverlapOutfitChk')?.addEventListener('change', e => {
+      salonCollageOverlapOutfit = !!e.target.checked;
+      renderDirector();
+      buildPrompt();
+    });
+    el('salonCollageOverlapGlassesChk')?.addEventListener('change', e => {
+      salonCollageOverlapGlasses = !!e.target.checked;
       renderDirector();
       buildPrompt();
     });
@@ -5493,40 +5507,48 @@ const renderDirector = () => {
           <span>👗 Same Outfit Across All Panels</span>
         </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="psCollageOverlapLookChk" ${psCollageOverlapLook ? 'checked' : ''}>
-          <span>✨ Overlap Uploaded Haircut, Outfit &amp; Glasses</span>
+          <input type="checkbox" id="psCollageOverlapHairChk" ${psCollageOverlapHair ? 'checked' : ''}>
+          <span>✂️ Override Haircut</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="psCollageOverlapOutfitChk" ${psCollageOverlapOutfit ? 'checked' : ''}>
+          <span>👗 Override Outfit</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="psCollageOverlapGlassesChk" ${psCollageOverlapGlasses ? 'checked' : ''}>
+          <span>👓 Override Glasses</span>
         </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="psCollageHideBustChk" ${psCollageHideBust ? 'checked' : ''}>
           <span>🚫 Hide Bust / Modest Above-Collarbone Crop</span>
         </label>
       </div>
-      ${psCollageOverlapLook ? `
+      ${(psCollageOverlapHair || psCollageOverlapOutfit || psCollageOverlapGlasses) ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
-          <div>
+          ${psCollageOverlapHair ? `<div>
             <label for="psCollageUploadedHairSelect" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Haircut:</label>
             <div class="select-wrap">
               <select id="psCollageUploadedHairSelect" class="director-preset-select" aria-label="Uploaded Collage Haircut">
                 ${Object.entries(COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${k}" ${psCollagePresetHairKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
               </select>
             </div>
-          </div>
-          <div>
+          </div>` : ''}
+          ${psCollageOverlapOutfit ? `<div>
             <label for="psCollageUploadedOutfitSelect" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Outfit:</label>
             <div class="select-wrap">
               <select id="psCollageUploadedOutfitSelect" class="director-preset-select" aria-label="Uploaded Collage Outfit">
                 ${Object.entries(COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${k}" ${psCollagePresetOutfitKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
               </select>
             </div>
-          </div>
-          <div>
+          </div>` : ''}
+          ${psCollageOverlapGlasses ? `<div>
             <label for="psCollageUploadedGlassesSelect" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Glasses / Eyewear:</label>
             <div class="select-wrap">
               <select id="psCollageUploadedGlassesSelect" class="director-preset-select" aria-label="Uploaded Collage Glasses">
                 ${Object.entries(COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${k}" ${psCollagePresetGlassesKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
               </select>
             </div>
-          </div>
+          </div>` : ''}
         </div>
       ` : ''}
       ${psCollagePack !== 'auto' ? `
@@ -5635,14 +5657,21 @@ const renderDirector = () => {
         buildPrompt();
       });
     }
-    const overlapLookChk = el('psCollageOverlapLookChk');
-    if(overlapLookChk){
-      overlapLookChk.addEventListener('change', e => {
-        psCollageOverlapLook = !!e.target.checked;
-        renderDirector();
-        buildPrompt();
-      });
-    }
+    el('psCollageOverlapHairChk')?.addEventListener('change', e => {
+      psCollageOverlapHair = !!e.target.checked;
+      renderDirector();
+      buildPrompt();
+    });
+    el('psCollageOverlapOutfitChk')?.addEventListener('change', e => {
+      psCollageOverlapOutfit = !!e.target.checked;
+      renderDirector();
+      buildPrompt();
+    });
+    el('psCollageOverlapGlassesChk')?.addEventListener('change', e => {
+      psCollageOverlapGlasses = !!e.target.checked;
+      renderDirector();
+      buildPrompt();
+    });
     const uploadedHairSel = el('psCollageUploadedHairSelect');
     if(uploadedHairSel){
       uploadedHairSel.addEventListener('change', e => {
@@ -7782,10 +7811,10 @@ function buildSalonPrompt(){
   }
   if(!isAiFace && refDirectives?.hasAnyFeature){
     const salonEx = [];
-    if(outputType === 'collage' && salonCollageOverlapLook){
-      if(salonCollageHairKey !== 'keep') salonEx.push('haircut');
-      if(salonCollageOutfitKey !== 'keep') salonEx.push('wardrobe');
-      if(salonCollageGlassesKey !== 'keep') salonEx.push('accessories');
+    if(outputType === 'collage'){
+      if(salonCollageOverlapHair && salonCollageHairKey !== 'keep') salonEx.push('haircut');
+      if(salonCollageOverlapOutfit && salonCollageOutfitKey !== 'keep') salonEx.push('wardrobe');
+      if(salonCollageOverlapGlasses && salonCollageGlassesKey !== 'keep') salonEx.push('accessories');
     }
     const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
       ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], salonEx)
@@ -7797,7 +7826,7 @@ function buildSalonPrompt(){
   const rawStylistLabel = values['salonStylist']?.label || 'Male barber';
   const stylistLabel = S(rawStylistLabel);
   const salonOv = (outputType === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides(salonCollageOverlapLook, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey)
     : {};
   const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
   const hasTwoPersonCollageFrame = (outputType === 'collage') && activeSalonFrames.some(f => /^(flirt_|stool_|barber_satisfied_finish)/.test(f || ''));
@@ -8258,7 +8287,7 @@ function buildSalonPrompt(){
       lines.push(`• FRAME 6 (BOTTOM-RIGHT) — ${formatFrameHeader(f6Lbl)}:\n${getCleanDir(f6Key, collageCtx)}`);
     }
     if(window.AfterglowCollages?.getOverlapLookClause){
-      const ov = window.AfterglowCollages.getOverlapLookClause(salonCollageOverlapLook, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey);
+      const ov = window.AfterglowCollages.getOverlapLookClause({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey);
       if(ov) lines.push(ov);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
@@ -8535,7 +8564,7 @@ function buildSalonPrompt(){
   if(!isFemaleModelBarber && !isCapeRevealing && !salonOv.outfitDesc){
     salonNegatives.push('exposed shirt under closed cape, visible crop top or denim shorts under closed cape, outfit peeking out beneath fastened cape');
   }
-  if(outputType === 'collage' && salonCollageOverlapLook && salonCollageGlassesKey === 'none'){
+  if(outputType === 'collage' && salonCollageOverlapGlasses && salonCollageGlassesKey === 'none'){
     salonNegatives.push('eyeglasses, sunglasses, glasses, spectacles');
   }
   if(outputType === 'collage' && salonCollageHideBust && window.AfterglowCollages?.getBustNegatives){
@@ -8880,10 +8909,10 @@ if(isPsAiFace){
 
   if(psRefDirectives?.hasAnyFeature){
     const psEx = [];
-    if(outputType !== 'single' && psCollageOverlapLook){
-      if(psCollagePresetHairKey !== 'keep') psEx.push('haircut');
-      if(psCollagePresetOutfitKey !== 'keep') psEx.push('wardrobe');
-      if(psCollagePresetGlassesKey !== 'keep') psEx.push('accessories');
+    if(outputType !== 'single'){
+      if(psCollageOverlapHair && psCollagePresetHairKey !== 'keep') psEx.push('haircut');
+      if(psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') psEx.push('wardrobe');
+      if(psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') psEx.push('accessories');
     }
     const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
       ? window.AfterglowRefPicker.getSelectiveRefBullets(psRefDirectives, ['hairTexture', 'hairColor', 'makeup', 'accessories', 'pose', 'background'], psEx)
@@ -8978,10 +9007,10 @@ const psHairFinish = (photoHairMoisture === 'wet')
   ? (rawHairFinish.replace(/airy ends.*|soft polished blowout.*|freshly blown-out.*|subtle natural static flyaways/gi, 'high-gloss wet finish with clumped strand separation and natural liquid sheen') || 'high-gloss wet finish with clumped strand separation and natural liquid sheen')
   : rawHairFinish;
 
-const isOverlapActive = (currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto' && psCollageOverlapLook);
-const overlapHairObj = (isOverlapActive && psCollagePresetHairKey !== 'keep') ? (COLLAGE_UPLOADED_HAIRS[psCollagePresetHairKey] || null) : null;
-const overlapOutfitObj = (isOverlapActive && psCollagePresetOutfitKey !== 'keep') ? (COLLAGE_UPLOADED_OUTFITS[psCollagePresetOutfitKey] || null) : null;
-const overlapGlassesObj = (isOverlapActive && psCollagePresetGlassesKey !== 'keep') ? (COLLAGE_UPLOADED_GLASSES[psCollagePresetGlassesKey] || null) : null;
+const isOverlapBase = (currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto');
+const overlapHairObj = (isOverlapBase && psCollageOverlapHair && psCollagePresetHairKey !== 'keep') ? (COLLAGE_UPLOADED_HAIRS[psCollagePresetHairKey] || null) : null;
+const overlapOutfitObj = (isOverlapBase && psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') ? (COLLAGE_UPLOADED_OUTFITS[psCollagePresetOutfitKey] || null) : null;
+const overlapGlassesObj = (isOverlapBase && psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') ? (COLLAGE_UPLOADED_GLASSES[psCollagePresetGlassesKey] || null) : null;
 
 if(overlapHairObj && overlapHairObj.hairDesc){
   const psHairDesc = sanitizeHairForVeil(overlapHairObj.hairDesc, psTier);
@@ -9177,7 +9206,7 @@ if(styleRef && transferToggles && transferToggles.hair && !overlapHairObj){
     ? 'loose hair down, hair down, un-tied hair, messy bun, topknot bun, curly afro, pixie cut, short crop'
     : 'loose hair down, hair down, un-tied hair, messy bun, topknot bun, curly afro, pixie cut, short crop, blunt straight fringe, hair covering eyes');
 }
-if(isOverlapActive && psCollagePresetGlassesKey === 'none'){
+if(isOverlapBase && psCollageOverlapGlasses && psCollagePresetGlassesKey === 'none'){
   negatives.push('eyeglasses, sunglasses, glasses, spectacles');
 }
 if(isFaceHidden){
@@ -9952,7 +9981,12 @@ try{
     pcpanels:psCustomPanels,
     pclh:psCollageLockHair,
     pclo:psCollageLockOutfit,
-    pcol:psCollageOverlapLook,
+    pcolH:psCollageOverlapHair,
+    pcolO:psCollageOverlapOutfit,
+    pcolG:psCollageOverlapGlasses,
+    scolH:salonCollageOverlapHair,
+    scolO:salonCollageOverlapOutfit,
+    scolG:salonCollageOverlapGlasses,
     pcgl:psCollageGridLayout,
     pchb:psCollageHideBust,
     schb:salonCollageHideBust,
@@ -9996,7 +10030,13 @@ try{
   if(Array.isArray(o.pcpanels) && o.pcpanels.length) psCustomPanels = o.pcpanels;
   if(o.pclh !== undefined) psCollageLockHair = !!o.pclh;
   if(o.pclo !== undefined) psCollageLockOutfit = !!o.pclo;
-  if(o.pcol !== undefined) psCollageOverlapLook = !!o.pcol;
+  if(o.pcol !== undefined){ psCollageOverlapHair = !!o.pcol; psCollageOverlapOutfit = !!o.pcol; psCollageOverlapGlasses = !!o.pcol; }
+  if(o.pcolH !== undefined) psCollageOverlapHair = !!o.pcolH;
+  if(o.pcolO !== undefined) psCollageOverlapOutfit = !!o.pcolO;
+  if(o.pcolG !== undefined) psCollageOverlapGlasses = !!o.pcolG;
+  if(o.scolH !== undefined) salonCollageOverlapHair = !!o.scolH;
+  if(o.scolO !== undefined) salonCollageOverlapOutfit = !!o.scolO;
+  if(o.scolG !== undefined) salonCollageOverlapGlasses = !!o.scolG;
   if(o.pcgl) psCollageGridLayout = o.pcgl;
   if(o.pchb !== undefined) psCollageHideBust = !!o.pchb;
   if(o.schb !== undefined) salonCollageHideBust = !!o.schb;

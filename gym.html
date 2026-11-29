@@ -486,7 +486,9 @@ let gymPackKey = 'gym_reformer_pilates';
 let gymHideBust = false;
 let gymLockHair = true;
 let gymLockOutfit = true;
-let gymOverlapLook = false;
+let gymOverlapHair = false;
+let gymOverlapOutfit = false;
+let gymOverlapGlasses = false;
 let gymHairKey = 'butterfly';
 let gymOutfitKey = 'charcoal_zip';
 let gymGlassesKey = 'clear_frames';
@@ -1423,7 +1425,9 @@ function renderFields(){
           hideBust: gymHideBust,
           lockHair: gymLockHair,
           lockOutfit: gymLockOutfit,
-          overlapLook: gymOverlapLook,
+          overlapHair: gymOverlapHair,
+          overlapOutfit: gymOverlapOutfit,
+          overlapGlasses: gymOverlapGlasses,
           hairKey: gymHairKey,
           outfitKey: gymOutfitKey,
           glassesKey: gymGlassesKey,
@@ -1433,7 +1437,9 @@ function renderFields(){
             gymHideBust = next.hideBust;
             gymLockHair = next.lockHair !== false;
             gymLockOutfit = next.lockOutfit !== false;
-            gymOverlapLook = !!next.overlapLook;
+            gymOverlapHair = !!next.overlapHair;
+            gymOverlapOutfit = !!next.overlapOutfit;
+            gymOverlapGlasses = !!next.overlapGlasses;
             gymHairKey = next.hairKey || 'butterfly';
             gymOutfitKey = next.outfitKey || 'charcoal_zip';
             gymGlassesKey = next.glassesKey || 'clear_frames';
@@ -1454,7 +1460,9 @@ function renderFields(){
         hideBust: gymHideBust,
         lockHair: gymLockHair,
         lockOutfit: gymLockOutfit,
-        overlapLook: gymOverlapLook,
+        overlapHair: gymOverlapHair,
+        overlapOutfit: gymOverlapOutfit,
+        overlapGlasses: gymOverlapGlasses,
         hairKey: gymHairKey,
         outfitKey: gymOutfitKey,
         glassesKey: gymGlassesKey,
@@ -1464,7 +1472,9 @@ function renderFields(){
           gymHideBust = next.hideBust;
           gymLockHair = next.lockHair !== false;
           gymLockOutfit = next.lockOutfit !== false;
-          gymOverlapLook = !!next.overlapLook;
+          gymOverlapHair = !!next.overlapHair;
+          gymOverlapOutfit = !!next.overlapOutfit;
+          gymOverlapGlasses = !!next.overlapGlasses;
           gymHairKey = next.hairKey || 'butterfly';
           gymOutfitKey = next.outfitKey || 'charcoal_zip';
           gymGlassesKey = next.glassesKey || 'clear_frames';
@@ -1995,10 +2005,10 @@ function buildPrompt(){
     if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
     if(refDirectives?.hasAnyFeature){
       const gymEx = [];
-      if(numMode === 'collage' && gymOverlapLook){
-        if(gymHairKey !== 'keep') gymEx.push('haircut');
-        if(gymOutfitKey !== 'keep') gymEx.push('wardrobe');
-        if(gymGlassesKey !== 'keep') gymEx.push('accessories');
+      if(numMode === 'collage'){
+        if(gymOverlapHair && gymHairKey !== 'keep') gymEx.push('haircut');
+        if(gymOverlapOutfit && gymOutfitKey !== 'keep') gymEx.push('wardrobe');
+        if(gymOverlapGlasses && gymGlassesKey !== 'keep') gymEx.push('accessories');
       }
       const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
         ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], gymEx)
@@ -2062,7 +2072,7 @@ function buildPrompt(){
       : (gPack?.panels || []).slice(0, gLayoutMeta.count);
     gPanels.forEach(pl => lines.push('• ' + pl));
     if(window.AfterglowCollages?.getOverlapLookClause){
-      const ov = window.AfterglowCollages.getOverlapLookClause(gymOverlapLook, gymHairKey, gymOutfitKey, gymGlassesKey);
+      const ov = window.AfterglowCollages.getOverlapLookClause({ hair: gymOverlapHair, outfit: gymOverlapOutfit, glasses: gymOverlapGlasses }, gymHairKey, gymOutfitKey, gymGlassesKey);
       if(ov) lines.push(ov);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
@@ -2079,7 +2089,7 @@ function buildPrompt(){
   lines.push('GYM ENVIRONMENT & SETTING:');
 
   const gymOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides(gymOverlapLook, gymHairKey, gymOutfitKey, gymGlassesKey)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: gymOverlapHair, outfit: gymOverlapOutfit, glasses: gymOverlapGlasses }, gymHairKey, gymOutfitKey, gymGlassesKey)
     : {};
   const effGymLoc = isGymRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `Facility: ${loc}. Setting & Time: ${setTime}. Atmosphere: ${atmo}. Architecture: ${archi}.`;
   let effGymHair = '';
@@ -2217,7 +2227,7 @@ function buildPrompt(){
   } else if(!isExplicitWetGymCut){
     negs.push('soaked wet dripping hair, heavy wet clumping');
   }
-  if(numMode === 'collage' && gymOverlapLook && gymGlassesKey === 'none'){
+  if(numMode === 'collage' && gymOverlapGlasses && gymGlassesKey === 'none'){
     negs.push('eyeglasses, sunglasses, glasses, spectacles');
   }
   if(checkState.noMirror){
