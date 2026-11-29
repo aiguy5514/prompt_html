@@ -1803,7 +1803,7 @@ function buildPrompt(){
       ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'].forEach(fKey => {
         if(window.AfterglowRefPicker?.isFeatureInherited(fKey)){
           const bullet = refDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label));
-          if(bullet) lines.push(bullet);
+          if(bullet && !lines.includes(bullet)) lines.push(bullet);
         }
       });
     }
@@ -1870,14 +1870,21 @@ function buildPrompt(){
   const isTatRefHaircut = window.AfterglowRefPicker?.isFeatureInherited('haircut');
   const isTatRefBg = window.AfterglowRefPicker?.isFeatureInherited('background');
 
+  const tatOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides(tattooOverlapLook, tattooHairKey, tattooOutfitKey, tattooGlassesKey)
+    : {};
   const rawEffPose = isTatRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : pose;
   const effPose = sanitizeHiddenFaceText(isAiFace && !isTatRefPose && typeof sanitizeForAiFace === 'function' ? sanitizeForAiFace(rawEffPose) : rawEffPose, hideEyes, tattooTier, tattooObfuscMode);
   const safeCam = hideEyes ? sanitizeHiddenFaceText(cam, true, tattooTier, tattooObfuscMode) : cam;
-  const effWardrobe = isTatRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `wearing ${w}`;
-  const effHaircut = isTatRefHaircut ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : hairVal;
+  const effWardrobe = tatOv.outfitDesc
+    ? `wearing ${tatOv.outfitDesc}`
+    : (isTatRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `wearing ${w}`);
+  const effHaircut = tatOv.hairDesc
+    ? `${tatOv.hairLabel} (${tatOv.hairDesc})`
+    : (isTatRefHaircut ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : hairVal);
   const effLoc = isTatRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : loc;
 
-  lines.push(`Model stance & styling: the female subject is ${effPose}, ${effWardrobe}. Haircut & styling: ${effHaircut}.${tattooFaceCovVal ? ' Face-behind-hair veil: ' + tattooFaceCovVal + ' (preserve base haircut silhouette intact).' : ''}${tattooMoistClause}`);
+  lines.push(`Model stance & styling: the female subject is ${effPose}, ${effWardrobe}. Haircut & styling: ${effHaircut}.${tatOv.glassesDesc ? ' Eyewear: ' + tatOv.glassesDesc + '.' : ''}${tattooFaceCovVal ? ' Face-behind-hair veil: ' + tattooFaceCovVal + ' (preserve base haircut silhouette intact).' : ''}${tattooMoistClause}`);
   if(expr) lines.push(`Model expression & attitude: ${expr}.`);
 
   // Dedicated Hair Veil Directive

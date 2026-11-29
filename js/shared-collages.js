@@ -1412,6 +1412,28 @@
     return parts.length ? `PREDEFINED COLLAGE LOOK OVERLAP: Apply ${parts.join('; ')}.` : '';
   }
 
+  function getOverlapOverrides(overlapLook, hairKey = 'butterfly', outfitKey = 'charcoal_zip', glassesKey = 'clear_frames') {
+    if (!overlapLook) return { hairLabel: '', hairDesc: '', outfitDesc: '', glassesDesc: '' };
+    const hObj = hairKey && hairKey !== 'keep' ? COLLAGE_UPLOADED_HAIRS[hairKey] : null;
+    const oObj = outfitKey && outfitKey !== 'keep' ? COLLAGE_UPLOADED_OUTFITS[outfitKey] : null;
+    const gObj = glassesKey && glassesKey !== 'keep' ? COLLAGE_UPLOADED_GLASSES[glassesKey] : null;
+    return {
+      hairLabel: hObj?.hairLabel || '',
+      hairDesc: hObj?.hairDesc || '',
+      outfitDesc: oObj?.outfitDesc || '',
+      glassesDesc: gObj?.glassesDesc || ''
+    };
+  }
+
+  function isTwoPersonPack(studio, packKey) {
+    if (studio === 'romance') return true;
+    const pack = STUDIO_COLLAGE_PACKS[studio]?.[packKey];
+    if (!pack) return false;
+    if ((pack.cat || '').includes('2-Person')) return true;
+    const txt = (pack.label + ' ' + (pack.panels || []).join(' ')).toLowerCase();
+    return /\b(partner|tattoo artist|makeup artist|mua|barber|coach|therapist|couple)\b/.test(txt);
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -1600,6 +1622,8 @@
     getBustNegatives,
     getContinuityLockClause,
     getOverlapLookClause,
+    getOverlapOverrides,
+    isTwoPersonPack,
     renderStudioCollageCard
   };
 })();

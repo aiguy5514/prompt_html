@@ -2128,12 +2128,19 @@ function buildPrompt(){
     return negs;
   };
 
-  const effSbWardrobe = isSbRefWardrobe
-    ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe')
-    : wardrobeFull;
-  const effSbHair = isSbRefHaircut
-    ? window.AfterglowRefPicker.getInheritedFieldText('haircut')
-    : `${hairLabel} — ${hairText}`;
+  const sbOv = (outputMode === 'grid' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides(sbOverlapLook, sbHairKey, sbOutfitKey, sbGlassesKey)
+    : {};
+  const effSbWardrobe = sbOv.outfitDesc
+    ? sbOv.outfitDesc
+    : (isSbRefWardrobe
+        ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe')
+        : wardrobeFull);
+  const effSbHair = sbOv.hairDesc
+    ? `${sbOv.hairLabel} (${sbOv.hairDesc})`
+    : (isSbRefHaircut
+        ? window.AfterglowRefPicker.getInheritedFieldText('haircut')
+        : `${hairLabel} — ${hairText}`);
   const effSbVenue = isSbRefBg
     ? window.AfterglowRefPicker.getInheritedFieldText('background')
     : venue;
@@ -2165,7 +2172,7 @@ function buildPrompt(){
       `Generate ONE high-definition composite sheet divided cleanly into ${frameCount} distinct narrative panels with ZERO borders/labels:`,
       protagonistBullet,
       ...(isAiFace && refDirectives?.primaryBullets?.length > 1 ? refDirectives.primaryBullets.slice(1) : gExtraBullets),
-      `• Wardrobe & Venue: ${effSbWardrobe} inside ${effSbVenue}. Color science: ${effSbGrade}. Ratio: ${aspectText}.`,
+      `• Wardrobe & Venue: ${effSbWardrobe} inside ${effSbVenue}. Color science: ${effSbGrade}. Ratio: ${aspectText}.${sbOv.glassesDesc ? ' Eyewear: ' + sbOv.glassesDesc + '.' : ''}`,
       '',
       'PANEL-BY-PANEL PROGRESSION:'
     ];

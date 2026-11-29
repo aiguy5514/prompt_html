@@ -1994,7 +1994,7 @@ function buildPrompt(){
       ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'].forEach(fKey => {
         if(window.AfterglowRefPicker?.isFeatureInherited(fKey)){
           const bullet = refDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label));
-          if(bullet) lines.push(bullet);
+          if(bullet && !lines.includes(bullet)) lines.push(bullet);
         }
       });
     }
@@ -2011,8 +2011,14 @@ function buildPrompt(){
   }
   lines.push('');
 
-  lines.push('SOLO PROTAGONIST RULE:');
-  lines.push('• The solitary female athlete is the sole human subject in the frame. Strictly zero secondary women, trainers, gym spotters, or background bystanders anywhere in the scene.');
+  const isTwoPersonGym = (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('gym', gymPackKey));
+  if(isTwoPersonGym){
+    lines.push('DUO PROTAGONIST RULE:');
+    lines.push('• Feature the female athletic protagonist alongside her one male training partner/coach as depicted in the collage panels; strictly zero secondary women, gym crowd, or unrelated bystanders.');
+  } else {
+    lines.push('SOLO PROTAGONIST RULE:');
+    lines.push('• The solitary female athlete is the sole human subject in the frame. Strictly zero secondary women, trainers, gym spotters, or background bystanders anywhere in the scene.');
+  }
   lines.push('');
 
   const isGymRefBg = window.AfterglowRefPicker?.isFeatureInherited('background');
@@ -2065,9 +2071,14 @@ function buildPrompt(){
 
   lines.push('GYM ENVIRONMENT & SETTING:');
 
+  const gymOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides(gymOverlapLook, gymHairKey, gymOutfitKey, gymGlassesKey)
+    : {};
   const effGymLoc = isGymRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `Facility: ${loc}. Setting & Time: ${setTime}. Atmosphere: ${atmo}. Architecture: ${archi}.`;
   let effGymHair = '';
-  if(isGymRefHaircut){
+  if(gymOv.hairDesc){
+    effGymHair = `${gymOv.hairLabel} (${gymOv.hairDesc})`;
+  } else if(isGymRefHaircut){
     effGymHair = window.AfterglowRefPicker.getInheritedFieldText('haircut');
   } else {
     const restraintLabel = values.gymHairRestraint?.label || '';
@@ -2079,13 +2090,18 @@ function buildPrompt(){
       effGymHair = `${hairText}; adapted into ${restraint} while preserving her natural hairline and authentic strand density`;
     }
   }
-  const effGymWardrobe = isGymRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `Wearing ${apparelText}`;
+  const effGymWardrobe = gymOv.outfitDesc
+    ? `Wearing ${gymOv.outfitDesc}`
+    : (isGymRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `Wearing ${apparelText}`);
 
   lines.push(`• ${effGymLoc}`);
   lines.push(`• Athletic Discipline & Movement: ${effGymMove}.`);
   if(exprText) lines.push(`• Facial Focus & Attitude: ${exprText}.`);
   lines.push(`• Hairstyle & Restraint: ${effGymHair}.`);
-  lines.push(`• Activewear Apparel: ${effGymWardrobe}.`);
+  lines.push(`• Apparel: ${effGymWardrobe}.`);
+  if(gymOv.glassesDesc){
+    lines.push(`• Eyewear: ${gymOv.glassesDesc}.`);
+  }
   if(isGymRefAcc){
     lines.push(`• Accessories & Gear: ${window.AfterglowRefPicker.getInheritedFieldText('accessories')}.`);
   } else {
@@ -2155,9 +2171,12 @@ function buildPrompt(){
   }
   lines.push('');
   lines.push('AVOID / NEGATIVE GUIDANCE:');
+  const crowdNeg = isTwoPersonGym
+    ? 'secondary women, gym crowd, unrelated bystanders'
+    : 'secondary women, multiple people, gym crowd, bystanders, spotters, trainers';
   const baseNegs = isAiFace
     ? [
-        'secondary women, multiple people, gym crowd, bystanders, spotters, trainers',
+        crowdNeg,
         'cartoonish bodybuilder bulk, exaggerated muscular hypertrophy, swollen traps, masculine neck bulk, steroid vascularity',
         'distorted body proportions, elongated neck, unnatural waist pinch, warped spine, bad anatomy, deformed limbs, fused fingers, extra fingers, missing fingers, malformed hands',
         'grimacing, strained open-mouth grimace, warped teeth, unnatural jaw clench, fake over-smiling',
@@ -2166,7 +2185,7 @@ function buildPrompt(){
       ]
     : [
         'identity drift, different face, facial replacement',
-        'secondary women, multiple people, gym crowd, bystanders, spotters, trainers',
+        crowdNeg,
         'cartoonish bodybuilder bulk, exaggerated muscular hypertrophy, swollen traps, masculine neck bulk, steroid vascularity',
         'distorted body proportions, elongated neck, unnatural waist pinch, warped spine, bad anatomy, deformed limbs, fused fingers, extra fingers, missing fingers, malformed hands',
         'grimacing, strained open-mouth grimace, warped teeth, unnatural jaw clench, fake over-smiling',

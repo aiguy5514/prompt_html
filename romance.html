@@ -1367,12 +1367,19 @@ function buildPrompt(){
   const isRomRefBg = window.AfterglowRefPicker?.isFeatureInherited('background');
   const isRomRefMakeup = window.AfterglowRefPicker?.isFeatureInherited('makeup');
 
-  const effRomWardrobe = isRomRefWardrobe
-    ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe')
-    : apparelText;
-  const effRomHair = isRomRefHaircut
-    ? window.AfterglowRefPicker.getInheritedFieldText('haircut')
-    : hairText;
+  const romOv = (romCollageMode && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides(romOverlapLook, romHairKey, romOutfitKey, romGlassesKey)
+    : {};
+  const effRomWardrobe = romOv.outfitDesc
+    ? romOv.outfitDesc
+    : (isRomRefWardrobe
+        ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe')
+        : apparelText);
+  const effRomHair = romOv.hairDesc
+    ? `${romOv.hairLabel} (${romOv.hairDesc})`
+    : (isRomRefHaircut
+        ? window.AfterglowRefPicker.getInheritedFieldText('haircut')
+        : hairText);
   const effRomSetting = isRomRefBg
     ? window.AfterglowRefPicker.getInheritedFieldText('background')
     : settingText;
@@ -1430,7 +1437,7 @@ function buildPrompt(){
     } else {
       lines.push(`• Female Model (Reference Subject): Identical adult woman wearing ${effRomWardrobe}; haircut: ${effRomHair}${covVal ? ' (' + covVal + ')' : ''}.`);
     }
-    lines.push(`• Male Partner: ${partnerText}. Setting: ${effRomSetting} under ${lightingText}.`);
+    lines.push(`• Male Partner: ${partnerText}. Setting: ${effRomSetting} under ${lightingText}.${romOv.glassesDesc ? ' Eyewear: ' + romOv.glassesDesc + '.' : ''}`);
     if(rPack && Array.isArray(rPack.panels)){
       rPack.panels.slice(0, rLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
     }

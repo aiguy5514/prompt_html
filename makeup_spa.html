@@ -1735,7 +1735,7 @@ function buildPrompt(){
       ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'].forEach(fKey => {
         if(window.AfterglowRefPicker?.isFeatureInherited(fKey)){
           const bullet = refDirectives.primaryBullets.find(b => b.includes(window.AfterglowRefPicker.FEATURES[fKey]?.label));
-          if(bullet) lines.push(bullet);
+          if(bullet && !lines.includes(bullet)) lines.push(bullet);
         }
       });
     }
@@ -1752,9 +1752,10 @@ function buildPrompt(){
   }
   lines.push('');
 
-  if(!isSoloPrep){
+  const isTwoPersonPrep = (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('makeup_spa', prepPackKey));
+  if(!isSoloPrep || isTwoPersonPrep){
     lines.push('SOLITARY FEMALE MODEL & PRACTITIONER DISCIPLINE:');
-    lines.push(`• ${practitionerText}. Strictly zero secondary women, female assistants, or female bystanders anywhere in the frame or background.`);
+    lines.push(`• ${isTwoPersonPrep && isSoloPrep ? 'Female model alongside one male MUA/spa practitioner as depicted in the collage panels' : practitionerText}. Strictly zero secondary women, female assistants, or female bystanders anywhere in the frame or background.`);
     lines.push('');
   } else {
     lines.push('SOLO PROTAGONIST RULE:');
@@ -1813,9 +1814,16 @@ function buildPrompt(){
   const isPrepRefMakeup = window.AfterglowRefPicker?.isFeatureInherited('makeup');
   const isPrepRefPose = window.AfterglowRefPicker?.isFeatureInherited('pose');
 
+  const prepOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides(prepOverlapLook, prepHairKey, prepOutfitKey, prepGlassesKey)
+    : {};
   const effPrepLoc = isPrepRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `Environment: ${loc}. Atmosphere: ${atmo}. Room humidity: ${steamDensityText}.`;
-  const effPrepHair = isPrepRefHaircut ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : `${hairText}; styled with ${hairHold}`;
-  const effPrepWardrobe = isPrepRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `Wearing ${apparelText}`;
+  const effPrepHair = prepOv.hairDesc
+    ? `${prepOv.hairLabel} (${prepOv.hairDesc})`
+    : (isPrepRefHaircut ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : `${hairText}; styled with ${hairHold}`);
+  const effPrepWardrobe = prepOv.outfitDesc
+    ? `Wearing ${prepOv.outfitDesc}`
+    : (isPrepRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `Wearing ${apparelText}`);
   const effPrepMakeup = isPrepRefMakeup ? window.AfterglowRefPicker.getInheritedFieldText('makeup') : `${skinFinishText}.${lipText ? ' Lip finish: ' + lipText + '.' : ''}${!hideEyes ? ' Eye detail: ' + eyeText + '.' : ''}`;
   const effPrepPose = isPrepRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : safePoseText;
 
@@ -1830,7 +1838,7 @@ function buildPrompt(){
       ? ' Hair moisture: lightly misted damp strands with fine droplets.'
       : (!isExplicitWetCut ? ' Hair moisture: completely dry, natural airy strands with zero wetness.' : ''));
   lines.push(`Haircut & Prep Hold: ${effPrepHair}.${covVal ? ' Face-behind-hair veil: ' + covVal + ' (preserve chosen haircut length).' : ''}${moistNote}`);
-  lines.push(`Prep Apparel: ${effPrepWardrobe}.`);
+  lines.push(`Prep Apparel: ${effPrepWardrobe}.${prepOv.glassesDesc ? ' Eyewear: ' + prepOv.glassesDesc + '.' : ''}`);
   lines.push(`Skin, Lips & Eye Prep: ${effPrepMakeup}.`);
   if(exprText && !isPrepRefPose) lines.push(`Model Posture & Expression: ${effPrepPose}. Expression: ${exprText}.`);
   else lines.push(`Model Posture: ${effPrepPose}.`);
@@ -1884,7 +1892,7 @@ function buildPrompt(){
   if(isAiFace && refDirectives?.negativeAdditions?.length){
     negs.push(...refDirectives.negativeAdditions);
   }
-  if(isSoloPrep) negs.push('second person standing behind chair, extra hands touching face');
+  if(isSoloPrep && !isTwoPersonPrep) negs.push('second person standing behind chair, extra hands touching face');
   if(isFaceHidden) negs.push('visible front facial view, frontal eye contact, revealing turned-away face');
   const prepObfuscNegs = getObfuscNegatives(prepObfuscMode);
   if(prepObfuscNegs.length){
