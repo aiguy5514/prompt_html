@@ -728,6 +728,10 @@ let romPackKey = 'romance_pillion_sunset';
 let romHideBust = false;
 let romLockHair = true;
 let romLockOutfit = true;
+let romOverlapLook = false;
+let romHairKey = 'butterfly';
+let romOutfitKey = 'charcoal_zip';
+let romGlassesKey = 'clear_frames';
 let currentAspectRatio = '3:4';
 let customDirection = '';
 let extraNegative = '';
@@ -1227,12 +1231,20 @@ function renderFields(){
           hideBust: romHideBust,
           lockHair: romLockHair,
           lockOutfit: romLockOutfit,
+          overlapLook: romOverlapLook,
+          hairKey: romHairKey,
+          outfitKey: romOutfitKey,
+          glassesKey: romGlassesKey,
           onChange: (next) => {
             romGridLayout = next.gridLayout;
             romPackKey = next.packKey;
             romHideBust = next.hideBust;
             romLockHair = next.lockHair !== false;
             romLockOutfit = next.lockOutfit !== false;
+            romOverlapLook = !!next.overlapLook;
+            romHairKey = next.hairKey || 'butterfly';
+            romOutfitKey = next.outfitKey || 'charcoal_zip';
+            romGlassesKey = next.glassesKey || 'clear_frames';
             renderFields();
             buildPrompt();
           }
@@ -1250,12 +1262,20 @@ function renderFields(){
         hideBust: romHideBust,
         lockHair: romLockHair,
         lockOutfit: romLockOutfit,
+        overlapLook: romOverlapLook,
+        hairKey: romHairKey,
+        outfitKey: romOutfitKey,
+        glassesKey: romGlassesKey,
         onChange: (next) => {
           romGridLayout = next.gridLayout;
           romPackKey = next.packKey;
           romHideBust = next.hideBust;
           romLockHair = next.lockHair !== false;
           romLockOutfit = next.lockOutfit !== false;
+          romOverlapLook = !!next.overlapLook;
+          romHairKey = next.hairKey || 'butterfly';
+          romOutfitKey = next.outfitKey || 'charcoal_zip';
+          romGlassesKey = next.glassesKey || 'clear_frames';
           renderFields();
           buildPrompt();
         }
@@ -1413,6 +1433,10 @@ function buildPrompt(){
     lines.push(`• Male Partner: ${partnerText}. Setting: ${effRomSetting} under ${lightingText}.`);
     if(rPack && Array.isArray(rPack.panels)){
       rPack.panels.slice(0, rLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
+    }
+    if(window.AfterglowCollages?.getOverlapLookClause){
+      const ov = window.AfterglowCollages.getOverlapLookClause(romOverlapLook, romHairKey, romOutfitKey, romGlassesKey);
+      if(ov) lines.push(ov);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
       lines.push(window.AfterglowCollages.getContinuityLockClause(romLockHair, romLockOutfit));

@@ -1049,6 +1049,10 @@ let outputMode = 'pack'; // 'pack' | 'grid'
 let sbHideBust = false;
 let sbLockHair = true;
 let sbLockOutfit = true;
+let sbOverlapLook = false;
+let sbHairKey = 'butterfly';
+let sbOutfitKey = 'charcoal_zip';
+let sbGlassesKey = 'clear_frames';
 let activeShotTab = 'all'; // 'all' | '1'..'6'
 let wardrobeMode = 'ensemble';
 let globalHairMoisture = 'dry';
@@ -1643,10 +1647,30 @@ function renderFields(){
             <span>👗 Same Outfit Across All Panels</span>
           </label>
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="sbGridOverlapLookChk" ${sbOverlapLook ? 'checked' : ''}>
+            <span>✨ Overlap Uploaded Haircut, Outfit &amp; Glasses</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="sbGridHideBustChk" ${sbHideBust ? 'checked' : ''}>
             <span>🚫 Hide Bust / Modest Above-Collarbone Crop</span>
           </label>
         </div>
+        ${sbOverlapLook && window.AfterglowCollages ? `
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
+            <div>
+              <label for="sbGridUploadedHairSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Haircut:</label>
+              <div class="select-wrap"><select id="sbGridUploadedHairSel" class="director-preset-select">${Object.entries(window.AfterglowCollages.COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${k}" ${sbHairKey === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></div>
+            </div>
+            <div>
+              <label for="sbGridUploadedOutfitSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Outfit:</label>
+              <div class="select-wrap"><select id="sbGridUploadedOutfitSel" class="director-preset-select">${Object.entries(window.AfterglowCollages.COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${k}" ${sbOutfitKey === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></div>
+            </div>
+            <div>
+              <label for="sbGridUploadedGlassesSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Glasses / Eyewear:</label>
+              <div class="select-wrap"><select id="sbGridUploadedGlassesSel" class="director-preset-select">${Object.entries(window.AfterglowCollages.COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${k}" ${sbGlassesKey === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></div>
+            </div>
+          </div>
+        ` : ''}
       ` : ''}
     `;
     gridCard.querySelector('#btnSbFinishPack')?.addEventListener('click', () => { outputMode = 'pack'; activeShotTab = 'all'; renderFields(); buildPrompt(); });
@@ -1667,6 +1691,14 @@ function renderFields(){
       sbLockOutfit = !!e.target.checked;
       buildPrompt();
     });
+    gridCard.querySelector('#sbGridOverlapLookChk')?.addEventListener('change', e => {
+      sbOverlapLook = !!e.target.checked;
+      renderFields();
+      buildPrompt();
+    });
+    gridCard.querySelector('#sbGridUploadedHairSel')?.addEventListener('change', e => { sbHairKey = e.target.value; buildPrompt(); });
+    gridCard.querySelector('#sbGridUploadedOutfitSel')?.addEventListener('change', e => { sbOutfitKey = e.target.value; buildPrompt(); });
+    gridCard.querySelector('#sbGridUploadedGlassesSel')?.addEventListener('change', e => { sbGlassesKey = e.target.value; buildPrompt(); });
     gridCard.querySelector('#sbGridHideBustChk')?.addEventListener('change', e => {
       sbHideBust = !!e.target.checked;
       buildPrompt();
@@ -2146,6 +2178,10 @@ function buildPrompt(){
       gLines.push(`• PANEL 0${d.idx} (${d.action.label.split(':')[0]}): ${pCrop}, ${pAngle}, ${d.lensText}. ${pAct}. Moisture: ${d.moistStr}.${d.veilRuleObj?.strict ? ' VEIL LOCK: ' + d.veilRuleObj.strict : ''} Lighting: ${pLight}.${pNote ? ' Note: ' + pNote : ''}`);
     });
     gLines.push('', 'CONTINUITY & REALISM SAFEGUARDS:', checks.map(c => '• ' + c).join('\n'));
+    if(window.AfterglowCollages?.getOverlapLookClause){
+      const ov = window.AfterglowCollages.getOverlapLookClause(sbOverlapLook, sbHairKey, sbOutfitKey, sbGlassesKey);
+      if(ov) gLines.push('', ov);
+    }
     if(window.AfterglowCollages?.getContinuityLockClause){
       gLines.push('', window.AfterglowCollages.getContinuityLockClause(sbLockHair, sbLockOutfit));
     }

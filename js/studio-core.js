@@ -2973,6 +2973,10 @@ let psCollageHideBust=false;
 let salonCollageHideBust=false;
 let salonCollageLockHair=true;
 let salonCollageLockOutfit=true;
+let salonCollageOverlapLook=false;
+let salonCollageHairKey='butterfly';
+let salonCollageOutfitKey='charcoal_zip';
+let salonCollageGlassesKey='clear_frames';
 let salonCollageGridLayout='2x2';
 let psCollagePresetHairKey='butterfly';
 let psCollagePresetOutfitKey='charcoal_zip';
@@ -5138,14 +5142,41 @@ const renderDirector = () => {
     const bustBar = document.createElement('div');
     bustBar.className = 'collage-lock-toggles';
     bustBar.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;';
-    bustBar.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageLockHairChk" ${salonCollageLockHair ? 'checked' : ''}><span>💇‍♀️ Same Haircut Across All Panels</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageLockOutfitChk" ${salonCollageLockOutfit ? 'checked' : ''}><span>👗 Same Outfit Across All Panels</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>`;
+    bustBar.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageLockHairChk" ${salonCollageLockHair ? 'checked' : ''}><span>💇‍♀️ Same Haircut Across All Panels</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageLockOutfitChk" ${salonCollageLockOutfit ? 'checked' : ''}><span>👗 Same Outfit Across All Panels</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapLookChk" ${salonCollageOverlapLook ? 'checked' : ''}><span>✨ Overlap Uploaded Haircut, Outfit &amp; Glasses</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>`;
     wrap.appendChild(bustBar);
+    if(salonCollageOverlapLook){
+      const ovGrid = document.createElement('div');
+      ovGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;';
+      ovGrid.innerHTML = `
+        <div>
+          <label for="salonCollageUploadedHairSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Haircut:</label>
+          <div class="select-wrap"><select id="salonCollageUploadedHairSel" class="director-preset-select">${Object.entries(COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${k}" ${salonCollageHairKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select></div>
+        </div>
+        <div>
+          <label for="salonCollageUploadedOutfitSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Outfit:</label>
+          <div class="select-wrap"><select id="salonCollageUploadedOutfitSel" class="director-preset-select">${Object.entries(COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${k}" ${salonCollageOutfitKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select></div>
+        </div>
+        <div>
+          <label for="salonCollageUploadedGlassesSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Glasses / Eyewear:</label>
+          <div class="select-wrap"><select id="salonCollageUploadedGlassesSel" class="director-preset-select">${Object.entries(COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${k}" ${salonCollageGlassesKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select></div>
+        </div>
+      `;
+      wrap.appendChild(ovGrid);
+      el('salonCollageUploadedHairSel')?.addEventListener('change', e => { salonCollageHairKey = e.target.value; buildPrompt(); });
+      el('salonCollageUploadedOutfitSel')?.addEventListener('change', e => { salonCollageOutfitKey = e.target.value; buildPrompt(); });
+      el('salonCollageUploadedGlassesSel')?.addEventListener('change', e => { salonCollageGlassesKey = e.target.value; buildPrompt(); });
+    }
     el('salonCollageLockHairChk')?.addEventListener('change', e => {
       salonCollageLockHair = !!e.target.checked;
       buildPrompt();
     });
     el('salonCollageLockOutfitChk')?.addEventListener('change', e => {
       salonCollageLockOutfit = !!e.target.checked;
+      buildPrompt();
+    });
+    el('salonCollageOverlapLookChk')?.addEventListener('change', e => {
+      salonCollageOverlapLook = !!e.target.checked;
+      renderDirector();
       buildPrompt();
     });
     const sBustChk = el('salonCollageHideBustChk');
@@ -8035,6 +8066,10 @@ function buildSalonPrompt(){
       lines.push(`• FRAME 5 (BOTTOM-CENTER) — ${formatFrameHeader('Side Profile & Duster Check')}:\n${getCleanDir('side_profile_check', collageCtx)}`);
       lines.push('');
       lines.push(`• FRAME 6 (BOTTOM-RIGHT) — ${formatFrameHeader('Finished Mirror & Blowout Reveal')}:\n${getCleanDir('front_mirror_admire', collageCtx)}`);
+    }
+    if(window.AfterglowCollages?.getOverlapLookClause){
+      const ov = window.AfterglowCollages.getOverlapLookClause(salonCollageOverlapLook, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey);
+      if(ov) lines.push(ov);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
       lines.push(window.AfterglowCollages.getContinuityLockClause(salonCollageLockHair, salonCollageLockOutfit));

@@ -1304,6 +1304,114 @@
     return `CONTINUITY LOCK: Maintain ${lockParts.join(', ')}—only ${varyParts.join(', ')} change per panel.`;
   }
 
+  const COLLAGE_UPLOADED_HAIRS = {
+    keep: { label: 'Keep Selected Haircut (From Hair tab)', hairLabel: '', hairDesc: '' },
+    butterfly: {
+      label: '🦋 Feathered Butterfly Wolf Cut with Wispy Curtain Bangs',
+      hairLabel: 'Feathered butterfly wolf cut with wispy curtain bangs',
+      hairDesc: 'layered feathered butterfly wolf cut falling just past the collarbones with airy face-framing curtain bangs, lifted crown volume, and soft outward-flipped ends'
+    },
+    collarbone_shag: {
+      label: '🐺 Soft Layered Collarbone Shag with Parted Curtain',
+      hairLabel: 'Soft layered collarbone shag with parted face-framing curtain',
+      hairDesc: 'softly layered collarbone-length shag with natural parted face-framing bangs, effortless bedroom texture, and feathered ends'
+    },
+    feathered_90s: {
+      label: '🌸 Voluminous 90s Feathered Shoulder Cut',
+      hairLabel: 'Voluminous 90s feathered shoulder cut with brow-skimming curtain bangs',
+      hairDesc: 'voluminous 90s feathered shoulder-length cut with brow-skimming side-swept curtain bangs, glossy blowout bounce, and curved ends'
+    },
+    cheekbone_wolf: {
+      label: '✨ Wispy Cheekbone-Framing Wolf Cut',
+      hairLabel: 'Wispy cheekbone-framing wolf cut with flipped collarbone ends',
+      hairDesc: 'wispy cheekbone-framing wolf cut with soft parted bangs and subtly flipped collarbone-length layered ends'
+    },
+    korean_butterfly: {
+      label: '🌿 Airy Korean Butterfly Layers with Split Fringe',
+      hairLabel: 'Airy Korean butterfly layers with soft split curtain fringe',
+      hairDesc: 'airy Korean butterfly cut with lightweight crown volume, soft split curtain fringe, and bouncy face-framing cheek layers'
+    },
+    bedroom_tousled: {
+      label: '🛏️ Undone Bedroom-Tousled Collarbone Layers',
+      hairLabel: 'Undone bedroom-tousled collarbone layers with temple wisps',
+      hairDesc: 'undone bedroom-tousled collarbone-length layers with delicate temple wisps and natural effortless movement'
+    },
+    sideswept_collarbone: {
+      label: '💫 Deep Side-Swept Feathered Collarbone Cut',
+      hairLabel: 'Deep side-swept feathered collarbone cut with lifted root',
+      hairDesc: 'deep side-swept feathered collarbone cut with lifted root volume and soft cascading cheek layers'
+    },
+    v_layered: {
+      label: '🌙 Medium V-Layered Cut with Cheek Curtain',
+      hairLabel: 'Medium-length V-layered cut with soft parted cheek curtain',
+      hairDesc: 'medium-length V-layered cut with soft parted cheek-grazing curtain layers and silky feathered tips'
+    }
+  };
+
+  const COLLAGE_UPLOADED_OUTFITS = {
+    keep: { label: 'Keep Selected Outfit (From Wardrobe tab)', outfitDesc: '' },
+    charcoal_zip: {
+      label: '🖤 Charcoal Pinstripe Zip-Front Top',
+      outfitDesc: 'sleeveless charcoal-grey pinstripe zip-front top with fitted waist and subtle collar'
+    },
+    brown_romper: {
+      label: '🤎 Dark-Brown Ribbed Button-Front Romper',
+      outfitDesc: 'fitted dark-brown ribbed sleeveless scoop-neck button-front romper'
+    },
+    navy_polkadot: {
+      label: '💙 Navy Polka-Dot Puff-Sleeve Dress',
+      outfitDesc: 'navy-blue white polka-dot puff-sleeve button-front casual dress'
+    },
+    black_zip: {
+      label: '🖤 Fitted Black Sleeveless Zip-Front Top',
+      outfitDesc: 'fitted black sleeveless zip-front top with deep V-neckline'
+    },
+    pastel_cardigan: {
+      label: '🌸 Cropped Ribbed Button-Up Cardigan',
+      outfitDesc: 'soft pastel cropped ribbed button-up cardigan slightly unbuttoned at the collarbone'
+    },
+    offshoulder_tee: {
+      label: '🩶 Oversized Off-Shoulder Lounge Tee',
+      outfitDesc: 'relaxed oversized heather-grey off-the-shoulder cotton lounge tee'
+    },
+    white_tank_denim: {
+      label: '🤍 White Ribbed Tank & Vintage Blue Denim',
+      outfitDesc: 'fitted white ribbed scoop-neck tank top paired with high-waisted vintage blue denim'
+    },
+    satin_slip: {
+      label: '🌙 Champagne Satin Slip Camisole',
+      outfitDesc: 'delicate champagne-toned satin spaghetti-strap slip camisole'
+    },
+    white_shirt: {
+      label: '☀️ Unbuttoned Crisp White Poplin Shirt',
+      outfitDesc: 'relaxed crisp white cotton button-down shirt worn half-unbuttoned with rolled sleeves'
+    },
+    espresso_bodysuit: {
+      label: '🔥 Espresso Scoop-Neck Bodysuit',
+      outfitDesc: 'sleek espresso-brown scoop-neck sleeveless bodysuit'
+    }
+  };
+
+  const COLLAGE_UPLOADED_GLASSES = {
+    keep: { label: 'Keep Selected Accessories (From Styling tab)', glassesDesc: '' },
+    clear_frames: { label: '👓 Thin Clear-Frame Glasses', glassesDesc: 'thin clear-frame optical glasses' },
+    tortoise_frames: { label: '🕶️ Tortoiseshell Optical Frames', glassesDesc: 'lightweight tortoiseshell optical glasses' },
+    wire_gold: { label: '✨ Thin Gold-Wire Round Glasses', glassesDesc: 'delicate thin gold-wire round optical glasses' },
+    none: { label: '🚫 No Glasses (Clear Face)', glassesDesc: 'strictly zero eyeglasses or sunglasses' }
+  };
+
+  function getOverlapLookClause(overlapLook, hairKey = 'butterfly', outfitKey = 'charcoal_zip', glassesKey = 'clear_frames') {
+    if (!overlapLook) return '';
+    const hObj = hairKey && hairKey !== 'keep' ? COLLAGE_UPLOADED_HAIRS[hairKey] : null;
+    const oObj = outfitKey && outfitKey !== 'keep' ? COLLAGE_UPLOADED_OUTFITS[outfitKey] : null;
+    const gObj = glassesKey && glassesKey !== 'keep' ? COLLAGE_UPLOADED_GLASSES[glassesKey] : null;
+    const parts = [];
+    if (hObj) parts.push(`haircut: ${hObj.hairLabel} (${hObj.hairDesc})`);
+    if (oObj) parts.push(`outfit: ${oObj.outfitDesc}`);
+    if (gObj) parts.push(`eyewear: ${gObj.glassesDesc}`);
+    return parts.length ? `PREDEFINED COLLAGE LOOK OVERLAP: Apply ${parts.join('; ')}.` : '';
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -1315,7 +1423,19 @@
   const studioCatState = {};
 
   function renderStudioCollageCard(opts) {
-    const { studio, gridLayout = '2x2', packKey, hideBust = false, lockHair = true, lockOutfit = true, onChange } = opts || {};
+    const {
+      studio,
+      gridLayout = '2x2',
+      packKey,
+      hideBust = false,
+      lockHair = true,
+      lockOutfit = true,
+      overlapLook = false,
+      hairKey = 'butterfly',
+      outfitKey = 'charcoal_zip',
+      glassesKey = 'clear_frames',
+      onChange
+    } = opts || {};
     const packs = STUDIO_COLLAGE_PACKS[studio] || {};
     const packKeys = Object.keys(packs);
     const activePackKey = (packKey && packs[packKey]) ? packKey : (packKeys[0] || '');
@@ -1384,10 +1504,42 @@
           <span>👗 Same Outfit Across All Panels</span>
         </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="studioCollageOverlapLookChk" ${overlapLook ? 'checked' : ''}>
+          <span>✨ Overlap Uploaded Haircut, Outfit &amp; Glasses</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="studioCollageHideBustChk" ${hideBust ? 'checked' : ''}>
           <span>🚫 Hide Bust / Modest Above-Collarbone Crop</span>
         </label>
       </div>
+      ${overlapLook ? `
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
+          <div>
+            <label for="studioCollageUploadedHairSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Haircut:</label>
+            <div class="select-wrap">
+              <select id="studioCollageUploadedHairSel" class="director-preset-select" aria-label="Uploaded Collage Haircut">
+                ${Object.entries(COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${k}" ${hairKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="studioCollageUploadedOutfitSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Outfit:</label>
+            <div class="select-wrap">
+              <select id="studioCollageUploadedOutfitSel" class="director-preset-select" aria-label="Uploaded Collage Outfit">
+                ${Object.entries(COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${k}" ${outfitKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="studioCollageUploadedGlassesSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Glasses / Eyewear:</label>
+            <div class="select-wrap">
+              <select id="studioCollageUploadedGlassesSel" class="director-preset-select" aria-label="Uploaded Collage Glasses">
+                ${Object.entries(COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${k}" ${glassesKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+      ` : ''}
       ${activePack ? `
         <div class="quadrant-desc" style="margin-top:8px;line-height:1.45;">
           ${activePack.panels.slice(0, (GRID_LAYOUTS.find(g => g.id === gridLayout)?.count || 4)).map(p => `<div>• ${escapeHtml(p)}</div>`).join('')}
@@ -1395,10 +1547,24 @@
       ` : ''}
     `;
 
+    const emitChange = (patch) => {
+      if (typeof onChange === 'function') {
+        onChange(Object.assign({
+          gridLayout,
+          packKey: activePackKey,
+          hideBust,
+          lockHair,
+          lockOutfit,
+          overlapLook,
+          hairKey,
+          outfitKey,
+          glassesKey
+        }, patch || {}));
+      }
+    };
+
     card.querySelectorAll('.atelier-grid-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (typeof onChange === 'function') onChange({ gridLayout: btn.dataset.grid, packKey: activePackKey, hideBust, lockHair, lockOutfit });
-      });
+      btn.addEventListener('click', () => emitChange({ gridLayout: btn.dataset.grid }));
     });
     const catSel = card.querySelector('#studioCollageCatSel');
     if (catSel) {
@@ -1407,42 +1573,33 @@
         studioCatState[studio] = nextCat;
         const nextList = (nextCat === '__all__' || !byCat[nextCat]) ? packKeys : byCat[nextCat];
         const nextPack = nextList.includes(activePackKey) ? activePackKey : (nextList[0] || activePackKey);
-        if (typeof onChange === 'function') onChange({ gridLayout, packKey: nextPack, hideBust, lockHair, lockOutfit });
+        emitChange({ packKey: nextPack });
       });
     }
     const sel = card.querySelector('#studioCollagePackSel');
     if (sel) {
-      sel.addEventListener('change', e => {
-        if (typeof onChange === 'function') onChange({ gridLayout, packKey: e.target.value, hideBust, lockHair, lockOutfit });
-      });
+      sel.addEventListener('change', e => emitChange({ packKey: e.target.value }));
     }
-    const lockHairChk = card.querySelector('#studioCollageLockHairChk');
-    if (lockHairChk) {
-      lockHairChk.addEventListener('change', e => {
-        if (typeof onChange === 'function') onChange({ gridLayout, packKey: activePackKey, hideBust, lockHair: !!e.target.checked, lockOutfit });
-      });
-    }
-    const lockOutfitChk = card.querySelector('#studioCollageLockOutfitChk');
-    if (lockOutfitChk) {
-      lockOutfitChk.addEventListener('change', e => {
-        if (typeof onChange === 'function') onChange({ gridLayout, packKey: activePackKey, hideBust, lockHair, lockOutfit: !!e.target.checked });
-      });
-    }
-    const chk = card.querySelector('#studioCollageHideBustChk');
-    if (chk) {
-      chk.addEventListener('change', e => {
-        if (typeof onChange === 'function') onChange({ gridLayout, packKey: activePackKey, hideBust: !!e.target.checked, lockHair, lockOutfit });
-      });
-    }
+    card.querySelector('#studioCollageLockHairChk')?.addEventListener('change', e => emitChange({ lockHair: !!e.target.checked }));
+    card.querySelector('#studioCollageLockOutfitChk')?.addEventListener('change', e => emitChange({ lockOutfit: !!e.target.checked }));
+    card.querySelector('#studioCollageOverlapLookChk')?.addEventListener('change', e => emitChange({ overlapLook: !!e.target.checked }));
+    card.querySelector('#studioCollageUploadedHairSel')?.addEventListener('change', e => emitChange({ hairKey: e.target.value }));
+    card.querySelector('#studioCollageUploadedOutfitSel')?.addEventListener('change', e => emitChange({ outfitKey: e.target.value }));
+    card.querySelector('#studioCollageUploadedGlassesSel')?.addEventListener('change', e => emitChange({ glassesKey: e.target.value }));
+    card.querySelector('#studioCollageHideBustChk')?.addEventListener('change', e => emitChange({ hideBust: !!e.target.checked }));
     return card;
   }
 
   window.AfterglowCollages = {
     GRID_LAYOUTS,
     STUDIO_COLLAGE_PACKS,
+    COLLAGE_UPLOADED_HAIRS,
+    COLLAGE_UPLOADED_OUTFITS,
+    COLLAGE_UPLOADED_GLASSES,
     getBustFramingClause,
     getBustNegatives,
     getContinuityLockClause,
+    getOverlapLookClause,
     renderStudioCollageCard
   };
 })();

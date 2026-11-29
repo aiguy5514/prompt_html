@@ -471,6 +471,10 @@ let tattooPackKey = 'tattoo_macro_context';
 let tattooHideBust = false;
 let tattooLockHair = true;
 let tattooLockOutfit = true;
+let tattooOverlapLook = false;
+let tattooHairKey = 'butterfly';
+let tattooOutfitKey = 'charcoal_zip';
+let tattooGlassesKey = 'clear_frames';
 
 const aspect = makeOpts([
   ['Vertical 9:16 · Stories / Reels portrait', 'vertical 9:16 aspect ratio composition framed for full mobile screens'],
@@ -1453,12 +1457,20 @@ function renderFields(){
           hideBust: tattooHideBust,
           lockHair: tattooLockHair,
           lockOutfit: tattooLockOutfit,
+          overlapLook: tattooOverlapLook,
+          hairKey: tattooHairKey,
+          outfitKey: tattooOutfitKey,
+          glassesKey: tattooGlassesKey,
           onChange: (next) => {
             tattooGridLayout = next.gridLayout;
             tattooPackKey = next.packKey;
             tattooHideBust = next.hideBust;
             tattooLockHair = next.lockHair !== false;
             tattooLockOutfit = next.lockOutfit !== false;
+            tattooOverlapLook = !!next.overlapLook;
+            tattooHairKey = next.hairKey || 'butterfly';
+            tattooOutfitKey = next.outfitKey || 'charcoal_zip';
+            tattooGlassesKey = next.glassesKey || 'clear_frames';
             renderFields();
             buildPrompt();
           }
@@ -1823,6 +1835,10 @@ function buildPrompt(){
     lines.push(tIntro);
     if(tPack && Array.isArray(tPack.panels)){
       tPack.panels.slice(0, tLayoutMeta.count).forEach(pl => lines.push(pl));
+    }
+    if(window.AfterglowCollages?.getOverlapLookClause){
+      const ov = window.AfterglowCollages.getOverlapLookClause(tattooOverlapLook, tattooHairKey, tattooOutfitKey, tattooGlassesKey);
+      if(ov) lines.push(ov);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
       lines.push(window.AfterglowCollages.getContinuityLockClause(tattooLockHair, tattooLockOutfit));

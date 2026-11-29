@@ -517,6 +517,10 @@ let prepPackKey = 'prep_vanity_arc';
 let prepHideBust = false;
 let prepLockHair = true;
 let prepLockOutfit = true;
+let prepOverlapLook = false;
+let prepHairKey = 'butterfly';
+let prepOutfitKey = 'charcoal_zip';
+let prepGlassesKey = 'clear_frames';
 
 let wardrobeMode = 'ensemble';
 let prepHairMoisture = 'dry';
@@ -1395,12 +1399,20 @@ function renderFields(){
           hideBust: prepHideBust,
           lockHair: prepLockHair,
           lockOutfit: prepLockOutfit,
+          overlapLook: prepOverlapLook,
+          hairKey: prepHairKey,
+          outfitKey: prepOutfitKey,
+          glassesKey: prepGlassesKey,
           onChange: (next) => {
             prepGridLayout = next.gridLayout;
             prepPackKey = next.packKey;
             prepHideBust = next.hideBust;
             prepLockHair = next.lockHair !== false;
             prepLockOutfit = next.lockOutfit !== false;
+            prepOverlapLook = !!next.overlapLook;
+            prepHairKey = next.hairKey || 'butterfly';
+            prepOutfitKey = next.outfitKey || 'charcoal_zip';
+            prepGlassesKey = next.glassesKey || 'clear_frames';
             renderFields();
             buildPrompt();
           }
@@ -1778,6 +1790,10 @@ function buildPrompt(){
     }
     if(pPack && Array.isArray(pPack.panels)){
       pPack.panels.slice(0, pLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
+    }
+    if(window.AfterglowCollages?.getOverlapLookClause){
+      const ov = window.AfterglowCollages.getOverlapLookClause(prepOverlapLook, prepHairKey, prepOutfitKey, prepGlassesKey);
+      if(ov) lines.push(ov);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
       lines.push(window.AfterglowCollages.getContinuityLockClause(prepLockHair, prepLockOutfit));

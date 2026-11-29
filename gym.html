@@ -486,6 +486,10 @@ let gymPackKey = 'gym_reformer_pilates';
 let gymHideBust = false;
 let gymLockHair = true;
 let gymLockOutfit = true;
+let gymOverlapLook = false;
+let gymHairKey = 'butterfly';
+let gymOutfitKey = 'charcoal_zip';
+let gymGlassesKey = 'clear_frames';
 
 // ==========================================
 // FIELD CONFIGURATION
@@ -1419,12 +1423,20 @@ function renderFields(){
           hideBust: gymHideBust,
           lockHair: gymLockHair,
           lockOutfit: gymLockOutfit,
+          overlapLook: gymOverlapLook,
+          hairKey: gymHairKey,
+          outfitKey: gymOutfitKey,
+          glassesKey: gymGlassesKey,
           onChange: (next) => {
             gymGridLayout = next.gridLayout;
             gymPackKey = next.packKey;
             gymHideBust = next.hideBust;
             gymLockHair = next.lockHair !== false;
             gymLockOutfit = next.lockOutfit !== false;
+            gymOverlapLook = !!next.overlapLook;
+            gymHairKey = next.hairKey || 'butterfly';
+            gymOutfitKey = next.outfitKey || 'charcoal_zip';
+            gymGlassesKey = next.glassesKey || 'clear_frames';
             renderFields();
             buildPrompt();
           }
@@ -1442,12 +1454,20 @@ function renderFields(){
         hideBust: gymHideBust,
         lockHair: gymLockHair,
         lockOutfit: gymLockOutfit,
+        overlapLook: gymOverlapLook,
+        hairKey: gymHairKey,
+        outfitKey: gymOutfitKey,
+        glassesKey: gymGlassesKey,
         onChange: (next) => {
           gymGridLayout = next.gridLayout;
           gymPackKey = next.packKey;
           gymHideBust = next.hideBust;
           gymLockHair = next.lockHair !== false;
           gymLockOutfit = next.lockOutfit !== false;
+          gymOverlapLook = !!next.overlapLook;
+          gymHairKey = next.hairKey || 'butterfly';
+          gymOutfitKey = next.outfitKey || 'charcoal_zip';
+          gymGlassesKey = next.glassesKey || 'clear_frames';
           renderFields();
           buildPrompt();
         }
@@ -2027,6 +2047,10 @@ function buildPrompt(){
     }
     if(gPack && Array.isArray(gPack.panels)){
       gPack.panels.slice(0, gLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
+    }
+    if(window.AfterglowCollages?.getOverlapLookClause){
+      const ov = window.AfterglowCollages.getOverlapLookClause(gymOverlapLook, gymHairKey, gymOutfitKey, gymGlassesKey);
+      if(ov) lines.push(ov);
     }
     if(window.AfterglowCollages?.getContinuityLockClause){
       lines.push(window.AfterglowCollages.getContinuityLockClause(gymLockHair, gymLockOutfit));
