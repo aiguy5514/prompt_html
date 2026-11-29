@@ -1649,6 +1649,10 @@ const salonCollageScenes = makeOpts([
   ["2-Person Flirt · Blowout Hair Toss & Shared Mirror Laugh", "flirt_blowout_laugh", "client tossing freshly blown-out hair over shoulder catching barber eye in mirror with playful parted-lip laugh", "Intimate Stool & Close Barber Work"],
   ["2-Person Flirt · Barber Tucking Damp Strand Behind Ear", "flirt_ear_tuck", "male barber fingers brushing damp hair strand behind client ear while she bites her lower lip softly", "Intimate Stool & Close Barber Work"],
   ["2-Person Flirt · Barber Smoothing Collarbone Ends Close-Up", "flirt_collarbone_ends", "male barber standing close smoothing freshly cut front ends over client collarbone as she gazes up through lashes", "Intimate Stool & Close Barber Work"],
+  ["2-Person Flirt · Barber Unfastening Cape & Shoulder Brush", "flirt_cape_unfasten", "male barber standing behind client slowly unfastening nylon cape as his fingers brush her bare shoulder and their eyes meet in mirror", "Intimate Stool & Close Barber Work"],
+  ["2-Person Flirt · Barber Guiding Jawline with Tail Comb", "flirt_comb_cheek", "male barber resting fingertips lightly along client cheek while parting hair with tail comb as she gives a coy parted-lip smile", "Intimate Stool & Close Barber Work"],
+  ["2-Person Flirt · Warm Blowout Breeze & Barber Eye Lock", "flirt_dryer_breeze", "male barber directing warm dryer airflow through client hair while she tosses strands back holding lingering flirty eye contact", "Intimate Stool & Close Barber Work"],
+  ["2-Person Flirt · Barber Brushing Clippings Off Collarbone", "flirt_collar_brush", "male barber leaning close sweeping soft horsehair duster across client neck and collarbone while she smirks coyly", "Intimate Stool & Close Barber Work"],
   ["Post-Cut Flirt · Sweeping Fresh Layers Off Collarbone", "postcut_collarbone_sweep", "client sweeping freshly cut hair off one bare collarbone with soft lip-bite and sultry gaze", "Mirror Reveal & Inspection"],
   ["Post-Cut Flirt · Leaning Into Vanity Mirror with Lash Peek", "postcut_mirror_lash_peek", "client leaning close toward vanity mirror chin dipped looking up through lashes with parted lips", "Mirror Reveal & Inspection"],
   ["Post-Cut Flirt · Low Stool Forward Lean & Parted-Lip Gaze", "postcut_stool_lean", "client seated on low styling stool leaning subtly forward with angled shoulders and alluring half-smile", "Mirror Reveal & Inspection"],
@@ -1680,6 +1684,20 @@ const salonCollageFlow = makeOpts([
   ['🌙 After-Hours Chair Spin & Whisper 2×2 (Chair Spin → Whisper → Collarbone → Mirror)', 'afterhours_chair_spin'],
   ['♨️ Hot Towel & Jawline Whisper 2×2 (Hot Towel → Ear Tuck → Chin-Tilt → Wink)', 'hot_towel_neck_tease'],
   ['💨 Blowout Hair-Toss & Mirror Laugh 2×2 (Collarbone Ends → Blowout Laugh → Mirror Fingers → Wink)', 'blowout_hair_toss_flirt'],
+  ['🤍 Cape Unfasten & Shoulder Brush 2×2 (Cape → Comb Cheek → Mirror Fingers → Cape Unfasten)', 'cape_unfasten_flirt'],
+  ['🪮 Tail-Comb Jawline & Whisper 2×2 (Comb Cheek → Chair Whisper → Chin-Tilt → Mirror)', 'tailcomb_jawline_flirt'],
+  ['✨ Collarbone Duster Trace 2×2 (Collar Brush → Ear Tuck → Collarbone Ends → Wink)', 'collarbone_duster_flirt'],
+  ['🌬️ Dryer Breeze & Eye Lock 2×2 (Dryer Breeze → Blowout Laugh → Mirror Fingers → Unfasten)', 'dryer_breeze_flirt'],
+  ['💆‍♀️ Basin Scalp Massage & Gaze 2×2 (Basin Gaze → Scalp Massage → Ear Tuck → Hot Towel)', 'basin_scalp_massage_flirt'],
+  ['🪑 Low Stool Whisper & Chin-Tilt 2×2 (Behind Stool → Chair Whisper → Chin-Tilt → Unfasten)', 'stool_whisper_chintilt'],
+  ['🪒 Razor-Close Tension & Mirror 2×2 (Comb Cheek → Nape Razor → Collar Brush → Mirror Fingers)', 'razor_tension_flirt'],
+  ['💧 Damp Strand Ear-Tuck & Spin 2×2 (Mist Close → Ear Tuck → Chair Spin → Blowout Laugh)', 'damp_strand_spin_flirt'],
+  ['🔥 Chair Lean & Collarbone Trace 2×2 (Cape → Collarbone Ends → Collar Brush → Mirror)', 'chair_lean_collarbone_flirt'],
+  ['🌙 Midnight Salon Private Cut 2×2 (Chair Spin → Stool Cut → Hot Towel → Cape Unfasten)', 'midnight_private_cut_flirt'],
+  ['👀 Dual-Mirror Flirty Glance 2×2 (Handheld Mirror → Mirror Fingers → Chin-Tilt → Wink)', 'dual_mirror_flirty_glance'],
+  ['💫 Wet-to-Dry Barber Chemistry 2×2 (Basin Gaze → Mist Close → Dryer Breeze → Blowout Laugh)', 'wet_to_dry_chemistry'],
+  ['🥂 Post-Cut Champagne & Mirror 2×2 (Consultation Chai → Blowout Laugh → Cape Unfasten → Mirror)', 'postcut_chai_mirror_flirt'],
+  ['💋 2-Person Stool & Basin Tease 2×2 (Basin Gaze → Behind Stool → Comb Cheek → Unfasten)', 'stool_basin_tease_flirt'],
   ['💎 Collarbone Sweep & Lip-Bite 2×2 (Collarbone Sweep → Lip-Bite → 3/4 Turn → Wink)', 'collarbone_sweep_tease'],
   ['🪞 Vanity Mirror Lash-Peek 2×2 (Lash Peek → Lip-Bite → Arm Lift → Wink)', 'mirror_lipbite_allure'],
   ['🪑 Low Stool Seductive Reveal 2×2 (Stool Lean → Arm Lift → Over-Shoulder → Smirk)', 'stool_legs_crossed_glam'],
@@ -1715,6 +1733,20 @@ const COLLAGE_PRESETS = {
   afterhours_chair_spin: ['flirt_chair_spin', 'flirt_chair_whisper', 'flirt_collarbone_ends', 'flirt_mirror_fingers'],
   hot_towel_neck_tease: ['flirt_hot_towel_whisper', 'flirt_ear_tuck', 'flirt_chin_tilt_trim', 'postcut_playful_wink'],
   blowout_hair_toss_flirt: ['flirt_collarbone_ends', 'flirt_blowout_laugh', 'flirt_mirror_fingers', 'postcut_playful_wink'],
+  cape_unfasten_flirt: ['flirt_cape_collarbone', 'flirt_comb_cheek', 'flirt_mirror_fingers', 'flirt_cape_unfasten'],
+  tailcomb_jawline_flirt: ['flirt_comb_cheek', 'flirt_chair_whisper', 'flirt_chin_tilt_trim', 'flirt_mirror_fingers'],
+  collarbone_duster_flirt: ['flirt_collar_brush', 'flirt_ear_tuck', 'flirt_collarbone_ends', 'postcut_playful_wink'],
+  dryer_breeze_flirt: ['flirt_dryer_breeze', 'flirt_blowout_laugh', 'flirt_mirror_fingers', 'flirt_cape_unfasten'],
+  basin_scalp_massage_flirt: ['flirt_basin_gaze', 'scalp_massage_rinse', 'flirt_ear_tuck', 'flirt_hot_towel_whisper'],
+  stool_whisper_chintilt: ['stool_barber_leaning', 'flirt_chair_whisper', 'flirt_chin_tilt_trim', 'flirt_cape_unfasten'],
+  razor_tension_flirt: ['flirt_comb_cheek', 'stool_nape_intimate', 'flirt_collar_brush', 'flirt_mirror_fingers'],
+  damp_strand_spin_flirt: ['stool_mist_close', 'flirt_ear_tuck', 'flirt_chair_spin', 'flirt_blowout_laugh'],
+  chair_lean_collarbone_flirt: ['flirt_cape_collarbone', 'flirt_collarbone_ends', 'flirt_collar_brush', 'flirt_mirror_fingers'],
+  midnight_private_cut_flirt: ['flirt_chair_spin', 'stool_scissor_close', 'flirt_hot_towel_whisper', 'flirt_cape_unfasten'],
+  dual_mirror_flirty_glance: ['handheld_mirror_reveal', 'flirt_mirror_fingers', 'flirt_chin_tilt_trim', 'postcut_playful_wink'],
+  wet_to_dry_chemistry: ['flirt_basin_gaze', 'stool_mist_close', 'flirt_dryer_breeze', 'flirt_blowout_laugh'],
+  postcut_chai_mirror_flirt: ['consultation_chai', 'flirt_blowout_laugh', 'flirt_cape_unfasten', 'flirt_mirror_fingers'],
+  stool_basin_tease_flirt: ['flirt_basin_gaze', 'stool_barber_leaning', 'flirt_comb_cheek', 'flirt_cape_unfasten'],
   collarbone_sweep_tease: ['postcut_collarbone_sweep', 'postcut_mirror_lipbite', 'postcut_coy_turn', 'postcut_playful_wink'],
   mirror_lipbite_allure: ['postcut_mirror_lash_peek', 'postcut_mirror_lipbite', 'postcut_arm_lift', 'postcut_playful_wink'],
   stool_legs_crossed_glam: ['postcut_stool_lean', 'postcut_arm_lift', 'postcut_coy_turn', 'postcut_leaning_smirk'],
@@ -5964,6 +5996,20 @@ function createCollageDirectorCard(){
             <option value="afterhours_chair_spin" ${curPreset==='afterhours_chair_spin'?'selected':''}>🌙 After-Hours Chair Spin & Whisper 2×2 (Chair Spin → Whisper → Collarbone → Mirror)</option>
             <option value="hot_towel_neck_tease" ${curPreset==='hot_towel_neck_tease'?'selected':''}>♨️ Hot Towel & Jawline Whisper 2×2 (Hot Towel → Ear Tuck → Chin-Tilt → Wink)</option>
             <option value="blowout_hair_toss_flirt" ${curPreset==='blowout_hair_toss_flirt'?'selected':''}>💨 Blowout Hair-Toss & Mirror Laugh 2×2 (Collarbone Ends → Blowout Laugh → Mirror Fingers → Wink)</option>
+            <option value="cape_unfasten_flirt" ${curPreset==='cape_unfasten_flirt'?'selected':''}>🤍 Cape Unfasten & Shoulder Brush 2×2 (Cape → Comb Cheek → Mirror Fingers → Cape Unfasten)</option>
+            <option value="tailcomb_jawline_flirt" ${curPreset==='tailcomb_jawline_flirt'?'selected':''}>🪮 Tail-Comb Jawline & Whisper 2×2 (Comb Cheek → Chair Whisper → Chin-Tilt → Mirror)</option>
+            <option value="collarbone_duster_flirt" ${curPreset==='collarbone_duster_flirt'?'selected':''}>✨ Collarbone Duster Trace 2×2 (Collar Brush → Ear Tuck → Collarbone Ends → Wink)</option>
+            <option value="dryer_breeze_flirt" ${curPreset==='dryer_breeze_flirt'?'selected':''}>🌬️ Dryer Breeze & Eye Lock 2×2 (Dryer Breeze → Blowout Laugh → Mirror Fingers → Unfasten)</option>
+            <option value="basin_scalp_massage_flirt" ${curPreset==='basin_scalp_massage_flirt'?'selected':''}>💆‍♀️ Basin Scalp Massage & Gaze 2×2 (Basin Gaze → Scalp Massage → Ear Tuck → Hot Towel)</option>
+            <option value="stool_whisper_chintilt" ${curPreset==='stool_whisper_chintilt'?'selected':''}>🪑 Low Stool Whisper & Chin-Tilt 2×2 (Behind Stool → Chair Whisper → Chin-Tilt → Unfasten)</option>
+            <option value="razor_tension_flirt" ${curPreset==='razor_tension_flirt'?'selected':''}>🪒 Razor-Close Tension & Mirror 2×2 (Comb Cheek → Nape Razor → Collar Brush → Mirror Fingers)</option>
+            <option value="damp_strand_spin_flirt" ${curPreset==='damp_strand_spin_flirt'?'selected':''}>💧 Damp Strand Ear-Tuck & Spin 2×2 (Mist Close → Ear Tuck → Chair Spin → Blowout Laugh)</option>
+            <option value="chair_lean_collarbone_flirt" ${curPreset==='chair_lean_collarbone_flirt'?'selected':''}>🔥 Chair Lean & Collarbone Trace 2×2 (Cape → Collarbone Ends → Collar Brush → Mirror)</option>
+            <option value="midnight_private_cut_flirt" ${curPreset==='midnight_private_cut_flirt'?'selected':''}>🌙 Midnight Salon Private Cut 2×2 (Chair Spin → Stool Cut → Hot Towel → Cape Unfasten)</option>
+            <option value="dual_mirror_flirty_glance" ${curPreset==='dual_mirror_flirty_glance'?'selected':''}>👀 Dual-Mirror Flirty Glance 2×2 (Handheld Mirror → Mirror Fingers → Chin-Tilt → Wink)</option>
+            <option value="wet_to_dry_chemistry" ${curPreset==='wet_to_dry_chemistry'?'selected':''}>💫 Wet-to-Dry Barber Chemistry 2×2 (Basin Gaze → Mist Close → Dryer Breeze → Blowout Laugh)</option>
+            <option value="postcut_chai_mirror_flirt" ${curPreset==='postcut_chai_mirror_flirt'?'selected':''}>🥂 Post-Cut Chai & Mirror 2×2 (Consultation Chai → Blowout Laugh → Cape Unfasten → Mirror)</option>
+            <option value="stool_basin_tease_flirt" ${curPreset==='stool_basin_tease_flirt'?'selected':''}>💋 2-Person Stool & Basin Tease 2×2 (Basin Gaze → Behind Stool → Comb Cheek → Unfasten)</option>
           </optgroup>
           <optgroup label="💋 Solo Post-Cut Flirty & Seductive">
             <option value="casual_seductive_reveal" ${curPreset==='casual_seductive_reveal'?'selected':''}>Casual Seductive Selfie Collage (Arm Lift → Hair Tuck → Over-Shoulder → Wink)</option>
