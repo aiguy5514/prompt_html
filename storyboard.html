@@ -1040,6 +1040,140 @@ const storyArcPresets = [
       makeFrame(3, 0, 36, 0, 1, 2, 'Chin dipped toward bare shoulder gazing steadily back through lashes'),
       makeFrame(2, 2, 39, 0, 1, 2, 'Playful wink over the shoulder in warm architectural studio light')
     ]
+  },
+  {
+    id: 'tattoo-active-ink-2x2',
+    title: 'Active 2-Person Tattoo Craft & Skin Stretch (2×2)',
+    sub: '4 Frames · Thermal stencil press → Hair sweep → Skin-stretch needle pass → Balm wipe',
+    icon: '🖋️',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('Messy French twist')) || hair[hair.length - 1],
+      sbHairMoisture: 'dry',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[0]
+    },
+    frames: [
+      makeFrame(2, 0, 1, 0, 1, 0, 'Male tattoo artist pressing thermal stencil onto her collarbone while she holds lingering eye contact'),
+      makeFrame(2, 1, 21, 0, 1, 1, 'Artist sweeping loose hair strands off her shoulder and clipping them clear'),
+      makeFrame(3, 1, 36, 0, 1, 2, 'Artist stretching skin taut beside her waist/rib during active single-needle linework'),
+      makeFrame(2, 0, 39, 0, 1, 0, 'Smoothing soothing balm across finished ink together in the studio mirror')
+    ]
+  },
+  {
+    id: 'mua-active-lip-polish-2x2',
+    title: 'Active 2-Person MUA Lipstick & Polish (2×2)',
+    sub: '4 Frames · Chin-steady lip brush → Winged liner → Collarbone shimmer → Mirror wink',
+    icon: '💄',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[1],
+      sbHair: hair.find(h => h.label.includes('Feathered butterfly wolf cut')) || hair[hair.length - 1],
+      sbHairMoisture: 'dry',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[3]
+    },
+    frames: [
+      makeFrame(3, 0, 7, 0, 1, 1, 'Male MUA resting pinky along her chin while gliding satin lip brush across parted lips'),
+      makeFrame(3, 1, 2, 0, 1, 1, 'Leaning inches away drawing crisp winged eyeliner as her fingers rest on his wrist'),
+      makeFrame(2, 0, 41, 0, 1, 1, 'Sweeping luminous shimmer polish across her bare collarbone and shoulders'),
+      makeFrame(2, 2, 39, 0, 1, 1, 'Unclipping glossy waves over her shoulders with a shared mirror wink')
+    ]
+  },
+  {
+    id: 'gym-active-waist-deadlift-2x2',
+    title: 'Active 2-Person Waist Spot & Form Coaching (2×2)',
+    sub: '4 Frames · Ponytail adjust → Deadlift waist hinge → Mirror elbow guide → Mat stretch',
+    icon: '🏋️‍♀️',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('High ponytail')) || hair[10],
+      sbHairMoisture: 'damp',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[0]
+    },
+    frames: [
+      makeFrame(2, 1, 5, 0, 2, 0, 'Male trainer adjusting her ponytail clear of her neck before heavy barbell work'),
+      makeFrame(1, 0, 20, 0, 2, 0, 'Standing close behind gripping her waist and hips to guide her deadlift hinge'),
+      makeFrame(2, 0, 36, 0, 2, 0, 'Guiding her elbows and ribs during overhead press as eyes lock in the mirror'),
+      makeFrame(2, 2, 38, 0, 2, 0, 'Kneeling on mat resting hands on her waist and shoulders to guide cool-down stretch')
+    ]
+  },
+  {
+    id: 'salon-active-bangs-craft-2x2',
+    title: 'Active 2-Person Barber Bangs & Blowout Craft (2×2)',
+    sub: '4 Frames · Section clips → Curtain bangs trim → Round-brush curl → Mirror bangs check',
+    icon: '✂️',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('Feathered butterfly wolf cut')) || hair[hair.length - 1],
+      sbHairMoisture: 'damp',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[1]
+    },
+    frames: [
+      makeFrame(2, 0, 2, 0, 2, 0, 'Male barber pinning duckbill clips along her cheekbones while she bites her lip softly'),
+      makeFrame(3, 0, 5, 0, 2, 1, 'Barber standing in front point-cutting damp curtain bangs inches from her eyes'),
+      makeFrame(2, 1, 16, 0, 1, 2, 'Barber rolling ceramic round brush through jawline ends as eyes lock in mirror'),
+      makeFrame(2, 0, 39, 0, 1, 2, 'Barber parting finished bangs with fingertips as they smile together in mirror')
+    ]
+  },
+  {
+    id: 'romance-active-dress-zip-2x2',
+    title: 'Active 2-Person Dressing & Kitchen Hold (2×2)',
+    sub: '4 Frames · Dress zip-up → Nape hair sweep → Kitchen waist hold → Mirror embrace',
+    icon: '👗',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('Feathered butterfly wolf cut')) || hair[hair.length - 1],
+      sbHairMoisture: 'dry',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[0]
+    },
+    frames: [
+      makeFrame(2, 4, 38, 0, 1, 2, 'Partner standing behind slowly zipping up her dress as fingers brush bare spine'),
+      makeFrame(3, 1, 21, 0, 1, 2, 'Sweeping hair aside off her nape while fastening a delicate necklace'),
+      makeFrame(1, 0, 36, 0, 1, 2, 'Standing close behind at the kitchen counter wrapping arms around her waist'),
+      makeFrame(2, 0, 41, 0, 1, 2, 'Lingering mirror embrace inches apart before heading out')
+    ]
+  },
+  {
+    id: 'six-panel-active-duo-craft',
+    title: '6-Panel Active 2-Person Craft & Seduction (2×3)',
+    sub: '6 Frames · Prep adjust → Waist/chin steady → Active craft → Hair sweep → Mirror eye-lock → Wink',
+    icon: '🎞️',
+    frameCount: 6,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('Feathered butterfly wolf cut')) || hair[hair.length - 1],
+      sbHairMoisture: 'dry',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[0]
+    },
+    frames: [
+      makeFrame(2, 0, 1, 0, 1, 0, 'Male practitioner/partner leaning close to prep hair and posture'),
+      makeFrame(3, 0, 36, 0, 1, 1, 'Gently steadying her chin/waist with lingering eye contact'),
+      makeFrame(3, 1, 5, 0, 1, 2, 'Active studio craft inches apart with focused precision'),
+      makeFrame(2, 1, 21, 0, 1, 2, 'Sweeping loose hair strands off her neck and collarbone'),
+      makeFrame(2, 2, 38, 0, 1, 2, 'Checking finished work together in the mirror with coy half-smile'),
+      makeFrame(2, 0, 39, 0, 1, 2, 'Playful closing wink standing close together')
+    ]
   }
 ];
 

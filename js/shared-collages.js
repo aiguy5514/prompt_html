@@ -339,6 +339,108 @@
           'Panel 4 (Bottom-Right): Warm late-evening portrait leaving the studio together.'
         ]
       },
+      tattoo_stencil_peel_work_2x2: {
+        cat: '🖋️ 2-Person: Active Tattooing & Placement',
+        label: '📄 Thermal Stencil Align & Skin Stretch (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Tattoo artist pressing purple thermal stencil smoothly onto her bare collarbone/shoulder while she holds lingering eye contact.',
+          'Panel 2 (Top-Right): Artist slowly peeling back the transfer paper inches from her neck as she bites her lower lip softly.',
+          'Panel 3 (Bottom-Left): Gloved hand stretching skin taut beside her shoulder while lining up the first fine-line needle pass.',
+          'Panel 4 (Bottom-Right): Both leaning into the studio mirror checking placement symmetry with a coy smile.'
+        ]
+      },
+      tattoo_needle_depth_rib_2x2: {
+        cat: '🖋️ 2-Person: Active Tattooing & Placement',
+        label: '⚡ Ribcage Needle Pass & Waist Grip (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Model reclined sideways on the tattoo bed while artist rests his steady hand firmly on her waist/ribcage.',
+          'Panel 2 (Top-Right): Active single-needle linework along her upper rib as she grips his forearm with heavy-lidded eyes.',
+          'Panel 3 (Bottom-Left): Artist wiping fresh ink cleanly with green soap foam while his thumb brushes her hip.',
+          'Panel 4 (Bottom-Right): She looks up through lashes with a parted-lip half-smile as he wraps up the pass.'
+        ]
+      },
+      tattoo_spine_chair_straddle_2x2: {
+        cat: '🖋️ 2-Person: Active Tattooing & Placement',
+        label: '🗡️ Backwards Chair Spine Ink Session (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Model straddling the tattoo chair backwards as artist gently sweeps all hair forward over one shoulder.',
+          'Panel 2 (Top-Right): Artist tracing delicate spine alignment down her bare vertebrae with steady fingertips.',
+          'Panel 3 (Bottom-Left): Focused needle shading along her upper back while she turns her cheek toward him coyly.',
+          'Panel 4 (Bottom-Right): Smoothing gleaming balm along her spine as she glances back over her shoulder.'
+        ]
+      },
+      tattoo_collarbone_script_work_2x2: {
+        cat: '🖋️ 2-Person: Active Tattooing & Placement',
+        label: '✍️ Collarbone Script & Chin-Tilt Steady (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Artist gently tilting her chin aside to clear her collarbone for fine-line script work.',
+          'Panel 2 (Top-Right): Hovering inches above her chest executing crisp single-needle lettering while she watches him through lashes.',
+          'Panel 3 (Bottom-Left): Blotting excess ink cleanly with soft gauze while his fingers steady her shoulder.',
+          'Panel 4 (Bottom-Right): Admiring the finished collarbone script together in the vanity mirror.'
+        ]
+      },
+      tattoo_forearm_table_lean_2x2: {
+        cat: '🖋️ 2-Person: Active Tattooing & Placement',
+        label: '💪 Armrest Fine-Line & Forearm Grip (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Leaning forward across the padded armrest inches apart as artist grips her forearm firmly to stretch skin.',
+          'Panel 2 (Top-Right): Delicate stipple shading pass along her inner wrist while she rests her chin on her free hand smiling coyly.',
+          'Panel 3 (Bottom-Left): Artist gently wiping and inspecting fine-line detail close-up.',
+          'Panel 4 (Bottom-Right): Playful wink holding up her inked forearm beside him.'
+        ]
+      },
+      tattoo_hip_drape_ink_2x2: {
+        cat: '🖋️ 2-Person: Active Tattooing & Placement',
+        label: '🔥 Hip & Waistline Ink Alignment (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Artist kneeling beside the table gently adjusting garment drape at her hip for stencil placement.',
+          'Panel 2 (Top-Right): Pressing the stencil flush along her waistline while she rests a hand lightly on his shoulder.',
+          'Panel 3 (Bottom-Left): Stretching hip skin cleanly during fine-line shading as she looks down with a sultry half-smile.',
+          'Panel 4 (Bottom-Right): Smoothing soothing balm over the fresh hip ink with warm eye contact.'
+        ]
+      },
+      tattoo_nape_clip_work_2x2: {
+        cat: '🖋️ 2-Person: Active Tattooing & Placement',
+        label: '🎀 High-Clipped Hair & Nape Linework (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Artist gathering her hair high off her neck and securing it with a matte clip before stencil prep.',
+          'Panel 2 (Top-Right): Leaning close behind her bare neck executing delicate nape linework.',
+          'Panel 3 (Bottom-Left): Wiping fresh nape ink clean and brushing loose temple wisps behind her ear.',
+          'Panel 4 (Bottom-Right): Holding a handheld mirror behind her as their eyes meet with a coy smile.'
+        ]
+      },
+      tattoo_shoulder_blade_shade_2x2: {
+        cat: '🖋️ 2-Person: Active Tattooing & Placement',
+        label: '✨ Scapula Shading & Shoulder Steady (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Artist resting his palm steadily on her bare upper back while mapping shoulder-blade shading.',
+          'Panel 2 (Top-Right): Smooth whip-shading needle pass across her scapula as she turns 3/4 back toward him.',
+          'Panel 3 (Bottom-Left): Soft green-soap wipe revealing crisp floral/fine-line shading.',
+          'Panel 4 (Bottom-Right): Over-the-shoulder playful wink catching warm studio lamp light.'
+        ]
+      },
+      tattoo_ankle_calf_bench_2x2: {
+        cat: '🖋️ 2-Person: Active Tattooing & Placement',
+        label: '🪑 Studio Bench Ankle & Calf Ink (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Seated on studio bench with her ankle resting across padded stand as artist steadies her calf.',
+          'Panel 2 (Top-Right): Leaning forward with chin on hand watching him ink delicate ankle linework.',
+          'Panel 3 (Bottom-Left): Artist smoothing balm along her ankle while glancing up with a smirk.',
+          'Panel 4 (Bottom-Right): Shared laugh leaning back on one palm after wrapping.'
+        ]
+      },
+      tattoo_six_active_ink_session: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🖋️ 6-Panel Active Ink Session (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Artist pressing thermal stencil onto collarbone/shoulder.',
+          'Panel 2 (Top-Center): Sweeping hair aside and clipping strands off her neck.',
+          'Panel 3 (Top-Right): Stretching skin taut beside her waist/rib during first needle pass.',
+          'Panel 4 (Bottom-Left): Focused fine-line shading inches apart under studio lamp.',
+          'Panel 5 (Bottom-Center): Wiping fresh ink clean and smoothing soothing balm.',
+          'Panel 6 (Bottom-Right): Admiring finished tattoo together in the mirror with a coy wink.'
+        ]
+      },
       tattoo_six_study: {
         cat: '🎞️ 6-Panel Contact (2×3)',
         label: '🎞️ 6-Panel Ink Study (2×3)',
@@ -677,6 +779,108 @@
           'Panel 4 (Bottom-Right): Cozy robe embrace in soft warm lamp light.'
         ]
       },
+      prep_mua_lipstick_brush_2x2: {
+        cat: '💄 2-Person: Active MUA & Spa Craft',
+        label: '💄 Precision Lip Brush & Chin Steady (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Male MUA resting his pinky gently along her chin while tracing her cupid\'s bow with a fine lip brush.',
+          'Panel 2 (Top-Right): Leaning inches away gliding satin lipstick across her parted lower lip with intense eye contact.',
+          'Panel 3 (Bottom-Left): Dabbing clear high-shine lip gloss onto the center of her lips as she gazes up through lashes.',
+          'Panel 4 (Bottom-Right): Checking finished glossy lips together in the vanity mirror with a coy smirk.'
+        ]
+      },
+      prep_mua_eyeshadow_blend_2x2: {
+        cat: '💄 2-Person: Active MUA & Spa Craft',
+        label: '👁️ Smoky Lid Blend & Lash Curl Work (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): MUA steadying her temple lightly while blending warm shimmer across her eyelid with a soft brush.',
+          'Panel 2 (Top-Right): Leaning close to curl her lashes as her fingertips rest lightly on his wrist.',
+          'Panel 3 (Bottom-Left): Sweeping loose powder cleanly beneath her cheekbone with a fan brush.',
+          'Panel 4 (Bottom-Right): Playful wink with crisp winged liner and parted-lip smile.'
+        ]
+      },
+      prep_mua_contour_sculpt_2x2: {
+        cat: '💄 2-Person: Active MUA & Spa Craft',
+        label: '✨ Jawline Contour & Collarbone Polish (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): MUA sculpting warm contour along her cheekbone while tilting her face toward the vanity light.',
+          'Panel 2 (Top-Right): Blending luminous bronzer along her jawline and neck with slow, steady strokes.',
+          'Panel 3 (Bottom-Left): Sweeping golden shimmer polish across her bare collarbone and shoulders with a soft kabuki brush.',
+          'Panel 4 (Bottom-Right): Standing close behind her checking the luminous glow in the mirror.'
+        ]
+      },
+      prep_mua_brow_lash_work_2x2: {
+        cat: '💄 2-Person: Active MUA & Spa Craft',
+        label: '🖌️ Brow Feathering & Hair Wisps Tuck (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): MUA brushing her brows upward with a spoolie inches from her face.',
+          'Panel 2 (Top-Right): Placing delicate inner-corner eye highlight while she holds a sultry half-smile.',
+          'Panel 3 (Bottom-Left): Tucking front hair wisps behind her ear to frame finished eye makeup.',
+          'Panel 4 (Bottom-Right): Coy over-the-shoulder glance toward the vanity bulbs.'
+        ]
+      },
+      prep_mua_foundation_sponge_2x2: {
+        cat: '💄 2-Person: Active MUA & Spa Craft',
+        label: '💧 Dewy Serum Prep & Sponge Blend (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): MUA misting hydrating rosewater essence across her face in backlit vanity glow.',
+          'Panel 2 (Top-Right): Pressing a damp blending sponge gently along her cheek and jawline.',
+          'Panel 3 (Bottom-Left): Buffing luminous serum down her neck and collarbones with fingertips.',
+          'Panel 4 (Bottom-Right): Soft parted-lip pout while he checks skin finish.'
+        ]
+      },
+      prep_spa_neck_shoulder_oil_2x2: {
+        cat: '💄 2-Person: Active MUA & Spa Craft',
+        label: '🧖‍♀️ Warm Oil Neck & Shoulder Release (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Therapist/partner warming aromatic oil between his palms before smoothing it over her bare shoulders.',
+          'Panel 2 (Top-Right): Slow upward neck and jawline massage while she tilts her head back with heavy-lidded eyes.',
+          'Panel 3 (Bottom-Left): Pressing a warm eucalyptus steam towel gently around her collarbone and shoulders.',
+          'Panel 4 (Bottom-Right): Serene dewy post-treatment glance over her shoulder.'
+        ]
+      },
+      prep_spa_facial_steam_work_2x2: {
+        cat: '💄 2-Person: Active MUA & Spa Craft',
+        label: '🌫️ Backlit Spa Steam & Gua Sha Sculpt (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Practitioner adjusting warm spa steam mist over her reclined face and neck.',
+          'Panel 2 (Top-Right): Gliding a chilled rose-quartz gua sha stone smoothly upward along her oiled jawline.',
+          'Panel 3 (Bottom-Left): Gently wiping excess botanical serum with soft warm linen.',
+          'Panel 4 (Bottom-Right): Luminous hydrated smile looking up at him through lashes.'
+        ]
+      },
+      prep_mua_hair_pin_glam_2x2: {
+        cat: '💄 2-Person: Active MUA & Spa Craft',
+        label: '🎀 MUA Pin-Curl Set & Lip Gloss Finish (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): MUA pinning glossy front waves around her cheekbones with aluminum clips.',
+          'Panel 2 (Top-Right): Gliding satin lip gloss onto her parted lips while clips stay set.',
+          'Panel 3 (Bottom-Left): Unclipping waves so soft curls cascade across her bare shoulders.',
+          'Panel 4 (Bottom-Right): Shared mirror smile and cheeky wink.'
+        ]
+      },
+      prep_mua_body_shimmer_2x2: {
+        cat: '💄 2-Person: Active MUA & Spa Craft',
+        label: '🥂 Evening Décolletage Shimmer & Necklace (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): MUA smoothing golden body oil across her bare shoulders and collarbones.',
+          'Panel 2 (Top-Right): Buffing luminous highlight powder across her décolletage with a soft brush.',
+          'Panel 3 (Bottom-Left): Standing behind her fastening a delicate necklace at her nape.',
+          'Panel 4 (Bottom-Right): Turning 3/4 back with a sultry parted-lip half-smile.'
+        ]
+      },
+      prep_six_active_mua_craft: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '💄 6-Panel Active MUA & Polish (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): MUA clipping hair back from her cheekbones at vanity.',
+          'Panel 2 (Top-Center): Pressing dewy serum & sponge blend along jawline.',
+          'Panel 3 (Top-Right): Leaning inches away drawing crisp winged eyeliner.',
+          'Panel 4 (Bottom-Left): Precision lip brush & satin gloss across parted lips.',
+          'Panel 5 (Bottom-Center): Sweeping collarbone shimmer polish across shoulders.',
+          'Panel 6 (Bottom-Right): Unclipping hair & sharing a coy mirror wink.'
+        ]
+      },
       prep_six_story: {
         cat: '🎞️ 6-Panel Contact (2×3)',
         label: '🎞️ 6-Panel Skincare & Glam Story (2×3)',
@@ -923,6 +1127,108 @@
           'Panel 2 (Top-Right): Leaning in to whisper behind her cocktail glass with a playful smirk.',
           'Panel 3 (Bottom-Left): His hand guiding the small of her back into a quiet alcove.',
           'Panel 4 (Bottom-Right): Tugging his lapel closer with a seductive half-smile.'
+        ]
+      },
+      romance_dress_zip_button_2x2: {
+        cat: '💋 2-Person: Intimate & After-Hours',
+        label: '👗 Dressing Together: Zip, Collar & Hair (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing behind her slowly zipping up her evening dress as his fingers brush her bare spine.',
+          'Panel 2 (Top-Right): Gently sweeping her hair aside off her nape while fastening a delicate necklace.',
+          'Panel 3 (Bottom-Left): She turns back into his chest straightening his collar/tie with a coy smirk.',
+          'Panel 4 (Bottom-Right): Lingering mirror embrace inches apart before heading out.'
+        ]
+      },
+      romance_cooking_counter_2x2: {
+        cat: '🔥 2-Person: Flirty & Seductive',
+        label: '🍳 Late-Night Kitchen & Waist Hold (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing close behind her at the kitchen stove wrapping both arms firmly around her waist.',
+          'Panel 2 (Top-Right): Brushing loose hair off her cheek while they taste-test together inches apart.',
+          'Panel 3 (Bottom-Left): Lifting her lightly onto the kitchen counter with his hands on her hips.',
+          'Panel 4 (Bottom-Right): Leaning forehead-to-temple with breathless parted-lip smiles.'
+        ]
+      },
+      romance_rain_coat_dry_2x2: {
+        cat: '🔥 2-Person: Flirty & Seductive',
+        label: '🧥 Towel-Drying Hair & Warm Coat Wrap (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Stepping inside out of the rain as he gently towel-dries her damp hair.',
+          'Panel 2 (Top-Right): Draping his warm coat over her bare shoulders with lingering finger touch.',
+          'Panel 3 (Bottom-Left): Warming her cold hands between his palms inches apart.',
+          'Panel 4 (Bottom-Right): Leaning into his chest with heavy-lidded, grateful eyes.'
+        ]
+      },
+      romance_art_studio_paint_2x2: {
+        cat: '🔥 2-Person: Flirty & Seductive',
+        label: '🎨 Canvas Painting & Waist Embrace (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing chest-to-back behind her at the easel, his hand guiding her brush hand across canvas.',
+          'Panel 2 (Top-Right): Tucking a stray hair lock behind her ear while whispering near her cheek.',
+          'Panel 3 (Bottom-Left): Playfully smudging a dab of paint on her collarbone with a teasing smirk.',
+          'Panel 4 (Bottom-Right): Turning in his arms beside the easel for a close parted-lip gaze.'
+        ]
+      },
+      romance_guitar_couch_2x2: {
+        cat: '💋 2-Person: Intimate & After-Hours',
+        label: '🎸 Acoustic Couch Lean & Finger Guide (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Curled back against his chest on a warm-lit sofa as his hands guide hers over guitar strings.',
+          'Panel 2 (Top-Right): Chin resting lightly on her shoulder watching her fingers strum.',
+          'Panel 3 (Bottom-Left): Turning her head back toward him with a soft dreamy half-smile.',
+          'Panel 4 (Bottom-Right): Setting the instrument aside for a close forehead-to-temple pause.'
+        ]
+      },
+      romance_packing_suitcase_2x2: {
+        cat: '💋 2-Person: Intimate & After-Hours',
+        label: '🧳 Weekend Trip & Hallway Pull (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Stealing his button-down shirt while packing a suitcase together on the bed.',
+          'Panel 2 (Top-Right): Pulling him down onto the bed edge by his collar with a bold smirk.',
+          'Panel 3 (Bottom-Left): His hands resting on her waist as she leans in with parted lips.',
+          'Panel 4 (Bottom-Right): Over-the-shoulder doorway glance as they head out.'
+        ]
+      },
+      romance_bicycle_park_2x2: {
+        cat: '🔥 2-Person: Flirty & Seductive',
+        label: '🚲 Golden-Hour Walk & Hair Tuck (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Walking close along a tree-lined path wheeling a vintage bicycle.',
+          'Panel 2 (Top-Right): He gently brushes wind-blown hair behind her ear with warm eye contact.',
+          'Panel 3 (Bottom-Left): Leaning against the handlebars inches apart sharing a soft lip-bite.',
+          'Panel 4 (Bottom-Right): Sunset waist embrace under golden leaves.'
+        ]
+      },
+      romance_bookstore_ladder_2x2: {
+        cat: '🔥 2-Person: Flirty & Seductive',
+        label: '📖 Quiet Bookstore Aisle & Waist Steady (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Reaching for a high shelf as he steps close behind placing steady hands on her waist.',
+          'Panel 2 (Top-Right): Stepping down inches from his chest between tall wooden bookshelves.',
+          'Panel 3 (Bottom-Left): Brushing fingers over a book spine while holding magnetic eye contact.',
+          'Panel 4 (Bottom-Right): Coy downward smile leaning lightly against the shelf.'
+        ]
+      },
+      romance_terrace_fairy_lights_2x2: {
+        cat: '💋 2-Person: Intimate & After-Hours',
+        label: '✨ Terrace Fairy Lights & Blanket Sway (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Hanging warm string lights together as he steadies her waist from behind.',
+          'Panel 2 (Top-Right): Wrapping one soft blanket around both shoulders in evening breeze.',
+          'Panel 3 (Bottom-Left): Slow cheek-to-cheek sway beneath glowing fairy lights.',
+          'Panel 4 (Bottom-Right): Close parted-lip smile catching warm amber bokeh.'
+        ]
+      },
+      romance_six_evening_ritual: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🥂 6-Panel Evening Together (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Helping her slip off her coat at the doorway.',
+          'Panel 2 (Top-Center): Arms wrapped around her waist at the kitchen counter.',
+          'Panel 3 (Top-Right): Gently brushing hair behind her ear inches apart.',
+          'Panel 4 (Bottom-Left): Slow sway beneath warm floor-lamp glow.',
+          'Panel 5 (Bottom-Center): Zipping/adjusting her outfit in front of the mirror.',
+          'Panel 6 (Bottom-Right): Breathless candlelit close-up portrait.'
         ]
       },
       romance_six_seductive: {
@@ -1263,6 +1569,108 @@
           'Panel 2 (Top-Right): She leans back against his chest with a cheeky smirk.',
           'Panel 3 (Bottom-Left): Turning 3/4 sideways looking back at him through lashes.',
           'Panel 4 (Bottom-Right): Playful wink into the mirror.'
+        ]
+      },
+      gym_deadlift_form_hands_2x2: {
+        cat: '🏋️‍♀️ 2-Person: Active Spot, Form & Stretch',
+        label: '🏋️‍♀️ Deadlift Hinge & Hip-Guide (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Trainer standing close behind her gripping her waist and hips to set her deadlift hinge.',
+          'Panel 2 (Top-Right): Guiding her wrists along the knurled bar while checking mirror alignment.',
+          'Panel 3 (Bottom-Left): Hands resting firmly at her waist/shoulders at top lockout as she catches breath.',
+          'Panel 4 (Bottom-Right): Sweeping damp hair off her neck between sets with a coy half-smile.'
+        ]
+      },
+      gym_lat_pulldown_back_2x2: {
+        cat: '🏋️‍♀️ 2-Person: Active Spot, Form & Stretch',
+        label: '💪 Lat Pulldown Back & Hair Adjust (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Seated at lat pulldown as trainer stands behind adjusting her ponytail clear of the bar.',
+          'Panel 2 (Top-Right): His fingers tracing along her shoulder blades and upper back to cue lat engagement.',
+          'Panel 3 (Bottom-Left): Leaning over her shoulders guiding her elbows downward during slow reps.',
+          'Panel 4 (Bottom-Right): She tilts her head back looking up at him with a parted-lip smile.'
+        ]
+      },
+      gym_hip_thrust_bench_2x2: {
+        cat: '🏋️‍♀️ 2-Person: Active Spot, Form & Stretch',
+        label: '🔥 Bench Hip-Thrust & Waist Spot (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Kneeling beside the bench steadying the barbell pad across her hips.',
+          'Panel 2 (Top-Right): His hands guiding her waist and hip alignment at the top of the rep.',
+          'Panel 3 (Bottom-Left): Gently brushing sweat-dampened strands off her cheek while she rests against the bench.',
+          'Panel 4 (Bottom-Right): Close eye-level smirk between sets.'
+        ]
+      },
+      gym_overhead_press_spot_2x2: {
+        cat: '🏋️‍♀️ 2-Person: Active Spot, Form & Stretch',
+        label: '⚡ Overhead Press & Rib Brace (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing chest-to-back behind her gripping her waist/ribs to stabilize her core before pressing.',
+          'Panel 2 (Top-Right): Guiding her elbows upward during dumbbell press while their eyes meet in the mirror.',
+          'Panel 3 (Bottom-Left): Catching the dumbbells lightly with her as she lowers to shoulder height.',
+          'Panel 4 (Bottom-Right): Resting a steady hand on her hip with a warm post-set smile.'
+        ]
+      },
+      gym_lunge_balance_waist_2x2: {
+        cat: '🏋️‍♀️ 2-Person: Active Spot, Form & Stretch',
+        label: '🦵 Walking Lunge & Waist Balance (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Stepping beside her with both hands steadying her waist during deep lunges.',
+          'Panel 2 (Top-Right): Kneeling slightly to align her front knee while glancing up with a smirk.',
+          'Panel 3 (Bottom-Left): Tucking loose hair behind her ear as she pauses mid-floor.',
+          'Panel 4 (Bottom-Right): Standing close catching breath with his hand at the small of her back.'
+        ]
+      },
+      gym_pilates_cadillac_work_2x2: {
+        cat: '🏋️‍♀️ 2-Person: Active Spot, Form & Stretch',
+        label: '🧘‍♀️ Pilates Strap & Spine Alignment (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Trainer leaning over the apparatus fastening ankle/hand straps cleanly.',
+          'Panel 2 (Top-Right): Guiding her spinal roll-down with warm hands on her waist and shoulders.',
+          'Panel 3 (Bottom-Left): Supporting her lower back during a graceful chest-open arch.',
+          'Panel 4 (Bottom-Right): Seated close at the edge with heavy-lidded eye contact.'
+        ]
+      },
+      gym_stretch_hamstring_work_2x2: {
+        cat: '🏋️‍♀️ 2-Person: Active Spot, Form & Stretch',
+        label: '✨ Assisted Leg & Back Stretch (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Kneeling on the mat gently guiding her ankle upward into a deep hamstring stretch.',
+          'Panel 2 (Top-Right): Seated behind her pressing gently on her shoulders to deepen her forward fold.',
+          'Panel 3 (Bottom-Left): Sweeping damp hair off her bare neck as she tilts her head back.',
+          'Panel 4 (Bottom-Right): Quiet close cool-down pause inches apart.'
+        ]
+      },
+      gym_kettlebell_swing_cue_2x2: {
+        cat: '🏋️‍♀️ 2-Person: Active Spot, Form & Stretch',
+        label: '🔔 Kettlebell Swing & Hip-Snap Cue (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing behind her gripping her waist to cue a sharp hip-hinge before swings.',
+          'Panel 2 (Top-Right): Checking her shoulder pack from behind as she grips the kettlebell handle.',
+          'Panel 3 (Bottom-Left): Dabbing sweat along her collarbone with a towel between rounds.',
+          'Panel 4 (Bottom-Right): Leaning against the rack together with a coy wink.'
+        ]
+      },
+      gym_battle_ropes_core_2x2: {
+        cat: '🏋️‍♀️ 2-Person: Active Spot, Form & Stretch',
+        label: '🌊 Battle Ropes & Core Steady (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing close behind gripping her waist to anchor her stance during battle-rope waves.',
+          'Panel 2 (Top-Right): Sweeping flyaway hair off her face as she drops the ropes catching breath.',
+          'Panel 3 (Bottom-Left): Hands resting on her shoulders steadying her breathing inches apart.',
+          'Panel 4 (Bottom-Right): Breathless parted-lip half-smile looking up at him.'
+        ]
+      },
+      gym_six_active_coaching: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🏋️‍♀️ 6-Panel Active Form & Waist Coaching (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Partner adjusting her ponytail clear of her neck.',
+          'Panel 2 (Top-Center): Hands firmly gripping her waist to set deadlift hinge.',
+          'Panel 3 (Top-Right): Guiding her elbows & ribs during overhead press in mirror.',
+          'Panel 4 (Bottom-Left): Stepping inside cable stack to steady her hip alignment.',
+          'Panel 5 (Bottom-Center): Kneeling on mat assisting her shoulder/hamstring stretch.',
+          'Panel 6 (Bottom-Right): Sweeping hair off collarbone with a coy post-set wink.'
         ]
       },
       gym_six_circuit: {
