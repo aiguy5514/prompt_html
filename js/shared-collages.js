@@ -4119,6 +4119,12 @@
             </select>
           </div>
         </div>
+        <div class="collage-preset-bar" style="margin-bottom:8px;">
+          <label for="studioCollageSearchInp">Search Presets:</label>
+          <div class="select-wrap" style="flex:1 1 240px;">
+            <input type="search" id="studioCollageSearchInp" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search collage packs…" aria-label="Search Collage Packs">
+          </div>
+        </div>
         <div class="collage-preset-bar">
           <label for="studioCollagePackSel">Collage Pack:</label>
           <div class="select-wrap">
@@ -4230,6 +4236,25 @@
     const sel = card.querySelector('#studioCollagePackSel');
     if (sel) {
       sel.addEventListener('change', e => emitChange({ packKey: e.target.value }));
+    }
+    const searchInp = card.querySelector('#studioCollageSearchInp');
+    if (searchInp && sel) {
+      searchInp.addEventListener('input', e => {
+        const q = (e.target.value || '').trim().toLowerCase();
+        if (!q) {
+          sel.innerHTML = curCat === '__all__'
+            ? cats.map(c => `<optgroup label="${escapeHtml(c)}">${byCat[c].map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}</optgroup>`).join('')
+            : filteredKeys.map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('');
+          return;
+        }
+        const matched = cats.map(c => ({
+          c,
+          keys: byCat[c].filter(k => packs[k].label.toLowerCase().includes(q) || k.toLowerCase().includes(q) || (packs[k].panels || []).some(p => p.toLowerCase().includes(q)))
+        })).filter(g => g.keys.length > 0);
+        sel.innerHTML = matched.length
+          ? matched.map(g => `<optgroup label="${escapeHtml(g.c)} (${g.keys.length})">${g.keys.map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}</optgroup>`).join('')
+          : `<option value="" disabled>No packs matching "${escapeHtml(q)}"</option>`;
+      });
     }
     card.querySelector('#studioCollageLockHairChk')?.addEventListener('change', e => emitChange({ lockHair: !!e.target.checked }));
     card.querySelector('#studioCollageLockOutfitChk')?.addEventListener('change', e => emitChange({ lockOutfit: !!e.target.checked }));

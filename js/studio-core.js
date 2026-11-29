@@ -5599,6 +5599,12 @@ const renderDirector = () => {
           </select>
         </div>
       </div>
+      <div class="collage-preset-bar" style="margin-bottom:8px;">
+        <label for="psCollagePresetSearch">Search Packs:</label>
+        <div class="select-wrap" style="flex:1 1 240px;">
+          <input type="search" id="psCollagePresetSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search pose packs (mirror, wink, bedroom, 6-panel…)" value="${escapeHtml(window._psPresetSearch || '')}" aria-label="Search Photoshoot Pose Packs">
+        </div>
+      </div>
       <div class="collage-preset-bar">
         <label for="psCollagePackSelect">Pose Pack:</label>
         <div class="select-wrap">
@@ -5777,6 +5783,25 @@ const renderDirector = () => {
       hideBustChk.addEventListener('change', e => {
         psCollageHideBust = !!e.target.checked;
         buildPrompt();
+      });
+    }
+    const psSearchInp = el('psCollagePresetSearch');
+    const psPackSel = el('psCollagePackSelect');
+    if(psSearchInp && psPackSel){
+      if(!psPackSel._fullHtml) psPackSel._fullHtml = psPackSel.innerHTML;
+      psSearchInp.addEventListener('input', e => {
+        const q = (e.target.value || '').trim().toLowerCase();
+        window._psPresetSearch = e.target.value || '';
+        if(!q){
+          psPackSel.innerHTML = psPackSel._fullHtml;
+          psPackSel.value = psCollagePack;
+          return;
+        }
+        const matched = Object.entries(COLLAGE_POSE_PACKS)
+          .filter(([k, v]) => (v.label || '').toLowerCase().includes(q) || k.toLowerCase().includes(q));
+        psPackSel.innerHTML = matched.length
+          ? matched.map(([k, v]) => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')
+          : `<option value="" disabled>No packs matching "${escapeHtml(q)}"</option>`;
       });
     }
     const lockHairChk = el('psCollageLockHairChk');
@@ -6389,7 +6414,20 @@ const SALON_PRESET_GROUPS = [
   ]}
 ];
 
-function buildSalonPresetSelectHtml(catId, curPreset){
+function buildSalonPresetSelectHtml(catId, curPreset, query = ''){
+  const q = (query || '').trim().toLowerCase();
+  if(q){
+    const matchedGroups = SALON_PRESET_GROUPS.map(g => ({
+      label: g.label,
+      items: g.items.filter(([val, lbl]) => lbl.toLowerCase().includes(q) || val.toLowerCase().includes(q))
+    })).filter(g => g.items.length > 0);
+    if(!matchedGroups.length) return `<option value="" disabled>No presets matching "${escapeHtml(q)}"</option>`;
+    return matchedGroups.map(g =>
+      `<optgroup label="${escapeHtml(g.label)} (${g.items.length})">${g.items.map(([val, lbl]) =>
+        `<option value="${val}" ${curPreset === val ? 'selected' : ''}>${escapeHtml(lbl)}</option>`
+      ).join('')}</optgroup>`
+    ).join('');
+  }
   if(catId === 'all'){
     return SALON_PRESET_GROUPS.map(g =>
       `<optgroup label="${escapeHtml(g.label)}">${g.items.map(([val, lbl]) =>
@@ -6407,7 +6445,19 @@ function syncCollageDirectorCardUI(cardEl){
   const card = cardEl || el('collageDirectorCard');
   if(!card) return;
   const catSel = card.querySelector('#collagePresetCatSelect');
+  const searchInp = card.querySelector('#collagePresetSearch');
   const presetSel = card.querySelector('#collagePresetSelect');
+  if(searchInp && presetSel){
+    searchInp.addEventListener('input', (e) => {
+      window._salonPresetSearch = e.target.value || '';
+      const curVal = presetSel.value;
+      presetSel.innerHTML = buildSalonPresetSelectHtml(window._salonPresetCat || 'classic', curVal, window._salonPresetSearch);
+      const firstValid = presetSel.querySelector('option:not([disabled])');
+      if(firstValid && presetSel.value !== curVal && ![...presetSel.options].some(o => o.value === curVal && !o.disabled)){
+        presetSel.value = firstValid.value;
+      }
+    });
+  }
   const sel1 = card.querySelector('#selectCollageFrame1');
   const sel2 = card.querySelector('#selectCollageFrame2');
   const sel3 = card.querySelector('#selectCollageFrame3');
@@ -6552,11 +6602,17 @@ function createCollageDirectorCard(){
         </select>
       </div>
     </div>
+    <div class="collage-preset-bar" style="margin-bottom:8px;">
+      <label for="collagePresetSearch">Search Presets:</label>
+      <div class="select-wrap" style="flex:1 1 240px;">
+        <input type="search" id="collagePresetSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search presets (clipper, mist, seductive, blowdry…)" value="${escapeHtml(window._salonPresetSearch || '')}" aria-label="Search Storyboard Presets">
+      </div>
+    </div>
     <div class="collage-preset-bar">
       <label for="collagePresetSelect">Quick Storyboard Preset:</label>
       <div class="select-wrap">
         <select id="collagePresetSelect" class="director-preset-select" aria-label="Quick Storyboard Preset">
-          ${buildSalonPresetSelectHtml(window._salonPresetCat || 'classic', curPreset)}
+          ${buildSalonPresetSelectHtml(window._salonPresetCat || 'classic', curPreset, window._salonPresetSearch || '')}
         </select>
       </div>
     </div>
@@ -6613,7 +6669,19 @@ function createCollageDirectorCard(){
   `;
 
   const catSel = card.querySelector('#collagePresetCatSelect');
+  const searchInp = card.querySelector('#collagePresetSearch');
   const presetSel = card.querySelector('#collagePresetSelect');
+  if(searchInp && presetSel){
+    searchInp.addEventListener('input', (e) => {
+      window._salonPresetSearch = e.target.value || '';
+      const curVal = presetSel.value;
+      presetSel.innerHTML = buildSalonPresetSelectHtml(window._salonPresetCat || 'classic', curVal, window._salonPresetSearch);
+      const firstValid = presetSel.querySelector('option:not([disabled])');
+      if(firstValid && presetSel.value !== curVal && ![...presetSel.options].some(o => o.value === curVal && !o.disabled)){
+        presetSel.value = firstValid.value;
+      }
+    });
+  }
   const sel1 = card.querySelector('#selectCollageFrame1');
   const sel2 = card.querySelector('#selectCollageFrame2');
   const sel3 = card.querySelector('#selectCollageFrame3');
