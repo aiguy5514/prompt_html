@@ -1748,7 +1748,39 @@ function renderPresets(){
     b.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); activate(e); } });
     host.appendChild(b);
   });
-  storyArcPresets.forEach(p => {
+  const sbFilter = window._sbPresetFilter || 'all';
+  const classifySbPreset = (p) => {
+    const id = p.id || '';
+    if (p.frameCount === 6 || /six-panel/.test(id)) return 'six';
+    if (/salon-barber-flirt|salon-basin-flirt|romance-seductive-afterhours|romance-candlelight-tease|romance-morning-after|romance-date-night|tattoo-artist-flirt|mua-vanity-flirt|gym-partner-flirt/.test(id)) return '2p_flirt';
+    if (/casual-seductive|silk-robe-seduction|backless-ink-seduction/.test(id)) return 'solo_flirt';
+    if (/salon|spa|mua|veil/.test(id)) return 'salon_spa';
+    if (/tattoo|gym/.test(id)) return 'tattoo_gym';
+    return 'all';
+  };
+  const sbFilters = [
+    { id: 'all', label: 'All' },
+    { id: '2p_flirt', label: '🔥 2-Person Flirt' },
+    { id: 'solo_flirt', label: '💋 Solo Seductive' },
+    { id: 'salon_spa', label: '💈 Salon & Spa' },
+    { id: 'tattoo_gym', label: '🖋️ Tattoo & Gym' },
+    { id: 'six', label: '🎞️ 6-Panel (2×3)' }
+  ];
+  const filterBar = document.createElement('div');
+  filterBar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-bottom:8px;';
+  filterBar.innerHTML = sbFilters.map(f => {
+    const isAct = sbFilter === f.id;
+    return `<button type="button" class="btn btn-small ${isAct ? 'btn-primary' : 'btn-secondary'} sb-preset-filter-btn" data-filter="${f.id}" style="font-size:11px;padding:4px 10px;">${f.label}</button>`;
+  }).join('');
+  filterBar.querySelectorAll('.sb-preset-filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      window._sbPresetFilter = btn.dataset.filter;
+      renderPresets();
+    });
+  });
+  host.appendChild(filterBar);
+
+  storyArcPresets.filter(p => sbFilter === 'all' || classifySbPreset(p) === sbFilter).forEach(p => {
     const b = document.createElement('button'); b.type = 'button';
     b.className = 'preset' + (p.id === activePreset ? ' active' : '');
     b.innerHTML = `<span class="preset-icon">${p.icon}</span><strong>${p.title}</strong><small>${p.sub}</small>`;

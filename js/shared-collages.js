@@ -56,7 +56,7 @@
         ]
       },
       tattoo_artist_flirt_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🔥 Artist & Model Flirty Ink Session (2×2)',
         panels: [
           'Panel 1 (Top-Left): Tattoo artist leaning in close to align the stencil along her collarbone/shoulder while she holds lingering, flirty eye contact.',
@@ -66,7 +66,7 @@
         ]
       },
       tattoo_artist_whisper_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '💋 Artist Leaning Close & Ink Whisper (2×2)',
         panels: [
           'Panel 1 (Top-Left): Tattoo artist leaning over her shoulder to inspect placement while she tilts her head back with a sultry half-smile.',
@@ -76,7 +76,7 @@
         ]
       },
       tattoo_couple_matching_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💕 2-Person: Couple & Mirror Touch',
         label: '💕 Couple Matching Ink & Touch (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated side-by-side holding hands while getting matching fine-line wrist/forearm ink.',
@@ -86,7 +86,7 @@
         ]
       },
       tattoo_aftercare_balm_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💕 2-Person: Couple & Mirror Touch',
         label: '✨ Soothing Balm Trace & Mirror Check (2×2)',
         panels: [
           'Panel 1 (Top-Left): Artist/partner gently smoothing gleaming aftercare balm across her fresh collarbone tattoo.',
@@ -190,7 +190,7 @@
         ]
       },
       tattoo_artist_stool_close_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🪑 Artist on Low Stool & Close Ink Check (2×2)',
         panels: [
           'Panel 1 (Top-Left): Artist seated close on a rolling stool leaning in to inspect upper-arm ink while she smiles coyly.',
@@ -200,7 +200,7 @@
         ]
       },
       tattoo_wrist_forearm_flirt_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🤝 Held Wrist & Forearm Ink Flirt (2×2)',
         panels: [
           'Panel 1 (Top-Left): Artist holding her wrist gently palm-up to trace fine-line forearm ink while she holds lingering eye contact.',
@@ -210,7 +210,7 @@
         ]
       },
       tattoo_rib_chair_lean_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '💫 Reclined Chair & Ribcage Ink Flirt (2×2)',
         panels: [
           'Panel 1 (Top-Left): Reclined sideways on the tattoo bed as artist leans close to map ribcage stencil.',
@@ -220,7 +220,7 @@
         ]
       },
       tattoo_nape_hair_sweep_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🎀 Artist Sweeping Hair Off Nape (2×2)',
         panels: [
           'Panel 1 (Top-Left): Tattoo artist gently sweeping hair off her bare neck before placing nape stencil.',
@@ -230,7 +230,7 @@
         ]
       },
       tattoo_shoulder_strap_drop_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🖤 Shoulder Strap Slip & Artist Gaze (2×2)',
         panels: [
           'Panel 1 (Top-Left): Artist gently sliding her top strap off one shoulder for upper-arm placement.',
@@ -240,7 +240,7 @@
         ]
       },
       tattoo_hip_stencil_press_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🔥 Hip Stencil Press & Waist Steady (2×2)',
         panels: [
           'Panel 1 (Top-Left): Artist kneeling beside her chair pressing hip stencil smoothly against skin.',
@@ -250,7 +250,7 @@
         ]
       },
       tattoo_afterhours_shop_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💕 2-Person: Couple & Mirror Touch',
         label: '🌙 After-Hours Studio Lamp & Close Ink (2×2)',
         panels: [
           'Panel 1 (Top-Left): Late-evening private session under one warm neon/tungsten lamp.',
@@ -260,7 +260,7 @@
         ]
       },
       tattoo_thigh_rest_tease_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🛋️ Studio Sofa Thigh Ink & Eye Contact (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated on leather studio sofa as artist leans in to detail upper-thigh/hip placement.',
@@ -270,7 +270,7 @@
         ]
       },
       tattoo_collarbone_breath_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '💋 Collarbone Linework & Parted-Lip Gaze (2×2)',
         panels: [
           'Panel 1 (Top-Left): Artist hovering inches above her collarbone executing delicate script.',
@@ -280,7 +280,7 @@
         ]
       },
       tattoo_sketchbook_lean_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💕 2-Person: Couple & Mirror Touch',
         label: '📖 Sketchbook Consultation & Shoulder Lean (2×2)',
         panels: [
           'Panel 1 (Top-Left): Leaning shoulder-to-shoulder over flash sketchbook choosing placement.',
@@ -290,7 +290,7 @@
         ]
       },
       tattoo_mirror_back_trace_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💕 2-Person: Couple & Mirror Touch',
         label: '🪞 Mirror Spine Trace & Over-Shoulder Look (2×2)',
         panels: [
           'Panel 1 (Top-Left): Standing in front of full-length mirror as artist traces spine placement from behind.',
@@ -300,7 +300,7 @@
         ]
       },
       tattoo_hand_in_hand_squeeze_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💕 2-Person: Couple & Mirror Touch',
         label: '💕 Partner Hand-Squeeze & Temple Kiss (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner sitting close holding her free hand tightly during needle work.',
@@ -310,7 +310,7 @@
         ]
       },
       tattoo_ink_wipe_smile_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💕 2-Person: Couple & Mirror Touch',
         label: '✨ Fresh Ink Wipe & Lingering Touch (2×2)',
         panels: [
           'Panel 1 (Top-Left): Artist gently wiping excess ink clean from her shoulder/arm.',
@@ -320,7 +320,7 @@
         ]
       },
       tattoo_couple_chest_collar_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💕 2-Person: Couple & Mirror Touch',
         label: '🔥 Couple Collarbone & Forearm Ink Date (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated face-to-face comparing fresh ink placements inches apart.',
@@ -330,7 +330,7 @@
         ]
       },
       tattoo_back_arm_wrap_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💕 2-Person: Couple & Mirror Touch',
         label: '💞 Partner Back-Hug & Fresh Shoulder Ink (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner wrapping arms around her waist from behind while inspecting fresh shoulder ink.',
@@ -394,7 +394,7 @@
         ]
       },
       prep_mua_flirt_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🔥 MUA & Model Flirty Vanity Session (2×2)',
         panels: [
           'Panel 1 (Top-Left): Makeup artist gently tilting her chin upward to apply satin lip tint while she holds intense, flirty eye contact.',
@@ -404,7 +404,7 @@
         ]
       },
       prep_mua_lip_touch_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '💄 MUA Lip Touch & Chin-Lift Tease (2×2)',
         panels: [
           'Panel 1 (Top-Left): MUA\'s thumb resting lightly beneath her lower lip while she gazes steadily up through lashes.',
@@ -414,7 +414,7 @@
         ]
       },
       prep_spa_massage_flirt_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🧖‍♀️ 2-Person: Spa, Steam & Couple',
         label: '🧖‍♀️ Warm Oil Shoulder Trace & Spa Flirt (2×2)',
         panels: [
           'Panel 1 (Top-Left): Therapist/partner smoothing warm aromatic oil across her bare shoulders as she glances back coyly.',
@@ -424,7 +424,7 @@
         ]
       },
       prep_backstage_mirror_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🪞 Backstage Vanity Mirror Chemistry (2×2)',
         panels: [
           'Panel 1 (Top-Left): MUA standing behind her vanity chair adjusting her collar/robe while they lock eyes in the mirror.',
@@ -528,7 +528,7 @@
         ]
       },
       prep_mua_brush_sweep_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🖌️ MUA Collarbone Shimmer & Eye Contact (2×2)',
         panels: [
           'Panel 1 (Top-Left): MUA sweeping soft fan brush shimmer across her bare collarbone while she holds lingering eye contact.',
@@ -538,7 +538,7 @@
         ]
       },
       prep_hair_clip_release_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🎀 MUA Hair-Clip Release & Shoulder Cascade (2×2)',
         panels: [
           'Panel 1 (Top-Left): MUA standing behind her chair popping open sectioning clips so glossy waves cascade over her shoulders.',
@@ -548,7 +548,7 @@
         ]
       },
       prep_mua_eyeliner_inch_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '👁️ Inches-Apart Winged Liner & Gaze (2×2)',
         panels: [
           'Panel 1 (Top-Left): MUA leaning in inches from her face steadying her cheekbone for winged liner.',
@@ -558,7 +558,7 @@
         ]
       },
       prep_spa_steam_embrace_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🧖‍♀️ 2-Person: Spa, Steam & Couple',
         label: '🌫️ Couple Spa Steam & Shoulder Kiss (2×2)',
         panels: [
           'Panel 1 (Top-Left): Wrapped in plush spa robes inside warm backlit eucalyptus steam.',
@@ -568,7 +568,7 @@
         ]
       },
       prep_vanity_collar_adjust_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🥂 Vanity Robe Adjust & Mirror Eye Lock (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner/MUA adjusting the silk robe collar over her shoulders from behind.',
@@ -578,7 +578,7 @@
         ]
       },
       prep_couple_sheetmask_laugh_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🧖‍♀️ 2-Person: Spa, Steam & Couple',
         label: '💆‍♀️ Couple Skincare Night & Cheek Touch (2×2)',
         panels: [
           'Panel 1 (Top-Left): Applying hydrating serum together in front of a warm bathroom mirror.',
@@ -588,7 +588,7 @@
         ]
       },
       prep_guasha_jawline_flirt_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🧖‍♀️ 2-Person: Spa, Steam & Couple',
         label: '💎 Chilled Gua Sha Jawline Trace & Gaze (2×2)',
         panels: [
           'Panel 1 (Top-Left): Therapist/partner gliding rose-quartz gua sha slowly along her oiled jawline.',
@@ -598,7 +598,7 @@
         ]
       },
       prep_mua_gloss_wand_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '💋 Shared Gloss Wand & Mirror Tease (2×2)',
         panels: [
           'Panel 1 (Top-Left): MUA leaning close to dab clear gloss onto the center of her lower lip.',
@@ -608,7 +608,7 @@
         ]
       },
       prep_shower_steam_doorway_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🧖‍♀️ 2-Person: Spa, Steam & Couple',
         label: '🚿 Steamy Bathroom Doorway & Towel Pull (2×2)',
         panels: [
           'Panel 1 (Top-Left): Stepping into the steamy bathroom doorway wrapped in a robe as he waits by the mirror.',
@@ -618,7 +618,7 @@
         ]
       },
       prep_perfume_wrist_pulse_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🧖‍♀️ 2-Person: Spa, Steam & Couple',
         label: '🌹 Perfume Pulse-Point & Neck Whisper (2×2)',
         panels: [
           'Panel 1 (Top-Left): Holding her wrist up to test warm fragrance before dressing.',
@@ -628,7 +628,7 @@
         ]
       },
       prep_backstage_zip_dress_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '👗 Backstage Zip-Up & Shoulder Kiss (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner/stylist standing behind her slowly zipping up her evening dress.',
@@ -638,7 +638,7 @@
         ]
       },
       prep_bubble_bath_glass_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🧖‍♀️ 2-Person: Spa, Steam & Couple',
         label: '🛁 Candlelit Bath-Edge & Wine Clink (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated at the candlelit bath edge as partner kneels beside with two glasses.',
@@ -648,7 +648,7 @@
         ]
       },
       prep_mua_neck_blend_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '✨ Collarbone Blend & Lingering Touch (2×2)',
         panels: [
           'Panel 1 (Top-Left): MUA leaning close blending luminous balm across her collarbone and shoulders.',
@@ -658,7 +658,7 @@
         ]
       },
       prep_hotel_getready_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🧖‍♀️ 2-Person: Spa, Steam & Couple',
         label: '🏨 Hotel Suite Get-Ready & Mirror Pull (2×2)',
         panels: [
           'Panel 1 (Top-Left): Getting ready together in a dimly lit hotel vanity, him leaning against the doorframe watching.',
@@ -668,7 +668,7 @@
         ]
       },
       prep_scalp_oil_massage_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🧖‍♀️ 2-Person: Spa, Steam & Couple',
         label: '💆‍♀️ Warm Scalp Oil Massage & Back-Lean (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner massaging warm botanical oil into her scalp while she leans back against him.',
@@ -732,7 +732,7 @@
         ]
       },
       romance_seductive_closeness: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💋 2-Person: Intimate & After-Hours',
         label: '🔥 Seductive Closeness & Whisper (2×2)',
         panels: [
           'Panel 1 (Top-Left): His hand resting firmly at the small of her back pulling her close in warm dim amber light.',
@@ -742,7 +742,7 @@
         ]
       },
       romance_flirty_tease: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '😉 Playful Tease & Mirror Pull (2×2)',
         panels: [
           'Panel 1 (Top-Left): Playfully tugging his collar/lapel toward her with a teasing, confident half-smile.',
@@ -752,7 +752,7 @@
         ]
       },
       romance_kitchen_morning_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💋 2-Person: Intimate & After-Hours',
         label: '☕ Kitchen Counter Morning-After (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated on the kitchen counter in an oversized shirt as he steps close between her knees.',
@@ -762,7 +762,7 @@
         ]
       },
       romance_midnight_balcony_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💋 2-Person: Intimate & After-Hours',
         label: '🌙 Midnight Balcony & Jacket Pull (2×2)',
         panels: [
           'Panel 1 (Top-Left): His jacket draped over her bare shoulders as he wraps both arms around her waist from behind.',
@@ -772,7 +772,7 @@
         ]
       },
       romance_slow_dance_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💋 2-Person: Intimate & After-Hours',
         label: '💃 Dim Living Room Slow Dance (2×2)',
         panels: [
           'Panel 1 (Top-Left): Swaying close in a dimly lit room, her arms looped loosely around his neck.',
@@ -782,7 +782,7 @@
         ]
       },
       romance_rainy_car_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🚘 Rainy Car Interior & Fogged Glass (2×2)',
         panels: [
           'Panel 1 (Top-Left): Leaning across the center console inches apart while rain beads across the windshield.',
@@ -792,7 +792,7 @@
         ]
       },
       romance_bedroom_doorway_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💋 2-Person: Intimate & After-Hours',
         label: '🚪 Bedroom Doorway Pull & Gaze (2×2)',
         panels: [
           'Panel 1 (Top-Left): Leaning against the bedroom doorframe tugging him inside by his sleeve with a coy smile.',
@@ -802,7 +802,7 @@
         ]
       },
       romance_tie_pull_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '👔 Collar / Tie Pull & Raised-Brow Smirk (2×2)',
         panels: [
           'Panel 1 (Top-Left): Wrapping her fingers around his tie/collar pulling him down to eye level with a bold smirk.',
@@ -812,7 +812,7 @@
         ]
       },
       romance_poolside_twilight_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🌊 Twilight Poolside & Wet Shoulders (2×2)',
         panels: [
           'Panel 1 (Top-Left): Leaning against the twilight pool edge as he swims close, water glistening on bare shoulders.',
@@ -822,7 +822,7 @@
         ]
       },
       romance_couch_tangle_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💋 2-Person: Intimate & After-Hours',
         label: '🛋️ Dim Sofa Lounge & Tangled Close (2×2)',
         panels: [
           'Panel 1 (Top-Left): Curled close beside him on a dim sofa, her hand resting lightly on his chest.',
@@ -856,7 +856,7 @@
         ]
       },
       romance_elevator_close_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🛗 Late-Night Elevator & Mirror Lean (2×2)',
         panels: [
           'Panel 1 (Top-Left): Stepping close inside a warm brass-lit elevator as he leans beside her shoulder.',
@@ -866,7 +866,7 @@
         ]
       },
       romance_bookshop_corner_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '📚 Dim Lounge Corner & Chin-Lift Gaze (2×2)',
         panels: [
           'Panel 1 (Top-Left): Tucked into a quiet lamp-lit corner booth with his arm draped behind her shoulders.',
@@ -876,7 +876,7 @@
         ]
       },
       romance_hotel_window_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💋 2-Person: Intimate & After-Hours',
         label: '🌃 City-View Hotel Window Embrace (2×2)',
         panels: [
           'Panel 1 (Top-Left): Standing at floor-to-ceiling night window as he wraps both arms around her waist.',
@@ -886,7 +886,7 @@
         ]
       },
       romance_fireplace_rug_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💋 2-Person: Intimate & After-Hours',
         label: '🔥 Fireside Lounge & Whispered Laugh (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated close together by warm fireplace glow, her legs draped lightly across his.',
@@ -896,7 +896,7 @@
         ]
       },
       romance_vinyl_dance_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💋 2-Person: Intimate & After-Hours',
         label: '🎶 Midnight Vinyl Spin & Waist Pull (2×2)',
         panels: [
           'Panel 1 (Top-Left): Spinning her softly into his arms beside a warm-lit record player.',
@@ -906,7 +906,7 @@
         ]
       },
       romance_beach_dusk_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🌅 Twilight Beach & Wind-Swept Embrace (2×2)',
         panels: [
           'Panel 1 (Top-Left): Standing barefoot at twilight shoreline with his hands cupping her waist.',
@@ -916,7 +916,7 @@
         ]
       },
       romance_gallery_whisper_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🖼️ Evening Cocktail & Hallway Pull (2×2)',
         panels: [
           'Panel 1 (Top-Left): Clinking glasses closely in a dim cocktail lounge with intense eye contact.',
@@ -992,7 +992,7 @@
         ]
       },
       gym_partner_flirt_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🔥 Training Partner Spot & Flirt (2×2)',
         panels: [
           'Panel 1 (Top-Left): Training partner standing close behind her waist spotting her posture at the rack as she glances back with a flirty smirk.',
@@ -1002,7 +1002,7 @@
         ]
       },
       gym_coach_stretch_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💫 2-Person: Stretch, Mirror & Cooldown',
         label: '🧘‍♀️ Partner-Assisted Stretch & Eye Contact (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner kneeling behind her mat gently guiding her shoulder stretch while she tilts her head back smiling coyly.',
@@ -1012,7 +1012,7 @@
         ]
       },
       gym_partner_rack_banter_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🏋️‍♀️ Barbell Rack Banter & Tease (2×2)',
         panels: [
           'Panel 1 (Top-Left): Leaning casually against the squat rack inches apart in playful between-set banter.',
@@ -1022,7 +1022,7 @@
         ]
       },
       gym_boxing_wrap_flirt_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🥊 Partner Hand-Wrap & Ring Tease (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner kneeling/leaning close wrapping her knuckles while she looks down with a soft seductive smirk.',
@@ -1126,7 +1126,7 @@
         ]
       },
       gym_partner_plank_tease_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🔥 Partner Plank Hold & Eye-Level Tease (2×2)',
         panels: [
           'Panel 1 (Top-Left): Holding a mat plank while partner kneels eye-level in front offering a playful challenge smirk.',
@@ -1136,7 +1136,7 @@
         ]
       },
       gym_partner_dumbbell_spot_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '💪 Seated Bench Spot & Mirror Glance (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated on incline bench while partner stands close behind guiding her elbows with lingering mirror eye contact.',
@@ -1146,7 +1146,7 @@
         ]
       },
       gym_partner_squat_spot_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🍑 Close Squat Spot & Smirk Back (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner standing close behind her waist during rack setup with playful eye contact in mirror.',
@@ -1156,7 +1156,7 @@
         ]
       },
       gym_partner_towel_wipe_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💫 2-Person: Stretch, Mirror & Cooldown',
         label: '💧 Post-Set Towel Wipe & Cheeky Wink (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner gently dabbing sweat off her cheek/neck with a gym towel inches apart.',
@@ -1166,7 +1166,7 @@
         ]
       },
       gym_partner_acro_balance_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💫 2-Person: Stretch, Mirror & Cooldown',
         label: '🤸‍♀️ Partner Yoga Balance & Forehead Close (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner steadying her waist and hands during a studio balance pose inches apart.',
@@ -1176,7 +1176,7 @@
         ]
       },
       gym_partner_reformer_assist_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💫 2-Person: Stretch, Mirror & Cooldown',
         label: '🧘‍♀️ Reformer Pilates Assist & Collarbone Gaze (2×2)',
         panels: [
           'Panel 1 (Top-Left): Coach/partner leaning over the reformer adjusting her shoulder alignment.',
@@ -1186,7 +1186,7 @@
         ]
       },
       gym_partner_cable_crossover_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '⚡ Cable Station Tease & Mirror Smirk (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner stepping inside the cable frame to adjust her grip inches away.',
@@ -1196,7 +1196,7 @@
         ]
       },
       gym_partner_rooftop_sprint_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💫 2-Person: Stretch, Mirror & Cooldown',
         label: '🌇 Rooftop Turf Cooldown & Waist Hug (2×2)',
         panels: [
           'Panel 1 (Top-Left): Catching breath side-by-side on sunset rooftop turf with dewy skin.',
@@ -1206,7 +1206,7 @@
         ]
       },
       gym_partner_locker_doorway_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💫 2-Person: Stretch, Mirror & Cooldown',
         label: '🚪 Studio Hallway Lean & Gym Bag Pull (2×2)',
         panels: [
           'Panel 1 (Top-Left): Leaning against the studio doorway after class tugging his hoodie sleeve.',
@@ -1216,7 +1216,7 @@
         ]
       },
       gym_partner_jump_rope_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🔥 Cardio Interval Challenge & Cheeky Bet (2×2)',
         panels: [
           'Panel 1 (Top-Left): Standing toe-to-toe with a teasing challenge smirk before timer starts.',
@@ -1226,7 +1226,7 @@
         ]
       },
       gym_partner_foam_roller_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💫 2-Person: Stretch, Mirror & Cooldown',
         label: '✨ Mat Recovery & Shoulder Press (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated on mat as partner kneels behind gently pressing her shoulders down into stretch.',
@@ -1236,7 +1236,7 @@
         ]
       },
       gym_partner_pullup_assist_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '🔥 2-Person: Flirty & Seductive',
         label: '🏋️‍♂️ Pull-Up Bar Waist Assist & Eye Lock (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner standing close beneath the pull-up bar hands at her waist assisting reps.',
@@ -1246,7 +1246,7 @@
         ]
       },
       gym_partner_sauna_glow_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💫 2-Person: Stretch, Mirror & Cooldown',
         label: '🔥 Post-Workout Sauna Glow & Close Sit (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated close on warm cedar sauna bench wrapped in towels with dewy skin.',
@@ -1256,7 +1256,7 @@
         ]
       },
       gym_partner_selfie_mirror_2x2: {
-        cat: '🔥 2-Person Flirty & Seductive',
+        cat: '💫 2-Person: Stretch, Mirror & Cooldown',
         label: '📸 Couple Gym Mirror Pose & Waist Grip (2×2)',
         panels: [
           'Panel 1 (Top-Left): Standing together in front of full-length gym mirror, his hand resting on her waist.',
@@ -1301,12 +1301,32 @@
       .replace(/"/g, '&quot;');
   }
 
+  const studioCatState = {};
+
   function renderStudioCollageCard(opts) {
     const { studio, gridLayout = '2x2', packKey, hideBust = false, onChange } = opts || {};
     const packs = STUDIO_COLLAGE_PACKS[studio] || {};
     const packKeys = Object.keys(packs);
     const activePackKey = (packKey && packs[packKey]) ? packKey : (packKeys[0] || '');
     const activePack = packs[activePackKey];
+
+    const cats = [];
+    const byCat = {};
+    packKeys.forEach(k => {
+      const c = packs[k].cat || 'Collage Packs';
+      if (!byCat[c]) { byCat[c] = []; cats.push(c); }
+      byCat[c].push(k);
+    });
+    const activePackCat = activePack ? (activePack.cat || 'Collage Packs') : (cats[0] || '__all__');
+    if (!studioCatState[studio]) {
+      studioCatState[studio] = activePackCat;
+    } else if (studioCatState[studio] !== '__all__' && !byCat[studioCatState[studio]]) {
+      studioCatState[studio] = activePackCat;
+    } else if (studioCatState[studio] !== '__all__' && activePackKey && packs[activePackKey]?.cat !== studioCatState[studio]) {
+      studioCatState[studio] = activePackCat;
+    }
+    const curCat = studioCatState[studio];
+    const filteredKeys = (curCat === '__all__' || !byCat[curCat]) ? packKeys : byCat[curCat];
 
     const card = document.createElement('div');
     card.className = 'collage-director-card';
@@ -1315,27 +1335,30 @@
         <div class="collage-director-title-group">
           <span class="collage-director-badge">🧩 Collage &amp; Grid Director</span>
           <h4 class="collage-director-title">Tailor-Made ${escapeHtml(studio.replace('_', ' & ').toUpperCase())} Collage</h4>
-          <p class="collage-director-subtitle">Choose your grid layout, page-specific collage pack, and upper-torso framing.</p>
+          <p class="collage-director-subtitle">Choose your grid layout, filter by category, and pick a collage pack.</p>
         </div>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
         ${GRID_LAYOUTS.map(g => `<button type="button" class="btn btn-small ${gridLayout === g.id ? 'btn-primary' : 'btn-secondary'} atelier-grid-btn" data-grid="${g.id}">${escapeHtml(g.label)}</button>`).join('')}
       </div>
       ${packKeys.length ? `
+        <div class="collage-preset-bar" style="margin-bottom:8px;">
+          <label for="studioCollageCatSel">Category Filter:</label>
+          <div class="select-wrap">
+            <select id="studioCollageCatSel" class="director-preset-select" aria-label="Collage Category Filter">
+              ${cats.map(c => `<option value="${escapeHtml(c)}" ${c === curCat ? 'selected' : ''}>${escapeHtml(c)} (${byCat[c].length})</option>`).join('')}
+              <option value="__all__" ${curCat === '__all__' ? 'selected' : ''}>📋 Show All (${packKeys.length})</option>
+            </select>
+          </div>
+        </div>
         <div class="collage-preset-bar">
           <label for="studioCollagePackSel">Collage Pack:</label>
           <div class="select-wrap">
             <select id="studioCollagePackSel" class="director-preset-select">
-              ${(() => {
-                const cats = [];
-                const byCat = {};
-                packKeys.forEach(k => {
-                  const c = packs[k].cat || 'Collage Packs';
-                  if (!byCat[c]) { byCat[c] = []; cats.push(c); }
-                  byCat[c].push(k);
-                });
-                return cats.map(c => `<optgroup label="${escapeHtml(c)}">${byCat[c].map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}</optgroup>`).join('');
-              })()}
+              ${curCat === '__all__'
+                ? cats.map(c => `<optgroup label="${escapeHtml(c)}">${byCat[c].map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}</optgroup>`).join('')
+                : filteredKeys.map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')
+              }
             </select>
           </div>
         </div>
@@ -1358,6 +1381,16 @@
         if (typeof onChange === 'function') onChange({ gridLayout: btn.dataset.grid, packKey: activePackKey, hideBust });
       });
     });
+    const catSel = card.querySelector('#studioCollageCatSel');
+    if (catSel) {
+      catSel.addEventListener('change', e => {
+        const nextCat = e.target.value;
+        studioCatState[studio] = nextCat;
+        const nextList = (nextCat === '__all__' || !byCat[nextCat]) ? packKeys : byCat[nextCat];
+        const nextPack = nextList.includes(activePackKey) ? activePackKey : (nextList[0] || activePackKey);
+        if (typeof onChange === 'function') onChange({ gridLayout, packKey: nextPack, hideBust });
+      });
+    }
     const sel = card.querySelector('#studioCollagePackSel');
     if (sel) {
       sel.addEventListener('change', e => {
