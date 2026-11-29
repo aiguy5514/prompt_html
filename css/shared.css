@@ -1138,7 +1138,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .field .collage-director-card select,
 .collage-director-card .quadrant-select,
 .field .collage-director-card .quadrant-select,
-.collage-director-card .director-preset-select {
+.collage-director-card .director-preset-select,
+.select-wrap > .director-preset-select,
+.director-preset-select {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -1151,10 +1153,13 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   color: var(--ink);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
+  cursor: pointer;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.director-preset-select:hover { border-color: var(--ink-2); }
+.director-preset-select:focus { border-color: var(--accent); outline: none; }
 .collage-lock-toggles {
   background: var(--surface) !important;
   border: 1px solid var(--border) !important;
