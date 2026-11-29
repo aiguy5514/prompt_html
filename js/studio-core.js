@@ -1677,7 +1677,11 @@ const COLLAGE_PRESETS = {
   backstage_editorial_flow: ['wide_shop_bustle', 'macro_hands_tools', 'diffuser_volume', 'barber_satisfied_finish'],
   close_sensory_macro: ['carbon_comb_parting', 'macro_hands_tools', 'duckbill_wave_set', 'talcum_neck_duster'],
   casual_seductive_reveal: ['postcut_leaning_smirk', 'postcut_arm_lift', 'postcut_coy_turn', 'postcut_playful_wink'],
-  flirty_wink_reveal: ['front_mirror_admire', 'postcut_coy_turn', 'postcut_arm_lift', 'postcut_playful_wink']
+  flirty_wink_reveal: ['front_mirror_admire', 'postcut_coy_turn', 'postcut_arm_lift', 'postcut_playful_wink'],
+  butterfly_wet_to_blowout: ['spray_misting', 'twisted_butterfly_bangs', 'blowout_round_brush', 'front_mirror_admire'],
+  precision_shears_razor: ['carbon_comb_parting', 'scissor_point_cutting', 'feathering_razor_ends', 'handheld_mirror_reveal'],
+  stool_intimate_reveal: ['stool_barber_leaning', 'stool_scissor_close', 'stool_nape_intimate', 'front_mirror_admire'],
+  six_frame_salon_makeover: ['consultation_chair', 'spray_misting', 'scissor_blunt_perimeter', 'blowout_round_brush']
 };
 
 const STAGE_SCENE_MAP = {
@@ -2895,6 +2899,7 @@ let psCollageOverlapLook=false;
 let psCollageGridLayout='2x2';
 let psCollageHideBust=false;
 let salonCollageHideBust=false;
+let salonCollageGridLayout='2x2';
 let psCollagePresetHairKey='butterfly';
 let psCollagePresetOutfitKey='charcoal_zip';
 let psCollagePresetGlassesKey='clear_frames';
@@ -4981,6 +4986,22 @@ const renderDirector = () => {
   wrap.style.display = (isSalonCollage || isPsCollage) ? '' : 'none';
   wrap.innerHTML = '';
   if(isSalonCollage){
+    const sGridBar = document.createElement('div');
+    sGridBar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;';
+    sGridBar.innerHTML = [
+      { id: '2x2', label: '2×2 Grid (4 Panels)' },
+      { id: '2x3', label: '2×3 Sheet (6 Panels)' },
+      { id: 'triptych', label: '1×3 Triptych (3 Panels)' },
+      { id: 'set', label: '4 Separate Shots' }
+    ].map(g => `<button type="button" class="btn btn-small ${salonCollageGridLayout === g.id ? 'btn-primary' : 'btn-secondary'} salon-grid-layout-btn" data-grid="${g.id}">${g.label}</button>`).join('');
+    wrap.appendChild(sGridBar);
+    sGridBar.querySelectorAll('.salon-grid-layout-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        salonCollageGridLayout = btn.dataset.grid;
+        renderDirector();
+        buildPrompt();
+      });
+    });
     wrap.appendChild(createCollageDirectorCard());
     const bustBar = document.createElement('div');
     bustBar.className = 'collage-lock-toggles';
@@ -5814,23 +5835,37 @@ function createCollageDirectorCard(){
       <label for="collagePresetSelect">Quick Storyboard Preset:</label>
       <div class="select-wrap">
         <select id="collagePresetSelect" class="director-preset-select" aria-label="Quick Storyboard Preset">
-          <option value="journey" ${curPreset==='journey'?'selected':''}>Chronological Haircut Journey (Prep → Cut → Profile → Reveal)</option>
-          <option value="multi_angle" ${curPreset==='multi_angle'?'selected':''}>Multi-Angle Moment Showcase (Wide → Macro Hands → Profile → POV)</option>
-          <option value="makeover_arc" ${curPreset==='makeover_arc'?'selected':''}>Full Makeover Arc (Arrival → Misting → Crown Layers → Blowout)</option>
-          <option value="tool_craft" ${curPreset==='tool_craft'?'selected':''}>Barber Craft & Tool Detailing (Parting → Scissor-over-Comb → Razor → Duster)</option>
-          <option value="wash_and_cut" ${curPreset==='wash_and_cut'?'selected':''}>Wash, Cut & Blowout (Basin → Spray → Blunt Cut → Curved Ends)</option>
-          <option value="dual_mirror" ${curPreset==='dual_mirror'?'selected':''}>Dual-Mirror Reveal & Aftercare (Face Framing → Duster → Rear Mirror → Admire)</option>
-          <option value="precision_craft" ${curPreset==='precision_craft'?'selected':''}>Close-Up Precision Craft (Parting → Macro Fingers → Thinning → POV)</option>
-          <option value="grooming_shave" ${curPreset==='grooming_shave'?'selected':''}>Barber Grooming & Body Shave (Consultation → Armpit Shave → Chest Shave → Reveal)</option>
-          <option value="barber_ritual" ${curPreset==='barber_ritual'?'selected':''}>Authentic Barber Ritual (Wash → Razor → Alum → Duster)</option>
-          <option value="indian_champi_flow" ${curPreset==='indian_champi_flow'?'selected':''}>Indian Champi & Oil Flow (Oil Pour → Thapki → Herbal Wrap → Rinse)</option>
-          <option value="glass_bob_transformation" ${curPreset==='glass_bob_transformation'?'selected':''}>Sleek Cut & Blowout Arc (Big Chop → Blunt Perimeter → Flat Iron → Reveal)</option>
-          <option value="razor_sculpt_flow" ${curPreset==='razor_sculpt_flow'?'selected':''}>Razor Sculpting Arc (Strop → Feathering → Temple Lineup → Nape Finish)</option>
-          <option value="backstage_editorial_flow" ${curPreset==='backstage_editorial_flow'?'selected':''}>Editorial Backstage Arc (Wave Set → Clips Drop → Diffuser → Mirror)</option>
-          <option value="close_sensory_macro" ${curPreset==='close_sensory_macro'?'selected':''}>Close Sensory Macro Arc (Misting → Macro Shears → Clippings → Talc Cloud)</option>
-          <option value="casual_seductive_reveal" ${curPreset==='casual_seductive_reveal'?'selected':''}>Casual Seductive Selfie Collage (Arm Lift → Hair Tuck → Over-Shoulder → Wink)</option>
-          <option value="flirty_wink_reveal" ${curPreset==='flirty_wink_reveal'?'selected':''}>Flirty Candid Reveal Arc (Forward Lean → Arm Raise → Side Glance → Playful Wink)</option>
-          <option value="custom" ${curPreset==='custom'?'selected':''}>✦ Custom 4-Panel Selection (Individually Chosen Below)</option>
+          <optgroup label="✂️ Classic Haircut Journeys">
+            <option value="journey" ${curPreset==='journey'?'selected':''}>Chronological Haircut Journey (Prep → Cut → Profile → Reveal)</option>
+            <option value="makeover_arc" ${curPreset==='makeover_arc'?'selected':''}>Full Makeover Arc (Arrival → Misting → Crown Layers → Blowout)</option>
+            <option value="wash_and_cut" ${curPreset==='wash_and_cut'?'selected':''}>Wash, Cut & Blowout (Basin → Spray → Blunt Cut → Curved Ends)</option>
+            <option value="glass_bob_transformation" ${curPreset==='glass_bob_transformation'?'selected':''}>Sleek Cut & Blowout Arc (Big Chop → Blunt Perimeter → Flat Iron → Reveal)</option>
+            <option value="butterfly_wet_to_blowout" ${curPreset==='butterfly_wet_to_blowout'?'selected':''}>Butterfly Wet-to-Blowout (Shampoo → Crown Cut → Face-Frame → Bouncy Blowout)</option>
+            <option value="six_frame_salon_makeover" ${curPreset==='six_frame_salon_makeover'?'selected':''}>6-Frame Salon Makeover (Consultation → Wash → Cut → Dry → Style → Reveal)</option>
+          </optgroup>
+          <optgroup label="🪒 Barber Craft, Razor & Stool">
+            <option value="tool_craft" ${curPreset==='tool_craft'?'selected':''}>Barber Craft & Tool Detailing (Parting → Scissor-over-Comb → Razor → Duster)</option>
+            <option value="precision_craft" ${curPreset==='precision_craft'?'selected':''}>Close-Up Precision Craft (Parting → Macro Fingers → Thinning → POV)</option>
+            <option value="precision_shears_razor" ${curPreset==='precision_shears_razor'?'selected':''}>Precision Shears & Straight Razor (Parting → Shear Detailing → Nape Razor → Duster)</option>
+            <option value="barber_ritual" ${curPreset==='barber_ritual'?'selected':''}>Authentic Barber Ritual (Wash → Razor → Alum → Duster)</option>
+            <option value="razor_sculpt_flow" ${curPreset==='razor_sculpt_flow'?'selected':''}>Razor Sculpting Arc (Strop → Feathering → Temple Lineup → Nape Finish)</option>
+            <option value="indian_champi_flow" ${curPreset==='indian_champi_flow'?'selected':''}>Indian Champi & Oil Flow (Oil Pour → Thapki → Herbal Wrap → Rinse)</option>
+            <option value="grooming_shave" ${curPreset==='grooming_shave'?'selected':''}>Barber Grooming & Body Shave (Consultation → Armpit Shave → Chest Shave → Reveal)</option>
+            <option value="stool_intimate_reveal" ${curPreset==='stool_intimate_reveal'?'selected':''}>Stool Close-Up & Haircut Reveal (Stool Seated → Cape Drape → Nape Cut → Mirror Reveal)</option>
+          </optgroup>
+          <optgroup label="✨ Reveals, Macro & Editorial">
+            <option value="multi_angle" ${curPreset==='multi_angle'?'selected':''}>Multi-Angle Moment Showcase (Wide → Macro Hands → Profile → POV)</option>
+            <option value="dual_mirror" ${curPreset==='dual_mirror'?'selected':''}>Dual-Mirror Reveal & Aftercare (Face Framing → Duster → Rear Mirror → Admire)</option>
+            <option value="backstage_editorial_flow" ${curPreset==='backstage_editorial_flow'?'selected':''}>Editorial Backstage Arc (Wave Set → Clips Drop → Diffuser → Mirror)</option>
+            <option value="close_sensory_macro" ${curPreset==='close_sensory_macro'?'selected':''}>Close Sensory Macro Arc (Misting → Macro Shears → Clippings → Talc Cloud)</option>
+          </optgroup>
+          <optgroup label="🔥 Post-Cut Candid & Flirty">
+            <option value="casual_seductive_reveal" ${curPreset==='casual_seductive_reveal'?'selected':''}>Casual Seductive Selfie Collage (Arm Lift → Hair Tuck → Over-Shoulder → Wink)</option>
+            <option value="flirty_wink_reveal" ${curPreset==='flirty_wink_reveal'?'selected':''}>Flirty Candid Reveal Arc (Forward Lean → Arm Raise → Side Glance → Playful Wink)</option>
+          </optgroup>
+          <optgroup label="⚙️ Custom">
+            <option value="custom" ${curPreset==='custom'?'selected':''}>✦ Custom 4-Panel Selection (Individually Chosen Below)</option>
+          </optgroup>
         </select>
       </div>
     </div>
@@ -7638,7 +7673,14 @@ function buildSalonPrompt(){
   };
 
   if(outputType === 'collage'){
-    lines.push(`2×2 EDITORIAL COLLAGE COMPOSITION & PANEL BLUEPRINT (${flowLabel.toUpperCase()})`);
+    const sLayoutTitle = salonCollageGridLayout === '2x3'
+      ? `6-FRAME 2×3 SALON CONTACT SHEET (${flowLabel.toUpperCase()})`
+      : (salonCollageGridLayout === 'triptych'
+          ? `3-PANEL SALON TRIPTYCH (${flowLabel.toUpperCase()})`
+          : (salonCollageGridLayout === 'set'
+              ? `4-IMAGE SALON EDITORIAL SET (${flowLabel.toUpperCase()})`
+              : `2×2 EDITORIAL COLLAGE COMPOSITION & PANEL BLUEPRINT (${flowLabel.toUpperCase()})`));
+    lines.push(sLayoutTitle);
     if(isFemaleModelBarber){
       lines.push(isAiFace
         ? `Generate exactly one single high-definition image formatted as a 2×2 grid (two rows of two square/editorial panels) ${collageThemeIntro}. Maintain 100% strict facial continuity of the newly synthesized model across all 4 frames: consistent newly synthesized female model as the skilled barber (solitary female in the shop), identical male client, consistent draped cape on the male client, and identical salon station:`
@@ -7685,13 +7727,21 @@ function buildSalonPrompt(){
       if(isSoloClient) res = sanitizeSoloClientCamera(res);
       return isStool ? sanitizeStool(res) : res;
     };
-    lines.push(`• FRAME 1 (TOP-LEFT) — ${formatFrameHeader(f1Label)}:\n${getCleanDir(f1Val, collageCtx)}`);
+    lines.push(`• FRAME 1 (${salonCollageGridLayout==='triptych'?'LEFT':'TOP-LEFT'}) — ${formatFrameHeader(f1Label)}:\n${getCleanDir(f1Val, collageCtx)}`);
     lines.push('');
-    lines.push(`• FRAME 2 (TOP-RIGHT) — ${formatFrameHeader(f2Label)}:\n${getCleanDir(f2Val, collageCtx)}`);
+    lines.push(`• FRAME 2 (${salonCollageGridLayout==='triptych'?'CENTER':'TOP-RIGHT'}) — ${formatFrameHeader(f2Label)}:\n${getCleanDir(f2Val, collageCtx)}`);
     lines.push('');
-    lines.push(`• FRAME 3 (BOTTOM-LEFT) — ${formatFrameHeader(f3Label)}:\n${getCleanDir(f3Val, collageCtx)}`);
-    lines.push('');
-    lines.push(`• FRAME 4 (BOTTOM-RIGHT) — ${formatFrameHeader(f4Label)}:\n${getCleanDir(f4Val, collageCtx)}`);
+    lines.push(`• FRAME 3 (${salonCollageGridLayout==='triptych'?'RIGHT':'BOTTOM-LEFT'}) — ${formatFrameHeader(f3Label)}:\n${getCleanDir(f3Val, collageCtx)}`);
+    if(salonCollageGridLayout !== 'triptych'){
+      lines.push('');
+      lines.push(`• FRAME 4 (BOTTOM-RIGHT) — ${formatFrameHeader(f4Label)}:\n${getCleanDir(f4Val, collageCtx)}`);
+    }
+    if(salonCollageGridLayout === '2x3'){
+      lines.push('');
+      lines.push(`• FRAME 5 (BOTTOM-CENTER) — ${formatFrameHeader('Side Profile & Duster Check')}:\n${getCleanDir('side_profile_check', collageCtx)}`);
+      lines.push('');
+      lines.push(`• FRAME 6 (BOTTOM-RIGHT) — ${formatFrameHeader('Finished Mirror & Blowout Reveal')}:\n${getCleanDir('front_mirror_admire', collageCtx)}`);
+    }
     if(window.AfterglowCollages?.getBustFramingClause){
       lines.push(window.AfterglowCollages.getBustFramingClause(salonCollageHideBust));
     }
@@ -9371,6 +9421,7 @@ try{
     pcgl:psCollageGridLayout,
     pchb:psCollageHideBust,
     schb:salonCollageHideBust,
+    scgl:salonCollageGridLayout,
     pcph:psCollagePresetHairKey,
     pcpo:psCollagePresetOutfitKey,
     pcpg:psCollagePresetGlassesKey,
@@ -9412,6 +9463,7 @@ try{
   if(o.pcgl) psCollageGridLayout = o.pcgl;
   if(o.pchb !== undefined) psCollageHideBust = !!o.pchb;
   if(o.schb !== undefined) salonCollageHideBust = !!o.schb;
+  if(o.scgl) salonCollageGridLayout = o.scgl;
   if(o.pcph) psCollagePresetHairKey = o.pcph;
   if(o.pcpo) psCollagePresetOutfitKey = o.pcpo;
   if(o.pcpg) psCollagePresetGlassesKey = o.pcpg;

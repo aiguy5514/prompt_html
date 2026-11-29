@@ -754,6 +754,72 @@ const storyArcPresets = [
       makeFrame(2, 0, 41, 0, 1, 0, 'Fingertips resting lightly on collarbone with dreamy gaze'),
       makeFrame(2, 0, 39, 0, 1, 0, 'Playful wink with warm parted-lip smile')
     ]
+  },
+  {
+    id: 'tattoo-macro-placement-2x2',
+    title: 'Tattoo Macro & Placement Study (2×2)',
+    sub: '4 Frames · Wide context → 100mm ink macro → Sidelight curve → Closing reveal',
+    icon: '🖋️',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('Messy French twist')) || hair[hair.length - 1],
+      sbHairMoisture: 'dry',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[0]
+    },
+    frames: [
+      makeFrame(1, 0, 0, 0, 1, 0, 'Establishing posture showing garment edge and placement'),
+      makeFrame(4, 1, 17, 0, 1, 1, '100mm macro focus on fine-line ink and natural skin pores'),
+      makeFrame(3, 2, 17, 0, 1, 2, 'Raking sidelight highlighting anatomical skin curvature'),
+      makeFrame(2, 0, 28, 0, 1, 0, 'Calm editorial portrait admiring finished placement')
+    ]
+  },
+  {
+    id: 'romance-date-night-2x2',
+    title: 'Romance Date-Night Sequence (2×2)',
+    sub: '4 Frames · Arrival → Table flirt → Over-shoulder glance → Candlelit close',
+    icon: '💕',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('Feathered butterfly wolf cut')) || hair[hair.length - 1],
+      sbHairMoisture: 'dry',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[0]
+    },
+    frames: [
+      makeFrame(1, 0, 0, 0, 1, 0, 'Stepping into warm evening doorway light'),
+      makeFrame(2, 0, 40, 0, 1, 0, 'Chin resting lightly on knuckles across candlelit table'),
+      makeFrame(2, 2, 38, 0, 1, 0, 'Turned 3/4 glancing back with coy smile'),
+      makeFrame(3, 0, 41, 0, 1, 0, 'Dreamy close-up in warm golden bokeh')
+    ]
+  },
+  {
+    id: 'gym-circuit-2x2',
+    title: 'Athletic Training Circuit (2×2)',
+    sub: '4 Frames · Arrival prep → Active lift → Hydration pause → Post-set glow',
+    icon: '🏋️',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('High ponytail')) || hair[10],
+      sbHairMoisture: 'damp',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[0]
+    },
+    frames: [
+      makeFrame(1, 0, 5, 0, 1, 0, 'Pre-workout bench prep and hair tie check'),
+      makeFrame(2, 1, 20, 0, 2, 0, 'Dynamic mid-set athletic execution'),
+      makeFrame(3, 0, 30, 0, 2, 0, 'Between-set recovery lean catching breath'),
+      makeFrame(2, 0, 33, 0, 2, 0, 'Post-workout accomplishment glow')
+    ]
   }
 ];
 

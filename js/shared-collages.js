@@ -16,6 +16,7 @@
   const STUDIO_COLLAGE_PACKS = {
     tattoo: {
       tattoo_macro_context: {
+        cat: '2×2 Detail & Placement',
         label: '🖋️ 100mm Macro Ink + Context (2×2)',
         panels: [
           'Panel 1 (Top-Left): Extreme macro 100mm f/2.8 focus on single-needle linework, micro-stippling, and natural skin pores.',
@@ -25,6 +26,7 @@
         ]
       },
       tattoo_spine_backless: {
+        cat: '2×2 Detail & Placement',
         label: '🗡️ Open Spine & Backless Reveal (2×2)',
         panels: [
           'Panel 1 (Top-Left): Over-the-shoulder three-quarter back view revealing the full spine/scapula placement cleanly.',
@@ -33,16 +35,8 @@
           'Panel 4 (Bottom-Right): Relaxed poised glance back toward the lens in warm architectural light.'
         ]
       },
-      tattoo_session_arc: {
-        label: '⚡ Stencil → Needle → Fresh Ink → Glow (2×2)',
-        panels: [
-          'Panel 1 (Top-Left): Clean purple thermal stencil aligned along natural anatomical contours before ink begins.',
-          'Panel 2 (Top-Right): Focused tattoo artist gloved hand steady against skin executing crisp single-needle lines.',
-          'Panel 3 (Bottom-Left): Freshly wiped finished ink with subtle natural dermal redness and soothing balm sheen.',
-          'Panel 4 (Bottom-Right): Calm post-session studio portrait showcasing placement and styling harmony.'
-        ]
-      },
       tattoo_micro_jewelry: {
+        cat: '2×2 Detail & Placement',
         label: '✨ Subtle Micro-Tattoo & Jewelry Quartet (2×2)',
         panels: [
           'Panel 1 (Top-Left): Delicate wrist/forearm fine-line motif paired with minimal metallic jewelry.',
@@ -51,7 +45,18 @@
           'Panel 4 (Bottom-Right): Medium portrait crop tying together outfit, jewelry, and subtle ink.'
         ]
       },
+      tattoo_session_arc: {
+        cat: '2×2 Session Progress',
+        label: '⚡ Stencil → Needle → Fresh Ink → Glow (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Clean purple thermal stencil aligned along natural anatomical contours before ink begins.',
+          'Panel 2 (Top-Right): Focused tattoo artist gloved hand steady against skin executing crisp single-needle lines.',
+          'Panel 3 (Bottom-Left): Freshly wiped finished ink with subtle natural dermal redness and soothing balm sheen.',
+          'Panel 4 (Bottom-Right): Calm post-session studio portrait showcasing placement and styling harmony.'
+        ]
+      },
       tattoo_six_study: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
         label: '🎞️ 6-Panel Ink Study (2×3)',
         panels: [
           'Panel 1 (Top-Left): Wide studio posture establishing garment and placement.',
@@ -65,6 +70,7 @@
     },
     makeup_spa: {
       prep_vanity_arc: {
+        cat: '2×2 Vanity & Glam',
         label: '💄 Vanity Prep: Clips → Serum → Liner → Glow (2×2)',
         panels: [
           'Panel 1 (Top-Left): Hair restraint prep — model seated calmly with sectioning clips framing cheekbones.',
@@ -73,7 +79,18 @@
           'Panel 4 (Bottom-Right): Quiet candid vanity reveal beneath warm studio light.'
         ]
       },
+      prep_soft_glam: {
+        cat: '2×2 Vanity & Glam',
+        label: '✨ Soft Glam Quartet (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Pre-glam clean skin and brushed brows in crisp vanity light.',
+          'Panel 2 (Top-Right): Sweeping fine luminous powder across cheekbones with a soft fan brush.',
+          'Panel 3 (Bottom-Left): Close-up on satin lip tint and subtle inner-corner highlight.',
+          'Panel 4 (Bottom-Right): Poised medium chest-up portrait showcasing finished soft glam.'
+        ]
+      },
       prep_steam_guasha: {
+        cat: '2×2 Spa & Wellness',
         label: '🧖‍♀️ Steam Towel & Gua Sha Wellness (2×2)',
         panels: [
           'Panel 1 (Top-Left): Reclined tranquilly beneath warm backlit eucalyptus spa steam mist.',
@@ -83,6 +100,7 @@
         ]
       },
       prep_post_shower: {
+        cat: '2×2 Spa & Wellness',
         label: '💧 Post-Shower Dewy Skin & Hair Mask (2×2)',
         panels: [
           'Panel 1 (Top-Left): Fresh out-of-shower damp hair wisps and hydrated bare-skin collarbone glow.',
@@ -91,16 +109,8 @@
           'Panel 4 (Bottom-Right): Relaxed towel/robe portrait with luminous hydrated skin.'
         ]
       },
-      prep_soft_glam: {
-        label: '✨ Soft Glam Quartet (2×2)',
-        panels: [
-          'Panel 1 (Top-Left): Pre-glam clean skin and brushed brows in crisp vanity light.',
-          'Panel 2 (Top-Right): Sweeping fine luminous powder across cheekbones with a soft fan brush.',
-          'Panel 3 (Bottom-Left): Close-up on satin lip tint and subtle inner-corner highlight.',
-          'Panel 4 (Bottom-Right): Poised medium chest-up portrait showcasing finished soft glam.'
-        ]
-      },
       prep_six_story: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
         label: '🎞️ 6-Panel Skincare & Glam Story (2×3)',
         panels: [
           'Panel 1 (Top-Left): Pinning upper hair cleanly back at the vanity.',
@@ -114,6 +124,7 @@
     },
     romance: {
       romance_pillion_sunset: {
+        cat: '2×2 Outdoor & Ride',
         label: '🏍️ Pillion Sunset Ride & Helmet-Off (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated behind her partner on the motorcycle, hands resting naturally on his leather jacket shoulders at golden hour.',
@@ -122,16 +133,8 @@
           'Panel 4 (Bottom-Right): Leaning gently against his shoulder watching dusk settle over the highway.'
         ]
       },
-      romance_bistro_flirt: {
-        label: '🕯️ Candlelit Bistro Flirt & Table Touch (2×2)',
-        panels: [
-          'Panel 1 (Top-Left): Across the candlelit table, chin resting lightly on her hand with warm eye contact.',
-          'Panel 2 (Top-Right): Close-up of fingers brushing across the linen tablecloth beside warm glassware.',
-          'Panel 3 (Bottom-Left): Candid mid-laugh moment as warm amber pendant light glows over her hair.',
-          'Panel 4 (Bottom-Right): Leaning in slightly across the table with a soft coy half-smile.'
-        ]
-      },
       romance_rainy_umbrella: {
+        cat: '2×2 Outdoor & Ride',
         label: '☔ Rainy Shared Umbrella & Neon (2×2)',
         panels: [
           'Panel 1 (Top-Left): Walking close together beneath one clear umbrella as rain streaks neon city bokeh.',
@@ -140,7 +143,18 @@
           'Panel 4 (Bottom-Right): Pausing beneath a glowing awning in quiet rain-washed intimacy.'
         ]
       },
+      romance_bistro_flirt: {
+        cat: '2×2 Date & Intimacy',
+        label: '🕯️ Candlelit Bistro Flirt & Table Touch (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Across the candlelit table, chin resting lightly on her hand with warm eye contact.',
+          'Panel 2 (Top-Right): Close-up of fingers brushing across the linen tablecloth beside warm glassware.',
+          'Panel 3 (Bottom-Left): Candid mid-laugh moment as warm amber pendant light glows over her hair.',
+          'Panel 4 (Bottom-Right): Leaning in slightly across the table with a soft coy half-smile.'
+        ]
+      },
       romance_rooftop_embrace: {
+        cat: '2×2 Date & Intimacy',
         label: '🌆 Rooftop Embrace & Over-Shoulder Glance (2×2)',
         panels: [
           'Panel 1 (Top-Left): Standing at a dusk rooftop railing with his arm resting gently around her waist.',
@@ -150,6 +164,7 @@
         ]
       },
       romance_six_date: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
         label: '🎞️ 6-Panel Date Night Story (2×3)',
         panels: [
           'Panel 1 (Top-Left): Arriving together in warm streetlamp glow.',
@@ -163,6 +178,7 @@
     },
     gym: {
       gym_reformer_pilates: {
+        cat: '2×2 Studio & Strength',
         label: '🧘‍♀️ Reformer Pilates Flow & Core Check (2×2)',
         panels: [
           'Panel 1 (Top-Left): Seated upright on the reformer carriage adjusting straps in crisp sunlit studio.',
@@ -171,16 +187,8 @@
           'Panel 4 (Bottom-Right): Calm post-session seated recovery with relaxed shoulders.'
         ]
       },
-      gym_boxing_bag: {
-        label: '🥊 Boxing Wrap, Bag Work & Post-Round (2×2)',
-        panels: [
-          'Panel 1 (Top-Left): Tightening hand wraps on the bench before stepping up to the heavy bag.',
-          'Panel 2 (Top-Right): Dynamic mid-punch strike against the leather bag with hair in motion.',
-          'Panel 3 (Bottom-Left): Between-round catch-breath leaning lightly against ring ropes.',
-          'Panel 4 (Bottom-Right): Post-round recovery portrait with authentic exertion glow.'
-        ]
-      },
       gym_mirror_lift: {
+        cat: '2×2 Studio & Strength',
         label: '🏋️‍♀️ Gym Mirror Check & Lifting Focus (2×2)',
         panels: [
           'Panel 1 (Top-Left): Pre-lift setup beside the rack checking grip and posture.',
@@ -189,7 +197,18 @@
           'Panel 4 (Bottom-Right): Accomplished post-set portrait in fitted activewear.'
         ]
       },
+      gym_boxing_bag: {
+        cat: '2×2 Cardio & Combat',
+        label: '🥊 Boxing Wrap, Bag Work & Post-Round (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Tightening hand wraps on the bench before stepping up to the heavy bag.',
+          'Panel 2 (Top-Right): Dynamic mid-punch strike against the leather bag with hair in motion.',
+          'Panel 3 (Bottom-Left): Between-round catch-breath leaning lightly against ring ropes.',
+          'Panel 4 (Bottom-Right): Post-round recovery portrait with authentic exertion glow.'
+        ]
+      },
       gym_rooftop_cardio: {
+        cat: '2×2 Cardio & Combat',
         label: '☀️ Rooftop Conditioning & Sprint Recovery (2×2)',
         panels: [
           'Panel 1 (Top-Left): Golden-hour warmup stretch on an open rooftop turf.',
@@ -199,6 +218,7 @@
         ]
       },
       gym_six_circuit: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
         label: '🎞️ 6-Panel Training Circuit (2×3)',
         panels: [
           'Panel 1 (Top-Left): Pre-workout arrival and hair tie adjustment.',
@@ -258,7 +278,16 @@
           <label for="studioCollagePackSel">Collage Pack:</label>
           <div class="select-wrap">
             <select id="studioCollagePackSel" class="director-preset-select">
-              ${packKeys.map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}
+              ${(() => {
+                const cats = [];
+                const byCat = {};
+                packKeys.forEach(k => {
+                  const c = packs[k].cat || 'Collage Packs';
+                  if (!byCat[c]) { byCat[c] = []; cats.push(c); }
+                  byCat[c].push(k);
+                });
+                return cats.map(c => `<optgroup label="${escapeHtml(c)}">${byCat[c].map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}</optgroup>`).join('');
+              })()}
             </select>
           </div>
         </div>
