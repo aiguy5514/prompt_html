@@ -8180,18 +8180,26 @@ function buildSalonPrompt(){
               ? `4-IMAGE SALON EDITORIAL SET (${flowLabel.toUpperCase()})`
               : `2×2 EDITORIAL COLLAGE COMPOSITION & PANEL BLUEPRINT (${flowLabel.toUpperCase()})`));
     lines.push(sLayoutTitle);
+    const sFmtDesc = salonCollageGridLayout === '2x3'
+      ? 'formatted as a 2×3 six-panel contact sheet (two rows of three editorial panels)'
+      : (salonCollageGridLayout === 'triptych'
+          ? 'formatted as a 1×3 three-panel horizontal triptych'
+          : (salonCollageGridLayout === 'set'
+              ? 'as four separate cohesive editorial photographs'
+              : 'formatted as a 2×2 grid (two rows of two square/editorial panels)'));
+    const sFrameCnt = salonCollageGridLayout === '2x3' ? 6 : (salonCollageGridLayout === 'triptych' ? 3 : 4);
     if(isFemaleModelBarber){
       lines.push(isAiFace
-        ? `Generate exactly one single high-definition image formatted as a 2×2 grid (two rows of two square/editorial panels) ${collageThemeIntro}. Maintain 100% strict facial continuity of the newly synthesized model across all 4 frames: consistent newly synthesized female model as the skilled barber (solitary female in the shop), identical male client, consistent draped cape on the male client, and identical salon station:`
-        : `Generate exactly one single high-definition image formatted as a 2×2 grid (two rows of two square/editorial panels) ${collageThemeIntro}. Maintain 100% strict identity, hair color, and styling consistency across all 4 frames: identical female model as the skilled barber (solitary female in the shop), identical male client, consistent draped cape on the male client, and identical salon station:`);
+        ? `Generate ${salonCollageGridLayout === 'set' ? 'four cohesive images' : 'exactly one single high-definition image'} ${sFmtDesc} ${collageThemeIntro}. Maintain 100% strict facial continuity of the newly synthesized model across all ${sFrameCnt} frames: consistent newly synthesized female model as the skilled barber (solitary female in the shop), identical male client, consistent draped cape on the male client, and identical salon station:`
+        : `Generate ${salonCollageGridLayout === 'set' ? 'four cohesive images' : 'exactly one single high-definition image'} ${sFmtDesc} ${collageThemeIntro}. Maintain 100% strict identity, hair color, and styling consistency across all ${sFrameCnt} frames: identical female model as the skilled barber (solitary female in the shop), identical male client, consistent draped cape on the male client, and identical salon station:`);
     } else if(isSoloClient){
       lines.push(isAiFace
-        ? `Generate exactly one single high-definition image formatted as a 2×2 grid (two rows of two square/editorial panels) ${collageThemeIntro}. Maintain 100% strict facial continuity of the newly synthesized model across all 4 frames: consistent newly synthesized solo female client, consistent styling cape, and identical salon station:`
-        : `Generate exactly one single high-definition image formatted as a 2×2 grid (two rows of two square/editorial panels) ${collageThemeIntro}. Maintain 100% strict identity, hair color, and styling consistency across all 4 frames: identical solo female client, consistent styling cape, and identical salon station:`);
+        ? `Generate ${salonCollageGridLayout === 'set' ? 'four cohesive images' : 'exactly one single high-definition image'} ${sFmtDesc} ${collageThemeIntro}. Maintain 100% strict facial continuity of the newly synthesized model across all ${sFrameCnt} frames: consistent newly synthesized solo female client, consistent styling cape, and identical salon station:`
+        : `Generate ${salonCollageGridLayout === 'set' ? 'four cohesive images' : 'exactly one single high-definition image'} ${sFmtDesc} ${collageThemeIntro}. Maintain 100% strict identity, hair color, and styling consistency across all ${sFrameCnt} frames: identical solo female client, consistent styling cape, and identical salon station:`);
     } else {
       lines.push(isAiFace
-        ? `Generate exactly one single high-definition image formatted as a 2×2 grid (two rows of two square/editorial panels) ${collageThemeIntro}. Maintain 100% strict facial continuity of the newly synthesized model across all 4 frames: consistent newly synthesized female client (solitary female in the shop), identical male barber, consistent styling cape or wash draping, and identical salon station:`
-        : `Generate exactly one single high-definition image formatted as a 2×2 grid (two rows of two square/editorial panels) ${collageThemeIntro}. Maintain 100% strict identity, hair color, and styling consistency across all 4 frames: identical female client (solitary female in the shop), identical male barber, consistent styling cape or wash draping, and identical salon station:`);
+        ? `Generate ${salonCollageGridLayout === 'set' ? 'four cohesive images' : 'exactly one single high-definition image'} ${sFmtDesc} ${collageThemeIntro}. Maintain 100% strict facial continuity of the newly synthesized model across all ${sFrameCnt} frames: consistent newly synthesized female client (solitary female in the shop), identical male barber, consistent styling cape or wash draping, and identical salon station:`
+        : `Generate ${salonCollageGridLayout === 'set' ? 'four cohesive images' : 'exactly one single high-definition image'} ${sFmtDesc} ${collageThemeIntro}. Maintain 100% strict identity, hair color, and styling consistency across all ${sFrameCnt} frames: identical female client (solitary female in the shop), identical male barber, consistent styling cape or wash draping, and identical salon station:`);
     }
     lines.push('');
     const formatFrameHeader = (frameLabel) => {
@@ -8226,20 +8234,28 @@ function buildSalonPrompt(){
       if(isSoloClient) res = sanitizeSoloClientCamera(res);
       return isStool ? sanitizeStool(res) : res;
     };
-    lines.push(`• FRAME 1 (${salonCollageGridLayout==='triptych'?'LEFT':'TOP-LEFT'}) — ${formatFrameHeader(f1Label)}:\n${getCleanDir(f1Val, collageCtx)}`);
+    const pos1 = salonCollageGridLayout === 'triptych' ? 'LEFT' : 'TOP-LEFT';
+    const pos2 = salonCollageGridLayout === 'triptych' ? 'CENTER' : (salonCollageGridLayout === '2x3' ? 'TOP-CENTER' : 'TOP-RIGHT');
+    const pos3 = salonCollageGridLayout === 'triptych' ? 'RIGHT' : (salonCollageGridLayout === '2x3' ? 'TOP-RIGHT' : 'BOTTOM-LEFT');
+    const pos4 = salonCollageGridLayout === '2x3' ? 'BOTTOM-LEFT' : 'BOTTOM-RIGHT';
+    lines.push(`• FRAME 1 (${pos1}) — ${formatFrameHeader(f1Label)}:\n${getCleanDir(f1Val, collageCtx)}`);
     lines.push('');
-    lines.push(`• FRAME 2 (${salonCollageGridLayout==='triptych'?'CENTER':'TOP-RIGHT'}) — ${formatFrameHeader(f2Label)}:\n${getCleanDir(f2Val, collageCtx)}`);
+    lines.push(`• FRAME 2 (${pos2}) — ${formatFrameHeader(f2Label)}:\n${getCleanDir(f2Val, collageCtx)}`);
     lines.push('');
-    lines.push(`• FRAME 3 (${salonCollageGridLayout==='triptych'?'RIGHT':'BOTTOM-LEFT'}) — ${formatFrameHeader(f3Label)}:\n${getCleanDir(f3Val, collageCtx)}`);
+    lines.push(`• FRAME 3 (${pos3}) — ${formatFrameHeader(f3Label)}:\n${getCleanDir(f3Val, collageCtx)}`);
     if(salonCollageGridLayout !== 'triptych'){
       lines.push('');
-      lines.push(`• FRAME 4 (BOTTOM-RIGHT) — ${formatFrameHeader(f4Label)}:\n${getCleanDir(f4Val, collageCtx)}`);
+      lines.push(`• FRAME 4 (${pos4}) — ${formatFrameHeader(f4Label)}:\n${getCleanDir(f4Val, collageCtx)}`);
     }
     if(salonCollageGridLayout === '2x3'){
+      const f5Key = hasTwoPersonCollageFrame ? 'flirt_mirror_fingers' : 'side_profile_check';
+      const f5Lbl = hasTwoPersonCollageFrame ? 'Mirror Eye Contact & Hair Sweep' : 'Side Profile & Duster Check';
+      const f6Key = hasTwoPersonCollageFrame ? 'flirt_cape_unfasten' : 'front_mirror_admire';
+      const f6Lbl = hasTwoPersonCollageFrame ? 'Cape Unfasten & Mirror Finish' : 'Finished Mirror & Blowout Reveal';
       lines.push('');
-      lines.push(`• FRAME 5 (BOTTOM-CENTER) — ${formatFrameHeader('Side Profile & Duster Check')}:\n${getCleanDir('side_profile_check', collageCtx)}`);
+      lines.push(`• FRAME 5 (BOTTOM-CENTER) — ${formatFrameHeader(f5Lbl)}:\n${getCleanDir(f5Key, collageCtx)}`);
       lines.push('');
-      lines.push(`• FRAME 6 (BOTTOM-RIGHT) — ${formatFrameHeader('Finished Mirror & Blowout Reveal')}:\n${getCleanDir('front_mirror_admire', collageCtx)}`);
+      lines.push(`• FRAME 6 (BOTTOM-RIGHT) — ${formatFrameHeader(f6Lbl)}:\n${getCleanDir(f6Key, collageCtx)}`);
     }
     if(window.AfterglowCollages?.getOverlapLookClause){
       const ov = window.AfterglowCollages.getOverlapLookClause(salonCollageOverlapLook, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey);

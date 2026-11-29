@@ -1447,9 +1447,10 @@ function buildPrompt(){
       }
     }
     lines.push(`• Male Partner: ${partnerText}. Setting: ${effRomSetting} under ${lightingText}.`);
-    if(rPack && Array.isArray(rPack.panels)){
-      rPack.panels.slice(0, rLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
-    }
+    const rPanels = window.AfterglowCollages?.getResolvedPanels
+      ? window.AfterglowCollages.getResolvedPanels('romance', romPackKey, romGridLayout)
+      : (rPack?.panels || []).slice(0, rLayoutMeta.count);
+    rPanels.forEach(pl => lines.push('• ' + pl));
     if(window.AfterglowCollages?.getOverlapLookClause){
       const ov = window.AfterglowCollages.getOverlapLookClause(romOverlapLook, romHairKey, romOutfitKey, romGlassesKey);
       if(ov) lines.push(ov);

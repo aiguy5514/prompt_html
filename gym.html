@@ -2057,9 +2057,10 @@ function buildPrompt(){
       lines.push('FOUR-IMAGE ATHLETIC SERIES SET:');
       lines.push('Create four separate cohesive fitness photographs with strict subject, activewear, and gym continuity:');
     }
-    if(gPack && Array.isArray(gPack.panels)){
-      gPack.panels.slice(0, gLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
-    }
+    const gPanels = window.AfterglowCollages?.getResolvedPanels
+      ? window.AfterglowCollages.getResolvedPanels('gym', gymPackKey, gymGridLayout)
+      : (gPack?.panels || []).slice(0, gLayoutMeta.count);
+    gPanels.forEach(pl => lines.push('• ' + pl));
     if(window.AfterglowCollages?.getOverlapLookClause){
       const ov = window.AfterglowCollages.getOverlapLookClause(gymOverlapLook, gymHairKey, gymOutfitKey, gymGlassesKey);
       if(ov) lines.push(ov);

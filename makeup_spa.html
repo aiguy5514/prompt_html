@@ -1793,9 +1793,10 @@ function buildPrompt(){
       lines.push('FOUR-IMAGE BEAUTY PREP SET:');
       lines.push('Create four separate cohesive beauty-prep photographs with strict identity and vanity continuity:');
     }
-    if(pPack && Array.isArray(pPack.panels)){
-      pPack.panels.slice(0, pLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
-    }
+    const pPanels = window.AfterglowCollages?.getResolvedPanels
+      ? window.AfterglowCollages.getResolvedPanels('makeup_spa', prepPackKey, prepGridLayout)
+      : (pPack?.panels || []).slice(0, pLayoutMeta.count);
+    pPanels.forEach(pl => lines.push('• ' + pl));
     if(window.AfterglowCollages?.getOverlapLookClause){
       const ov = window.AfterglowCollages.getOverlapLookClause(prepOverlapLook, prepHairKey, prepOutfitKey, prepGlassesKey);
       if(ov) lines.push(ov);

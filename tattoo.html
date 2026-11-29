@@ -1837,9 +1837,10 @@ function buildPrompt(){
               ? 'Create a cohesive four-image editorial set featuring varied angles of the same model and tattoo with identical line work.'
               : 'Create one 2×2 macro photography collage with four distinct detail crops and angles of the tattoo.'));
     lines.push(tIntro);
-    if(tPack && Array.isArray(tPack.panels)){
-      tPack.panels.slice(0, tLayoutMeta.count).forEach(pl => lines.push(pl));
-    }
+    const tPanels = window.AfterglowCollages?.getResolvedPanels
+      ? window.AfterglowCollages.getResolvedPanels('tattoo', tattooPackKey, tattooGridLayout)
+      : (tPack?.panels || []).slice(0, tLayoutMeta.count);
+    tPanels.forEach(pl => lines.push(pl));
     if(window.AfterglowCollages?.getOverlapLookClause){
       const ov = window.AfterglowCollages.getOverlapLookClause(tattooOverlapLook, tattooHairKey, tattooOutfitKey, tattooGlassesKey);
       if(ov) lines.push(ov);

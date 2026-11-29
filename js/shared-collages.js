@@ -2698,6 +2698,54 @@
     return /\b(partner|tattoo artist|artist|makeup artist|mua|barber|coach|therapist|couple)\b/.test(txt);
   }
 
+  function getResolvedPanels(studio, packKey, gridLayout = '2x2') {
+    const pack = STUDIO_COLLAGE_PACKS[studio]?.[packKey];
+    if (!pack || !Array.isArray(pack.panels)) return [];
+    const count = GRID_LAYOUTS.find(g => g.id === gridLayout)?.count || 4;
+    if (gridLayout !== '2x3' || pack.panels.length >= 6) {
+      return pack.panels.slice(0, count);
+    }
+    const twoP = isTwoPersonPack(studio, packKey);
+    const extrasByStudio = {
+      tattoo: twoP
+        ? [
+            'Panel 5 (Bottom-Center): Tattoo artist smoothing soothing balm gently across the fresh ink while holding warm eye contact.',
+            'Panel 6 (Bottom-Right): Standing close together in front of the studio mirror admiring the finished tattoo with a coy half-smile.'
+          ]
+        : [
+            'Panel 5 (Bottom-Center): Tight 100mm macro angle highlighting single-needle linework, micro-stippling, and natural skin pores.',
+            'Panel 6 (Bottom-Right): Candid closing portrait admiring the finished tattoo placement in calm editorial poise.'
+          ],
+      makeup_spa: twoP
+        ? [
+            'Panel 5 (Bottom-Center): Male MUA sweeping luminous shimmer polish across her bare collarbone while brushing loose hair strands aside.',
+            'Panel 6 (Bottom-Right): Checking the finished glossy look together in the glowing vanity mirror with a coy wink.'
+          ]
+        : [
+            'Panel 5 (Bottom-Center): Resting fingertips lightly along her collarbone in soft backlit vanity glow.',
+            'Panel 6 (Bottom-Right): Poised medium chest-up closing portrait showcasing the luminous finished glam.'
+          ],
+      romance: [
+        'Panel 5 (Bottom-Center): Leaning in close forehead-to-temple with his hand resting steadily at her waist.',
+        'Panel 6 (Bottom-Right): Intimate late-evening close-up sharing a soft parted-lip smile under warm bokeh.'
+      ],
+      gym: twoP
+        ? [
+            'Panel 5 (Bottom-Center): Trainer/partner gently sweeping damp hair off her neck and steadying her shoulders between sets.',
+            'Panel 6 (Bottom-Right): Standing close together in front of the gym mirror with a confident post-set half-smile.'
+          ]
+        : [
+            'Panel 5 (Bottom-Center): Mid-recovery hydration and towel pause catching natural dewy sheen across collarbones.',
+            'Panel 6 (Bottom-Right): Accomplished post-workout closing portrait in fitted activewear.'
+          ]
+    };
+    const extras = extrasByStudio[studio] || [
+      'Panel 5 (Bottom-Center): Close candid transitional moment maintaining identical styling and setting.',
+      'Panel 6 (Bottom-Right): Poised closing portrait completing the 6-frame visual story.'
+    ];
+    return [...pack.panels.slice(0, 4), ...extras].slice(0, 6);
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -2828,7 +2876,7 @@
       ` : ''}
       ${activePack ? `
         <div class="quadrant-desc" style="margin-top:8px;line-height:1.45;">
-          ${activePack.panels.slice(0, (GRID_LAYOUTS.find(g => g.id === gridLayout)?.count || 4)).map(p => `<div>• ${escapeHtml(p)}</div>`).join('')}
+          ${getResolvedPanels(studio, activePackKey, gridLayout).map(p => `<div>• ${escapeHtml(p)}</div>`).join('')}
         </div>
       ` : ''}
     `;
@@ -2888,6 +2936,7 @@
     getOverlapLookClause,
     getOverlapOverrides,
     isTwoPersonPack,
+    getResolvedPanels,
     renderStudioCollageCard
   };
 })();
