@@ -464,10 +464,11 @@ const tattooFilmFeels = makeOpts([
 
 const tattooOutputFormats = makeOpts([
   ['Single finished macro portrait', 'single', 'One single high-resolution photorealistic image'],
-  ['One 2×2 macro collage · 4 detail crops', 'collage', 'Four complementary macro framings in one image'],
-  ['Set of four distinct images', 'set', 'Four separate images with consistent model & tattoo'],
-  ['Three-frame editorial triptych', 'triptych', 'Three side-by-side progression crops']
+  ['Collage / Multi-Panel Grid', 'collage', 'Tailor-made 2×2, 2×3, 1×3 triptych, or 4-shot tattoo progression']
 ]);
+let tattooGridLayout = '2x2';
+let tattooPackKey = 'tattoo_macro_context';
+let tattooHideBust = false;
 
 const aspect = makeOpts([
   ['Vertical 9:16 · Stories / Reels portrait', 'vertical 9:16 aspect ratio composition framed for full mobile screens'],
@@ -1440,6 +1441,24 @@ function renderFields(){
         extraNegative = e.target.value;
         buildPrompt();
       });
+      if(values.numImages?.text === 'collage' && window.AfterglowCollages){
+        const cWrap = document.createElement('div');
+        cWrap.style.marginTop = '14px';
+        cWrap.appendChild(window.AfterglowCollages.renderStudioCollageCard({
+          studio: 'tattoo',
+          gridLayout: tattooGridLayout,
+          packKey: tattooPackKey,
+          hideBust: tattooHideBust,
+          onChange: (next) => {
+            tattooGridLayout = next.gridLayout;
+            tattooPackKey = next.packKey;
+            tattooHideBust = next.hideBust;
+            renderFields();
+            buildPrompt();
+          }
+        }));
+        sp.appendChild(cWrap);
+      }
     } else {
       sp.innerHTML = '';
     }
@@ -1786,20 +1805,23 @@ function buildPrompt(){
 
   // Format header
   if(numMode === 'collage'){
-    lines.push('Create one 2×2 macro photography collage with four distinct detail crops and angles of the tattoo.');
-    lines.push('Panel 1: Extreme macro 100mm f/2.8 focus on the single-needle linework, micro-stippling, and natural skin pores.');
-    lines.push(isHealedMatte
-      ? 'Panel 2: Low raking sidelight angle highlighting natural skin curvature, matte healed dermal integration, and zero greasy ointment sheen.'
-      : 'Panel 2: Low raking sidelight angle highlighting skin curvature and the delicate specular glint on the fresh soothing ointment sheen.');
-    lines.push('Panel 3: Intimate medium crop revealing the draped garment edge, model posture, and anatomical placement context.');
-    lines.push(hideEyes
-      ? 'Panel 4: Intimate atmospheric crop showcasing her graceful posture, descending hair silhouette, and the tattoo placement in calm composure (respecting concealed facial orientation).'
-      : 'Panel 4: Intimate candid portrait crop showing the model admiring the ink with a serene, subtle expression.');
-    lines.push('Maintain strict continuity of the model\'s identity, the exact tattoo geometry, and color grade across all four panels.');
-  } else if(numMode === 'set'){
-    lines.push('Create a cohesive four-image editorial set featuring varied close-up angles of the same model and tattoo with identical line work.');
-  } else if(numMode === 'triptych'){
-    lines.push('Create one three-frame horizontal triptych showing wide, medium, and extreme macro progression crops of the tattoo.');
+    const tPack = window.AfterglowCollages?.STUDIO_COLLAGE_PACKS?.tattoo?.[tattooPackKey];
+    const tLayoutMeta = window.AfterglowCollages?.GRID_LAYOUTS?.find(g => g.id === tattooGridLayout) || { id: '2x2', label: '2×2 Grid', count: 4 };
+    const tIntro = tattooGridLayout === '2x3'
+      ? 'Create one 6-frame 2×3 tattoo study contact sheet with strict model, ink geometry, and color grade continuity.'
+      : (tattooGridLayout === 'triptych'
+          ? 'Create one three-frame horizontal tattoo triptych with strict model and ink continuity.'
+          : (tattooGridLayout === 'set'
+              ? 'Create a cohesive four-image editorial set featuring varied angles of the same model and tattoo with identical line work.'
+              : 'Create one 2×2 macro photography collage with four distinct detail crops and angles of the tattoo.'));
+    lines.push(tIntro);
+    if(tPack && Array.isArray(tPack.panels)){
+      tPack.panels.slice(0, tLayoutMeta.count).forEach(pl => lines.push(pl));
+    }
+    if(window.AfterglowCollages?.getBustFramingClause){
+      lines.push(window.AfterglowCollages.getBustFramingClause(tattooHideBust));
+    }
+    lines.push('Maintain strict continuity of the model\'s identity, the exact tattoo geometry, and color grade across all panels.');
   } else {
     lines.push('Create one finished high-fashion macro editorial photograph.');
   }
@@ -2585,6 +2607,7 @@ window.AfterglowTattoo = {
   getExtractedNegative: () => extractNegativePrompt(el('prompt')?.value || '')
 };
 </script>
+<script src="js/shared-collages.js"></script>
 <script src="js/shared-shell.js"></script>
 </body>
 </html>

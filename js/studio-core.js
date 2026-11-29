@@ -2892,6 +2892,9 @@ let psCollagePack='auto';
 let psCollageLockHair=true;
 let psCollageLockOutfit=true;
 let psCollageOverlapLook=false;
+let psCollageGridLayout='2x2';
+let psCollageHideBust=false;
+let salonCollageHideBust=false;
 let psCollagePresetHairKey='butterfly';
 let psCollagePresetOutfitKey='charcoal_zip';
 let psCollagePresetGlassesKey='clear_frames';
@@ -4955,12 +4958,16 @@ const visibleChecks=finishChecks.filter(c => {
   return true;
 });
 const showCollageDirector = (currentStudioMode === 'salon' && outputType === 'collage') || (currentStudioMode === 'photoshoot' && outputType !== 'single');
-return `<div class="field-grid" style="margin-top:22px"><div class="field full"><div class="label-row"><label for="customDirection">Your own creative direction</label><span class="option-count">Optional</span></div><textarea id="customDirection" placeholder="Add details: hairstyle length, jewelry to retain, room details, exact outfit color, pose adjustments…"></textarea><p class="help">This text is added to the generated prompt as your custom instructions.</p></div><div class="field full"><div class="label-row"><label for="negative">Extra exclusions / negative prompt</label><span class="option-count">Optional</span></div><textarea id="negative" placeholder="e.g. no mirror, no blurry face, no extra fingers, no artificial hair…"></textarea><p class="help">Additional things the image model should avoid.</p></div><div class="field full"><label>Identity, realism and output safeguards</label><div class="checks" id="finishChecks">${visibleChecks.map(c=>`<label class="check"><input type="checkbox" data-check="${c.id}" ${checkState[c.id]?'checked':''}><span>${c.label}<small>${c.detail}</small></span></label>`).join('')}</div></div><div class="field"><div class="label-row"><label for="numImages">Output format</label></div><div class="select-wrap"><select id="numImages"><option value="single">One final image</option>${currentStudioMode === 'salon' ? '<option value="collage">One 2×2 collage · 4 haircut stages</option>' : '<option value="collage">One 2×2 collage · 4 poses</option>'}<option value="set">Four separate images</option><option value="triptych">Three-panel editorial triptych</option><option value="contact">Six-frame contact sheet</option></select></div></div><div class="field"><div class="label-row"><label for="detailLevel">Prompt detail</label></div><div class="select-wrap"><select id="detailLevel"><option value="full">Highly detailed</option><option value="balanced">Balanced detail</option><option value="compact">Compact prompt</option></select></div></div><div class="collage-director-wrap full" id="finishCollageDirectorWrap" style="${showCollageDirector?'':'display:none;'}"></div></div>`;
+return `<div class="field-grid" style="margin-top:22px"><div class="field full"><div class="label-row"><label for="customDirection">Your own creative direction</label><span class="option-count">Optional</span></div><textarea id="customDirection" placeholder="Add details: hairstyle length, jewelry to retain, room details, exact outfit color, pose adjustments…"></textarea><p class="help">This text is added to the generated prompt as your custom instructions.</p></div><div class="field full"><div class="label-row"><label for="negative">Extra exclusions / negative prompt</label><span class="option-count">Optional</span></div><textarea id="negative" placeholder="e.g. no mirror, no blurry face, no extra fingers, no artificial hair…"></textarea><p class="help">Additional things the image model should avoid.</p></div><div class="field full"><label>Identity, realism and output safeguards</label><div class="checks" id="finishChecks">${visibleChecks.map(c=>`<label class="check"><input type="checkbox" data-check="${c.id}" ${checkState[c.id]?'checked':''}><span>${c.label}<small>${c.detail}</small></span></label>`).join('')}</div></div><div class="field"><div class="label-row"><label for="numImages">Output format</label></div><div class="select-wrap"><select id="numImages"><option value="single">One final image</option><option value="collage">${currentStudioMode === 'salon' ? 'Collage / Multi-Panel Grid (Haircut Stages)' : 'Collage / Multi-Panel Grid'}</option></select></div></div><div class="field"><div class="label-row"><label for="detailLevel">Prompt detail</label></div><div class="select-wrap"><select id="detailLevel"><option value="full">Highly detailed</option><option value="balanced">Balanced detail</option><option value="compact">Compact prompt</option></select></div></div><div class="collage-director-wrap full" id="finishCollageDirectorWrap" style="${showCollageDirector?'':'display:none;'}"></div></div>`;
 }
 
 function bindFinish(){
 el('customDirection').value=customDirection;
 el('negative').value=extraNegative;
+if(['set','triptych','contact'].includes(outputType)){
+  psCollageGridLayout = (outputType === 'contact' ? '2x3' : outputType);
+  outputType = 'collage';
+}
 el('numImages').value=outputType;
 el('detailLevel').value=detailLevel;
 el('customDirection').addEventListener('input',e=>{customDirection=e.target.value;buildPrompt()});
@@ -4975,12 +4982,24 @@ const renderDirector = () => {
   wrap.innerHTML = '';
   if(isSalonCollage){
     wrap.appendChild(createCollageDirectorCard());
+    const bustBar = document.createElement('div');
+    bustBar.className = 'collage-lock-toggles';
+    bustBar.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;';
+    bustBar.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>`;
+    wrap.appendChild(bustBar);
+    const sBustChk = el('salonCollageHideBustChk');
+    if(sBustChk){
+      sBustChk.addEventListener('change', e => {
+        salonCollageHideBust = !!e.target.checked;
+        buildPrompt();
+      });
+    }
     syncCollageDirectorCardUI();
   } else if(isPsCollage){
-    const panelCount = outputType === 'contact' ? 6 : (outputType === 'triptych' ? 3 : 4);
-    const panelPositions = outputType === 'contact'
+    const panelCount = psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4);
+    const panelPositions = psCollageGridLayout === '2x3'
       ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right']
-      : (outputType === 'triptych'
+      : (psCollageGridLayout === 'triptych'
           ? ['Left Panel', 'Center Panel', 'Right Panel']
           : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
     const packObj = COLLAGE_POSE_PACKS[psCollagePack] || COLLAGE_POSE_PACKS.auto;
@@ -5052,6 +5071,14 @@ const renderDirector = () => {
           </span>`).join('')}
         </div>`;
       })()}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        ${[
+          { id: '2x2', label: '2×2 Grid (4 Panels)' },
+          { id: '2x3', label: '2×3 Sheet (6 Panels)' },
+          { id: 'triptych', label: '1×3 Triptych (3 Panels)' },
+          { id: 'set', label: '4 Separate Shots' }
+        ].map(g => `<button type="button" class="btn btn-small ${psCollageGridLayout === g.id ? 'btn-primary' : 'btn-secondary'} ps-grid-layout-btn" data-grid="${g.id}">${g.label}</button>`).join('')}
+      </div>
       <div class="collage-preset-bar">
         <label for="psCollagePackSelect">Pose Pack:</label>
         <div class="select-wrap">
@@ -5091,6 +5118,10 @@ const renderDirector = () => {
           <input type="checkbox" id="psCollageOverlapLookChk" ${psCollageOverlapLook ? 'checked' : ''}>
           <span>✨ Overlap Uploaded Haircut, Outfit &amp; Glasses</span>
         </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="psCollageHideBustChk" ${psCollageHideBust ? 'checked' : ''}>
+          <span>🚫 Hide Bust / Modest Above-Collarbone Crop</span>
+        </label>
       </div>
       ${psCollageOverlapLook ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
@@ -5121,7 +5152,7 @@ const renderDirector = () => {
         </div>
       ` : ''}
       ${psCollagePack !== 'auto' ? `
-        <div class="atelier-grid-mockup" style="display:grid;grid-template-columns:repeat(${outputType==='contact'?3:(outputType==='triptych'?3:2)},minmax(0,1fr));gap:6px;margin-top:10px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);">
+        <div class="atelier-grid-mockup" style="display:grid;grid-template-columns:repeat(${psCollageGridLayout==='2x3'?3:(psCollageGridLayout==='triptych'?3:2)},minmax(0,1fr));gap:6px;margin-top:10px;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);">
           ${Array.from({length: panelCount}, (_, i) => {
             const pState = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
             const pLbl = (pose[pState.poseIdx]?.label || 'Pose').split('(')[0].trim();
@@ -5167,6 +5198,27 @@ const renderDirector = () => {
           syncPsCustomPanelsFromPack(psCollagePack);
         }
         renderDirector();
+        buildPrompt();
+      });
+    }
+    card.querySelectorAll('.ps-grid-layout-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        psCollageGridLayout = btn.dataset.grid;
+        if(psCollageGridLayout === '2x3' && psCollagePack === 'casual_seductive'){
+          psCollagePack = 'six_panel_flirty_mix';
+          syncPsCustomPanelsFromPack(psCollagePack);
+        } else if(psCollageGridLayout !== '2x3' && /^six_panel_|^balcony_breeze_six$/.test(psCollagePack)){
+          psCollagePack = 'casual_seductive';
+          syncPsCustomPanelsFromPack(psCollagePack);
+        }
+        renderDirector();
+        buildPrompt();
+      });
+    });
+    const hideBustChk = el('psCollageHideBustChk');
+    if(hideBustChk){
+      hideBustChk.addEventListener('change', e => {
+        psCollageHideBust = !!e.target.checked;
         buildPrompt();
       });
     }
@@ -5295,7 +5347,7 @@ renderDirector();
 el('numImages').addEventListener('change',e=>{
   outputType=e.target.value;
   if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack === 'auto'){
-    psCollagePack = (outputType === 'contact') ? 'six_panel_flirty_mix' : 'casual_seductive';
+    psCollagePack = (psCollageGridLayout === '2x3') ? 'six_panel_flirty_mix' : 'casual_seductive';
     syncPsCustomPanelsFromPack(psCollagePack);
   }
   renderDirector();
@@ -7640,6 +7692,9 @@ function buildSalonPrompt(){
     lines.push(`• FRAME 3 (BOTTOM-LEFT) — ${formatFrameHeader(f3Label)}:\n${getCleanDir(f3Val, collageCtx)}`);
     lines.push('');
     lines.push(`• FRAME 4 (BOTTOM-RIGHT) — ${formatFrameHeader(f4Label)}:\n${getCleanDir(f4Val, collageCtx)}`);
+    if(window.AfterglowCollages?.getBustFramingClause){
+      lines.push(window.AfterglowCollages.getBustFramingClause(salonCollageHideBust));
+    }
     lines.push('');
   } else if(outputType === 'triptych'){
     lines.push('THREE-PANEL EDITORIAL TRIPTYCH PROGRESSION (DYNAMIC 3-FRAME SEQUENCE)');
@@ -8096,6 +8151,9 @@ if(checkState.noText)checks.push('No text overlays, logos, graphic labels or wat
 if(checkState.candid)checks.push('Keep body language and expression candid, natural and spontaneous rather than stiffly staged.');
 
 const mode=val('mode');
+const effectiveOutputFormat = (outputType === 'collage')
+  ? (psCollageGridLayout === '2x3' ? 'contact' : (psCollageGridLayout === 'triptych' ? 'triptych' : (psCollageGridLayout === 'set' ? 'set' : 'collage')))
+  : outputType;
 const outputText={
   single:(checkState.soloSubject || styleRef)
     ? (hasMalePresence
@@ -8132,7 +8190,7 @@ const outputText={
     : (isPsAiFace
         ? 'Create one six-frame contact sheet with varied candid poses and facial expressions; maintain the same newly synthesized facial identity, hairstyle, outfit, setting and mood in every frame (solo female subject only).'
         : 'Create one six-frame contact sheet with varied candid poses and facial expressions; maintain the same identity, hairstyle, outfit, setting and mood in every frame (solo female subject only).')
-}[outputType];
+}[effectiveOutputFormat];
 
 let finalOutputText = outputText;
 if(currentStudioMode === 'photoshoot' && outputType !== 'single'){
@@ -8557,6 +8615,9 @@ if(photoHairMoisture === 'wet'){
 if(checkState.hairTexturePreserve || preserveHairTexture)negatives.push('altered hair texture, artificial curls, synthetic perm, heat-damaged hair texture, unnatural straightener sheen or mismatched ethnic hair texture');
 if(checkState.noMirror)negatives.push('mirrors and incorrect reflections');
 if(checkState.noText)negatives.push('text overlays, logos and watermarks');
+if(outputType !== 'single' && psCollageHideBust && window.AfterglowCollages?.getBustNegatives){
+  negatives.push(...window.AfterglowCollages.getBustNegatives(true));
+}
 if(extraNegative.trim())negatives.push(extraNegative.trim());
 if(/straight-on|frontal|centered/i.test(val('angle') || '')){
   negatives.push('copying reference photo camera angle, sideways body orientation from reference photo, 3/4 side profile crop from reference');
@@ -8587,10 +8648,10 @@ if(detail==='full'){
 
 if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto'){
   const pack = COLLAGE_POSE_PACKS[psCollagePack];
-  const panelCount = outputType === 'contact' ? 6 : (outputType === 'triptych' ? 3 : 4);
-  const panelPositions = outputType === 'contact'
+  const panelCount = psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4);
+  const panelPositions = psCollageGridLayout === '2x3'
     ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right']
-    : (outputType === 'triptych'
+    : (psCollageGridLayout === 'triptych'
         ? ['Left Panel', 'Center Panel', 'Right Panel']
         : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
   const psSelectedHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
@@ -8639,6 +8700,11 @@ if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePac
   if(!psCollageLockHair) varyParts.push('subtle hair styling');
   if(!psCollageLockOutfit) varyParts.push('outfit/wardrobe variations');
   lines.push(`CONTINUITY LOCK: Maintain ${lockParts.join(', ')} across every panel—only the ${varyParts.join(', ')} change per panel.`);
+  if(window.AfterglowCollages?.getBustFramingClause){
+    lines.push(window.AfterglowCollages.getBustFramingClause(psCollageHideBust));
+  }
+} else if(currentStudioMode === 'photoshoot' && outputType !== 'single' && window.AfterglowCollages?.getBustFramingClause){
+  lines.push(window.AfterglowCollages.getBustFramingClause(psCollageHideBust));
 }
 
 if(harmonizePalette && extractedPalette.length > 0){
@@ -9302,6 +9368,9 @@ try{
     pclh:psCollageLockHair,
     pclo:psCollageLockOutfit,
     pcol:psCollageOverlapLook,
+    pcgl:psCollageGridLayout,
+    pchb:psCollageHideBust,
+    schb:salonCollageHideBust,
     pcph:psCollagePresetHairKey,
     pcpo:psCollagePresetOutfitKey,
     pcpg:psCollagePresetGlassesKey,
@@ -9340,6 +9409,9 @@ try{
   if(o.pclh !== undefined) psCollageLockHair = !!o.pclh;
   if(o.pclo !== undefined) psCollageLockOutfit = !!o.pclo;
   if(o.pcol !== undefined) psCollageOverlapLook = !!o.pcol;
+  if(o.pcgl) psCollageGridLayout = o.pcgl;
+  if(o.pchb !== undefined) psCollageHideBust = !!o.pchb;
+  if(o.schb !== undefined) salonCollageHideBust = !!o.schb;
   if(o.pcph) psCollagePresetHairKey = o.pcph;
   if(o.pcpo) psCollagePresetOutfitKey = o.pcpo;
   if(o.pcpg) psCollagePresetGlassesKey = o.pcpg;
@@ -9447,7 +9519,15 @@ window.AfterglowStudio = {
   getWardrobeMode: () => wardrobeMode,
   setWardrobeMode: (m) => { wardrobeMode = m; renderFields(); buildPrompt(); },
   getOutputType: () => outputType,
-  setOutputType: (t) => { outputType = t; buildPrompt(); },
+  setOutputType: (t) => {
+    if(['set','triptych','contact'].includes(t)){
+      outputType = 'collage';
+      psCollageGridLayout = (t === 'contact' ? '2x3' : t);
+    } else {
+      outputType = t;
+    }
+    buildPrompt();
+  },
   getLookbookMode: () => lookbookMode,
   setLookbookMode: (b, shot='all') => { lookbookMode = !!b; activeShot = shot; updateModeButtons(); buildPrompt(); },
   getLookbookFormat: () => lookbookFormat,

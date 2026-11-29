@@ -510,10 +510,11 @@ const aspect = makeOpts([
 
 const prepOutputFormats = makeOpts([
   ['Single finished candid photograph', 'single'],
-  ['2×2 Prep Progression Collage (4 chronological beauty steps)', 'collage'],
-  ['Three-panel Vanity Triptych (Prep → Action → Glow)', 'triptych'],
-  ['Six-frame Backstage 35mm Contact Sheet', 'contact']
+  ['Collage / Multi-Panel Grid', 'collage']
 ]);
+let prepGridLayout = '2x2';
+let prepPackKey = 'prep_vanity_arc';
+let prepHideBust = false;
 
 let wardrobeMode = 'ensemble';
 let prepHairMoisture = 'dry';
@@ -1382,6 +1383,24 @@ function renderFields(){
         extraNegative = e.target.value;
         buildPrompt();
       });
+      if(values.numImages?.text === 'collage' && window.AfterglowCollages){
+        const cWrap = document.createElement('div');
+        cWrap.style.marginTop = '14px';
+        cWrap.appendChild(window.AfterglowCollages.renderStudioCollageCard({
+          studio: 'makeup_spa',
+          gridLayout: prepGridLayout,
+          packKey: prepPackKey,
+          hideBust: prepHideBust,
+          onChange: (next) => {
+            prepGridLayout = next.gridLayout;
+            prepPackKey = next.packKey;
+            prepHideBust = next.hideBust;
+            renderFields();
+            buildPrompt();
+          }
+        }));
+        sp.appendChild(cWrap);
+      }
     } else {
       sp.innerHTML = '';
     }
@@ -1736,18 +1755,27 @@ function buildPrompt(){
     : skinFinishText;
 
   if(numMode === 'collage'){
-    lines.push('2×2 EDITORIAL PREP COLLAGE PROGRESSION:');
-    lines.push('Create one unified 2×2 four-panel photography collage documenting four chronological prep moments with strict identity and room continuity:');
-    lines.push('• PANEL 1 (TOP-LEFT): Hair restraint prep — model seated calmly wearing ' + panelApparel + ' with ' + panelHair + '.');
-    lines.push('• PANEL 2 (TOP-RIGHT): Skincare & serum glaze — 100mm close-up showing ' + panelSkin + ' with visible pores and tactile preparation.');
-    lines.push('• PANEL 3 (BOTTOM-LEFT): Active moment — ' + effActionText + '.');
-    lines.push(hideEyes
-      ? '• PANEL 4 (BOTTOM-RIGHT): Radiant prep pause in tranquil concealed poise beneath ' + lightText + '.'
-      : '• PANEL 4 (BOTTOM-RIGHT): Quiet candid vanity reveal showing ' + (window.AfterglowRefPicker?.isFeatureInherited('makeup') ? panelSkin : (lipText + ' and ' + eyeText)) + ' beneath ' + lightText + '.');
-  } else if(numMode === 'triptych'){
-    lines.push('Create one three-frame horizontal triptych tracing hair clip prep, active serum/makeup stroke (' + effActionText + '), and finished luminous skin glow across panels.');
-  } else if(numMode === 'contact'){
-    lines.push('Create a classic six-frame 35mm behind-the-scenes contact sheet capturing unscripted prep gestures, skincare misting, and vanity pauses.');
+    const pPack = window.AfterglowCollages?.STUDIO_COLLAGE_PACKS?.makeup_spa?.[prepPackKey];
+    const pLayoutMeta = window.AfterglowCollages?.GRID_LAYOUTS?.find(g => g.id === prepGridLayout) || { id: '2x2', count: 4 };
+    if(prepGridLayout === '2x2'){
+      lines.push('2×2 EDITORIAL PREP COLLAGE PROGRESSION:');
+      lines.push('Create one unified 2×2 four-panel photography collage documenting four chronological prep moments with strict identity and room continuity:');
+    } else if(prepGridLayout === '2x3'){
+      lines.push('6-FRAME EDITORIAL PREP CONTACT SHEET:');
+      lines.push('Create a classic six-frame 35mm behind-the-scenes contact sheet capturing unscripted prep gestures, skincare misting, and vanity pauses:');
+    } else if(prepGridLayout === 'triptych'){
+      lines.push('THREE-PANEL VANITY TRIPTYCH:');
+      lines.push('Create one three-frame horizontal triptych tracing hair clip prep, active serum/makeup stroke (' + effActionText + '), and finished luminous skin glow across panels:');
+    } else {
+      lines.push('FOUR-IMAGE BEAUTY PREP SET:');
+      lines.push('Create four separate cohesive beauty-prep photographs with strict identity and vanity continuity:');
+    }
+    if(pPack && Array.isArray(pPack.panels)){
+      pPack.panels.slice(0, pLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
+    }
+    if(window.AfterglowCollages?.getBustFramingClause){
+      lines.push(window.AfterglowCollages.getBustFramingClause(prepHideBust));
+    }
   } else {
     lines.push('Create one finished photorealistic candid beauty-prep / facial-spa photograph.');
   }
@@ -2455,6 +2483,7 @@ window.AfterglowMakeupSpa = {
 };
 })();
 </script>
+<script src="js/shared-collages.js"></script>
 <script src="js/shared-shell.js"></script>
 </body>
 </html>

@@ -267,6 +267,7 @@
       <div class="toolbar-row">
         <div class="seg-control" id="modeSegControl">
           <button type="button" class="seg-btn active" id="btnSingleMode">Single photo shot</button>
+          <button type="button" class="seg-btn" id="btnCollageMode">🧩 Couple collage</button>
           <button type="button" class="seg-btn" id="btnReelMode">🎬 2-Shot couple reel</button>
         </div>
         <div style="display: flex; gap: 6px;">
@@ -721,6 +722,10 @@ let customPresets = [];
 let romanceHairMoisture = 'dry';
 let wardrobeMode = 'ensemble'; // 'ensemble' | 'separates'
 let reelMode = false; // false: single photo shot, true: 2-shot couple video reel
+let romCollageMode = false;
+let romGridLayout = '2x2';
+let romPackKey = 'romance_pillion_sunset';
+let romHideBust = false;
 let currentAspectRatio = '3:4';
 let customDirection = '';
 let extraNegative = '';
@@ -1193,6 +1198,42 @@ function renderFields(){
       sp.querySelector('#chkText')?.addEventListener('change', e => { checkState.noWatermark = e.target.checked; buildPrompt(); });
       sp.querySelector('#customDirInput')?.addEventListener('input', e => { customDirection = e.target.value; buildPrompt(); });
       sp.querySelector('#extraNegInput')?.addEventListener('input', e => { extraNegative = e.target.value; buildPrompt(); });
+      if(romCollageMode && window.AfterglowCollages){
+        const cWrap = document.createElement('div');
+        cWrap.style.marginTop = '14px';
+        cWrap.appendChild(window.AfterglowCollages.renderStudioCollageCard({
+          studio: 'romance',
+          gridLayout: romGridLayout,
+          packKey: romPackKey,
+          hideBust: romHideBust,
+          onChange: (next) => {
+            romGridLayout = next.gridLayout;
+            romPackKey = next.packKey;
+            romHideBust = next.hideBust;
+            renderFields();
+            buildPrompt();
+          }
+        }));
+        sp.appendChild(cWrap);
+      }
+    } else if(romCollageMode && window.AfterglowCollages){
+      sp.innerHTML = '';
+      const cWrap = document.createElement('div');
+      cWrap.style.marginTop = '14px';
+      cWrap.appendChild(window.AfterglowCollages.renderStudioCollageCard({
+        studio: 'romance',
+        gridLayout: romGridLayout,
+        packKey: romPackKey,
+        hideBust: romHideBust,
+        onChange: (next) => {
+          romGridLayout = next.gridLayout;
+          romPackKey = next.packKey;
+          romHideBust = next.hideBust;
+          renderFields();
+          buildPrompt();
+        }
+      }));
+      sp.appendChild(cWrap);
     } else {
       sp.innerHTML = '';
     }
@@ -1325,6 +1366,30 @@ function buildPrompt(){
     lines.push(`• SHOT 1 (0s–3.5s · ESTABLISHING MOTION): Wide-to-medium camera tracking at matching speed alongside the scene; ${angleText}; ${cleanTouchText}; dynamic wind catching her hair in realistic flow.`);
     lines.push(`• SHOT 2 (3.5s–7s · PEAK ROMANCE CLIMAX): Seamless cut into an intimate ${framingText}; ${cleanRomExpr}; subtle speed deceleration into cinematic slow-motion; ${hideEyes ? 'serene quiet closeness or tender touch resolve.' : 'mutual eye contact or tender touch resolve.'}`);
     lines.push('• AUDIO AMBIENCE: Throaty rumble of the motorcycle engine exhaust, coastal wind rush, distant soft ambient music.');
+  } else if(romCollageMode){
+    const rPack = window.AfterglowCollages?.STUDIO_COLLAGE_PACKS?.romance?.[romPackKey];
+    const rLayoutMeta = window.AfterglowCollages?.GRID_LAYOUTS?.find(g => g.id === romGridLayout) || { id: '2x2', count: 4 };
+    if(isAiFace){
+      if(refDirectives?.frontLoadedSubject) lines.push(refDirectives.frontLoadedSubject);
+      lines.push(`${refDirectives?.headerPrefix || 'AI-GENERATED FACE WITH SELECTIVE REFERENCE TRANSFER'} · ROMANCE COUPLE COLLAGE`);
+    } else {
+      lines.push('ROMANTIC COUPLE COLLAGE · MULTI-PANEL DATE SEQUENCE');
+    }
+    lines.push('');
+    lines.push(`Create one unified ${romGridLayout === '2x3' ? '6-frame 2×3 contact sheet' : (romGridLayout === 'triptych' ? '3-panel horizontal triptych' : (romGridLayout === 'set' ? '4-image editorial set' : '2×2 four-panel collage'))} capturing the couple across connected moments with strict identity, wardrobe, and setting continuity:`);
+    if(isAiFace){
+      lines.push(`• Female Model & AI-Generated Face: ${refDirectives.summaryText}. Wearing ${effRomWardrobe}; haircut: ${effRomHair}${covVal ? ' (' + covVal + ')' : ''}.`);
+      refDirectives.primaryBullets.forEach(b => lines.push(b));
+    } else {
+      lines.push(`• Female Model (Reference Subject): Identical adult woman wearing ${effRomWardrobe}; haircut: ${effRomHair}${covVal ? ' (' + covVal + ')' : ''}.`);
+    }
+    lines.push(`• Male Partner: ${partnerText}. Setting: ${effRomSetting} under ${lightingText}.`);
+    if(rPack && Array.isArray(rPack.panels)){
+      rPack.panels.slice(0, rLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
+    }
+    if(window.AfterglowCollages?.getBustFramingClause){
+      lines.push(window.AfterglowCollages.getBustFramingClause(romHideBust));
+    }
   } else {
     // Single editorial photograph format
     if(isAiFace){
@@ -1482,12 +1547,14 @@ function buildPrompt(){
 }
 
 function syncReelModeButtons(){
-  el('btnSingleMode')?.classList.toggle('active', !reelMode);
+  el('btnSingleMode')?.classList.toggle('active', !reelMode && !romCollageMode);
+  el('btnCollageMode')?.classList.toggle('active', romCollageMode && !reelMode);
   el('btnReelMode')?.classList.toggle('active', reelMode);
 }
 
-el('btnSingleMode')?.addEventListener('click', () => { reelMode = false; syncReelModeButtons(); renderFields(); buildPrompt(); });
-el('btnReelMode')?.addEventListener('click', () => { reelMode = true; syncReelModeButtons(); renderFields(); buildPrompt(); });
+el('btnSingleMode')?.addEventListener('click', () => { reelMode = false; romCollageMode = false; syncReelModeButtons(); renderFields(); buildPrompt(); });
+el('btnCollageMode')?.addEventListener('click', () => { reelMode = false; romCollageMode = true; syncReelModeButtons(); renderFields(); buildPrompt(); });
+el('btnReelMode')?.addEventListener('click', () => { reelMode = true; romCollageMode = false; syncReelModeButtons(); renderFields(); buildPrompt(); });
 
 // Reference Picker Button
 const refToggleBtn = el('btnToggleRefPicker');
@@ -2249,6 +2316,7 @@ window.AfterglowRomance = window.AfterglowRomanceStudio;
 
 })();
 </script>
+<script src="js/shared-collages.js"></script>
 <script src="js/shared-shell.js"></script>
 </body>
 </html>
