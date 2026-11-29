@@ -947,6 +947,48 @@ ok('gym_ref_toggle_switches_sec', document.querySelector('.tab.active')?.dataset
 ok('gym_ref_picker_card_rendered', !!document.getElementById('refPickerCard'));
 '''
 
+BEACH_RESORT_JS = r'''
+const api = window.AfterglowBeachResort;
+ok('beach_api_exposed', !!api);
+const flds = api.getFields();
+ok('beach_options_loaded', flds.beachVenue.opts.length === 15 && flds.beachOutfit.opts.length >= 25 && flds.beachHair.opts.length >= 319);
+ok('beach_tabs_count', document.querySelectorAll('.tab').length === 6);
+
+document.querySelector('[data-section="beachPhysiqueSec"]').click();
+ok('beach_moisture_card_rendered', !!document.getElementById('moistureToggleCard'));
+ok('beach_ref_picker_rendered', !!document.getElementById('refPickerCard'));
+document.querySelector('.moisture-pill[data-moisture="wet"]').click();
+ok('beach_wet_physics_enforced', document.getElementById('prompt').value.includes('Pool-Soaked Wet Hair Physics'));
+
+document.querySelector('[data-section="beachWardrobeSec"]').click();
+document.getElementById('btnBeachSeparates').click();
+ok('beach_separates_updates_prompt', document.getElementById('prompt').value.includes('coastal separates pairing'));
+
+document.getElementById('btnLookbookMode').click();
+ok('beach_collage_rendered', document.getElementById('prompt').value.includes('2×2 EDITORIAL RESORT & BEACH COLLAGE'));
+ok('beach_collage_pack_count', Object.keys(window.AfterglowCollages.STUDIO_COLLAGE_PACKS.beach_resort).length === 60);
+ok('beach_copy_positive_strips_neg', !api.getExtractedPositive().includes('AVOID / NEGATIVE GUIDANCE:'));
+ok('beach_copy_negative_live', api.getExtractedNegative().startsWith('AVOID / NEGATIVE GUIDANCE:'));
+'''
+
+TRANSFORMATION_JS = r'''
+const api = window.AfterglowTransformation;
+ok('tf_api_exposed', !!api);
+const flds = api.getFields();
+ok('tf_options_loaded', flds.tfVenue.opts.length >= 6 && flds.tfAfterHair.opts.length >= 319);
+ok('tf_tabs_count', document.querySelectorAll('.tab').length === 6);
+ok('tf_collage_pack_count', Object.keys(window.AfterglowCollages.STUDIO_COLLAGE_PACKS.transformation).length === 60);
+ok('tf_collage_default_renders', document.getElementById('prompt').value.includes('2×2 EDITORIAL BEFORE / AFTER TRANSFORMATION COLLAGE'));
+
+document.getElementById('btnSingleMode').click();
+ok('tf_split_2x1_renders', document.getElementById('prompt').value.includes('2×1 SIDE-BY-SIDE BEFORE & AFTER COMPARISON'));
+
+document.querySelector('[data-section="tfAfterHairSec"]').click();
+ok('tf_ref_picker_rendered', !!document.getElementById('refPickerCard'));
+ok('tf_copy_positive_strips_neg', !api.getExtractedPositive().includes('AVOID / NEGATIVE GUIDANCE:'));
+ok('tf_copy_negative_live', api.getExtractedNegative().startsWith('AVOID / NEGATIVE GUIDANCE:'));
+'''
+
 
 def main():
     browser = find_browser()
@@ -961,6 +1003,8 @@ def main():
         ('romance.html', ROMANCE_JS),
         ('image_doctor.html', IMAGE_DOCTOR_JS),
         ('gym.html', GYM_JS),
+        ('beach_resort.html', BEACH_RESORT_JS),
+        ('transformation.html', TRANSFORMATION_JS),
     ]
     total_passed = 0
     total_failed = 0

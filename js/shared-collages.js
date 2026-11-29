@@ -2541,6 +2541,1270 @@
           'Panel 6: Closing portrait.'
         ]
       }
+    },
+    beach_resort: {
+      beach_solo_infinity_edge_2x2: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🏖️ Infinity Pool Edge & Wet Hair Sweep (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Resting elbows on sunlit infinity pool ledge with wet hair slicked back and sultry gaze.',
+          'Panel 2 (Top-Right): Rising slowly from the water sweeping gleaming wet strands over one shoulder.',
+          'Panel 3 (Bottom-Left): Turned 3/4 sideways catching golden water reflections across bare collarbones.',
+          'Panel 4 (Bottom-Right): Leaning toward the lens with a parted-lip sun-kissed half-smile.'
+        ]
+      },
+      beach_solo_cabana_linen_2x2: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '☀️ Private Cabana & Unbuttoned Linen (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Seated in a breezy linen cabana wearing an unbuttoned resort shirt over bikini top.',
+          'Panel 2 (Top-Right): Slipping one shirt shoulder down to expose sun-warmed collarbone and strap.',
+          'Panel 3 (Bottom-Left): Chin resting lightly on knuckles gazing out toward turquoise waves.',
+          'Panel 4 (Bottom-Right): Playful wink catching dappled palm-leaf shadows.'
+        ]
+      },
+      beach_solo_yacht_bow_2x2: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '⛵ Yacht Deck Sun-Lounger & Breeze (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Reclined back on white yacht deck cushion with ocean breeze lifting her hair.',
+          'Panel 2 (Top-Right): Tucking wind-blown strands behind her ear with a coy half-smile.',
+          'Panel 3 (Bottom-Left): Adjusting halter swimwear strap while glancing sideways at the horizon.',
+          'Panel 4 (Bottom-Right): Direct lens contact with dewy golden-hour skin glow.'
+        ]
+      },
+      beach_solo_crochet_pareo_2x2: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🐚 Sheer Crochet Cover-Up & Pareo Tie (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing on warm sand tying a sheer silk pareo skirt loosely at her hip.',
+          'Panel 2 (Top-Right): Turned 3/4 sideways showing open-back crochet cover-up silhouette.',
+          'Panel 3 (Bottom-Left): Fingertips grazing her salt-misted collarbone with heavy-lidded eyes.',
+          'Panel 4 (Bottom-Right): Soft parted-lip smile in golden sunset rim light.'
+        ]
+      },
+      beach_solo_outdoor_shower_2x2: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🚿 Resort Outdoor Rain-Shower Rinse (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing beneath tropical stone outdoor shower with water beads glistening on bare shoulders.',
+          'Panel 2 (Top-Right): Tilting head back to rinse ocean salt from hair with eyes softly closed.',
+          'Panel 3 (Bottom-Left): Pressing wet hair back off her face looking through wet lashes.',
+          'Panel 4 (Bottom-Right): Wrapped in plush resort towel smiling coyly.'
+        ]
+      },
+      beach_solo_pack_1: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🌅 Sunset Shoreline & Wet Strands (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Walking ankle-deep in foaming tide at sunset.',
+          'Panel 2 (Top-Right): Sweeping damp hair across one shoulder.',
+          'Panel 3 (Bottom-Left): Over-shoulder look back with coy smile.',
+          'Panel 4 (Bottom-Right): Close golden-hour portrait.'
+        ]
+      },
+      beach_solo_pack_2: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🥥 Poolside Lounger & Coconut Drink (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Seated on teak lounger adjusting bikini strap.',
+          'Panel 2 (Top-Right): Sipping chilled coconut with raised-brow smirk.',
+          'Panel 3 (Bottom-Left): Back-lean arch soaking up afternoon sun.',
+          'Panel 4 (Bottom-Right): Playful wink over sunglasses.'
+        ]
+      },
+      beach_solo_pack_3: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🌊 Cliffside Villa Balcony & Silk Robe (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Leaning on stone terrace overlooking cove in silk resort robe.',
+          'Panel 2 (Top-Right): Breeze catching loose hair wisps across cheek.',
+          'Panel 3 (Bottom-Left): Fingertips on bare collarbone with dreamy gaze.',
+          'Panel 4 (Bottom-Right): Sultry parted-lip half-smile.'
+        ]
+      },
+      beach_solo_pack_4: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '👙 Metallic Swimwear & Sunblock Sheen (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Smoothing shimmering sun oil across bare shoulders.',
+          'Panel 2 (Top-Right): Arm-lift behind head lifting beach-waved hair.',
+          'Panel 3 (Bottom-Left): Turned 3/4 showing sculpted waistline.',
+          'Panel 4 (Bottom-Right): Confident direct gaze.'
+        ]
+      },
+      beach_solo_pack_5: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🌴 Palm Hammock & Lazy Afternoon (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Lounging in woven hammock between palms.',
+          'Panel 2 (Top-Right): Chin dipped looking up through lashes.',
+          'Panel 3 (Bottom-Left): Hair tumbling softly over hammock edge.',
+          'Panel 4 (Bottom-Right): Warm sun-drenched smile.'
+        ]
+      },
+      beach_solo_pack_6: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🥂 Overwater Bungalow Ladder (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Seated on wooden deck dangling feet above clear lagoon.',
+          'Panel 2 (Top-Right): Climbing ladder wet from ocean dip.',
+          'Panel 3 (Bottom-Left): Wringing water from hair ends over shoulder.',
+          'Panel 4 (Bottom-Right): Radiant candid smile.'
+        ]
+      },
+      beach_solo_pack_7: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🖤 Black Cut-Out Monokini Editorial (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing poolside in sleek cut-out monokini.',
+          'Panel 2 (Top-Right): 3/4 turn highlighting waist and shoulder line.',
+          'Panel 3 (Bottom-Left): Soft lip-bite in crisp architectural sun.',
+          'Panel 4 (Bottom-Right): Poised medium portrait.'
+        ]
+      },
+      beach_solo_pack_8: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '👒 Wide-Brim Straw Hat & Shade (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Peeking playfully from beneath wide-brim straw hat.',
+          'Panel 2 (Top-Right): Lifting hat brim with one hand and coy smirk.',
+          'Panel 3 (Bottom-Left): Hat resting on back revealing bare shoulders.',
+          'Panel 4 (Bottom-Right): Warm sunlit wink.'
+        ]
+      },
+      beach_solo_pack_9: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🌊 Limestone Cove & Sea Spray (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Leaning against warm coastal rock in sea mist.',
+          'Panel 2 (Top-Right): Salt-textured waves framing cheekbones.',
+          'Panel 3 (Bottom-Left): Looking back over bare shoulder.',
+          'Panel 4 (Bottom-Right): Serene parted-lip gaze.'
+        ]
+      },
+      beach_solo_pack_10: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '✨ Neon Pool Night Swim (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Floating at edge of glowing turquoise night pool.',
+          'Panel 2 (Top-Right): Wet hair slicked back under underwater light.',
+          'Panel 3 (Bottom-Left): Resting chin on pool tile with sultry gaze.',
+          'Panel 4 (Bottom-Right): Cheeky late-night wink.'
+        ]
+      },
+      beach_2p_sunscreen_back_2x2: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🧴 Sunscreen Shoulder & Spine Trace (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Partner standing behind her lounger smoothing shimmering sunscreen across her bare shoulders.',
+          'Panel 2 (Top-Right): His palms gliding slowly down her upper back while she glances back coyly.',
+          'Panel 3 (Bottom-Left): Gently sweeping hair aside off her nape so he can apply lotion evenly.',
+          'Panel 4 (Bottom-Right): Resting chin on her shoulder with warm sun-kissed smiles.'
+        ]
+      },
+      beach_2p_pareo_bikini_tie_2x2: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🎀 Tying Bikini Strap & Pareo Waist (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Partner standing behind her tying her halter swimwear strap cleanly at her nape.',
+          'Panel 2 (Top-Right): Wrapping and knotting a sheer silk pareo around her waist and hips.',
+          'Panel 3 (Bottom-Left): Brushing loose sand and hair wisps off her bare shoulder.',
+          'Panel 4 (Bottom-Right): Turning in his arms with a playful parted-lip smile.'
+        ]
+      },
+      beach_2p_paddleboard_balance_2x2: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🏄\u200d♀️ Lagoon Paddleboard Waist Balance (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Partner standing behind her on lagoon deck steadying her waist and hips.',
+          'Panel 2 (Top-Right): Guiding her shoulders and paddle grip across calm turquoise water.',
+          'Panel 3 (Bottom-Left): Catching her waist playfully as the board rocks into a laugh.',
+          'Panel 4 (Bottom-Right): Sitting side-by-side on the board dangling feet in clear water.'
+        ]
+      },
+      beach_2p_pool_lift_float_2x2: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🏊\u200d♀️ Poolside Waist Lift & Water Support (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Partner standing chest-deep in pool gripping her waist to lift/guide her into the water.',
+          'Panel 2 (Top-Right): Supporting her lower back effortlessly as she floats back with wet hair.',
+          'Panel 3 (Bottom-Left): Sweeping wet strands off her forehead inches apart.',
+          'Panel 4 (Bottom-Right): Leaning together at the pool ledge catching breath.'
+        ]
+      },
+      beach_2p_active_1: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '⛵ Yacht Rope & Deck Waist Steady (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Partner guiding her step onto yacht deck holding her waist.',
+          'Panel 2 (Top-Right): Adjusting her linen shirt collar against sea breeze.',
+          'Panel 3 (Bottom-Left): Leaning side-by-side at bow railing.',
+          'Panel 4 (Bottom-Right): Sunset embrace on deck.'
+        ]
+      },
+      beach_2p_active_2: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🚿 Outdoor Shower Salt-Rinse Together (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Helping rinse sea salt from her hair beneath tropical rain shower.',
+          'Panel 2 (Top-Right): Smoothing wet hair back off her shoulders.',
+          'Panel 3 (Bottom-Left): Draping plush beach towel around her waist.',
+          'Panel 4 (Bottom-Right): Close parted-lip smile inches apart.'
+        ]
+      },
+      beach_2p_active_3: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🥥 Cabana Towel-Dry & Hair Brush (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Gently towel-drying her damp hair inside shaded cabana.',
+          'Panel 2 (Top-Right): Combing through salt-tousled ends with his fingers.',
+          'Panel 3 (Bottom-Left): Passing chilled coconut drink with lingering touch.',
+          'Panel 4 (Bottom-Right): Relaxed cabana lean together.'
+        ]
+      },
+      beach_2p_active_4: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🌊 Tide-Line Walk & Hat Adjust (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Walking hand-in-hand along wet shoreline.',
+          'Panel 2 (Top-Right): Placing wide-brim straw hat gently on her head.',
+          'Panel 3 (Bottom-Left): Holding her waist steady as a wave rolls past ankles.',
+          'Panel 4 (Bottom-Right): Candid laugh looking back.'
+        ]
+      },
+      beach_2p_active_5: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🤿 Snorkel Mask & Hair-Tie Assist (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Gathering her hair into a secure high bun before water dip.',
+          'Panel 2 (Top-Right): Adjusting strap cleanly at the back of her head.',
+          'Panel 3 (Bottom-Left): Helping her climb wooden lagoon ladder by the waist.',
+          'Panel 4 (Bottom-Right): Radiant wet-hair smile on deck.'
+        ]
+      },
+      beach_2p_active_6: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🌴 Hammock Sway & Sun-Oil Shoulder (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Helping her settle into woven beach hammock steadying her waist.',
+          'Panel 2 (Top-Right): Smoothing sun oil along her collarbone and arms.',
+          'Panel 3 (Bottom-Left): Leaning over hammock edge inches apart.',
+          'Panel 4 (Bottom-Right): Shared afternoon smile.'
+        ]
+      },
+      beach_2p_active_7: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🥂 Cliffside Terrace Sunset Toast (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Adjusting her flowing maxi dress strap at terrace railing.',
+          'Panel 2 (Top-Right): Clinking chilled glasses overlooking ocean sunset.',
+          'Panel 3 (Bottom-Left): His arm wrapping her waist from behind.',
+          'Panel 4 (Bottom-Right): Turning cheek toward his lips.'
+        ]
+      },
+      beach_2p_active_8: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🏐 Beach Volley & Waist Catch (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Playful warmup stretch on warm sand together.',
+          'Panel 2 (Top-Right): Partner steadying her waist/shoulders between plays.',
+          'Panel 3 (Bottom-Left): Brushing sand gently off her cheek and collarbone.',
+          'Panel 4 (Bottom-Right): Breathless post-game laugh.'
+        ]
+      },
+      beach_2p_active_9: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🛁 Resort Spa Plunge & Robe Wrap (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Helping her step into warm cliffside plunge pool.',
+          'Panel 2 (Top-Right): Sweeping wet strands off her bare neck.',
+          'Panel 3 (Bottom-Left): Wrapping silk resort robe over her wet shoulders.',
+          'Panel 4 (Bottom-Right): Close misty portrait.'
+        ]
+      },
+      beach_2p_active_10: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '📷 Lagoon Dock Polaroid & Pose Guide (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Guiding her hip/shoulder angle on wooden pier.',
+          'Panel 2 (Top-Right): Reviewing camera shots shoulder-to-shoulder.',
+          'Panel 3 (Bottom-Left): Tucking hair behind her ear in golden light.',
+          'Panel 4 (Bottom-Right): Playful two-shot wink.'
+        ]
+      },
+      beach_2p_active_11: {
+        cat: '🛠️ 2-Person: Active Resort & Water',
+        label: '🌅 Kayak Launch & Shore Help (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Steadying her waist stepping into crystal kayak.',
+          'Panel 2 (Top-Right): Adjusting life-vest/cover-up straps cleanly.',
+          'Panel 3 (Bottom-Left): Paddling close across calm cove.',
+          'Panel 4 (Bottom-Right): Pulling ashore smiling together.'
+        ]
+      },
+      beach_2p_sexy_pool_edge_2x2: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🔥 Pool-Edge Waist Grip & Wet Kiss-Close (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Partner standing in the pool between her knees as she sits on the edge, his hands gripping her bare waist.',
+          'Panel 2 (Top-Right): Wet hair clinging to her neck as she leans down inches from his face with parted lips.',
+          'Panel 3 (Bottom-Left): Her fingers tangled in his wet hair pulling him closer under golden sun.',
+          'Panel 4 (Bottom-Right): Heavy-lidded magnetic eye contact dripping wet in turquoise water.'
+        ]
+      },
+      beach_2p_sexy_cabana_curtain_2x2: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '💋 Sheer Cabana Curtains & Linen Slip (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Behind billowing white cabana curtains, his hand sliding beneath her unbuttoned linen resort shirt onto her waist.',
+          'Panel 2 (Top-Right): She arches slightly back against his chest while he whispers near her collarbone.',
+          'Panel 3 (Bottom-Left): Soft chin-lift turning her face up toward his with parted lips.',
+          'Panel 4 (Bottom-Right): Silhouetted close embrace wrapped in warm afternoon sun.'
+        ]
+      },
+      beach_2p_sexy_shower_steam_2x2: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🚿 Outdoor Rain Shower & Collarbone Trace (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing close beneath cascading tropical outdoor shower, water streaming over both shoulders.',
+          'Panel 2 (Top-Right): His thumb tracing droplets along her wet collarbone while she bites her lower lip.',
+          'Panel 3 (Bottom-Left): Her hands resting flat on his wet chest looking up through soaked lashes.',
+          'Panel 4 (Bottom-Right): Breathless close profile inches apart in warm mist.'
+        ]
+      },
+      beach_2p_sexy_1: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🌙 Midnight Infinity Pool Embrace (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Chest-deep in glowing night pool, arms wrapped around her waist.',
+          'Panel 2 (Top-Right): Head tilted back against his shoulder gazing up coyly.',
+          'Panel 3 (Bottom-Left): Fingers tracing his jawline inches apart.',
+          'Panel 4 (Bottom-Right): Sultry parted-lip gaze in underwater bokeh.'
+        ]
+      },
+      beach_2p_sexy_2: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '⛵ Sunset Yacht Deck Tie-Pull & Waist (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Tugging his unbuttoned resort shirt collar close on yacht bow.',
+          'Panel 2 (Top-Right): His hands gripping her hips against the white railing.',
+          'Panel 3 (Bottom-Left): Wind-tousled hair across cheeks as she smirks.',
+          'Panel 4 (Bottom-Right): Golden-hour kiss-close silhouette.'
+        ]
+      },
+      beach_2p_sexy_3: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🧴 Sun-Oil Collarbone & Thigh Trace (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Reclined on sun-lounger as he smooths glistening oil over her collarbone and shoulders.',
+          'Panel 2 (Top-Right): She gazes up through lashes biting her lower lip.',
+          'Panel 3 (Bottom-Left): His hand resting on her bare waist as she leans on one elbow.',
+          'Panel 4 (Bottom-Right): Playful seductive half-smile.'
+        ]
+      },
+      beach_2p_sexy_4: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🌊 Breaking Waves & Wet Body Hold (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing in shallow surf as he holds her close by the waist.',
+          'Panel 2 (Top-Right): Sea spray glistening on bare skin as she laughs into his neck.',
+          'Panel 3 (Bottom-Left): Sweeping wet hair back looking straight into his eyes.',
+          'Panel 4 (Bottom-Right): Tangled sunset embrace at shoreline.'
+        ]
+      },
+      beach_2p_sexy_5: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🥂 Overwater Villa Doorway & Silk Robe (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Leaning against villa glass door in slipped silk robe pulling him inside.',
+          'Panel 2 (Top-Right): His hands sliding around her bare back beneath loosened robe.',
+          'Panel 3 (Bottom-Left): Soft neck kiss/whisper with eyes half-closed.',
+          'Panel 4 (Bottom-Right): Over-shoulder seductive look back.'
+        ]
+      },
+      beach_2p_sexy_6: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🔥 Beach Bonfire Blanket & Whisper (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Wrapped together in one blanket beside glowing beach fire.',
+          'Panel 2 (Top-Right): Leaning across his chest catching warm firelight on cheekbones.',
+          'Panel 3 (Bottom-Left): His hand cupping her jawline with heavy-lidded gaze.',
+          'Panel 4 (Bottom-Right): Intimate parted-lip close-up.'
+        ]
+      },
+      beach_2p_sexy_7: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🏝️ Hidden Cove Rock Lean & Chin-Lift (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Pressed lightly against warm cove rock as he steps inches close.',
+          'Panel 2 (Top-Right): Soft chin-lift gazing up with parted lips.',
+          'Panel 3 (Bottom-Left): Fingers gripping his wet shoulders.',
+          'Panel 4 (Bottom-Right): Coy smile beneath sun-drenched cliff.'
+        ]
+      },
+      beach_2p_sexy_8: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🛏️ Resort Suite Sheer-Curtain Morning (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Morning sun pouring through sheer resort curtains as he pulls her waist close.',
+          'Panel 2 (Top-Right): Wearing only an oversized resort shirt glancing back over bare shoulder.',
+          'Panel 3 (Bottom-Left): Foreheads pressed together in soft bedlight.',
+          'Panel 4 (Bottom-Right): Dreamy half-lidded smile.'
+        ]
+      },
+      beach_2p_sexy_9: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🖤 Black Monokini Mirror & Zip Pull (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Standing in front of resort suite mirror as he slides hands over her waist.',
+          'Panel 2 (Top-Right): Looking back at him in the mirror with bold smirk.',
+          'Panel 3 (Bottom-Left): Brushing hair off her bare back for his touch.',
+          'Panel 4 (Bottom-Right): Playful wink in warm suite light.'
+        ]
+      },
+      beach_2p_sexy_10: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '🌺 Tropical Tub Rose-Petal & Steam (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Leaning against outdoor stone tub edge as he kneels close.',
+          'Panel 2 (Top-Right): Wet petals clinging to bare shoulders with sultry gaze.',
+          'Panel 3 (Bottom-Left): His fingers tracing her wet jawline.',
+          'Panel 4 (Bottom-Right): Soft parted-lip anticipation.'
+        ]
+      },
+      beach_2p_sexy_11: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '💃 Beach Club Terrace Slow Sway (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Swaying close under warm terrace lanterns, arms around his neck.',
+          'Panel 2 (Top-Right): His hand sliding up her bare spine.',
+          'Panel 3 (Bottom-Left): Cheek-to-cheek whisper with parted lips.',
+          'Panel 4 (Bottom-Right): Coy look back toward lens.'
+        ]
+      },
+      beach_2p_sexy_12: {
+        cat: '🔥 2-Person: Sexy & Seductive',
+        label: '✨ Golden-Hour Pool Float & Lean (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Leaning over pool float edges inches apart.',
+          'Panel 2 (Top-Right): His thumb brushing water drops from her lower lip.',
+          'Panel 3 (Bottom-Left): Wet lashes and teasing raised-brow smirk.',
+          'Panel 4 (Bottom-Right): Warm sunlit close-up.'
+        ]
+      },
+      beach_six_pack_1: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🏖️ 6-Panel Resort Day to Sunset (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Cabana arrival in linen shirt.',
+          'Panel 2 (Top-Center): Sunscreen shoulder trace.',
+          'Panel 3 (Top-Right): Infinity pool dip.',
+          'Panel 4 (Bottom-Left): Wet hair sweep.',
+          'Panel 5 (Bottom-Center): Pool-edge waist hold.',
+          'Panel 6 (Bottom-Right): Sunset embrace.'
+        ]
+      },
+      beach_six_pack_2: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '⛵ 6-Panel Private Yacht Voyage (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Boarding deck.',
+          'Panel 2 (Top-Center): Breeze hair tuck.',
+          'Panel 3 (Top-Right): Lounger sun-oil.',
+          'Panel 4 (Bottom-Left): Bow railing waist hug.',
+          'Panel 5 (Bottom-Center): Tie-pull smirk.',
+          'Panel 6 (Bottom-Right): Dusk horizon portrait.'
+        ]
+      },
+      beach_six_pack_3: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🚿 6-Panel Tropical Rain Shower & Robe (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Stepping under rain shower.',
+          'Panel 2 (Top-Center): Water beads on collarbone.',
+          'Panel 3 (Top-Right): Partner rinsing hair.',
+          'Panel 4 (Bottom-Left): Wet lash gaze.',
+          'Panel 5 (Bottom-Center): Silk robe wrap.',
+          'Panel 6 (Bottom-Right): Coy mirror smile.'
+        ]
+      },
+      beach_six_pack_4: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🌊 6-Panel Overwater Villa Story (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Lagoon deck dangle.',
+          'Panel 2 (Top-Center): Pareo waist tie.',
+          'Panel 3 (Top-Right): Clear water swim.',
+          'Panel 4 (Bottom-Left): Ladder climb.',
+          'Panel 5 (Bottom-Center): Towel-dry hair.',
+          'Panel 6 (Bottom-Right): Villa doorway kiss-close.'
+        ]
+      },
+      beach_six_pack_5: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🔥 6-Panel Midnight Pool Seduction (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Turquoise night water.',
+          'Panel 2 (Top-Center): Pool-edge waist grip.',
+          'Panel 3 (Top-Right): Wet hair slick-back.',
+          'Panel 4 (Bottom-Left): Jawline finger trace.',
+          'Panel 5 (Bottom-Center): Neck whisper.',
+          'Panel 6 (Bottom-Right): Parted-lip close-up.'
+        ]
+      },
+      beach_six_pack_6: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🐚 6-Panel Solo Beach Editorial (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Crochet cover-up.',
+          'Panel 2 (Top-Center): Sand walk.',
+          'Panel 3 (Top-Right): Hat brim peek.',
+          'Panel 4 (Bottom-Left): Wet collarbone.',
+          'Panel 5 (Bottom-Center): Over-shoulder.',
+          'Panel 6 (Bottom-Right): Golden wink.'
+        ]
+      },
+      beach_six_pack_7: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🥥 6-Panel Cabana & Lounger Flirt (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Lounger recline.',
+          'Panel 2 (Top-Center): Bikini strap tie.',
+          'Panel 3 (Top-Right): Sun-oil shine.',
+          'Panel 4 (Bottom-Left): Curtain silhouette.',
+          'Panel 5 (Bottom-Center): Chin-lift gaze.',
+          'Panel 6 (Bottom-Right): Playful wink.'
+        ]
+      },
+      beach_six_pack_8: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🏄\u200d♀️ 6-Panel Active Lagoon Adventure (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Hair tie up.',
+          'Panel 2 (Top-Center): Paddleboard balance.',
+          'Panel 3 (Top-Right): Waist steady.',
+          'Panel 4 (Bottom-Left): Splash laugh.',
+          'Panel 5 (Bottom-Center): Towel wipe.',
+          'Panel 6 (Bottom-Right): Sunset smile.'
+        ]
+      },
+      beach_six_pack_9: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🌴 6-Panel Cliffside Cove Escape (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Stone steps down.',
+          'Panel 2 (Top-Center): Cove rock lean.',
+          'Panel 3 (Top-Right): Sea spray hair.',
+          'Panel 4 (Bottom-Left): Waist pull.',
+          'Panel 5 (Bottom-Center): Lip-bite gaze.',
+          'Panel 6 (Bottom-Right): Twilight silhouette.'
+        ]
+      },
+      beach_six_pack_10: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🥂 6-Panel Resort Cocktail Evening (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Silk dress zip.',
+          'Panel 2 (Top-Center): Terrace toast.',
+          'Panel 3 (Top-Right): Ocean breeze.',
+          'Panel 4 (Bottom-Left): Slow sway.',
+          'Panel 5 (Bottom-Center): Collarbone touch.',
+          'Panel 6 (Bottom-Right): Candlelit close.'
+        ]
+      },
+      beach_six_pack_11: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '👒 6-Panel Riviera Golden Hour (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Linen shirt slip.',
+          'Panel 2 (Top-Center): Straw hat shade.',
+          'Panel 3 (Top-Right): 3/4 profile.',
+          'Panel 4 (Bottom-Left): Pareo swirl.',
+          'Panel 5 (Bottom-Center): Chin on hand.',
+          'Panel 6 (Bottom-Right): Warm smile.'
+        ]
+      },
+      beach_six_pack_12: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🛁 6-Panel Outdoor Spa Plunge (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Petal bath prep.',
+          'Panel 2 (Top-Center): Steam mist.',
+          'Panel 3 (Top-Right): Shoulder oil.',
+          'Panel 4 (Bottom-Left): Wet neck kiss.',
+          'Panel 5 (Bottom-Center): Robe drape.',
+          'Panel 6 (Bottom-Right): Serene glow.'
+        ]
+      },
+      beach_six_pack_13: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🔥 6-Panel Beach Bonfire Night (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Dusk arrival.',
+          'Panel 2 (Top-Center): Blanket wrap.',
+          'Panel 3 (Top-Right): Firelight cheekbones.',
+          'Panel 4 (Bottom-Left): Waist lean.',
+          'Panel 5 (Bottom-Center): Jawline trace.',
+          'Panel 6 (Bottom-Right): Intimate close.'
+        ]
+      },
+      beach_six_pack_14: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '👙 6-Panel Swimwear Lookbook Strip (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Front poise.',
+          'Panel 2 (Top-Center): Strap adjust.',
+          'Panel 3 (Top-Right): Arm-lift.',
+          'Panel 4 (Bottom-Left): 3/4 turn.',
+          'Panel 5 (Bottom-Center): Over-shoulder.',
+          'Panel 6 (Bottom-Right): Wink.'
+        ]
+      },
+      beach_six_pack_15: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '☀️ 6-Panel Morning-After Resort Suite (2×3)',
+        panels: [
+          'Panel 1 (Top-Left): Sheer curtains.',
+          'Panel 2 (Top-Center): Oversized shirt.',
+          'Panel 3 (Top-Right): Balcony coffee.',
+          'Panel 4 (Bottom-Left): Waist hug.',
+          'Panel 5 (Bottom-Center): Forehead rest.',
+          'Panel 6 (Bottom-Right): Soft smile.'
+        ]
+      }
+    },
+    transformation: {
+      trans_solo_long_to_bob_2x2: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '✂️ Long Hair to Sleek French Bob (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Uncut long hair framing shoulders in natural casual light.',
+          'Panel 2 (Top-Right · PREP): Hair misted damp and sectioned cleanly with matte clips.',
+          'Panel 3 (Bottom-Left · FRESH CUT): Crisp chin-length French bob freshly blown out with bouncy ends.',
+          'Panel 4 (Bottom-Right · AFTER): Confident over-the-shoulder reveal admiring the dramatic new bob.'
+        ]
+      },
+      trans_solo_bare_to_glam_2x2: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '💄 Bare Skin to Soft Red-Carpet Glam (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Fresh-faced bare skin and pinned-back hair at the vanity.',
+          'Panel 2 (Top-Right · PREP): Luminous hydrating serum glaze and brushed brows.',
+          'Panel 3 (Bottom-Left · GLAM): Crisp winged liner and satin berry lip finish.',
+          'Panel 4 (Bottom-Right · AFTER): Radiant finished portrait with glossy waves released.'
+        ]
+      },
+      trans_solo_casual_to_evening_2x2: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '👗 Casual Day Tee to Evening Slip Dress (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Relaxed daytime tee and casual messy bun.',
+          'Panel 2 (Top-Right · STYLING): Hair unpinned and tousled into airy waves with subtle jewelry.',
+          'Panel 3 (Bottom-Left · DRESSING): Sleek evening slip dress catching warm golden lamp light.',
+          'Panel 4 (Bottom-Right · AFTER): Poised seductive half-smile ready for date night.'
+        ]
+      },
+      trans_solo_pack_1: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '💧 Dry Frizz to Glossy Glass-Hair (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Natural dry unstyled hair.',
+          'Panel 2 (Top-Right · WET): Soaked wet comb-down prep.',
+          'Panel 3 (Bottom-Left · THERMAL): Smooth flat-iron beveling pass.',
+          'Panel 4 (Bottom-Right · AFTER): Mirror-shine glass hair reveal.'
+        ]
+      },
+      trans_solo_pack_2: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '🦋 Flat Lengths to Butterfly Wolf Cut (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): One-length heavy uncut hair.',
+          'Panel 2 (Top-Right · SECTION): Curtain bangs parted and misted.',
+          'Panel 3 (Bottom-Left · LAYERS): Feathered crown bounce and flipped ends.',
+          'Panel 4 (Bottom-Right · AFTER): Playful arm-lift crown reveal.'
+        ]
+      },
+      trans_solo_pack_3: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '🧖\u200d♀️ Tired Morning to Spa-Dewy Glow (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Sleepy morning skin in soft light.',
+          'Panel 2 (Top-Right · STEAM): Warm eucalyptus spa steam mist.',
+          'Panel 3 (Bottom-Left · GUA SHA): Sculpted cheekbone glow.',
+          'Panel 4 (Bottom-Right · AFTER): Luminous hydrated robe portrait.'
+        ]
+      },
+      trans_solo_pack_4: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '🏖️ City Casual to Resort Swimwear (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Casual linen travel shirt.',
+          'Panel 2 (Top-Right · UNBUTTON): Slipping shirt off shoulder at cabana.',
+          'Panel 3 (Bottom-Left · POOL): Sleek swimwear catching sunlight.',
+          'Panel 4 (Bottom-Right · AFTER): Sun-kissed wet-hair reveal.'
+        ]
+      },
+      trans_solo_pack_5: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '🏋️\u200d♀️ Pre-Workout to Post-Pump Glow (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Fresh dry arrival tying hair up.',
+          'Panel 2 (Top-Right · ACTIVE): Mid-set athletic focus.',
+          'Panel 3 (Bottom-Left · SHEEN): Authentic dewy workout glow.',
+          'Panel 4 (Bottom-Right · AFTER): Confident mirror recovery wink.'
+        ]
+      },
+      trans_solo_pack_6: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '👓 Glasses-On to Frame-Free Glam (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Peeking over optical frames casually.',
+          'Panel 2 (Top-Right · PREP): Removing glasses and curling lashes.',
+          'Panel 3 (Bottom-Left · EYE): Winged liner and shimmer lid.',
+          'Panel 4 (Bottom-Right · AFTER): Unobstructed sultry gaze.'
+        ]
+      },
+      trans_solo_pack_7: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '🌙 Natural Lip to Glossy Berry Pout (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Bare natural lips in soft light.',
+          'Panel 2 (Top-Right · LINER): Precision lip pencil contour.',
+          'Panel 3 (Bottom-Left · GLOSS): High-shine gloss wand swipe.',
+          'Panel 4 (Bottom-Right · AFTER): Soft parted-lip wink.'
+        ]
+      },
+      trans_solo_pack_8: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '🖤 Plain Shoulder to Fine-Line Ink (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Bare un-inked collarbone/shoulder.',
+          'Panel 2 (Top-Right · STENCIL): Purple thermal stencil aligned.',
+          'Panel 3 (Bottom-Left · FRESH): Crisp single-needle tattoo.',
+          'Panel 4 (Bottom-Right · AFTER): Off-shoulder proud reveal.'
+        ]
+      },
+      trans_solo_pack_9: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '🌸 Straight Sleek to Voluminous Curls (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Pin-straight flat hair.',
+          'Panel 2 (Top-Right · CLIPS): Pin-curl wave set.',
+          'Panel 3 (Bottom-Left · DIFFUSE): Wide diffuser bounce.',
+          'Panel 4 (Bottom-Right · AFTER): Big voluminous curl toss.'
+        ]
+      },
+      trans_solo_pack_10: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '☀️ Daylight Minimal to Candlelit Allure (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Crisp daytime minimal look.',
+          'Panel 2 (Top-Right · TRANSITION): Golden hour warm rim light.',
+          'Panel 3 (Bottom-Left · EVENING): Dim candlelit amber glow.',
+          'Panel 4 (Bottom-Right · AFTER): Seductive evening close-up.'
+        ]
+      },
+      trans_solo_pack_11: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '🎀 Messy Bun to Blown-Out Curtain Bangs (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Hair pulled back in loose bun.',
+          'Panel 2 (Top-Right · RELEASE): Shaking hair down over shoulders.',
+          'Panel 3 (Bottom-Left · BANGS): Bouncy cheekbone curtain bangs.',
+          'Panel 4 (Bottom-Right · AFTER): Coy 3/4 over-shoulder glance.'
+        ]
+      },
+      trans_solo_pack_12: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '✨ Subtle Day to Metallic Night Shimmer (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Soft matte daytime skin.',
+          'Panel 2 (Top-Right · OIL): Shimmer body oil on collarbone.',
+          'Panel 3 (Bottom-Left · HIGHLIGHT): Cheekbone metallic glow.',
+          'Panel 4 (Bottom-Right · AFTER): Glamorous night wink.'
+        ]
+      },
+      trans_2p_barber_chop_2x2: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '✂️ Barber Big Chop: Long to Short Bob (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Client draped in cape with long uncut hair as male barber prepares shears.',
+          'Panel 2 (Top-Right · CUT): Barber clamping wet baseline flat between fingers snipping crisp bob length.',
+          'Panel 3 (Bottom-Left · BLOWOUT): Barber rolling round brush with warm dryer lifting bouncy ends.',
+          'Panel 4 (Bottom-Right · AFTER): Barber stepping back smiling as client admires her transformed bob in mirror.'
+        ]
+      },
+      trans_2p_mua_glam_over_2x2: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '💄 MUA Bare-to-Bridal Glam Transformation (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Bare-faced model seated at vanity as male MUA clips her hair back.',
+          'Panel 2 (Top-Right · EYES): MUA leaning inches away drawing crisp winged eyeliner.',
+          'Panel 3 (Bottom-Left · LIPS): MUA tilting her chin lightly to apply satin lip color and gloss.',
+          'Panel 4 (Bottom-Right · AFTER): Unclipping glossy waves together in mirror with radiant finished glam.'
+        ]
+      },
+      trans_2p_work_1: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '🖋️ Bare Skin to Finished Fine-Line Ink (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Clean bare collarbone before stencil.',
+          'Panel 2 (Top-Right · STENCIL): Artist pressing thermal stencil.',
+          'Panel 3 (Bottom-Left · INK): Stretching skin during needle pass.',
+          'Panel 4 (Bottom-Right · AFTER): Smoothing balm over finished ink together.'
+        ]
+      },
+      trans_2p_work_2: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '🧴 Dry Frizzy to Champi & Blowout (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Dry unstyled hair in chair.',
+          'Panel 2 (Top-Right · OIL): Barber massaging warm champi oil.',
+          'Panel 3 (Bottom-Left · RINSE): Basin wash & towel unwrap.',
+          'Panel 4 (Bottom-Right · AFTER): Silky blown-out reveal together.'
+        ]
+      },
+      trans_2p_work_3: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '👗 Casual to Evening Zip & Necklace (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Relaxed robe/tee at vanity.',
+          'Panel 2 (Top-Right · ZIP): Partner zipping evening dress from behind.',
+          'Panel 3 (Bottom-Left · CLASP): Sweeping hair aside to clasp necklace.',
+          'Panel 4 (Bottom-Right · AFTER): Mirror embrace ready for night out.'
+        ]
+      },
+      trans_2p_work_4: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '🏋️\u200d♀️ Pre-Set Setup to Post-Workout Glow (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Partner adjusting her ponytail at rack.',
+          'Panel 2 (Top-Right · FORM): Hands on waist guiding deadlift hinge.',
+          'Panel 3 (Bottom-Left · WIPE): Sweeping hair & dabbing sweat off collarbone.',
+          'Panel 4 (Bottom-Right · AFTER): Glowing mirror check together.'
+        ]
+      },
+      trans_2p_work_5: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '🪒 Long Nape to Razor-Sharp Taper (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Uncut nape hair on low stool.',
+          'Panel 2 (Top-Right · SECTION): Barber pinning upper hair high.',
+          'Panel 3 (Bottom-Left · RAZOR): Straight razor detailing clean nape.',
+          'Panel 4 (Bottom-Right · AFTER): Brushing neck clean with mirror reveal.'
+        ]
+      },
+      trans_2p_work_6: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '🧖\u200d♀️ Dull Skin to Gua Sha & Steam Glow (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Clean dry skin before spa.',
+          'Panel 2 (Top-Right · STEAM): Backlit eucalyptus steam mist.',
+          'Panel 3 (Bottom-Left · SCULPT): Therapist gliding gua sha up jawline.',
+          'Panel 4 (Bottom-Right · AFTER): Dewy glass-skin smile together.'
+        ]
+      },
+      trans_2p_work_7: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '🎀 Straight Fringe to Butterfly Curtain Bangs (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Heavy uncut front hair.',
+          'Panel 2 (Top-Right · TWIST): Barber twisting damp bangs over nose.',
+          'Panel 3 (Bottom-Left · POINT-CUT): Point-cutting soft cheekbone layers.',
+          'Panel 4 (Bottom-Right · AFTER): Bouncy parted curtain reveal.'
+        ]
+      },
+      trans_2p_work_8: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '🏖️ City Arrival to Poolside Wet-Look (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Resort arrival in linen shirt.',
+          'Panel 2 (Top-Right · TIE): Partner tying swimwear strap & pareo.',
+          'Panel 3 (Bottom-Left · RINSE): Outdoor shower wet-hair transformation.',
+          'Panel 4 (Bottom-Right · AFTER): Sun-kissed poolside embrace.'
+        ]
+      },
+      trans_2p_work_9: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '👁️ Minimal Lash to Smoky Evening Eye (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Clean bare eyelids at vanity.',
+          'Panel 2 (Top-Right · BLEND): MUA blending warm smoky shadow.',
+          'Panel 3 (Bottom-Left · CURL): Curling lashes inches apart.',
+          'Panel 4 (Bottom-Right · AFTER): Sultry smoky-eye mirror wink.'
+        ]
+      },
+      trans_2p_work_10: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '💋 Bare Lips to High-Shine Gloss Finish (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Natural unlined lips.',
+          "Panel 2 (Top-Right · PENCIL): MUA tracing cupid's bow.",
+          'Panel 3 (Bottom-Left · GLOSS): Gliding shine wand over lower lip.',
+          'Panel 4 (Bottom-Right · AFTER): Parted-lip mirror smirk.'
+        ]
+      },
+      trans_2p_work_11: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '✨ Matte Skin to Shimmer Collarbone Polish (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Clean dry shoulders in robe.',
+          'Panel 2 (Top-Right · OIL): Smoothing body oil across collarbone.',
+          'Panel 3 (Bottom-Left · BUFF): Kabuki brush shimmer polish.',
+          'Panel 4 (Bottom-Right · AFTER): Luminous evening portrait.'
+        ]
+      },
+      trans_2p_work_12: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '💆\u200d♀️ Tangled Morning to Silk Blowout (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Tousled morning hair.',
+          'Panel 2 (Top-Right · COMB): Barber detangling gently with comb.',
+          'Panel 3 (Bottom-Left · BRUSH): Round-brush tension blowout.',
+          'Panel 4 (Bottom-Right · AFTER): Glossy mirror check together.'
+        ]
+      },
+      trans_2p_work_13: {
+        cat: '🛠️ 2-Person: Stylist & Partner Makeover',
+        label: '🎨 Plain Arm to Fine-Line Sleeve Start (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Bare forearm on padded rest.',
+          'Panel 2 (Top-Right · STENCIL): Wrapping botanical stencil.',
+          'Panel 3 (Bottom-Left · SHADE): Single-needle stipple pass.',
+          'Panel 4 (Bottom-Right · AFTER): Balm gloss reveal together.'
+        ]
+      },
+      trans_2p_sexy_1: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🔥 Cape Unfasten & Dramatic Reveal (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Draped in closed cape with coy glance.',
+          'Panel 2 (Top-Right · CUT): Barber leaning close whispering during trim.',
+          'Panel 3 (Bottom-Left · UNFASTEN): Slowly unfastening cape brushing bare shoulder.',
+          'Panel 4 (Bottom-Right · AFTER): Locking eyes in mirror with seductive smile.'
+        ]
+      },
+      trans_2p_sexy_2: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '💋 Vanity Robe Drop to Evening Dress (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Off-shoulder silk robe at vanity.',
+          'Panel 2 (Top-Right · LIP): MUA/partner gliding gloss onto parted lips.',
+          'Panel 3 (Bottom-Left · ZIP): Zipping evening dress slowly up bare spine.',
+          'Panel 4 (Bottom-Right · AFTER): Close mirror embrace inches apart.'
+        ]
+      },
+      trans_2p_sexy_3: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🚿 Dry Arrival to Wet Shower Embrace (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Dry resort linen arrival.',
+          'Panel 2 (Top-Right · SHOWER): Stepping under rain shower together.',
+          'Panel 3 (Bottom-Left · TRACE): Thumb tracing water drops along collarbone.',
+          'Panel 4 (Bottom-Right · AFTER): Wet-hair kiss-close gaze.'
+        ]
+      },
+      trans_2p_sexy_4: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🕯️ Day Look to Midnight Candlelight (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Bright afternoon cafe date.',
+          'Panel 2 (Top-Right · PULL): Tugging his tie entering dim hallway.',
+          'Panel 3 (Bottom-Left · WHISPER): Neck whisper in warm amber light.',
+          'Panel 4 (Bottom-Right · AFTER): Heavy-lidded candlelit close-up.'
+        ]
+      },
+      trans_2p_sexy_5: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🏋️\u200d♀️ Gym Warmup to Sweaty Mirror Grip (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Clean warmup ponytail adjust.',
+          'Panel 2 (Top-Right · SPOT): Hands firmly on waist during squat.',
+          'Panel 3 (Bottom-Left · SWEEP): Sweeping damp hair off bare neck.',
+          'Panel 4 (Bottom-Right · AFTER): Mirror waist-grip smirk.'
+        ]
+      },
+      trans_2p_sexy_6: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🖋️ Bare Collarbone to Inked Seduction (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Slipped strap revealing bare collarbone.',
+          "Panel 2 (Top-Right · STRETCH): Artist's thumb stretching skin taut.",
+          'Panel 3 (Bottom-Left · BALM): Smoothing balm over fresh script.',
+          'Panel 4 (Bottom-Right · AFTER): Lip-bite mirror reveal together.'
+        ]
+      },
+      trans_2p_sexy_7: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🌙 Office Crisp to Unbuttoned After-Hours (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Tailored buttoned-up evening look.',
+          'Panel 2 (Top-Right · LOOSEN): Tugging collar loose in dim room.',
+          'Panel 3 (Bottom-Left · WAIST): Hands sliding around waist.',
+          'Panel 4 (Bottom-Right · AFTER): Sultry parted-lip gaze.'
+        ]
+      },
+      trans_2p_sexy_8: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🛁 Towel Turban to Flowing Waves (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Seated in plush white towel turban.',
+          'Panel 2 (Top-Right · UNWRAP): Partner unwrapping turban slowly.',
+          'Panel 3 (Bottom-Left · COMB): Fingers combing through damp waves.',
+          'Panel 4 (Bottom-Right · AFTER): Tilting head back onto his shoulder.'
+        ]
+      },
+      trans_2p_sexy_9: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '💄 Bare Face to Glossy Date-Night Kiss (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Clean bare skin inches apart.',
+          'Panel 2 (Top-Right · CHIN): Gentle chin-lift for lip gloss.',
+          'Panel 3 (Bottom-Left · SHIMMER): Brushing collarbone highlight.',
+          'Panel 4 (Bottom-Right · AFTER): Magnetic parted-lip stare.'
+        ]
+      },
+      trans_2p_sexy_10: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '⛵ Sun-Dry Deck to Pool-Drenched Glow (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Dry linen cover-up on deck.',
+          'Panel 2 (Top-Right · LIFT): Partner lifting her by waist into pool.',
+          'Panel 3 (Bottom-Left · WET): Soaked hair slicked back inches apart.',
+          'Panel 4 (Bottom-Right · AFTER): Pool-edge kiss-close smile.'
+        ]
+      },
+      trans_2p_sexy_11: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🪑 Chair Spin: Shy Prep to Bold Reveal (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Shy downward glance in chair.',
+          'Panel 2 (Top-Right · SPIN): Barber spinning chair toward him.',
+          'Panel 3 (Bottom-Left · TILT): Tilting chin up for final trim.',
+          'Panel 4 (Bottom-Right · AFTER): Confident raised-brow wink.'
+        ]
+      },
+      trans_2p_sexy_12: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🌸 Loose Tee to Silk Camisole Night (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Oversized off-shoulder lounge tee.',
+          'Panel 2 (Top-Right · HAIR): Partner pinning waves softly.',
+          'Panel 3 (Bottom-Left · SLIP): Champagne satin camisole in lamp light.',
+          'Panel 4 (Bottom-Right · AFTER): Forehead-to-temple close.'
+        ]
+      },
+      trans_2p_sexy_13: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🌧️ Rain-Soaked Coat to Warm Towel Hug (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Caught in neon rain under umbrella.',
+          'Panel 2 (Top-Right · DOOR): Stepping inside soaked.',
+          'Panel 3 (Bottom-Left · DRY): Towel-drying damp hair gently.',
+          'Panel 4 (Bottom-Right · AFTER): Warm blanket embrace.'
+        ]
+      },
+      trans_2p_sexy_14: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '💍 Unadorned to Diamond Clasp & Gown (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Simple minimalist prep.',
+          'Panel 2 (Top-Right · CLASP): Fastening necklace at bare nape.',
+          'Panel 3 (Bottom-Left · ZIP): Pulling dress zipper smoothly.',
+          'Panel 4 (Bottom-Right · AFTER): Over-shoulder glamorous wink.'
+        ]
+      },
+      trans_2p_sexy_15: {
+        cat: '🔥 2-Person: Sexy Reveal & After-Glow',
+        label: '🔥 Stencil Prep to Backless Ink Reveal (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Backless drape over spine.',
+          'Panel 2 (Top-Right · TRACE): Artist fingertips tracing vertebrae.',
+          'Panel 3 (Bottom-Left · WIPE): Clean balm sheen along back.',
+          'Panel 4 (Bottom-Right · AFTER): Coy look back together.'
+        ]
+      },
+      trans_six_pack_1: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '✂️ 6-Panel Full Haircut Makeover (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Uncut dry length.',
+          'Panel 2 (Top-Center): Basin wash & mist.',
+          'Panel 3 (Top-Right): Section clips.',
+          'Panel 4 (Bottom-Left): Precision shear cut.',
+          'Panel 5 (Bottom-Center): Round-brush blowout.',
+          'Panel 6 (Bottom-Right · AFTER): Mirror reveal.'
+        ]
+      },
+      trans_six_pack_2: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '💄 6-Panel Bare-to-Glam Contact (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Bare clean skin.',
+          'Panel 2 (Top-Center): Hair clip prep.',
+          'Panel 3 (Top-Right): Serum & sponge.',
+          'Panel 4 (Bottom-Left): Winged eyeliner.',
+          'Panel 5 (Bottom-Center): Lip brush & gloss.',
+          'Panel 6 (Bottom-Right · AFTER): Glam portrait.'
+        ]
+      },
+      trans_six_pack_3: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '👗 6-Panel Day-to-Night Transformation (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Casual day look.',
+          'Panel 2 (Top-Center): Hair unpinned.',
+          'Panel 3 (Top-Right): Lip tint touch.',
+          'Panel 4 (Bottom-Left): Dress zip-up.',
+          'Panel 5 (Bottom-Center): Necklace clasp.',
+          'Panel 6 (Bottom-Right · AFTER): Night-out glow.'
+        ]
+      },
+      trans_six_pack_4: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🏖️ 6-Panel City to Beach Resort (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Travel linen.',
+          'Panel 2 (Top-Center): Cabana unpack.',
+          'Panel 3 (Top-Right): Pareo tie.',
+          'Panel 4 (Bottom-Left): Pool plunge.',
+          'Panel 5 (Bottom-Center): Wet hair sweep.',
+          'Panel 6 (Bottom-Right · AFTER): Sunset glow.'
+        ]
+      },
+      trans_six_pack_5: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🖋️ 6-Panel Bare Skin to Inked Art (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Bare shoulder.',
+          'Panel 2 (Top-Center): Thermal stencil.',
+          'Panel 3 (Top-Right): Skin stretch.',
+          'Panel 4 (Bottom-Left): Needle linework.',
+          'Panel 5 (Bottom-Center): Balm gloss.',
+          'Panel 6 (Bottom-Right · AFTER): Mirror reveal.'
+        ]
+      },
+      trans_six_pack_6: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🏋️\u200d♀️ 6-Panel Pre-Set to Post-Pump (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Dry arrival.',
+          'Panel 2 (Top-Center): Ponytail tie.',
+          'Panel 3 (Top-Right): Deadlift hinge.',
+          'Panel 4 (Bottom-Left): Mid-set sweat.',
+          'Panel 5 (Bottom-Center): Hair sweep.',
+          'Panel 6 (Bottom-Right · AFTER): Mirror flex.'
+        ]
+      },
+      trans_six_pack_7: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🔥 6-Panel 2-Person Barber Seduction (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Closed cape.',
+          'Panel 2 (Top-Center): Chair whisper.',
+          'Panel 3 (Top-Right): Chin-tilt trim.',
+          'Panel 4 (Bottom-Left): Blowout toss.',
+          'Panel 5 (Bottom-Center): Cape unfasten.',
+          'Panel 6 (Bottom-Right · AFTER): Mirror wink.'
+        ]
+      },
+      trans_six_pack_8: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🧖\u200d♀️ 6-Panel Spa Reset Transformation (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Tired morning.',
+          'Panel 2 (Top-Center): Towel turban.',
+          'Panel 3 (Top-Right): Eucalyptus steam.',
+          'Panel 4 (Bottom-Left): Gua sha sculpt.',
+          'Panel 5 (Bottom-Center): Serum glaze.',
+          'Panel 6 (Bottom-Right · AFTER): Dewy glow.'
+        ]
+      },
+      trans_six_pack_9: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '💧 6-Panel Dry-Wet-Dry Hair Arc (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Natural dry.',
+          'Panel 2 (Top-Center): Water mist.',
+          'Panel 3 (Top-Right): Soaked comb-down.',
+          'Panel 4 (Bottom-Left): Towel squeeze.',
+          'Panel 5 (Bottom-Center): Diffuser curl.',
+          'Panel 6 (Bottom-Right · AFTER): Bouncy finish.'
+        ]
+      },
+      trans_six_pack_10: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '💋 6-Panel Couple Date Prep to Midnight (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Silk robe prep.',
+          'Panel 2 (Top-Center): Dress zip.',
+          'Panel 3 (Top-Right): Bistro toast.',
+          'Panel 4 (Bottom-Left): Tie pull.',
+          'Panel 5 (Bottom-Center): Neck whisper.',
+          'Panel 6 (Bottom-Right · AFTER): Doorway close.'
+        ]
+      },
+      trans_six_pack_11: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🖤 6-Panel Monochrome Makeover (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Uncut casual.',
+          'Panel 2 (Top-Center): Misting.',
+          'Panel 3 (Top-Right): Scissors.',
+          'Panel 4 (Bottom-Left): Towel.',
+          'Panel 5 (Bottom-Center): 3/4 profile.',
+          'Panel 6 (Bottom-Right · AFTER): Editorial wink.'
+        ]
+      },
+      trans_six_pack_12: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🌸 6-Panel Soft Natural to Bold Wing (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Clean lids.',
+          'Panel 2 (Top-Center): Brow brush.',
+          'Panel 3 (Top-Right): Shimmer tap.',
+          'Panel 4 (Bottom-Left): Liquid wing.',
+          'Panel 5 (Bottom-Center): Lash curl.',
+          'Panel 6 (Bottom-Right · AFTER): Sultry gaze.'
+        ]
+      },
+      trans_six_pack_13: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '✨ 6-Panel Flat Hair to 90s Blowout (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Flat straight.',
+          'Panel 2 (Top-Center): Layer cut.',
+          'Panel 3 (Top-Right): Pin-curl clips.',
+          'Panel 4 (Bottom-Left): Round brush.',
+          'Panel 5 (Bottom-Center): Clip drop.',
+          'Panel 6 (Bottom-Right · AFTER): Voluminous bounce.'
+        ]
+      },
+      trans_six_pack_14: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '🚿 6-Panel Rain-Soaked to Cozy Dry (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Wet rain walk.',
+          'Panel 2 (Top-Center): Doorway shake.',
+          'Panel 3 (Top-Right): Towel dry.',
+          'Panel 4 (Bottom-Left): Oversized sweater.',
+          'Panel 5 (Bottom-Center): Warm tea.',
+          'Panel 6 (Bottom-Right · AFTER): Cozy smile.'
+        ]
+      },
+      trans_six_pack_15: {
+        cat: '🎞️ 6-Panel Contact (2×3)',
+        label: '📸 6-Panel Before/After Split Comparison (2×3)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Front uncut.',
+          'Panel 2 (Top-Center · BEFORE): Side profile.',
+          'Panel 3 (Top-Right · MID): Active styling.',
+          'Panel 4 (Bottom-Left · MID): Detail check.',
+          'Panel 5 (Bottom-Center · AFTER): Front reveal.',
+          'Panel 6 (Bottom-Right · AFTER): Side reveal.'
+        ]
+      }
     }
   };
 
@@ -2729,6 +3993,24 @@
         'Panel 5 (Bottom-Center): Leaning in close forehead-to-temple with his hand resting steadily at her waist.',
         'Panel 6 (Bottom-Right): Intimate late-evening close-up sharing a soft parted-lip smile under warm bokeh.'
       ],
+      beach_resort: twoP
+        ? [
+            'Panel 5 (Bottom-Center): Partner sweeping wet hair off her bare neck and resting a steady hand on her waist.',
+            'Panel 6 (Bottom-Right): Sun-kissed close two-shot sharing a parted-lip smile against ocean twilight.'
+          ]
+        : [
+            'Panel 5 (Bottom-Center): Sweeping salt-misted hair over one bare shoulder in golden sunlight.',
+            'Panel 6 (Bottom-Right): Radiant poolside closing portrait with dewy sun-warmed skin.'
+          ],
+      transformation: twoP
+        ? [
+            'Panel 5 (Bottom-Center): Stylist/partner making final hairline and collar adjustments in the mirror.',
+            'Panel 6 (Bottom-Right): Dramatic finished AFTER reveal standing close together with a confident wink.'
+          ]
+        : [
+            'Panel 5 (Bottom-Center): 3/4 side-angle AFTER comparison highlighting the transformed silhouette.',
+            'Panel 6 (Bottom-Right): Dramatic finished AFTER portrait with a poised half-smile.'
+          ],
       gym: twoP
         ? [
             'Panel 5 (Bottom-Center): Trainer/partner gently sweeping damp hair off her neck and steadying her shoulders between sets.',

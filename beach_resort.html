@@ -1,0 +1,1376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Afterglow / Poolside, Beach &amp; Resort Prompt Studio</title>
+<link rel="stylesheet" href="css/shared.css">
+</head>
+<body>
+<div class="shell">
+<header class="topbar"><div class="brand"><span class="brand-mark">✦</span><span>Afterglow / Prompt Studio</span></div>
+<nav class="suite-nav" aria-label="Studio Switcher">
+  <a href="index.html" class="suite-nav-link" title="Afterglow Hub">✦ Hub</a>
+  <a href="photoshoot.html" class="suite-nav-link"><span class="studio-btn-icon">📸</span> Photoshoot</a>
+  <a href="salon.html" class="suite-nav-link"><span class="studio-btn-icon">💈</span> Salon &amp; Barbershop</a>
+  <a href="tattoo.html" class="suite-nav-link"><span class="studio-btn-icon">🖋️</span> Tattoo Studio</a>
+  <a href="makeup_spa.html" class="suite-nav-link"><span class="studio-btn-icon">💄</span> Makeup &amp; Spa</a>
+  <a href="video.html" class="suite-nav-link"><span class="studio-btn-icon">🎬</span> Video Director</a>
+  <a href="storyboard.html" class="suite-nav-link"><span class="studio-btn-icon">🎞️</span> Storyboarder</a>
+  <a href="romance.html" class="suite-nav-link"><span class="studio-btn-icon">💕</span> Romance</a>
+  <a href="image_doctor.html" class="suite-nav-link"><span class="studio-btn-icon">🔬</span> Image Doctor</a>
+  <a href="gym.html" class="suite-nav-link"><span class="studio-btn-icon">🏋️</span> Gym &amp; Fitness</a>
+  <a href="beach_resort.html" class="suite-nav-link active"><span class="studio-btn-icon">🏖️</span> Beach &amp; Resort</a>
+  <a href="transformation.html" class="suite-nav-link"><span class="studio-btn-icon">🪞</span> Before / After</a>
+</nav>
+<div class="top-meta"><span class="pill"><span class="pill-dot"></span> Live prompt preview</span><span class="pill" id="totalOptionCount">Loading choices…</span><span class="pill">Offline · No uploads</span></div></header>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow" id="heroEyebrow">Sun-Drenched Swimwear, Resortwear &amp; Coastal Allure Studio</div>
+    <h1 id="heroTitle">Poolside, <span>Beach &amp; Resort</span><br>Prompt Studio</h1>
+    <p id="heroDescription">Direct sun-kissed infinity pool moments, secluded coastal coves, luxury yacht decks, resortwear &amp; swimwear styling, wet/sun-damp hair physics, and jaw-dropping solo or 2-person seductive resort collages with strict identity continuity.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="randomTop" type="button">✦ Surprise me</button>
+      <button class="btn btn-secondary" id="copyTop" type="button">▣ Copy current prompt</button>
+      <button class="btn btn-secondary" id="shareLookTop" type="button">🔗 Share look</button>
+      <button class="btn btn-quiet" id="resetTop" type="button">↺ Start over</button>
+    </div>
+  </div>
+  <aside class="hero-note">
+    <div class="sparkle">✧ ✦ ✧</div>
+    <div>
+      <strong>Sun-kissed skin &amp; ocean-soaked texture.</strong>
+      <p>Capture shimmering water droplets, warm golden-hour rim light, flowing resort linens, and authentic poolside chemistry without plastic airbrushing.</p>
+      <div class="tags">
+        <span class="tag">15 Coastal &amp; Pool Venues</span>
+        <span class="tag">25 Swim &amp; Resort Outfits</span>
+        <span class="tag">60 Resort Collages</span>
+        <span class="tag">Wet &amp; Sun-Damp Hair</span>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<div class="layout">
+<main class="builder">
+<section class="preset-strip">
+  <div class="strip-head">
+    <div>
+      <h2>Start with a coastal &amp; resort direction</h2>
+      <p>Curated starting points spanning cliffside infinity pools, golden-hour sandbars, private yacht decks, and seductive couple cabana retreats.</p>
+    </div>
+    <div class="strip-actions">
+      <button class="btn btn-secondary btn-small" id="saveCustomLook" type="button">⭐ Save look</button>
+      <button class="btn btn-secondary btn-small" id="shuffleLooks" type="button">↻ Shuffle looks</button>
+      <button class="btn btn-secondary btn-small" id="exportPresetsBtn" type="button" title="Export custom looks to JSON">⬇ Export</button>
+      <button class="btn btn-secondary btn-small" id="importPresetsBtn" type="button" title="Import custom looks from JSON">⬆ Import</button>
+      <input type="file" id="importPresetsInput" accept=".json,application/json" hidden>
+    </div>
+  </div>
+  <div class="preset-grid" id="presets"></div>
+</section>
+
+<nav class="section-tabs" id="tabs" aria-label="Prompt builder sections"></nav>
+
+<section class="step-card" id="stepCard">
+  <div class="step-head">
+    <div>
+      <div class="eyebrow" id="stepEyebrow">Coastal Direction · 01</div>
+      <h2 id="stepTitle">Venue &amp; Setting</h2>
+      <p id="stepDescription">Choose the infinity pool, private beach cove, yacht deck, or luxury resort cabana.</p>
+    </div>
+    <div class="step-icon" id="stepIcon">🏖️</div>
+  </div>
+  <div class="field-grid" id="fields"></div>
+  <div id="fineTuneArea"></div>
+  <div id="specialContent"></div>
+  <div class="step-foot">
+    <span class="step-count" id="stepCount">Step 1 of 6</span>
+    <div class="step-buttons">
+      <button class="btn btn-secondary" id="prevStep" type="button">← Previous</button>
+      <button class="btn btn-primary" id="nextStep" type="button">Next step →</button>
+    </div>
+  </div>
+</section>
+
+<section class="advanced-bar">
+  <div>
+    <strong>Looking for custom resort props, collages, or exclusions?</strong>
+    <small>Configure 2×2 / 2×3 resort collages, creative notes, and negative rules in the Finish &amp; controls step.</small>
+  </div>
+  <button class="btn btn-secondary btn-small" id="finishJump" type="button">Open finish controls ↗</button>
+</section>
+</main>
+
+<aside class="preview">
+  <div class="sheet-handle hidden-desktop" id="sheetHandle"></div>
+  <div class="preview-head">
+    <div class="preview-top">
+      <div class="eyebrow">Live output</div>
+      <div class="preview-top-actions">
+        <button class="btn btn-secondary btn-small" id="openHistoryBtn" type="button" title="View prompt history">🕒 History <span class="badge" id="historyBadge">0</span></button>
+        <button class="btn btn-primary btn-small hidden-desktop" id="topQuickCopy" type="button">▣ Copy</button>
+        <span class="live">Updating</span>
+        <button class="btn-quiet btn-small close-sheet hidden-desktop" id="closeDrawer" type="button">✕ Close</button>
+      </div>
+    </div>
+    <h2>Your prompt, assembled</h2>
+    <p>Change any choice. The prompt is rebuilt in real time.</p>
+    <div class="summary" id="summary"></div>
+  </div>
+  <div class="preview-body">
+    <div class="preview-toolbar">
+      <div class="toolbar-row">
+        <div class="seg-control" id="modeSegControl">
+          <button type="button" class="seg-btn active" id="btnSingleMode">Single shot</button>
+          <button type="button" class="seg-btn" id="btnLookbookMode">✦ 2×2 Resort Series</button>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button class="btn btn-secondary btn-small" id="btnToggleRefPicker" type="button" title="Reference Image &amp; Face Direction">📷 Ref Transfer</button>
+          <button class="btn btn-secondary btn-small" id="shareLookBtn" type="button" title="Copy shareable link">🔗 Share</button>
+        </div>
+      </div>
+      <div class="ratio-row">
+        <span class="ratio-label">Ratio:</span>
+        <div class="ratio-chips" id="ratioChips">
+          <button type="button" class="ratio-chip" data-ratio="9:16">9:16</button>
+          <button type="button" class="ratio-chip" data-ratio="4:5">4:5</button>
+          <button type="button" class="ratio-chip" data-ratio="3:4">3:4</button>
+          <button type="button" class="ratio-chip" data-ratio="1:1">1:1</button>
+          <button type="button" class="ratio-chip" data-ratio="3:2">3:2</button>
+        </div>
+      </div>
+    </div>
+    <div class="prompt-meta">
+      <span id="wordCount">Prompt ready</span>
+      <button class="btn btn-quiet btn-small" id="selectPrompt" type="button">Select all text</button>
+    </div>
+    <textarea class="prompt-area" id="prompt" spellcheck="false" aria-label="Generated prompt"></textarea>
+    <div class="preview-buttons">
+      <button class="btn btn-primary" id="copy" type="button">▣ Copy prompt</button>
+      <button class="btn btn-secondary" id="download" type="button">↓ Download .txt</button>
+      <button class="btn btn-secondary" id="copyPositive" type="button">Copy positive only</button>
+      <button class="btn btn-secondary" id="copyNegative" type="button">Copy exclusions only</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <div class="preview-help"><strong>Use it:</strong> attach your reference photo in your image editor, copy this prompt, and paste it into the editor. Runs 100% locally in your browser with zero uploads.</div>
+</aside>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="mobile-bar" id="mobileBar">
+  <div class="mobile-bar-info">
+    <span class="mobile-stat" id="mobileWordCount">Prompt ready</span>
+    <span class="mobile-sub" id="mobileSummaryMini">Beach &amp; Resort</span>
+  </div>
+  <div class="mobile-bar-actions">
+    <button class="btn btn-secondary btn-small" id="openDrawerBtn" type="button">Preview prompt ↗</button>
+    <button class="btn btn-primary btn-small" id="mobileCopyBtn" type="button">▣ Copy</button>
+  </div>
+</div>
+<button class="btn btn-primary fab" id="fab" type="button">▣ Copy prompt</button>
+
+<div class="history-modal" id="historyModal">
+  <div class="history-head">
+    <div>
+      <h3>Prompt History</h3>
+      <p>Recent Beach &amp; Resort prompts from this session.</p>
+    </div>
+    <div class="history-head-actions">
+      <button class="btn-quiet btn-small" id="clearHistoryBtn" type="button">Clear</button>
+      <button class="btn-quiet btn-small" id="closeHistoryBtn" type="button">✕ Close</button>
+    </div>
+  </div>
+  <div class="history-list" id="historyList"></div>
+</div>
+<div class="modal-backdrop" id="historyBackdrop"></div>
+<p class="fineprint">AFTERGLOW STUDIO · Made for reference-based image editing · Your choices are saved only in this browser</p>
+</div>
+
+<script src="js/shared-veil.js"></script>
+<script src="js/shared-datasets.js"></script>
+<script src="js/shared-ref-picker.js"></script>
+<script>
+(function(){
+'use strict';
+
+const {
+  O, makeOpts,
+  HAIR_FAMILIES, hair, hairFaceCoverageOpts,
+  TOP_FAMILIES, topPieces,
+  BOTTOM_FAMILIES, bottomPieces,
+  midriffStylings,
+  faceObfuscModeOpts,
+  outfit
+} = window.AfterglowDatasets;
+
+const {
+  parseVeilTier, detectHairArchitecture, getVeilRule,
+  sanitizeHiddenFaceText, sanitizeForAiFace,
+  cleanClause, dedupeNegatives, estimateTokens,
+  extractPositivePrompt, extractNegativePrompt,
+  buildObfuscClause, getObfuscNegatives
+} = window.AfterglowVeil;
+
+const el = id => document.getElementById(id);
+
+const sections = [
+  { id: 'beachVenueSec', name: 'Venue & Setting', short: 'VENUE', icon: '🏖️', desc: 'Choose the infinity pool, private beach cove, yacht deck, or luxury resort cabana.' },
+  { id: 'beachActionSec', name: 'Action & Allure', short: 'ACTION', icon: '🌊', desc: 'Direct solo lounging, ocean wading, poolside allure, or seductive 2-person moments.' },
+  { id: 'beachPhysiqueSec', name: 'Skin, Hair & Moisture', short: 'SKIN & HAIR', icon: '✨', desc: 'Tune sun-kissed sheen, water droplets, hair moisture physics, and veil coverage.' },
+  { id: 'beachWardrobeSec', name: 'Swimwear & Resortwear', short: 'SWIMWEAR', icon: '👙', desc: 'Choose swimwear & resortwear ensembles, two-piece separates, footwear, and props.' },
+  { id: 'beachCameraSec', name: 'Camera & Golden Light', short: 'CAMERA', icon: '📷', desc: 'Dial in editorial framing, golden-hour light, optics, and film color grade.' },
+  { id: 'finish', name: 'Finish & Controls', short: 'FINISH', icon: '✦', desc: 'Identity safeguards, 2×2 / 2×3 resort collages, creative notes, and exclusions.' }
+];
+
+// ==========================================
+// OPTION BANKS: VENUES & SETTINGS
+// ==========================================
+
+const beachVenueCategories = [
+  O('✦ All Coastal & Resort Venues (15 locations)', 'all'),
+  O('🏊 Infinity Pools & Luxury Cabanas (5 locations)', 'pool'),
+  O('🏖️ Tropical Beaches & Hidden Coves (5 locations)', 'beach'),
+  O('⛵ Yachts, Piers & Villa Terraces (5 locations)', 'yacht')
+];
+
+const beachVenues = makeOpts([
+  ["Cliffside infinity pool overlooking turquoise bay", "a dramatic cliffside infinity pool terrace with glass-edge turquoise water merging into the ocean horizon, pale limestone decking, and sunken sun loungers", "", "pool"],
+  ["Private poolside cabana with sheer billowing drapes", "a secluded luxury resort poolside cabana framed by teak timber columns, billowing white sheer linen curtains, plush ivory daybeds, and shimmering pool reflections", "", "pool"],
+  ["Sunken swim-up marble pool bar at twilight", "a boutique resort sunken stone pool lounge with submerged marble ledges, underwater amber step lights, and lush tropical palms framing the water", "", "pool"],
+  ["Rooftop glass-edge hotel pool above palm coastline", "an elevated boutique hotel rooftop pool deck with clear acrylic water edge, teak sunbeds, crisp white parasols, and panoramic palm-lined coast views", "", "pool"],
+  ["Outdoor tropical limestone rain shower by the pool", "an open-air resort courtyard rain shower carved from warm travertine stone, surrounded by monstera leaves, bamboo screens, and dappled sunlight", "", "pool"],
+  ["Secluded crescent white-sand cove with granite boulders", "an untouched tropical white-sand cove sheltered by smooth coastal granite boulders, crystal-clear shallow turquoise tide, and leaning coconut palms", "", "beach"],
+  ["Sunlit ocean shoreline with gentle rolling surf", "a wide pristine golden-sand shoreline where frothy turquoise waves lap softly around ankles under an expansive open horizon", "", "beach"],
+  ["Sunset sandbar surrounded by mirror-calm shallows", "a narrow sculptural sandbar emerging from glassy shallow ocean water reflecting warm amber and rose sunset skies", "", "beach"],
+  ["Private beach club lounge with woven umbrellas", "an upscale coastal beach club featuring wide woven raffia umbrellas, striped linen daybeds, teak boardwalks, and sparkling Mediterranean blue sea", "", "beach"],
+  ["Volcanic black-sand beach with misty sea spray", "a dramatic volcanic black-sand shoreline with white foamy surf contrast, dark basalt sea stacks, and luminous coastal mist", "", "beach"],
+  ["Sun-drenched teak superyacht bow deck at anchor", "the gleaming polished teak bow deck of a private luxury yacht anchored in a calm sapphire bay, with crisp white sun pads and chrome railings", "", "yacht"],
+  ["Overwater bungalow wooden pier & ladder to lagoon", "a weathered hardwood overwater villa deck with a chrome swim ladder descending directly into luminous crystal lagoon water", "", "yacht"],
+  ["Oceanfront villa stone terrace with bougainvillea", "a sun-washed Mediterranean cliffside villa terrace draped in magenta bougainvillea, terracotta tiles, and wrought-iron railing above the sea", "", "yacht"],
+  ["Private beachfront hammock strung between palms", "a woven macramé resort hammock suspended between two curved coconut palms just steps from gentle lapping turquoise waves", "", "yacht"],
+  ["Candlelit seaside boardwalk pavilion at blue hour", "an intimate wooden seaside pavilion lined with warm hurricane lanterns and linen cushions overlooking twilight ocean waves", "", "yacht"]
+]);
+
+const beachSettingTimes = makeOpts([
+  ["🌅 Golden Hour · Warm honey sunset glow", "rich late-afternoon golden-hour sunlight casting long warm highlights across skin, hair, and rippling water", "", "golden"],
+  ["☀️ Tropical Noon · Crisp turquoise water sparkle", "bright overhead tropical midday sun igniting diamond-like specular sparkles across crystal-clear turquoise water", "", "day"],
+  ["🌤️ Morning · Soft pastel coastal mist & sun", "gentle luminous morning coastal sunlight with soft pastel sky reflections and calm glassy water", "", "day"],
+  ["🌇 Sunset Glow · Amber & rose-gold horizon", "deep amber and rose-gold sunset illumination bathing the shoreline in warm painterly rim light", "", "golden"],
+  ["🌌 Blue Hour · Cool twilight + warm cabana lanterns", "deep cobalt twilight sky balanced with warm glowing cabana lanterns and submerged turquoise pool lighting", "", "night"]
+]);
+
+const beachAtmospheres = makeOpts([
+  ["Effortless luxury resort serenity & sea breeze", "an atmosphere of sun-drenched effortless luxury, warm ocean breeze lifting sheer linen, and calm unhurried allure", "", "calm"],
+  ["Playful sun-soaked summer energy", "vibrant, radiant summer warmth filled with sparkling water spray, sun-warmed skin, and carefree coastal vitality", "", "vibrant"],
+  ["Intimate magnetic tension & warm twilight", "a charged, intimate coastal atmosphere marked by lingering warmth, glistening skin, and hushed evening surf", "", "intimate"],
+  ["Editorial high-fashion resort poise", "composed, editorial Mediterranean resort elegance with crisp architectural shadows and serene confidence", "", "editorial"]
+]);
+
+const beachWaterBackdrops = makeOpts([
+  ["Crystal-clear turquoise pool ripples & caustics", "luminous sunlit water caustics dancing across turquoise pool tiles and submerged steps", "", "pool"],
+  ["Gentle turquoise ocean swells & white seafoam", "rolling translucent turquoise swells breaking into delicate lacy white seafoam along wet sand", "", "beach"],
+  ["Glassy mirror-flat sunset lagoon reflections", "mirror-calm lagoon water reflecting warm gold and coral clouds without heavy chop", "", "yacht"],
+  ["Lush tropical palm fronds & resort limestone", "feathered palm fronds casting soft dappled leaf shadows across warm travertine stone", "", "pool"]
+]);
+
+// ==========================================
+// OPTION BANKS: ACTION & ALLURE
+// ==========================================
+
+const beachActivities = makeOpts([
+  ["Poolside ladder climb & emerging from water", "gracefully ascending the chrome pool ladder mid-emergence with glistening water streaming down her silhouette"],
+  ["Sun lounger recline & arching back in sun", "lounging across a plush poolside daybed, arching gracefully with one hand resting behind her neck"],
+  ["Ocean shoreline wading & glancing back", "wading calf-deep through translucent rolling surf, turning back smoothly over one shoulder"],
+  ["Infinity pool edge lean with forearms on ledge", "resting her forearms along the wet limestone infinity pool edge, shoulders and collarbone catching warm sunlight"],
+  ["Outdoor stone rain shower rinse", "standing beneath the warm cascading resort rain shower, tilting her head back as clear water sheets over her shoulders"],
+  ["Yacht bow deck sunbathing & sea breeze pose", "reclining on sunlit white yacht bow cushions as the ocean breeze lifts loose hair strands"],
+  ["Cabana sheer-drape peek & doorway pose", "standing between billowing white linen cabana curtains, one hand lightly holding the translucent fabric"],
+  ["Overwater hammock lounge & barefoot sway", "stretched gracefully in a woven palm hammock with one bare foot trailing toward the sand"],
+  ["Couple · Sunset shoreline walk & waist hold", "strolling slowly along the wet sunset shoreline beside her partner with his arm resting warmly around her waist"],
+  ["Couple · Poolside sun-lotion & shoulder touch", "seated on a sun lounger while her partner applies shimmering sunscreen across her bare shoulder and back"],
+  ["Couple · Waist-deep pool embrace & shared gaze", "standing close together in waist-deep glowing pool water, her hands resting on his chest as he holds her hips"]
+]);
+
+const beachPoses = makeOpts([
+  ["Graceful S-curve contrapposto beside water", "standing in a relaxed natural S-curve contrapposto with weight shifted onto one hip and shoulders angled softly toward the light"],
+  ["Over-the-shoulder glance walking into surf", "walking smoothly toward the turquoise tide while glancing back over one bare shoulder with effortless poise"],
+  ["Seated on pool ledge dangling bare feet in water", "perched cleanly on the sun-warmed stone pool edge with bare legs dipped into the shimmering turquoise water"],
+  ["Kneeling on yacht sun pad facing golden horizon", "kneeling tall on plush cream yacht deck cushions, spine lengthened and hands resting lightly on her thighs"],
+  ["Leaning against stone cabana column with hip tilt", "leaning lightly against a sunlit limestone cabana pillar with one knee bent and fingers trailing along her collarbone"],
+  ["Reclining propped on one elbow on beach towel", "reclining gracefully on her side propped on one elbow on a textured Turkish towel, legs extended along the sand"],
+  ["Hands combing back wet hair from brow", "lifting both hands to smooth wet sun-kissed hair straight back from her forehead, accentuating her jawline and collarbones"],
+  ["Playful hip-pop stance holding straw hat", "standing tall with a subtle confident hip tilt, one hand resting on her hip and the other holding a wide-brim straw hat"]
+]);
+
+const beachMoments = makeOpts([
+  ["Fresh out of the water, droplets catching sunlight", "captured seconds after stepping out of the water as fresh droplets shimmer across her shoulders and collarbones"],
+  ["Breeze lifting sheer cover-up & loose hair", "caught mid-breeze as a warm ocean gust lifts the edges of her sheer cover-up and scatters sunlit hair strands"],
+  ["Golden hour stillness before sunset dip", "a quiet, unhurried late-afternoon pause before slipping into the warm glowing pool"],
+  ["Playful candid laugh in ocean spray", "an authentic, unposed coastal moment as cool seafoam washes around her ankles"],
+  ["Intimate twilight lantern glow by the water", "a hushed blue-hour moment lit by warm cabana lanterns reflecting across dark sapphire water"]
+]);
+
+const beachExpressions = makeOpts([
+  ["Sun-warmed serene allure & soft parted lips", "a serene, sun-warmed expression with relaxed eyelids, soft parted lips, and effortless magnetic calm"],
+  ["Playful over-shoulder coy smile", "a warm, playful half-smile with relaxed cheeks and bright sunlit eyes glancing toward the camera"],
+  ["Breezy carefree laugh with natural squint", "a genuine, breezy candid smile with subtle natural sun-squint and relaxed posture"],
+  ["Sultry calm gaze under golden rim light", "a composed, alluring gaze with chin slightly dipped, relaxed brow, and warm golden-hour catchlights"],
+  ["Peaceful eyes-closed sun-basking bliss", "eyes gently closed in peaceful sun-basking warmth, face tilted slightly upward toward the golden sun"]
+]);
+
+// ==========================================
+// OPTION BANKS: SKIN, HAIR & MOISTURE
+// ==========================================
+
+const beachSkinFinishes = makeOpts([
+  ["Glistening ocean water droplets & sun-kissed glow", "authentic sun-kissed warm skin glistening with crisp clear water droplets across shoulders, collarbones, and arms"],
+  ["Warm dewy bronzed sheen with fine sea-salt sparkle", "luminous natural warm bronze sheen with subtle fine sea-salt sheen and authentic skin pores"],
+  ["Pool-fresh satin dampness with zero oiliness", "clean pool-fresh satin skin dampness reflecting soft sky light with realistic dermal texture"],
+  ["Dry golden-hour velvet skin texture", "smooth, dry sun-warmed skin with visible fine pores, natural freckles or tone variation, and soft golden highlights"]
+]);
+
+const beachHairPhysics = makeOpts([
+  ["Sea-breeze windswept movement across shoulders", "natural ocean breeze lifting airy strands across her collarbones and shoulders with organic coastal texture"],
+  ["Sleek slicked-back post-swim cascade", "smooth, sleek post-swim hair combed cleanly back from the hairline and cascading down her back"],
+  ["Sun-dried salty beach waves with soft volume", "effortless sun-dried coastal waves with airy separation and warm golden-hour rim light through the ends"],
+  ["Loose messy-chic resort knot with face-framing tendrils", "gathered loosely into an effortless low resort knot with delicate wispy tendrils framing her cheekbones"]
+]);
+
+// ==========================================
+// OPTION BANKS: SWIMWEAR & RESORTWEAR
+// ==========================================
+
+const beachOutfitCategories = [
+  O('✦ All Swim & Resortwear (25 looks)', 'all'),
+  O('👙 Bikinis & Two-Piece Swim (9 looks)', 'bikini'),
+  O('🩱 One-Pieces & Cut-Out Monokinis (8 looks)', 'onepiece'),
+  O('👘 Resort Cover-Ups, Sarongs & Linen (8 looks)', 'resort')
+];
+
+const beachOutfits = makeOpts([
+  ["Terracotta ribbed triangle bikini with tie-side bottoms", "a sun-washed terracotta ribbed triangle string bikini with delicate tie-side bottoms and subtle gold hardware", "", "bikini"],
+  ["Emerald green satin-sheen halter bikini", "a rich emerald green satin-sheen halter bikini with sculpted cups and sleek low-rise bottoms", "", "bikini"],
+  ["Ivory crochet-knit triangle bikini set", "an artisan ivory hand-crocheted triangle bikini with delicate scalloped trim and side-tie bottoms", "", "bikini"],
+  ["Jet-black minimalist bandeau bikini with high-cut leg", "a sleek jet-black minimalist bandeau bikini top paired with flattering high-cut Brazilian briefs", "", "bikini"],
+  ["Champagne shimmer micro-ribbed bikini", "a warm champagne-gold shimmer micro-ribbed bikini catching golden sunlight on every contour", "", "bikini"],
+  ["Cobalt blue sporty-chic scoop bikini", "a vibrant Mediterranean cobalt-blue scoop-neck bikini top with wide straps and matching cheeky bottoms", "", "bikini"],
+  ["Pearl-white ruched underwire bikini set", "a crisp pearl-white ruched underwire balconette bikini top paired with matching mid-rise tie bottoms", "", "bikini"],
+  ["Tropical hibiscus print wrap-tie bikini", "a vibrant tropical hibiscus-print wrap-around bikini with delicate crisscross waist ties", "", "bikini"],
+  ["Espresso brown matte-lycra asymmetric bikini", "an espresso brown matte-lycra one-shoulder asymmetric bikini top paired with sleek minimal bottoms", "", "bikini"],
+  ["Sculpted black cut-out monokini with waist ring", "a sleek jet-black plunge cut-out monokini joined by a subtle brushed-gold center ring and open back", "", "onepiece"],
+  ["Crimson deep-V plunge one-piece swimsuit", "a striking crimson red deep-V plunge one-piece swimsuit with high-cut legs and low scooped back", "", "onepiece"],
+  ["White ribbed scoop-back classic baywatch one-piece", "a crisp white textured ribbed one-piece swimsuit with a flattering high-cut thigh line and deep scoop back", "", "onepiece"],
+  ["Olive green belted halter one-piece swimsuit", "a sophisticated olive-green halter-neck one-piece swimsuit cinched softly with a tortoiseshell belt", "", "onepiece"],
+  ["Coral asymmetric one-shoulder cutout swimsuit", "a warm sunset-coral one-shoulder swimsuit featuring a sculpted diagonal torso cutout", "", "onepiece"],
+  ["Metallic bronze liquid-sheen plunge swimsuit", "a luminous bronze metallic-sheen plunge one-piece that catches sunset reflections like liquid silk", "", "onepiece"],
+  ["Navy & cream striped Riviera one-piece", "a timeless French-Riviera navy and cream striped sweetheart one-piece swimsuit", "", "onepiece"],
+  ["Sheer-mesh paneled black resort bodysuit swimsuit", "an architectural black swimsuit accented with subtle sheer-mesh side panels and halter ties", "", "onepiece"],
+  ["Sheer ivory chiffon kaftan over matching bikini", "a billowing sheer ivory silk-chiffon resort kaftan worn open over a matching minimalist white bikini", "", "resort"],
+  ["Knotted sheer black mesh sarong over string bikini", "a sleek black string bikini paired with a translucent knotted black mesh sarong draped low at the hip", "", "resort"],
+  ["Crisp oversized white linen shirt unbuttoned over swimwear", "an airy oversized crisp white linen button-down worn casually unbuttoned and knotted at the waist over a bikini", "", "resort"],
+  ["Cream open-knit crochet beach maxi cover-up dress", "a body-skimming cream open-knit crochet beach maxi dress revealing a sleek bikini silhouette beneath", "", "resort"],
+  ["Terracotta silk wrap skirt & knotted bikini top", "a flowing sunset-terracotta silk wrap sarong skirt tied at the hip, paired with a matching knotted bikini top", "", "resort"],
+  ["Breezy pale-sand linen halter top & wide-leg resort pants", "a sunlit pale-sand linen halter crop top paired with flowing high-waist wide-leg resort trousers", "", "resort"],
+  ["Backless champagne satin resort slip dress", "a fluid backless champagne-satin resort slip dress catching warm coastal twilight breeze", "", "resort"],
+  ["Sheer palm-print kimono robe over metallic swimwear", "an airy sheer tropical palm-print silk kimono drifting behind her over a bronze bikini", "", "resort"]
+]);
+
+const beachFootwearOpts = makeOpts([
+  ["Barefoot on warm sand / limestone deck", "bare feet positioned naturally on sun-warmed sand or smooth pool stone with natural arch and toes"],
+  ["Minimalist tan leather flat resort sandals", "sleek minimalist tan leather flat slide sandals suited for poolside stone"],
+  ["Delicate gold-strap flat Greek sandals", "delicate metallic gold strappy flat sandals framing the ankle"],
+  ["Submerged ankles / bare feet in clear water", "bare feet submerged visibly beneath crystal-clear rippling turquoise water"]
+]);
+
+const beachPropsOpts = makeOpts([
+  ["None · Pure water & sun focus", "none"],
+  ["Wide-brim woven raffia sun hat", "a wide-brim woven raffia sun hat held lightly by one hand or resting beside her"],
+  ["Oversized tortoiseshell sunglasses", "classic oversized tortoiseshell resort sunglasses perched casually or held in hand"],
+  ["Chilled fresh coconut with paper straw", "a chilled freshly cut green coconut resting beside her sun lounger"],
+  ["Textured ivory Turkish cotton beach towel", "a soft textured ivory Turkish cotton resort towel draped over her shoulder or sun pad"],
+  ["Crystal champagne flute on teak tray", "a slender crystal flute catching golden-hour reflections on a teak poolside tray"]
+]);
+
+// ==========================================
+// OPTION BANKS: CAMERA & LIGHTING
+// ==========================================
+
+const beachCameraAngles = makeOpts([
+  ["Eye-level candid editorial portrait", "natural eye-level editorial framing capturing effortless coastal poise and direct warmth"],
+  ["Slightly low heroic sun-drenched angle", "a slightly low flattering angle looking gently up against sunlit palms and golden sky"],
+  ["Over-the-shoulder coastal profile", "an intimate over-the-shoulder angle tracing the curve of her spine, damp hair, and ocean horizon"],
+  ["High poolside deck angle looking down into clear water", "an elevated poolside perspective looking gently down toward shimmering turquoise water and sun-kissed shoulders"]
+]);
+
+const beachCameraDistances = makeOpts([
+  ["Three-quarter thigh-up resort portrait", "a three-quarter thigh-up resort framing balancing swimwear detail, wet hair, and coastal backdrop"],
+  ["Medium waist-up poolside framing", "a medium waist-up framing highlighting collarbone droplets, swimwear neckline, and sunlit expression"],
+  ["Full-length beach & horizon composition", "a full-length coastal composition showcasing complete silhouette, barefoot stance, and sweeping sea horizon"],
+  ["Intimate chest-up golden-hour close portrait", "an intimate chest-up golden-hour portrait capturing glistening water beads and fine facial skin texture"]
+]);
+
+const beachLightingOpts = makeOpts([
+  ["Warm golden-hour sun + natural water bounce", "warm low-angle golden-hour sunlight paired with soft luminous turquoise water bounce fill"],
+  ["Crisp tropical daylight with dappled palm shadows", "bright tropical daylight filtered through overhead palm fronds creating organic dappled highlights"],
+  ["Soft open-shade cabana glow + bright sea behind", "flattering soft open-shade cabana light keeping skin luminous against a bright sparkling ocean"],
+  ["Blue-hour twilight + warm glowing pool & lanterns", "cool sapphire twilight balanced with warm amber cabana lantern light and glowing turquoise pool reflections"]
+]);
+
+const beachOpticsOpts = makeOpts([
+  ["85mm f/1.4 prime · creamy ocean bokeh", "captured on an 85mm f/1.4 prime lens wide open, melting distant waves and resort palms into creamy bokeh"],
+  ["50mm f/1.8 natural editorial resort lens", "shot on a 50mm f/1.8 prime lens for natural human perspective and effortless travel-editorial intimacy"],
+  ["35mm f/2.0 expansive coastal storytelling", "captured with a 35mm f/2.0 lens embracing sweeping infinity pool architecture and ocean horizon"],
+  ["70–200mm f/2.8 compressed sunset surf", "shot at 135mm f/2.8 compressing warm sunset ocean swells into a painterly glowing backdrop"]
+]);
+
+const beachFilmFeels = makeOpts([
+  ["Kodak Portra 400 · warm sun-drenched skin tones", "rich Kodak Portra 400 analog color rendition with creamy highlights, warm bronze skin tones, and fine organic grain"],
+  ["Crisp modern luxury resort campaign grade", "ultra-crisp modern luxury resort campaign photography with luminous highlights and true-to-life turquoise water"],
+  ["35mm sunlit Mediterranean editorial film", "nostalgic sunlit 35mm European summer film palette with golden warmth and gentle halation on water sparkles"],
+  ["Rich twilight amber & sapphire contrast", "cinematic twilight grade pairing cool cobalt ocean shadows with warm amber skin highlights"]
+]);
+
+const numImagesOpts = [
+  O('Single finished resort photograph', 'single'),
+  O('✦ 2×2 / 2×3 Resort Collage (Multi-Panel)', 'collage')
+];
+
+const aspectOpts = (window.AfterglowDatasets.aspect || []).length
+  ? window.AfterglowDatasets.aspect
+  : [
+      O('9:16 Vertical Stories / Reels', '9:16'),
+      O('4:5 Instagram Editorial Portrait', '4:5'),
+      O('3:4 Classic Portrait', '3:4'),
+      O('1:1 Square', '1:1'),
+      O('3:2 Horizontal Landscape', '3:2')
+    ];
+
+// ==========================================
+// FIELD DEFINITIONS & STATE
+// ==========================================
+
+const fields = {
+  beachVenueCategory: { section: 'beachVenueSec', label: 'Venue Category Filter', opts: beachVenueCategories, def: 0 },
+  beachVenue: { section: 'beachVenueSec', label: 'Resort / Beach Location', opts: beachVenues, def: 0, filterBy: 'beachVenueCategory' },
+  beachSettingTime: { section: 'beachVenueSec', label: 'Time & Coastal Light', opts: beachSettingTimes, def: 0 },
+  beachAtmosphere: { section: 'beachVenueSec', label: 'Atmosphere & Mood', opts: beachAtmospheres, def: 0 },
+  beachWaterBackdrop: { section: 'beachVenueSec', label: 'Water & Backdrop Detail', opts: beachWaterBackdrops, def: 0 },
+
+  beachActivity: { section: 'beachActionSec', label: 'Pool / Beach Activity', opts: beachActivities, def: 0 },
+  beachPose: { section: 'beachActionSec', label: 'Body Pose & Line', opts: beachPoses, def: 0 },
+  beachMoment: { section: 'beachActionSec', label: 'Captured Moment', opts: beachMoments, def: 0 },
+  beachExpression: { section: 'beachActionSec', label: 'Expression & Allure', opts: beachExpressions, def: 0 },
+
+  beachHairFamily: { section: 'beachPhysiqueSec', label: 'Haircut Family Filter', opts: HAIR_FAMILIES, def: 0 },
+  beachHair: { section: 'beachPhysiqueSec', label: 'Haircut Style', opts: hair, def: 0, filterBy: 'beachHairFamily' },
+  beachHairFaceCoverage: { section: 'beachPhysiqueSec', label: 'Hair Veil / Face Coverage', opts: hairFaceCoverageOpts, def: 0 },
+  beachFaceObfuscMode: { section: 'beachPhysiqueSec', label: 'Privacy / Face Obfuscation', opts: faceObfuscModeOpts, def: 0 },
+  beachSkinFinish: { section: 'beachPhysiqueSec', label: 'Skin Glow & Water Droplets', opts: beachSkinFinishes, def: 0 },
+  beachHairPhysics: { section: 'beachPhysiqueSec', label: 'Breeze & Strand Styling', opts: beachHairPhysics, def: 0 },
+
+  beachOutfitCategory: { section: 'beachWardrobeSec', label: 'Swimwear Category Filter', opts: beachOutfitCategories, def: 0 },
+  beachOutfit: { section: 'beachWardrobeSec', label: 'Swimwear / Resortwear Look', opts: beachOutfits, def: 0, filterBy: 'beachOutfitCategory' },
+  topCategory: { section: 'beachWardrobeSec', label: 'Top Category', opts: TOP_FAMILIES, def: 0 },
+  topPiece: { section: 'beachWardrobeSec', label: 'Top Piece', opts: topPieces, def: 0, filterBy: 'topCategory' },
+  bottomCategory: { section: 'beachWardrobeSec', label: 'Bottom Category', opts: BOTTOM_FAMILIES, def: 0 },
+  bottomPiece: { section: 'beachWardrobeSec', label: 'Bottom Piece', opts: bottomPieces, def: 0, filterBy: 'bottomCategory' },
+  midriffStyling: { section: 'beachWardrobeSec', label: 'Midriff & Fit', opts: midriffStylings, def: 0 },
+  beachFootwear: { section: 'beachWardrobeSec', label: 'Footwear / Barefoot', opts: beachFootwearOpts, def: 0 },
+  beachProp: { section: 'beachWardrobeSec', label: 'Resort Props', opts: beachPropsOpts, def: 1 },
+
+  beachCameraAngle: { section: 'beachCameraSec', label: 'Camera Angle', opts: beachCameraAngles, def: 0 },
+  beachCameraDistance: { section: 'beachCameraSec', label: 'Framing & Distance', opts: beachCameraDistances, def: 0 },
+  beachLighting: { section: 'beachCameraSec', label: 'Lighting Rig', opts: beachLightingOpts, def: 0 },
+  beachOptics: { section: 'beachCameraSec', label: 'Lens & Optics', opts: beachOpticsOpts, def: 0 },
+  beachFilmFeel: { section: 'beachCameraSec', label: 'Film & Color Grade', opts: beachFilmFeels, def: 0 },
+  aspect: { section: 'beachCameraSec', label: 'Aspect Ratio', opts: aspectOpts, def: 0 },
+
+  numImages: { section: 'finish', label: 'Output Mode (Single vs Collage)', opts: numImagesOpts, def: 0 }
+};
+
+const STORE_KEY = 'afterglow_beach_resort_v1';
+const HIST_KEY = 'afterglow_beach_resort_hist_v1';
+
+let activeSection = 'beachVenueSec';
+let activePreset = '';
+let wardrobeMode = 'ensemble';
+let beachHairMoisture = 'damp';
+let beachGridLayout = '2x2';
+let beachPackKey = 'infinity_pool_emerge';
+let beachHideBust = false;
+let beachLockHair = true;
+let beachLockOutfit = true;
+let beachOverlapLook = false;
+let beachHairKey = 'butterfly';
+let beachOutfitKey = 'charcoal_zip';
+let beachGlassesKey = 'clear_frames';
+let customDirection = '';
+let extraNegative = '';
+const lockedFields = new Set();
+const values = {};
+const checkState = { identity: true, skin: true, retouch: true, body: true, noText: true };
+let customPresets = [];
+let promptHistory = [];
+
+Object.keys(fields).forEach(k => {
+  const f = fields[k];
+  values[k] = f.opts[f.def || 0] || f.opts[0];
+});
+
+const val = k => values[k]?.text ?? '';
+
+const starterPresets = [
+  {
+    id: 'preset_inf_pool',
+    title: 'Cliffside Infinity Pool',
+    sub: 'Terracotta Bikini · Golden Hour · Water Droplets',
+    icon: '🏊',
+    hairMoisture: 'wet',
+    wardrobeMode: 'ensemble',
+    values: {
+      beachVenue: beachVenues[0].label,
+      beachSettingTime: beachSettingTimes[0].label,
+      beachActivity: beachActivities[0].label,
+      beachOutfit: beachOutfits[0].label,
+      beachSkinFinish: beachSkinFinishes[0].label,
+      beachLighting: beachLightingOpts[0].label
+    }
+  },
+  {
+    id: 'preset_sunset_cove',
+    title: 'Sunset Sandbar Silhouette',
+    sub: 'Crimson Monokini · Glassy Lagoon · Portra 400',
+    icon: '🌅',
+    hairMoisture: 'damp',
+    wardrobeMode: 'ensemble',
+    values: {
+      beachVenue: beachVenues[7].label,
+      beachSettingTime: beachSettingTimes[3].label,
+      beachActivity: beachActivities[2].label,
+      beachOutfit: beachOutfits[10].label,
+      beachFilmFeel: beachFilmFeels[0].label
+    }
+  },
+  {
+    id: 'preset_yacht_riviera',
+    title: 'Teak Superyacht Deck',
+    sub: 'Ivory Crochet Bikini · Midday Sparkle · 85mm',
+    icon: '⛵',
+    hairMoisture: 'dry',
+    wardrobeMode: 'ensemble',
+    values: {
+      beachVenue: beachVenues[10].label,
+      beachSettingTime: beachSettingTimes[1].label,
+      beachActivity: beachActivities[5].label,
+      beachOutfit: beachOutfits[2].label,
+      beachProp: beachPropsOpts[1].label
+    }
+  },
+  {
+    id: 'preset_cabana_sheer',
+    title: 'Sheer Linen Cabana Allure',
+    sub: 'Sheer Kaftan · Billowing Drapes · Soft Shade',
+    icon: '🌴',
+    hairMoisture: 'damp',
+    wardrobeMode: 'ensemble',
+    values: {
+      beachVenue: beachVenues[1].label,
+      beachActivity: beachActivities[6].label,
+      beachOutfit: beachOutfits[17].label,
+      beachLighting: beachLightingOpts[2].label
+    }
+  },
+  {
+    id: 'preset_rain_shower',
+    title: 'Limestone Rain Shower',
+    sub: 'Emerald Halter Bikini · Soaked Wet Hair',
+    icon: '🚿',
+    hairMoisture: 'wet',
+    wardrobeMode: 'ensemble',
+    values: {
+      beachVenue: beachVenues[4].label,
+      beachActivity: beachActivities[4].label,
+      beachOutfit: beachOutfits[1].label,
+      beachSkinFinish: beachSkinFinishes[0].label
+    }
+  },
+  {
+    id: 'preset_couple_sunset',
+    title: 'Couple Shoreline & Embrace',
+    sub: '2-Person Seductive · Champagne Bikini · Golden Hour',
+    icon: '💕',
+    hairMoisture: 'damp',
+    wardrobeMode: 'ensemble',
+    numImages: 'collage',
+    packKey: 'couple_cabana_seductive_embrace',
+    values: {
+      beachVenue: beachVenues[6].label,
+      beachSettingTime: beachSettingTimes[0].label,
+      beachActivity: beachActivities[8].label,
+      beachOutfit: beachOutfits[4].label
+    }
+  },
+  {
+    id: 'preset_couple_sunlotion',
+    title: 'Poolside Sun-Lotion & Touch',
+    sub: '2-Person Seductive · Cut-Out Monokini · Cabana',
+    icon: '🧴',
+    hairMoisture: 'damp',
+    wardrobeMode: 'ensemble',
+    numImages: 'collage',
+    packKey: 'couple_sunscreen_shoulder_trace',
+    values: {
+      beachVenue: beachVenues[1].label,
+      beachActivity: beachActivities[9].label,
+      beachOutfit: beachOutfits[9].label
+    }
+  },
+  {
+    id: 'preset_twilight_pool',
+    title: 'Twilight Poolside Glow',
+    sub: 'Blue Hour · Lanterns · Bronze Liquid Swimsuit',
+    icon: '✨',
+    hairMoisture: 'wet',
+    wardrobeMode: 'ensemble',
+    values: {
+      beachVenue: beachVenues[2].label,
+      beachSettingTime: beachSettingTimes[4].label,
+      beachOutfit: beachOutfits[14].label,
+      beachLighting: beachLightingOpts[3].label
+    }
+  }
+];
+
+function toast(msg){
+  const t = el('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function copy(txt){
+  if(!txt) return;
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(txt).then(() => toast('✓ Copied to clipboard!')).catch(() => fallbackCopy(txt));
+  } else fallbackCopy(txt);
+  pushHistory(txt);
+}
+function fallbackCopy(txt){
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); toast('✓ Copied to clipboard!'); } catch(e){}
+  ta.remove();
+}
+
+function pushHistory(text){
+  const item = {
+    title: values.beachVenue?.label || 'Beach & Resort Look',
+    sub: values.beachOutfit?.label || 'Swimwear',
+    words: text.trim().split(/\s+/).length,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    text
+  };
+  promptHistory.unshift(item);
+  if(promptHistory.length > 20) promptHistory.length = 20;
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(promptHistory)); } catch(e){}
+  if(el('historyBadge')) el('historyBadge').textContent = String(promptHistory.length);
+}
+
+function save(){
+  try {
+    const out = {
+      activeSection, wardrobeMode, beachHairMoisture,
+      beachGridLayout, beachPackKey, beachHideBust,
+      beachLockHair, beachLockOutfit, beachOverlapLook,
+      beachHairKey, beachOutfitKey, beachGlassesKey,
+      customDirection, extraNegative, checkState,
+      customPresets, values: {}
+    };
+    Object.keys(values).forEach(k => { if(values[k]) out.values[k] = values[k].label; });
+    localStorage.setItem(STORE_KEY, JSON.stringify(out));
+  } catch(e){}
+}
+
+function load(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d.activeSection && sections.some(s => s.id === d.activeSection)) activeSection = d.activeSection;
+      if(d.wardrobeMode) wardrobeMode = d.wardrobeMode;
+      if(d.beachHairMoisture) beachHairMoisture = d.beachHairMoisture;
+      if(d.beachGridLayout) beachGridLayout = d.beachGridLayout;
+      if(d.beachPackKey) beachPackKey = d.beachPackKey;
+      if(typeof d.beachHideBust === 'boolean') beachHideBust = d.beachHideBust;
+      if(typeof d.beachLockHair === 'boolean') beachLockHair = d.beachLockHair;
+      if(typeof d.beachLockOutfit === 'boolean') beachLockOutfit = d.beachLockOutfit;
+      if(typeof d.beachOverlapLook === 'boolean') beachOverlapLook = d.beachOverlapLook;
+      if(d.beachHairKey) beachHairKey = d.beachHairKey;
+      if(d.beachOutfitKey) beachOutfitKey = d.beachOutfitKey;
+      if(d.beachGlassesKey) beachGlassesKey = d.beachGlassesKey;
+      if(typeof d.customDirection === 'string') customDirection = d.customDirection;
+      if(typeof d.extraNegative === 'string') extraNegative = d.extraNegative;
+      if(d.checkState) Object.assign(checkState, d.checkState);
+      if(Array.isArray(d.customPresets)) customPresets = d.customPresets;
+      if(d.values){
+        Object.keys(d.values).forEach(k => {
+          const f = fields[k];
+          if(!f) return;
+          const found = f.opts.find(o => o.label === d.values[k]);
+          if(found) values[k] = found;
+        });
+      }
+    }
+    const hRaw = localStorage.getItem(HIST_KEY);
+    if(hRaw) promptHistory = JSON.parse(hRaw) || [];
+    if(el('historyBadge')) el('historyBadge').textContent = String(promptHistory.length);
+  } catch(e){}
+}
+
+function getFilteredOpts(id){
+  const f = fields[id];
+  if(!f) return [];
+  if(!f.filterBy) return f.opts;
+  const filterVal = values[f.filterBy]?.text || 'all';
+  if(filterVal === 'all') return f.opts;
+  const filtered = f.opts.filter(o => o.fam === filterVal);
+  return filtered.length ? filtered : f.opts;
+}
+
+function createFieldElement(id, f){
+  const wrap = document.createElement('div');
+  wrap.className = 'field';
+  wrap.dataset.fieldId = id;
+  const opts = getFilteredOpts(id);
+  const cur = values[id];
+  if(cur && !opts.some(o => o.label === cur.label)){
+    values[id] = opts[0];
+  }
+  const activeOpt = values[id] || opts[0];
+  const isLocked = lockedFields.has(id);
+
+  const lab = document.createElement('div');
+  lab.className = 'field-label';
+  lab.innerHTML = `<span>${f.label}</span><button type="button" class="lock-btn ${isLocked ? 'locked' : ''}" title="${isLocked ? 'Unlock field' : 'Lock field against presets/randomize'}">${isLocked ? '🔒' : '🔓'}</button>`;
+  lab.querySelector('.lock-btn').addEventListener('click', () => {
+    if(lockedFields.has(id)) lockedFields.delete(id);
+    else lockedFields.add(id);
+    renderFields();
+  });
+
+  const sel = document.createElement('select');
+  sel.id = 'field_' + id;
+  opts.forEach(o => {
+    const optEl = document.createElement('option');
+    optEl.value = o.label;
+    optEl.textContent = o.label;
+    if(activeOpt && o.label === activeOpt.label) optEl.selected = true;
+    sel.appendChild(optEl);
+  });
+  sel.addEventListener('change', () => {
+    const picked = opts.find(o => o.label === sel.value) || opts[0];
+    values[id] = picked;
+    if(id === 'numImages' || f.opts === HAIR_FAMILIES || f.opts === beachVenueCategories || f.opts === beachOutfitCategories || f.opts === TOP_FAMILIES || f.opts === BOTTOM_FAMILIES){
+      renderFields();
+    }
+    buildPrompt();
+    save();
+  });
+  wrap.append(lab, sel);
+  return wrap;
+}
+
+function createMoistureCard(){
+  const card = document.createElement('div');
+  card.className = 'moisture-toggle-card';
+  card.id = 'moistureToggleCard';
+  const head = document.createElement('div');
+  head.className = 'moisture-header';
+  head.innerHTML = `
+    <span class="moisture-label">💧 Hair Moisture State</span>
+    <span class="moisture-hint">Sun-dried beach volume vs misty sea-spray damp vs pool-soaked wet hair</span>
+  `;
+  const pillsWrap = document.createElement('div');
+  pillsWrap.className = 'moisture-pills';
+  [
+    { id: 'dry', label: 'Dry & Sun-Kissed', icon: '☀️' },
+    { id: 'damp', label: 'Sun-Damp / Sea Spray', icon: '💧' },
+    { id: 'wet', label: 'Pool-Soaked Wet', icon: '🌊' }
+  ].forEach(m => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'moisture-pill' + (beachHairMoisture === m.id ? ' active' : '');
+    b.dataset.moisture = m.id;
+    b.innerHTML = `<span>${m.icon}</span><span>${m.label}</span>`;
+    b.addEventListener('click', () => {
+      beachHairMoisture = m.id;
+      pillsWrap.querySelectorAll('.moisture-pill').forEach(btn => btn.classList.toggle('active', btn.dataset.moisture === m.id));
+      buildPrompt();
+      save();
+      toast(`Hair moisture set to ${m.label}.`);
+    });
+    pillsWrap.appendChild(b);
+  });
+  card.append(head, pillsWrap);
+  return card;
+}
+
+function appendCollageCard(container){
+  if(values.numImages?.text !== 'collage' || !window.AfterglowCollages) return;
+  const cWrap = document.createElement('div');
+  cWrap.style.marginTop = '14px';
+  cWrap.appendChild(window.AfterglowCollages.renderStudioCollageCard({
+    studio: 'beach_resort',
+    gridLayout: beachGridLayout,
+    packKey: beachPackKey,
+    hideBust: beachHideBust,
+    lockHair: beachLockHair,
+    lockOutfit: beachLockOutfit,
+    overlapLook: beachOverlapLook,
+    hairKey: beachHairKey,
+    outfitKey: beachOutfitKey,
+    glassesKey: beachGlassesKey,
+    onChange: (next) => {
+      beachGridLayout = next.gridLayout;
+      beachPackKey = next.packKey;
+      beachHideBust = next.hideBust;
+      beachLockHair = next.lockHair !== false;
+      beachLockOutfit = next.lockOutfit !== false;
+      beachOverlapLook = !!next.overlapLook;
+      beachHairKey = next.hairKey || 'butterfly';
+      beachOutfitKey = next.outfitKey || 'charcoal_zip';
+      beachGlassesKey = next.glassesKey || 'clear_frames';
+      renderFields();
+      buildPrompt();
+      save();
+    }
+  }));
+  container.appendChild(cWrap);
+}
+
+function renderFields(){
+  const host = el('fields');
+  if(!host) return;
+  host.innerHTML = '';
+
+  if(window.AfterglowRefPicker && activeSection === 'beachPhysiqueSec'){
+    host.appendChild(window.AfterglowRefPicker.createRefPickerCard(() => {
+      if(window.AfterglowRefPicker?.getFaceMode() === 'ai_generated') checkState.identity = false;
+      renderFields();
+      buildPrompt();
+    }));
+  }
+
+  if(activeSection === 'beachWardrobeSec'){
+    const isSep = (wardrobeMode === 'separates');
+    const sw = document.createElement('div');
+    sw.className = 'wardrobe-mode-card';
+    sw.style.cssText = 'grid-column:1/-1;margin:0 0 16px;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
+    sw.innerHTML = `
+      <div>
+        <strong style="font-size:13px;color:var(--text,#fff);display:block;">Swim &amp; Resort Wardrobe Mode</strong>
+        <span style="font-size:11px;color:var(--muted,#b8adbd);">Choose curated swimwear/resortwear sets or mix two-piece separates.</span>
+      </div>
+      <div class="seg-control" style="display:flex;background:rgba(0,0,0,0.4);padding:3px;border-radius:8px;border:1px solid rgba(255,255,255,0.08);gap:4px;">
+        <button type="button" class="seg-btn ${!isSep ? 'active' : ''}" id="btnBeachEnsemble">👙 Swim &amp; Resortwear</button>
+        <button type="button" class="seg-btn ${isSep ? 'active' : ''}" id="btnBeachSeparates">👚 Two-Piece Separates</button>
+      </div>`;
+    sw.querySelector('#btnBeachEnsemble').addEventListener('click', () => { wardrobeMode = 'ensemble'; renderFields(); buildPrompt(); save(); });
+    sw.querySelector('#btnBeachSeparates').addEventListener('click', () => { wardrobeMode = 'separates'; renderFields(); buildPrompt(); save(); });
+    host.appendChild(sw);
+  }
+
+  let secFields = Object.keys(fields).filter(k => fields[k].section === activeSection);
+  if(activeSection === 'beachWardrobeSec'){
+    secFields = wardrobeMode === 'separates'
+      ? secFields.filter(k => !['beachOutfitCategory', 'beachOutfit'].includes(k))
+      : secFields.filter(k => !['topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling'].includes(k));
+  }
+
+  secFields.forEach(id => {
+    host.appendChild(createFieldElement(id, fields[id]));
+    if(id === 'beachHairFaceCoverage' && activeSection === 'beachPhysiqueSec'){
+      host.appendChild(createMoistureCard());
+    }
+  });
+
+  const sp = el('specialContent');
+  if(sp){
+    sp.innerHTML = '';
+    if(activeSection === 'finish'){
+      sp.innerHTML = `
+        <div class="field-card" style="margin-top:16px;padding:16px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-radius:12px;">
+          <h3 style="font-size:14px;margin:0 0 12px;color:#f1f5f9;">Identity &amp; Coastal Realism Safeguards</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:16px;">
+            <label class="toggle-pill" style="display:${window.AfterglowRefPicker?.getFaceMode() === 'ai_generated' ? 'none' : 'flex'};align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="chkId" ${checkState.identity ? 'checked' : ''}> Preserve Reference Model Identity</label>
+            <label class="toggle-pill" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="chkPores" ${checkState.skin ? 'checked' : ''}> Authentic Pores &amp; Water Droplets</label>
+            <label class="toggle-pill" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="chkNoAirbrush" ${checkState.retouch ? 'checked' : ''}> Zero Plastic Skin Smoothing</label>
+            <label class="toggle-pill" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="chkAnatomy" ${checkState.body ? 'checked' : ''}> Natural Proportions &amp; Anatomy</label>
+            <label class="toggle-pill" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="chkNoText" ${checkState.noText ? 'checked' : ''}> Exclude Watermarks &amp; Logos</label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label for="customDirInput" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Additional Creative Direction</label>
+              <textarea id="customDirInput" rows="3" placeholder="e.g., golden sunlight glinting off wet shoulders, white plumeria tucked behind ear…" style="width:100%;border-radius:10px;padding:10px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);color:#f8fafc;font-size:12px;resize:vertical;">${customDirection.replace(/</g,'&lt;')}</textarea>
+            </div>
+            <div>
+              <label for="extraNegInput" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Extra Exclusions (Negative)</label>
+              <textarea id="extraNegInput" rows="3" placeholder="e.g., crowded tourist beach, harsh flash glare, sunburn redness…" style="width:100%;border-radius:10px;padding:10px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);color:#f8fafc;font-size:12px;resize:vertical;">${extraNegative.replace(/</g,'&lt;')}</textarea>
+            </div>
+          </div>
+        </div>`;
+      [['chkId','identity'],['chkPores','skin'],['chkNoAirbrush','retouch'],['chkAnatomy','body'],['chkNoText','noText']].forEach(([cid,key]) => {
+        el(cid)?.addEventListener('change', e => { checkState[key] = e.target.checked; buildPrompt(); save(); });
+      });
+      el('customDirInput')?.addEventListener('input', e => { customDirection = e.target.value; buildPrompt(); save(); });
+      el('extraNegInput')?.addEventListener('input', e => { extraNegative = e.target.value; buildPrompt(); save(); });
+      appendCollageCard(sp);
+    } else if(activeSection === 'beachCameraSec'){
+      appendCollageCard(sp);
+    }
+  }
+}
+
+function renderTabs(){
+  const host = el('tabs');
+  if(!host) return;
+  host.innerHTML = '';
+  sections.forEach((s, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab' + (s.id === activeSection ? ' active' : '');
+    b.dataset.section = s.id;
+    b.innerHTML = `<span class="tab-num">0${idx + 1}</span><span>${s.icon} ${s.short}</span>`;
+    b.addEventListener('click', () => goSection(s.id));
+    host.appendChild(b);
+  });
+}
+
+function goSection(secId){
+  const idx = sections.findIndex(s => s.id === secId);
+  if(idx < 0) return;
+  activeSection = secId;
+  const s = sections[idx];
+  if(el('stepEyebrow')) el('stepEyebrow').textContent = `Coastal Direction · 0${idx + 1}`;
+  if(el('stepTitle')) el('stepTitle').textContent = s.name;
+  if(el('stepDescription')) el('stepDescription').textContent = s.desc;
+  if(el('stepIcon')) el('stepIcon').textContent = s.icon;
+  if(el('stepCount')) el('stepCount').textContent = `Step ${idx + 1} of ${sections.length}`;
+  if(el('prevStep')) el('prevStep').disabled = idx === 0;
+  if(el('nextStep')) el('nextStep').textContent = idx === sections.length - 1 ? 'Copy Prompt ▣' : 'Next step →';
+  renderTabs();
+  renderFields();
+  save();
+}
+
+function applyPreset(p){
+  activePreset = p.id;
+  if(p.hairMoisture) beachHairMoisture = p.hairMoisture;
+  if(p.wardrobeMode) wardrobeMode = p.wardrobeMode;
+  if(p.numImages === 'collage'){
+    values.numImages = fields.numImages.opts[1];
+    if(p.packKey) beachPackKey = p.packKey;
+  } else if(p.numImages === 'single'){
+    values.numImages = fields.numImages.opts[0];
+  }
+  Object.keys(p.values || {}).forEach(k => {
+    if(lockedFields.has(k) || !fields[k]) return;
+    const found = fields[k].opts.find(o => o.label === p.values[k]);
+    if(found) values[k] = found;
+  });
+  renderPresets();
+  renderFields();
+  buildPrompt();
+  save();
+  toast(`✓ Applied “${p.title}”`);
+}
+
+function renderPresets(){
+  const host = el('presets');
+  if(!host) return;
+  host.innerHTML = '';
+  [...customPresets, ...starterPresets].forEach(p => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'preset' + (activePreset === p.id ? ' active' : '');
+    card.innerHTML = `<div class="preset-top"><span class="preset-icon">${p.icon || '🏖️'}</span><span class="preset-title">${p.title}</span></div><div class="preset-sub">${p.sub || ''}</div>`;
+    card.addEventListener('click', () => applyPreset(p));
+    host.appendChild(card);
+  });
+}
+
+// ==========================================
+// PROMPT ASSEMBLY ENGINE
+// ==========================================
+
+function buildPrompt(){
+  const lines = [];
+  const loc = val('beachVenue');
+  const setTime = val('beachSettingTime');
+  const atmo = val('beachAtmosphere');
+  const waterBg = val('beachWaterBackdrop');
+
+  const act = val('beachActivity');
+  const pose = val('beachPose');
+  const moment = val('beachMoment');
+  const rawExpr = val('beachExpression');
+
+  const skinFinish = val('beachSkinFinish');
+  const hairPhys = val('beachHairPhysics');
+  const hairText = val('beachHair');
+  const covLabel = values.beachHairFaceCoverage?.label || '';
+  const covVal = val('beachHairFaceCoverage');
+  const veilTier = parseVeilTier(covLabel);
+  const hairArch = detectHairArchitecture(values.beachHair, hairText);
+  const veilRuleObj = getVeilRule(veilTier, hairArch);
+
+  const obfuscMode = values.beachFaceObfuscMode?.text || 'none';
+  const hasObfusc = (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
+  const isDeepVeil = ['65_70', '80_85', '95_100'].includes(veilTier);
+  const hideEyes = isDeepVeil || hasObfusc;
+
+  const refDirectives = window.AfterglowRefPicker?.getPromptDirectives({ studio: 'beach_resort', veilTier, hideEyes, obfuscMode });
+  const isAiFace = refDirectives?.isAiFace;
+  let exprText = hideEyes ? '' : (isAiFace && typeof sanitizeForAiFace === 'function' ? sanitizeForAiFace(rawExpr) : rawExpr);
+  if(exprText) exprText = sanitizeHiddenFaceText(exprText, false, veilTier, obfuscMode);
+
+  let apparelText = '';
+  if(wardrobeMode === 'separates'){
+    const topT = val('topPiece') || 'a sleek minimalist bikini top';
+    const botT = val('bottomPiece') || 'matching tie-side resort bottoms';
+    const midT = val('midriffStyling') || 'sun-kissed natural midriff';
+    apparelText = `a two-piece coastal separates pairing of ${topT} with ${botT}, featuring ${midT}`;
+  } else {
+    apparelText = val('beachOutfit') || 'a sun-washed terracotta ribbed triangle string bikini';
+  }
+
+  const footText = val('beachFootwear');
+  const propText = val('beachProp');
+  const camAngle = val('beachCameraAngle');
+  const camDist = val('beachCameraDistance');
+  const light = val('beachLighting');
+  const optics = val('beachOptics');
+  const film = val('beachFilmFeel');
+  const aspText = val('aspect');
+  const numMode = val('numImages');
+
+  const isTwoPersonCollage = (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('beach_resort', beachPackKey));
+  const isTwoPersonSingle = (numMode !== 'collage' && (values.beachActivity?.label || '').startsWith('Couple ·'));
+  const isTwoPerson = isTwoPersonCollage || isTwoPersonSingle;
+
+  if(isAiFace){
+    if(refDirectives?.frontLoadedSubject) lines.push(refDirectives.frontLoadedSubject);
+    lines.push(`${refDirectives?.headerPrefix || 'AI-GENERATED FACE WITH SELECTIVE REFERENCE TRANSFER'} · POOLSIDE, BEACH & RESORT STUDIO`);
+  } else {
+    lines.push('REFERENCE-IMAGE GUIDED PORTRAIT · POOLSIDE, BEACH & RESORT STUDIO');
+  }
+  lines.push('');
+  lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
+
+  if(isAiFace){
+    refDirectives.primaryBullets.forEach(b => lines.push(b));
+    lines.push('• Proportions & Silhouette: Natural, graceful feminine coastal proportions with authentic collarbones, waist-to-hip curve, and realistic anatomy.');
+    if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
+  } else {
+    lines.push(isTwoPerson
+      ? '• Strictly preserve the adult woman from the reference image as the female protagonist in the coastal resort scene.'
+      : '• Strictly preserve the adult woman from the reference image as the solitary female model in the coastal resort scene.');
+    lines.push('• Proportions & Silhouette: Retain her authentic natural female body proportions, natural curves, and realistic anatomy without artificial distortion.');
+    if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+      lines.push('• Hairstyle & Cut (From Reference Photo): Strictly replicate the exact haircut, hair length, and silhouette from the reference image.');
+    }
+    const obfuscClause = buildObfuscClause(obfuscMode, hairArch);
+    if(obfuscClause) lines.push('• ' + obfuscClause);
+    if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
+    else if(!hideEyes) lines.push('• Retain her recognizable facial identity, Indian heritage bone structure, natural eye shape, and authentic dermal pore texture without plastic beauty smoothing.');
+
+    if(refDirectives?.hasAnyFeature){
+      const ex = [];
+      if(numMode === 'collage' && beachOverlapLook){
+        if(beachHairKey !== 'keep') ex.push('haircut');
+        if(beachOutfitKey !== 'keep') ex.push('wardrobe');
+        if(beachGlassesKey !== 'keep') ex.push('accessories');
+      }
+      const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
+        ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], ex)
+        : [];
+      selBullets.forEach(b => lines.push(b));
+    }
+  }
+
+  if(beachHairMoisture === 'wet'){
+    lines.push('• Pool-Soaked Wet Hair Physics: Hair is thoroughly ocean/pool-soaked with glossy dark wet strands clinging naturally along her temples, neck, and shoulders.');
+  } else if(beachHairMoisture === 'damp'){
+    lines.push('• Sun-Damp Sea-Spray Hair Physics: Sun-damp coastal hair with luminous moisture sheen at the ends and natural sea-breeze separation.');
+  } else {
+    lines.push('• Dry Sun-Kissed Hair Physics: Clean, airy, sun-warmed dry strands lifting naturally in the coastal breeze.');
+  }
+  lines.push('');
+
+  if(isTwoPerson){
+    lines.push('COUPLE / DUO PROTAGONIST RULE:');
+    lines.push('• Feature the female protagonist with her one male partner as described in the scene/panels; strictly zero secondary women, resort crowds, or background tourists.');
+  } else {
+    lines.push('SOLO PROTAGONIST RULE:');
+    lines.push('• The solitary female model is the sole human subject in the frame. Strictly zero secondary women, resort staff, or background beachgoers.');
+  }
+  lines.push('');
+
+  const ov = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides(beachOverlapLook, beachHairKey, beachOutfitKey, beachGlassesKey)
+    : {};
+
+  if(numMode === 'collage'){
+    const gPanels = window.AfterglowCollages?.getResolvedPanels
+      ? window.AfterglowCollages.getResolvedPanels('beach_resort', beachPackKey, beachGridLayout)
+      : [];
+    if(beachGridLayout === '2x2') lines.push('2×2 EDITORIAL RESORT & BEACH COLLAGE:');
+    else if(beachGridLayout === '2x3') lines.push('6-FRAME POOLSIDE & RESORT CONTACT SHEET:');
+    else if(beachGridLayout === 'triptych') lines.push('3-FRAME HORIZONTAL COASTAL TRIPTYCH:');
+    else lines.push('FOUR-IMAGE RESORT SERIES:');
+    gPanels.forEach(pl => lines.push('• ' + pl));
+    if(window.AfterglowCollages?.getOverlapLookClause){
+      const ovClause = window.AfterglowCollages.getOverlapLookClause(beachOverlapLook, beachHairKey, beachOutfitKey, beachGlassesKey);
+      if(ovClause) lines.push(ovClause);
+    }
+    if(window.AfterglowCollages?.getContinuityLockClause){
+      lines.push(window.AfterglowCollages.getContinuityLockClause(beachLockHair, beachLockOutfit));
+    }
+    if(window.AfterglowCollages?.getBustFramingClause){
+      lines.push(window.AfterglowCollages.getBustFramingClause(beachHideBust));
+    }
+  } else {
+    lines.push('Create one finished photorealistic luxury poolside / coastal resort photograph.');
+  }
+  lines.push('');
+
+  const isRefBg = window.AfterglowRefPicker?.isFeatureInherited('background');
+  const isRefHaircut = window.AfterglowRefPicker?.isFeatureInherited('haircut');
+  const isRefWardrobe = window.AfterglowRefPicker?.isFeatureInherited('wardrobe');
+  const isRefPose = window.AfterglowRefPicker?.isFeatureInherited('pose');
+  const isRefAcc = window.AfterglowRefPicker?.isFeatureInherited('accessories');
+
+  const effLoc = isRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `Location: ${loc}. Time & Light: ${setTime}. Atmosphere: ${atmo}. Water & Backdrop: ${waterBg}.`;
+  const effPose = isRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : `${act}; ${pose}. Moment: ${moment}`;
+  const effHair = ov.hairDesc
+    ? `${ov.hairLabel} (${ov.hairDesc})`
+    : (isRefHaircut ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : `${hairText}; ${hairPhys}`);
+  const effOutfit = ov.outfitDesc
+    ? `Wearing ${ov.outfitDesc}`
+    : (isRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `Wearing ${apparelText}`);
+
+  lines.push('COASTAL ENVIRONMENT & STYLING:');
+  lines.push(`• ${effLoc}`);
+  lines.push(`• Action & Pose: ${effPose}.`);
+  if(exprText) lines.push(`• Expression & Allure: ${exprText}.`);
+  lines.push(`• Hairstyle & Coastal Physics: ${effHair}.`);
+  lines.push(`• Swimwear / Resortwear: ${effOutfit}.`);
+  if(ov.glassesDesc) lines.push(`• Eyewear: ${ov.glassesDesc}.`);
+  if(isRefAcc && !ov.glassesDesc){
+    lines.push(`• Accessories: ${window.AfterglowRefPicker.getInheritedFieldText('accessories')}.`);
+  } else {
+    lines.push(`• Footwear: ${footText}.`);
+    if(propText && propText !== 'none') lines.push(`• Resort Props: ${propText}.`);
+  }
+  lines.push(`• Skin & Moisture Texture: ${skinFinish}.`);
+  lines.push('');
+
+  if(covVal && veilTier !== 'auto'){
+    lines.push('HAIR VEIL DIRECTIVE:');
+    lines.push(`• ${covLabel}: ${covVal} (${veilRuleObj?.strict || ''})`);
+    lines.push('');
+  }
+
+  lines.push('CAMERA, LIGHTING & FILM OPTICS:');
+  const safeCamAngle = hideEyes ? sanitizeHiddenFaceText(camAngle, true, veilTier, obfuscMode) : camAngle;
+  lines.push(`• MANDATORY CAMERA OVERRIDE: ${safeCamAngle}, framed at ${camDist}.`);
+  lines.push(`• Lighting: ${light}.`);
+  lines.push(`• Optics & Grade: ${optics}. ${film}.`);
+  if(aspText) lines.push(`• Aspect ratio: ${aspText}.`);
+  lines.push('');
+
+  if(customDirection.trim()){
+    lines.push('ADDITIONAL CREATIVE DIRECTION:');
+    lines.push(customDirection.trim());
+    lines.push('');
+  }
+
+  const checks = [];
+  if(hasObfusc) checks.push(`Apply strict face privacy (${values.beachFaceObfuscMode?.label || obfuscMode}).`);
+  if(isAiFace) checks.push('Synthesize a fresh, unique face decoupled from reference facial identity.');
+  else if(checkState.identity) checks.push('Preserve the exact adult woman from the reference image with recognizable facial identity and warm Indian skin tone.');
+  if(checkState.skin) checks.push('Render authentic skin pores, glistening water droplets, and natural sun highlights with zero plastic smoothing.');
+  if(checkState.retouch) checks.push('Zero airbrushing, zero doll skin, zero CGI sheen.');
+  if(checkState.body) checks.push('Natural feminine proportions, believable anatomy, and realistic fabric drape.');
+  if(checkState.noText) checks.push('Strictly zero watermarks, commercial logos, or text overlays.');
+
+  lines.push('TECHNICAL & REALISM PRESERVATIONS:');
+  checks.forEach(c => lines.push(`• ${c}`));
+  if(isAiFace && refDirectives?.closingMandate){
+    lines.push('');
+    lines.push(refDirectives.closingMandate);
+  }
+  lines.push('');
+  lines.push('AVOID / NEGATIVE GUIDANCE:');
+  const crowdNeg = isTwoPerson
+    ? 'secondary women, crowded tourist beach, resort bystanders, background crowds'
+    : 'secondary women, multiple people, beach crowd, tourists, bystanders';
+  const negs = [
+    ...(isAiFace ? [] : ['identity drift, different face, facial replacement']),
+    crowdNeg,
+    'plastic waxy airbrushed skin, doll skin, CGI rendering, 3D render look, excessive beauty smoothing',
+    'deformed limbs, fused fingers, extra fingers, bad anatomy, impossible swimwear straps, clipping fabric'
+  ];
+  if(isAiFace && refDirectives?.negativeAdditions?.length) negs.push(...refDirectives.negativeAdditions);
+  const obNegs = getObfuscNegatives(obfuscMode);
+  if(obNegs.length) negs.push(...obNegs);
+  if(veilRuleObj?.neg) negs.push(veilRuleObj.neg);
+  if(beachHairMoisture === 'wet') negs.push('dry fluffy hair, static flyaways');
+  else if(beachHairMoisture === 'dry') negs.push('soaked wet dripping hair');
+  if(numMode === 'collage' && beachOverlapLook && beachGlassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses');
+  if(numMode === 'collage' && window.AfterglowCollages?.getBustNegatives) negs.push(...window.AfterglowCollages.getBustNegatives(beachHideBust));
+  if(extraNegative.trim()) negs.push(extraNegative.trim());
+
+  dedupeNegatives(negs).forEach(n => lines.push(`• ${n}`));
+
+  const text = lines.join('\n').replace(/\n{3,}/g, '\n\n');
+  const promptEl = el('prompt');
+  if(promptEl){ promptEl.value = text; promptEl.textContent = text; }
+  const words = text.trim().split(/\s+/).length;
+  const tokens = estimateTokens(text);
+  if(el('wordCount')) el('wordCount').textContent = `${words.toLocaleString()} words · ${text.length.toLocaleString()} chars · ~${tokens.toLocaleString()} tokens · Beach & Resort`;
+  if(el('mobileWordCount')) el('mobileWordCount').textContent = `${words} words`;
+
+  const sumEl = el('summary');
+  if(sumEl){
+    const tags = [
+      values.beachVenue?.label,
+      values.beachOutfit?.label,
+      beachHairMoisture === 'wet' ? '🌊 Pool-Soaked' : (beachHairMoisture === 'damp' ? '💧 Sun-Damp' : '☀️ Dry'),
+      numMode === 'collage' ? `Collage (${beachGridLayout})` : 'Single Shot'
+    ].filter(Boolean);
+    sumEl.innerHTML = tags.map(t => `<span class="sum-chip">${t}</span>`).join('');
+  }
+
+  const singleBtn = el('btnSingleMode'), lookBtn = el('btnLookbookMode');
+  if(singleBtn && lookBtn){
+    singleBtn.classList.toggle('active', numMode !== 'collage');
+    lookBtn.classList.toggle('active', numMode === 'collage');
+  }
+  document.querySelectorAll('.ratio-chip').forEach(c => {
+    c.classList.toggle('active', c.dataset.ratio === aspText);
+  });
+  return text;
+}
+
+// Toolbar & Global Listeners
+el('btnSingleMode')?.addEventListener('click', () => { values.numImages = fields.numImages.opts[0]; renderFields(); buildPrompt(); save(); });
+el('btnLookbookMode')?.addEventListener('click', () => { values.numImages = fields.numImages.opts[1]; renderFields(); buildPrompt(); save(); });
+el('btnToggleRefPicker')?.addEventListener('click', () => goSection('beachPhysiqueSec'));
+document.querySelectorAll('.ratio-chip').forEach(c => c.addEventListener('click', () => {
+  const found = fields.aspect.opts.find(o => o.text === c.dataset.ratio || o.label.startsWith(c.dataset.ratio));
+  if(found){ values.aspect = found; buildPrompt(); save(); }
+}));
+el('prevStep')?.addEventListener('click', () => {
+  const idx = sections.findIndex(s => s.id === activeSection);
+  if(idx > 0) goSection(sections[idx - 1].id);
+});
+el('nextStep')?.addEventListener('click', () => {
+  const idx = sections.findIndex(s => s.id === activeSection);
+  if(idx < sections.length - 1) goSection(sections[idx + 1].id);
+  else copy(el('prompt')?.value || '');
+});
+el('finishJump')?.addEventListener('click', () => goSection('finish'));
+el('copy')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+el('copyTop')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+el('copyPositive')?.addEventListener('click', () => copy(extractPositivePrompt(el('prompt')?.value || '')));
+el('copyNegative')?.addEventListener('click', () => copy(extractNegativePrompt(el('prompt')?.value || '')));
+el('selectPrompt')?.addEventListener('click', () => { el('prompt')?.select(); toast('Text selected.'); });
+el('download')?.addEventListener('click', () => {
+  const blob = new Blob([el('prompt')?.value || ''], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'afterglow-beach-resort-prompt.txt';
+  a.click();
+});
+el('randomTop')?.addEventListener('click', () => {
+  Object.keys(fields).forEach(k => {
+    if(lockedFields.has(k) || k === 'numImages') return;
+    const opts = fields[k].opts;
+    values[k] = opts[Math.floor(Math.random() * opts.length)];
+  });
+  renderFields(); buildPrompt(); save(); toast('✦ Randomized beach & resort look!');
+});
+el('resetTop')?.addEventListener('click', () => {
+  localStorage.removeItem(STORE_KEY);
+  Object.keys(fields).forEach(k => { values[k] = fields[k].opts[fields[k].def || 0] || fields[k].opts[0]; });
+  beachHairMoisture = 'damp'; wardrobeMode = 'ensemble'; activePreset = '';
+  renderPresets(); renderFields(); buildPrompt(); toast('↺ Reset to defaults.');
+});
+el('saveCustomLook')?.addEventListener('click', () => {
+  const name = prompt('Name this Beach & Resort look:');
+  if(!name || !name.trim()) return;
+  const p = { id: 'user_' + Date.now(), title: name.trim(), sub: values.beachVenue?.label || 'Resort Look', icon: '⭐', hairMoisture: beachHairMoisture, wardrobeMode, values: {} };
+  Object.keys(values).forEach(k => { if(values[k]) p.values[k] = values[k].label; });
+  customPresets.unshift(p); save(); renderPresets(); toast(`⭐ Saved “${name.trim()}”`);
+});
+
+// History & Drawer
+function openHistory(){
+  const l = el('historyList');
+  if(l) l.innerHTML = !promptHistory.length ? '<div class="history-empty"><p>No saved history yet.</p></div>' : promptHistory.map((it, i) => `<div class="history-item"><div class="history-item-top"><strong>${it.title}</strong><span>${it.time}</span></div><div class="history-item-sub">${it.sub} · ${it.words} words</div><button class="btn btn-primary btn-small copy-hist" data-i="${i}" type="button">Copy ▣</button></div>`).join('');
+  l?.querySelectorAll('.copy-hist').forEach(b => b.addEventListener('click', () => { const it = promptHistory[+b.dataset.i]; if(it){ copy(it.text); closeHistory(); } }));
+  el('historyModal')?.classList.add('active'); el('historyBackdrop')?.classList.add('active');
+}
+function closeHistory(){ el('historyModal')?.classList.remove('active'); el('historyBackdrop')?.classList.remove('active'); }
+el('openHistoryBtn')?.addEventListener('click', openHistory);
+el('closeHistoryBtn')?.addEventListener('click', closeHistory);
+el('historyBackdrop')?.addEventListener('click', closeHistory);
+el('clearHistoryBtn')?.addEventListener('click', () => { promptHistory = []; localStorage.removeItem(HIST_KEY); if(el('historyBadge')) el('historyBadge').textContent = '0'; openHistory(); });
+
+const previewEl = document.querySelector('.preview'), backdropEl = el('drawerBackdrop');
+const openDrawer = () => { previewEl?.classList.add('drawer-open'); backdropEl?.classList.add('active'); };
+const closeDrawer = () => { previewEl?.classList.remove('drawer-open'); backdropEl?.classList.remove('active'); };
+el('openDrawerBtn')?.addEventListener('click', openDrawer);
+el('closeDrawer')?.addEventListener('click', closeDrawer);
+backdropEl?.addEventListener('click', closeDrawer);
+el('mobileCopyBtn')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+el('topQuickCopy')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+el('fab')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+
+// Init
+const totalOptions = Object.values(fields).reduce((acc, f) => acc + (f.opts ? f.opts.length : 0), 0);
+if(el('totalOptionCount')) el('totalOptionCount').textContent = totalOptions.toLocaleString() + '+ curated choices';
+load();
+renderPresets();
+renderTabs();
+goSection(activeSection);
+buildPrompt();
+
+window.AfterglowBeachResort = {
+  getFields: () => fields,
+  getValues: () => values,
+  getCheckState: () => checkState,
+  buildPrompt,
+  renderFields,
+  renderPresets,
+  getStarterPresets: () => starterPresets,
+  getMoisture: () => beachHairMoisture,
+  setMoisture: (m) => { beachHairMoisture = m; renderFields(); buildPrompt(); },
+  getExtractedPositive: () => extractPositivePrompt(el('prompt')?.value || ''),
+  getExtractedNegative: () => extractNegativePrompt(el('prompt')?.value || '')
+};
+})();
+</script>
+<script src="js/shared-collages.js"></script>
+<script src="js/shared-shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Afterglow / Before / After Transformation Studio</title>
+<link rel="stylesheet" href="css/shared.css">
+</head>
+<body>
+<div class="shell">
+<header class="topbar"><div class="brand"><span class="brand-mark">✦</span><span>Afterglow / Prompt Studio</span></div>
+<nav class="suite-nav" aria-label="Studio Switcher">
+  <a href="index.html" class="suite-nav-link" title="Afterglow Hub">✦ Hub</a>
+  <a href="photoshoot.html" class="suite-nav-link"><span class="studio-btn-icon">📸</span> Photoshoot</a>
+  <a href="salon.html" class="suite-nav-link"><span class="studio-btn-icon">💈</span> Salon &amp; Barbershop</a>
+  <a href="tattoo.html" class="suite-nav-link"><span class="studio-btn-icon">🖋️</span> Tattoo Studio</a>
+  <a href="makeup_spa.html" class="suite-nav-link"><span class="studio-btn-icon">💄</span> Makeup &amp; Spa</a>
+  <a href="video.html" class="suite-nav-link"><span class="studio-btn-icon">🎬</span> Video Director</a>
+  <a href="storyboard.html" class="suite-nav-link"><span class="studio-btn-icon">🎞️</span> Storyboarder</a>
+  <a href="romance.html" class="suite-nav-link"><span class="studio-btn-icon">💕</span> Romance</a>
+  <a href="image_doctor.html" class="suite-nav-link"><span class="studio-btn-icon">🔬</span> Image Doctor</a>
+  <a href="gym.html" class="suite-nav-link"><span class="studio-btn-icon">🏋️</span> Gym &amp; Fitness</a>
+  <a href="beach_resort.html" class="suite-nav-link"><span class="studio-btn-icon">🏖️</span> Beach &amp; Resort</a>
+  <a href="transformation.html" class="suite-nav-link active"><span class="studio-btn-icon">🪞</span> Before / After</a>
+</nav>
+<div class="top-meta"><span class="pill"><span class="pill-dot"></span> Live prompt preview</span><span class="pill" id="totalOptionCount">Loading choices…</span><span class="pill">Offline · No uploads</span></div></header>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow" id="heroEyebrow">Makeover Progression, Stylist Reveal &amp; Split-Comparison Studio</div>
+    <h1 id="heroTitle">Before / After <span>Transformation</span><br>Prompt Studio</h1>
+    <p id="heroDescription">Direct crisp side-by-side 2×1, 2×2, 1×3, and 2×3 makeover progressions—from messy pre-cut hair or bare morning skin to dramatic salon chops, evening glam, wardrobe glow-ups, and 2-person stylist/partner reveals with strict facial identity lock.</p>
+    <div class="hero-actions">
+      <button class="btn btn-primary" id="randomTop" type="button">✦ Surprise me</button>
+      <button class="btn btn-secondary" id="copyTop" type="button">▣ Copy current prompt</button>
+      <button class="btn btn-secondary" id="shareLookTop" type="button">🔗 Share look</button>
+      <button class="btn btn-quiet" id="resetTop" type="button">↺ Start over</button>
+    </div>
+  </div>
+  <aside class="hero-note">
+    <div class="sparkle">✧ ✦ ✧</div>
+    <div>
+      <strong>Same woman, dramatic reveal.</strong>
+      <p>Lock her exact face, bone structure, lighting room, and camera geometry across Before and After frames while transforming only haircut, makeup, and wardrobe.</p>
+      <div class="tags">
+        <span class="tag">2×1 Split &amp; 2×2 / 2×3 Grids</span>
+        <span class="tag">319+ Target Haircuts</span>
+        <span class="tag">60 Makeover Collages</span>
+        <span class="tag">Stylist &amp; Couple Reveals</span>
+      </div>
+    </div>
+  </aside>
+</section>
+
+<div class="layout">
+<main class="builder">
+<section class="preset-strip">
+  <div class="strip-head">
+    <div>
+      <h2>Start with a transformation direction</h2>
+      <p>Curated makeover arcs spanning dramatic bob chops, bare-face-to-red-carpet glam, casual-to-couture reveals, and intimate stylist/partner makeovers.</p>
+    </div>
+    <div class="strip-actions">
+      <button class="btn btn-secondary btn-small" id="saveCustomLook" type="button">⭐ Save look</button>
+      <button class="btn btn-secondary btn-small" id="shuffleLooks" type="button">↻ Shuffle looks</button>
+    </div>
+  </div>
+  <div class="preset-grid" id="presets"></div>
+</section>
+
+<nav class="section-tabs" id="tabs" aria-label="Prompt builder sections"></nav>
+
+<section class="step-card" id="stepCard">
+  <div class="step-head">
+    <div>
+      <div class="eyebrow" id="stepEyebrow">Makeover Direction · 01</div>
+      <h2 id="stepTitle">Before State &amp; Setting</h2>
+      <p id="stepDescription">Define the starting "Before" hair, skin, wardrobe, and studio backdrop.</p>
+    </div>
+    <div class="step-icon" id="stepIcon">🪞</div>
+  </div>
+  <div class="field-grid" id="fields"></div>
+  <div id="fineTuneArea"></div>
+  <div id="specialContent"></div>
+  <div class="step-foot">
+    <span class="step-count" id="stepCount">Step 1 of 6</span>
+    <div class="step-buttons">
+      <button class="btn btn-secondary" id="prevStep" type="button">← Previous</button>
+      <button class="btn btn-primary" id="nextStep" type="button">Next step →</button>
+    </div>
+  </div>
+</section>
+
+<section class="advanced-bar">
+  <div>
+    <strong>Configure 2×2 / 2×3 makeover collage or 2×1 split?</strong>
+    <small>Select your grid pack, continuity locks, and custom notes in the Finish &amp; controls step.</small>
+  </div>
+  <button class="btn btn-secondary btn-small" id="finishJump" type="button">Open finish controls ↗</button>
+</section>
+</main>
+
+<aside class="preview">
+  <div class="sheet-handle hidden-desktop" id="sheetHandle"></div>
+  <div class="preview-head">
+    <div class="preview-top">
+      <div class="eyebrow">Live output</div>
+      <div class="preview-top-actions">
+        <button class="btn btn-secondary btn-small" id="openHistoryBtn" type="button" title="View prompt history">🕒 History <span class="badge" id="historyBadge">0</span></button>
+        <button class="btn btn-primary btn-small hidden-desktop" id="topQuickCopy" type="button">▣ Copy</button>
+        <span class="live">Updating</span>
+        <button class="btn-quiet btn-small close-sheet hidden-desktop" id="closeDrawer" type="button">✕ Close</button>
+      </div>
+    </div>
+    <h2>Your prompt, assembled</h2>
+    <p>Change any choice. The prompt is rebuilt in real time.</p>
+    <div class="summary" id="summary"></div>
+  </div>
+  <div class="preview-body">
+    <div class="preview-toolbar">
+      <div class="toolbar-row">
+        <div class="seg-control" id="modeSegControl">
+          <button type="button" class="seg-btn" id="btnSingleMode">2×1 Split</button>
+          <button type="button" class="seg-btn active" id="btnLookbookMode">✦ Multi-Panel Collage</button>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button class="btn btn-secondary btn-small" id="btnToggleRefPicker" type="button" title="Reference Image &amp; Face Direction">📷 Ref Transfer</button>
+          <button class="btn btn-secondary btn-small" id="shareLookBtn" type="button" title="Copy shareable link">🔗 Share</button>
+        </div>
+      </div>
+      <div class="ratio-row">
+        <span class="ratio-label">Ratio:</span>
+        <div class="ratio-chips" id="ratioChips">
+          <button type="button" class="ratio-chip" data-ratio="9:16">9:16</button>
+          <button type="button" class="ratio-chip" data-ratio="4:5">4:5</button>
+          <button type="button" class="ratio-chip" data-ratio="3:4">3:4</button>
+          <button type="button" class="ratio-chip" data-ratio="1:1">1:1</button>
+          <button type="button" class="ratio-chip" data-ratio="3:2">3:2</button>
+        </div>
+      </div>
+    </div>
+    <div class="prompt-meta">
+      <span id="wordCount">Prompt ready</span>
+      <button class="btn btn-quiet btn-small" id="selectPrompt" type="button">Select all text</button>
+    </div>
+    <textarea class="prompt-area" id="prompt" spellcheck="false" aria-label="Generated prompt"></textarea>
+    <div class="preview-buttons">
+      <button class="btn btn-primary" id="copy" type="button">▣ Copy prompt</button>
+      <button class="btn btn-secondary" id="download" type="button">↓ Download .txt</button>
+      <button class="btn btn-secondary" id="copyPositive" type="button">Copy positive only</button>
+      <button class="btn btn-secondary" id="copyNegative" type="button">Copy exclusions only</button>
+    </div>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </div>
+  <div class="preview-help"><strong>Use it:</strong> attach your reference photo in your image editor, copy this prompt, and paste it into the editor. Runs 100% locally in your browser with zero uploads.</div>
+</aside>
+</div>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="mobile-bar" id="mobileBar">
+  <div class="mobile-bar-info">
+    <span class="mobile-stat" id="mobileWordCount">Prompt ready</span>
+    <span class="mobile-sub" id="mobileSummaryMini">Before / After</span>
+  </div>
+  <div class="mobile-bar-actions">
+    <button class="btn btn-secondary btn-small" id="openDrawerBtn" type="button">Preview prompt ↗</button>
+    <button class="btn btn-primary btn-small" id="mobileCopyBtn" type="button">▣ Copy</button>
+  </div>
+</div>
+<button class="btn btn-primary fab" id="fab" type="button">▣ Copy prompt</button>
+
+<div class="history-modal" id="historyModal">
+  <div class="history-head">
+    <div>
+      <h3>Prompt History</h3>
+      <p>Recent Before / After prompts from this session.</p>
+    </div>
+    <div class="history-head-actions">
+      <button class="btn-quiet btn-small" id="clearHistoryBtn" type="button">Clear</button>
+      <button class="btn-quiet btn-small" id="closeHistoryBtn" type="button">✕ Close</button>
+    </div>
+  </div>
+  <div class="history-list" id="historyList"></div>
+</div>
+<div class="modal-backdrop" id="historyBackdrop"></div>
+<p class="fineprint">AFTERGLOW STUDIO · Made for reference-based image editing · Your choices are saved only in this browser</p>
+</div>
+
+<script src="js/shared-veil.js"></script>
+<script src="js/shared-datasets.js"></script>
+<script src="js/shared-ref-picker.js"></script>
+<script>
+(function(){
+'use strict';
+
+const {
+  O, makeOpts,
+  HAIR_FAMILIES, hair, hairFaceCoverageOpts,
+  OUTFIT_FAMILIES, outfit,
+  TOP_FAMILIES, topPieces,
+  BOTTOM_FAMILIES, bottomPieces,
+  midriffStylings,
+  faceObfuscModeOpts
+} = window.AfterglowDatasets;
+
+const {
+  parseVeilTier, detectHairArchitecture, getVeilRule,
+  sanitizeHiddenFaceText, sanitizeForAiFace,
+  dedupeNegatives, estimateTokens,
+  extractPositivePrompt, extractNegativePrompt,
+  buildObfuscClause, getObfuscNegatives
+} = window.AfterglowVeil;
+
+const el = id => document.getElementById(id);
+
+const sections = [
+  { id: 'tfBeforeSec', name: 'Before State & Setting', short: 'BEFORE', icon: '🪞', desc: 'Define the starting "Before" hair, bare skin, casual outfit, and studio backdrop.' },
+  { id: 'tfAfterHairSec', name: 'After Haircut & Veil', short: 'AFTER HAIR', icon: '💇‍♀️', desc: 'Choose the dramatic target haircut, moisture texture, and veil coverage.' },
+  { id: 'tfAfterGlamSec', name: 'After Glam & Wardrobe', short: 'AFTER GLAM', icon: '✨', desc: 'Select the finished makeup look, statement outfit, or two-piece separates.' },
+  { id: 'tfRevealSec', name: 'Transformation Arc', short: 'REVEAL', icon: '🪄', desc: 'Choose the transformation domain, reveal gesture, and stylist/partner energy.' },
+  { id: 'tfCameraSec', name: 'Camera & Studio Light', short: 'CAMERA', icon: '📷', desc: 'Lock consistent camera framing, lighting, optics, and film look.' },
+  { id: 'finish', name: 'Finish & Collages', short: 'FINISH', icon: '✦', desc: 'Pick 2×1 split vs 2×2 / 2×3 makeover collage, continuity locks, and exclusions.' }
+];
+
+// ==========================================
+// OPTION BANKS
+// ==========================================
+
+const tfVenues = makeOpts([
+  ["Luxury sunlit salon chair & brass vanity mirror", "a sleek luxury salon studio with tall arched daylight windows, brushed brass vanity mirror, and warm limestone walls"],
+  ["Backstage Hollywood bulb dressing room", "an intimate backstage dressing room vanity framed by warm incandescent mirror bulbs and plush velvet seating"],
+  ["Minimalist daylight portrait studio with seamless backdrop", "a crisp minimalist editorial portrait studio with neutral warm-taupe seamless paper backdrop and soft diffused daylight"],
+  ["Penthouse suite marble vanity & evening skyline", "an upscale penthouse suite marble dressing area overlooking twilight city lights with warm sconces"],
+  ["Sunlit boutique fitting room with full-length mirror", "a refined boutique atelier fitting room with natural oak floors, linen curtains, and a tall gilded mirror"],
+  ["Warm home bathroom vanity with misty mirror", "a cozy sunlit apartment marble bathroom vanity with soft morning light and subtle mirror steam"]
+]);
+
+const tfBeforeStates = makeOpts([
+  ["Long overgrown unstyled hair & bare morning skin", "long overgrown unstyled natural hair falling past her shoulders, bare fresh morning skin with zero makeup, and a relaxed oversized cotton tee"],
+  ["Messy high bun, wispy flyaways & cozy loungewear", "hair gathered into a loose messy high bun with flyaways, bare hydrated skin, and a casual grey ribbed tank top"],
+  ["Towel-wrapped damp hair & crisp white robe", "damp post-wash hair wrapped loosely or combed flat, freshly cleansed bare skin, and a plush white cotton salon robe"],
+  ["Flat straight unlayered hair & casual denim", "plain unlayered flat hair with zero volume, minimal daytime skin, and a simple crew-neck t-shirt and jeans"],
+  ["Post-workout flushed skin, messy ponytail & hoodie", "post-workout flushed cheeks with messy ponytail strands and a relaxed zip-up athletic hoodie"]
+]);
+
+const tfDomains = makeOpts([
+  ["Dramatic Haircut Chop & Blowout Transformation", "dramatic salon haircut transformation from overgrown unstyled length to a sculpted precision cut with airy volume"],
+  ["Bare-Face to Red-Carpet Glam Makeup Makeover", "striking bare-skin to luminous editorial evening glam makeup transformation"],
+  ["Casual Loungewear to Luxury Couture Wardrobe Reveal", "effortless casual loungewear to tailored luxury evening attire transformation"],
+  ["Full Head-to-Toe Salon, Glam & Wardrobe Glow-Up", "complete head-to-toe transformation upgrading haircut, luminous makeup, and statement wardrobe simultaneously"],
+  ["2-Person · Stylist / Partner Guided Makeover Reveal", "intimate 2-person transformation guided by her male stylist/partner—adjusting hair, collar, or final mirror reveal"]
+]);
+
+const tfAfterGlams = makeOpts([
+  ["Luminous warm bronze glow & satin berry lip", "luminous sun-warmed skin, softly winged espresso eyeliner, brushed-up brows, and a satin berry-rose lip"],
+  ["Smoky twilight eyes & glossy nude pout", "softly diffused bronze-charcoal smoky eyes, sculpted cheekbones, and a glassy nude-pink lip"],
+  ["Clean-girl dewy skin, feathered brows & rose tint", "fresh dewy skin with visible natural pores, feathered brows, curled lashes, and a sheer petal-rose lip tint"],
+  ["Classic crimson lip & crisp winged liner", "velvet matte-satin crimson lipstick paired with razor-clean black winged eyeliner and luminous skin"],
+  ["Bare-skin editorial glow (no heavy makeup)", "natural hydrated bare skin with subtle balm sheen and zero heavy foundation"]
+]);
+
+const tfRevealExpressions = makeOpts([
+  ["Confident mirror-check smile & head tilt", "a radiant, confident smile as she tilts her head to admire the transformation in the mirror"],
+  ["Coy over-the-shoulder reveal smirk", "a poised, alluring half-smile glancing over her shoulder at the finished look"],
+  ["Candid delighted gasp turning toward camera", "an authentic, delighted candid expression mid-turn as she sees the final result"],
+  ["Composed high-fashion editorial poise", "a calm, magnetic editorial gaze with relaxed lips and effortless confidence"]
+]);
+
+const tfCameraAngles = makeOpts([
+  ["Eye-level straight-on symmetry for Before/After comparison", "straight-on eye-level portrait symmetry locked identically across panels so every transformation change reads cleanly"],
+  ["Slightly angled three-quarter mirror & camera view", "a flattering three-quarter portrait angle capturing both profile silhouette and facial expression"],
+  ["Medium chest-up editorial beauty framing", "consistent medium chest-up beauty framing keeping face, haircut ends, and neckline clearly visible"]
+]);
+
+const tfLightingOpts = makeOpts([
+  ["Soft diffused north-window daylight + warm fill", "consistent soft north-window daylight paired with subtle warm vanity fill so skin tone stays identical Before and After"],
+  ["Backstage warm vanity bulbs + crisp rim light", "warm flattering vanity bulb illumination balanced with clean hair-separating rim light"],
+  ["Editorial beauty dish + soft studio bounce", "crisp editorial beauty-dish key light with creamy shadow roll-off"]
+]);
+
+const tfOpticsOpts = makeOpts([
+  ["85mm f/2.0 prime · razor-sharp hair & skin texture", "shot on an 85mm f/2.0 prime lens keeping every hair strand, eyelash, and dermal pore tack-sharp"],
+  ["50mm f/1.8 natural studio portrait lens", "captured on a 50mm f/1.8 prime lens for natural facial proportions with zero distortion"]
+]);
+
+const numImagesOpts = [
+  O('✦ Multi-Panel Makeover Collage (2×2 / 1×3 / 2×3)', 'collage'),
+  O('2×1 Side-by-Side Before & After Split', 'split2x1')
+];
+
+const aspectOpts = (window.AfterglowDatasets.aspect || []).length
+  ? window.AfterglowDatasets.aspect
+  : [
+      O('9:16 Vertical', '9:16'),
+      O('4:5 Editorial Portrait', '4:5'),
+      O('1:1 Square', '1:1'),
+      O('3:2 Horizontal Split', '3:2')
+    ];
+
+const fields = {
+  tfVenue: { section: 'tfBeforeSec', label: 'Studio / Vanity Setting', opts: tfVenues, def: 0 },
+  tfBeforeState: { section: 'tfBeforeSec', label: 'Starting "Before" State', opts: tfBeforeStates, def: 0 },
+
+  tfHairFamily: { section: 'tfAfterHairSec', label: 'After Haircut Family', opts: HAIR_FAMILIES, def: 0 },
+  tfAfterHair: { section: 'tfAfterHairSec', label: 'After Haircut Style', opts: hair, def: 0, filterBy: 'tfHairFamily' },
+  tfHairFaceCoverage: { section: 'tfAfterHairSec', label: 'After Hair Veil %', opts: hairFaceCoverageOpts, def: 0 },
+  tfFaceObfuscMode: { section: 'tfAfterHairSec', label: 'Privacy / Face Obfuscation', opts: faceObfuscModeOpts, def: 0 },
+
+  tfAfterGlam: { section: 'tfAfterGlamSec', label: 'After Makeup & Skin Finish', opts: tfAfterGlams, def: 0 },
+  tfOutfitCategory: { section: 'tfAfterGlamSec', label: 'After Outfit Category', opts: OUTFIT_FAMILIES, def: 0 },
+  tfAfterOutfit: { section: 'tfAfterGlamSec', label: 'After Statement Outfit', opts: outfit, def: 0, filterBy: 'tfOutfitCategory' },
+  topCategory: { section: 'tfAfterGlamSec', label: 'Top Category', opts: TOP_FAMILIES, def: 0 },
+  topPiece: { section: 'tfAfterGlamSec', label: 'Top Piece', opts: topPieces, def: 0, filterBy: 'topCategory' },
+  bottomCategory: { section: 'tfAfterGlamSec', label: 'Bottom Category', opts: BOTTOM_FAMILIES, def: 0 },
+  bottomPiece: { section: 'tfAfterGlamSec', label: 'Bottom Piece', opts: bottomPieces, def: 0, filterBy: 'bottomCategory' },
+  midriffStyling: { section: 'tfAfterGlamSec', label: 'Midriff & Fit', opts: midriffStylings, def: 0 },
+
+  tfDomain: { section: 'tfRevealSec', label: 'Transformation Domain', opts: tfDomains, def: 0 },
+  tfRevealExpr: { section: 'tfRevealSec', label: 'Reveal Expression', opts: tfRevealExpressions, def: 0 },
+
+  tfCameraAngle: { section: 'tfCameraSec', label: 'Camera Framing', opts: tfCameraAngles, def: 0 },
+  tfLighting: { section: 'tfCameraSec', label: 'Lighting Rig', opts: tfLightingOpts, def: 0 },
+  tfOptics: { section: 'tfCameraSec', label: 'Lens & Optics', opts: tfOpticsOpts, def: 0 },
+  aspect: { section: 'tfCameraSec', label: 'Aspect Ratio', opts: aspectOpts, def: 1 },
+
+  numImages: { section: 'finish', label: 'Comparison Layout Mode', opts: numImagesOpts, def: 0 }
+};
+
+const STORE_KEY = 'afterglow_transformation_v1';
+const HIST_KEY = 'afterglow_transformation_hist_v1';
+
+let activeSection = 'tfBeforeSec';
+let activePreset = '';
+let wardrobeMode = 'ensemble';
+let tfMoisture = 'dry';
+let tfGridLayout = '2x2';
+let tfPackKey = 'bob_chop_reveal';
+let tfHideBust = false;
+let tfLockHair = false; // in transformation, haircut changes from Before -> After unless locked
+let tfLockOutfit = false;
+let tfOverlapLook = false;
+let tfHairKey = 'butterfly';
+let tfOutfitKey = 'charcoal_zip';
+let tfGlassesKey = 'clear_frames';
+let customDirection = '';
+let extraNegative = '';
+const lockedFields = new Set();
+const values = {};
+const checkState = { identity: true, skin: true, retouch: true, roomLock: true, noText: true };
+let customPresets = [];
+let promptHistory = [];
+
+Object.keys(fields).forEach(k => {
+  const f = fields[k];
+  values[k] = f.opts[f.def || 0] || f.opts[0];
+});
+const val = k => values[k]?.text ?? '';
+
+const starterPresets = [
+  {
+    id: 'tf_bob_chop',
+    title: 'Long Hair → French Bob Chop',
+    sub: '2×2 Salon Makeover · Precision Jawline Bob',
+    icon: '✂️',
+    numImages: 'collage',
+    packKey: 'bob_chop_reveal',
+    values: {
+      tfVenue: tfVenues[0].label,
+      tfBeforeState: tfBeforeStates[0].label,
+      tfDomain: tfDomains[0].label,
+      tfAfterGlam: tfAfterGlams[2].label
+    }
+  },
+  {
+    id: 'tf_bare_to_glam',
+    title: 'Bare Morning → Evening Glam',
+    sub: '2×2 Vanity Makeover · Smoky Eyes & Gloss',
+    icon: '💄',
+    numImages: 'collage',
+    packKey: 'bare_to_red_carpet_glam',
+    values: {
+      tfVenue: tfVenues[1].label,
+      tfBeforeState: tfBeforeStates[1].label,
+      tfDomain: tfDomains[1].label,
+      tfAfterGlam: tfAfterGlams[1].label
+    }
+  },
+  {
+    id: 'tf_split_2x1',
+    title: '2×1 Side-by-Side Glow-Up',
+    sub: 'Crisp Split Frame · Same Light & Pose',
+    icon: '🪞',
+    numImages: 'split2x1',
+    values: {
+      tfVenue: tfVenues[2].label,
+      tfBeforeState: tfBeforeStates[0].label,
+      tfDomain: tfDomains[3].label,
+      tfAfterGlam: tfAfterGlams[0].label
+    }
+  },
+  {
+    id: 'tf_stylist_seductive',
+    title: 'Stylist Hands-On Makeover',
+    sub: '2-Person Seductive · Mirror & Collar Touch',
+    icon: '🔥',
+    numImages: 'collage',
+    packKey: 'stylist_whisper_mirror_reveal',
+    values: {
+      tfVenue: tfVenues[0].label,
+      tfDomain: tfDomains[4].label,
+      tfAfterGlam: tfAfterGlams[3].label
+    }
+  },
+  {
+    id: 'tf_couple_dress_zip',
+    title: 'Partner Dress-Zip & Reveal',
+    sub: '2-Person Seductive · Penthouse Evening',
+    icon: '💕',
+    numImages: 'collage',
+    packKey: 'partner_dress_zip_reveal',
+    values: {
+      tfVenue: tfVenues[3].label,
+      tfDomain: tfDomains[4].label,
+      tfAfterGlam: tfAfterGlams[1].label
+    }
+  },
+  {
+    id: 'tf_casual_to_couture',
+    title: 'Loungewear → Couture Dress',
+    sub: '2×2 Wardrobe Reveal · Fitting Room',
+    icon: '👗',
+    numImages: 'collage',
+    packKey: 'loungewear_to_couture',
+    values: {
+      tfVenue: tfVenues[4].label,
+      tfBeforeState: tfBeforeStates[2].label,
+      tfDomain: tfDomains[2].label
+    }
+  }
+];
+
+function toast(msg){
+  const t = el('toast');
+  if(!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function copy(txt){
+  if(!txt) return;
+  if(navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).then(() => toast('✓ Copied!')).catch(() => {});
+  pushHistory(txt);
+}
+function pushHistory(text){
+  promptHistory.unshift({
+    title: values.tfDomain?.label || 'Transformation',
+    sub: values.numImages?.text === 'split2x1' ? '2×1 Split' : 'Collage',
+    words: text.trim().split(/\s+/).length,
+    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+    text
+  });
+  if(promptHistory.length > 20) promptHistory.length = 20;
+  try { localStorage.setItem(HIST_KEY, JSON.stringify(promptHistory)); } catch(e){}
+  if(el('historyBadge')) el('historyBadge').textContent = String(promptHistory.length);
+}
+function save(){
+  try {
+    const out = {
+      activeSection, wardrobeMode, tfMoisture,
+      tfGridLayout, tfPackKey, tfHideBust,
+      tfLockHair, tfLockOutfit, tfOverlapLook,
+      tfHairKey, tfOutfitKey, tfGlassesKey,
+      customDirection, extraNegative, checkState,
+      customPresets, values: {}
+    };
+    Object.keys(values).forEach(k => { if(values[k]) out.values[k] = values[k].label; });
+    localStorage.setItem(STORE_KEY, JSON.stringify(out));
+  } catch(e){}
+}
+function load(){
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d.activeSection && sections.some(s => s.id === d.activeSection)) activeSection = d.activeSection;
+      if(d.wardrobeMode) wardrobeMode = d.wardrobeMode;
+      if(d.tfMoisture) tfMoisture = d.tfMoisture;
+      if(d.tfGridLayout) tfGridLayout = d.tfGridLayout;
+      if(d.tfPackKey) tfPackKey = d.tfPackKey;
+      if(typeof d.tfHideBust === 'boolean') tfHideBust = d.tfHideBust;
+      if(typeof d.tfLockHair === 'boolean') tfLockHair = d.tfLockHair;
+      if(typeof d.tfLockOutfit === 'boolean') tfLockOutfit = d.tfLockOutfit;
+      if(typeof d.tfOverlapLook === 'boolean') tfOverlapLook = d.tfOverlapLook;
+      if(d.tfHairKey) tfHairKey = d.tfHairKey;
+      if(d.tfOutfitKey) tfOutfitKey = d.tfOutfitKey;
+      if(d.tfGlassesKey) tfGlassesKey = d.tfGlassesKey;
+      if(typeof d.customDirection === 'string') customDirection = d.customDirection;
+      if(typeof d.extraNegative === 'string') extraNegative = d.extraNegative;
+      if(d.checkState) Object.assign(checkState, d.checkState);
+      if(Array.isArray(d.customPresets)) customPresets = d.customPresets;
+      if(d.values){
+        Object.keys(d.values).forEach(k => {
+          const f = fields[k];
+          if(!f) return;
+          const found = f.opts.find(o => o.label === d.values[k]);
+          if(found) values[k] = found;
+        });
+      }
+    }
+    const hRaw = localStorage.getItem(HIST_KEY);
+    if(hRaw) promptHistory = JSON.parse(hRaw) || [];
+    if(el('historyBadge')) el('historyBadge').textContent = String(promptHistory.length);
+  } catch(e){}
+}
+
+function getFilteredOpts(id){
+  const f = fields[id];
+  if(!f) return [];
+  if(!f.filterBy) return f.opts;
+  const fv = values[f.filterBy]?.text || 'all';
+  if(fv === 'all') return f.opts;
+  const fl = f.opts.filter(o => o.fam === fv);
+  return fl.length ? fl : f.opts;
+}
+
+function createFieldElement(id, f){
+  const wrap = document.createElement('div');
+  wrap.className = 'field';
+  const opts = getFilteredOpts(id);
+  if(values[id] && !opts.some(o => o.label === values[id].label)) values[id] = opts[0];
+  const activeOpt = values[id] || opts[0];
+  const isLocked = lockedFields.has(id);
+
+  const lab = document.createElement('div');
+  lab.className = 'field-label';
+  lab.innerHTML = `<span>${f.label}</span><button type="button" class="lock-btn ${isLocked ? 'locked' : ''}">${isLocked ? '🔒' : '🔓'}</button>`;
+  lab.querySelector('.lock-btn').addEventListener('click', () => {
+    if(lockedFields.has(id)) lockedFields.delete(id); else lockedFields.add(id);
+    renderFields();
+  });
+
+  const sel = document.createElement('select');
+  sel.id = 'field_' + id;
+  opts.forEach(o => {
+    const optEl = document.createElement('option');
+    optEl.value = o.label;
+    optEl.textContent = o.label;
+    if(activeOpt && o.label === activeOpt.label) optEl.selected = true;
+    sel.appendChild(optEl);
+  });
+  sel.addEventListener('change', () => {
+    values[id] = opts.find(o => o.label === sel.value) || opts[0];
+    if(id === 'numImages' || f.filterBy === undefined && [HAIR_FAMILIES, OUTFIT_FAMILIES, TOP_FAMILIES, BOTTOM_FAMILIES].includes(f.opts)){
+      renderFields();
+    }
+    buildPrompt(); save();
+  });
+  wrap.append(lab, sel);
+  return wrap;
+}
+
+function createMoistureCard(){
+  const card = document.createElement('div');
+  card.className = 'moisture-toggle-card';
+  card.innerHTML = `<div class="moisture-header"><span class="moisture-label">💧 After-State Hair Finish</span><span class="moisture-hint">Dry blowout vs damp post-wash vs sleek wet look</span></div><div class="moisture-pills"></div>`;
+  const pw = card.querySelector('.moisture-pills');
+  [
+    { id: 'dry', label: 'Dry Blowout', icon: '💨' },
+    { id: 'damp', label: 'Damp / Misted', icon: '💧' },
+    { id: 'wet', label: 'Sleek Wet Look', icon: '🌊' }
+  ].forEach(m => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'moisture-pill' + (tfMoisture === m.id ? ' active' : '');
+    b.innerHTML = `<span>${m.icon}</span><span>${m.label}</span>`;
+    b.addEventListener('click', () => { tfMoisture = m.id; renderFields(); buildPrompt(); save(); });
+    pw.appendChild(b);
+  });
+  return card;
+}
+
+function appendCollageCard(container){
+  if(values.numImages?.text !== 'collage' || !window.AfterglowCollages) return;
+  const cWrap = document.createElement('div');
+  cWrap.style.marginTop = '14px';
+  cWrap.appendChild(window.AfterglowCollages.renderStudioCollageCard({
+    studio: 'transformation',
+    gridLayout: tfGridLayout,
+    packKey: tfPackKey,
+    hideBust: tfHideBust,
+    lockHair: tfLockHair,
+    lockOutfit: tfLockOutfit,
+    overlapLook: tfOverlapLook,
+    hairKey: tfHairKey,
+    outfitKey: tfOutfitKey,
+    glassesKey: tfGlassesKey,
+    onChange: (next) => {
+      tfGridLayout = next.gridLayout;
+      tfPackKey = next.packKey;
+      tfHideBust = next.hideBust;
+      tfLockHair = !!next.lockHair;
+      tfLockOutfit = !!next.lockOutfit;
+      tfOverlapLook = !!next.overlapLook;
+      tfHairKey = next.hairKey || 'butterfly';
+      tfOutfitKey = next.outfitKey || 'charcoal_zip';
+      tfGlassesKey = next.glassesKey || 'clear_frames';
+      renderFields(); buildPrompt(); save();
+    }
+  }));
+  container.appendChild(cWrap);
+}
+
+function renderFields(){
+  const host = el('fields');
+  if(!host) return;
+  host.innerHTML = '';
+
+  if(window.AfterglowRefPicker && activeSection === 'tfAfterHairSec'){
+    host.appendChild(window.AfterglowRefPicker.createRefPickerCard(() => {
+      if(window.AfterglowRefPicker?.getFaceMode() === 'ai_generated') checkState.identity = false;
+      renderFields(); buildPrompt();
+    }));
+  }
+
+  if(activeSection === 'tfAfterGlamSec'){
+    const isSep = (wardrobeMode === 'separates');
+    const sw = document.createElement('div');
+    sw.className = 'wardrobe-mode-card';
+    sw.style.cssText = 'grid-column:1/-1;margin:0 0 16px;padding:14px 16px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;';
+    sw.innerHTML = `<div><strong style="font-size:13px;color:#fff;display:block;">After Wardrobe Mode</strong><span style="font-size:11px;color:#b8adbd;">Full statement outfits or custom two-piece separates.</span></div><div class="seg-control" style="display:flex;gap:4px;"><button type="button" class="seg-btn ${!isSep ? 'active' : ''}" id="btnTfEnsemble">👗 Curated Outfits</button><button type="button" class="seg-btn ${isSep ? 'active' : ''}" id="btnTfSeparates">👚 Two-Piece Separates</button></div>`;
+    sw.querySelector('#btnTfEnsemble').addEventListener('click', () => { wardrobeMode = 'ensemble'; renderFields(); buildPrompt(); save(); });
+    sw.querySelector('#btnTfSeparates').addEventListener('click', () => { wardrobeMode = 'separates'; renderFields(); buildPrompt(); save(); });
+    host.appendChild(sw);
+  }
+
+  let secFields = Object.keys(fields).filter(k => fields[k].section === activeSection);
+  if(activeSection === 'tfAfterGlamSec'){
+    secFields = wardrobeMode === 'separates'
+      ? secFields.filter(k => !['tfOutfitCategory', 'tfAfterOutfit'].includes(k))
+      : secFields.filter(k => !['topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling'].includes(k));
+  }
+
+  secFields.forEach(id => {
+    host.appendChild(createFieldElement(id, fields[id]));
+    if(id === 'tfHairFaceCoverage' && activeSection === 'tfAfterHairSec') host.appendChild(createMoistureCard());
+  });
+
+  const sp = el('specialContent');
+  if(sp){
+    sp.innerHTML = '';
+    if(activeSection === 'finish'){
+      sp.innerHTML = `
+        <div class="field-card" style="margin-top:16px;padding:16px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.08);border-radius:12px;">
+          <h3 style="font-size:14px;margin:0 0 12px;color:#f1f5f9;">Before / After Continuity Safeguards</h3>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-bottom:16px;">
+            <label class="toggle-pill" style="display:${window.AfterglowRefPicker?.getFaceMode() === 'ai_generated' ? 'none' : 'flex'};align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="chkId" ${checkState.identity ? 'checked' : ''}> Lock Exact Facial Identity Across Panels</label>
+            <label class="toggle-pill" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="chkRoom" ${checkState.roomLock ? 'checked' : ''}> Lock Same Room &amp; Lighting Before/After</label>
+            <label class="toggle-pill" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="chkPores" ${checkState.skin ? 'checked' : ''}> Authentic Pores &amp; Hair Strands</label>
+            <label class="toggle-pill" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="chkNoAirbrush" ${checkState.retouch ? 'checked' : ''}> Zero Plastic Skin Smoothing</label>
+            <label class="toggle-pill" style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" id="chkNoText" ${checkState.noText ? 'checked' : ''}> Zero Labels / Watermarks</label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div>
+              <label for="customDirInput" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Additional Creative Direction</label>
+              <textarea id="customDirInput" rows="3" placeholder="e.g., crisp thin white divider line between Before & After, subtle smile…" style="width:100%;border-radius:10px;padding:10px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);color:#f8fafc;font-size:12px;resize:vertical;">${customDirection.replace(/</g,'&lt;')}</textarea>
+            </div>
+            <div>
+              <label for="extraNegInput" style="display:block;font-size:12px;font-weight:600;color:#cbd5e1;margin-bottom:6px;">Extra Exclusions (Negative)</label>
+              <textarea id="extraNegInput" rows="3" placeholder="e.g., different person in After panel, text banners, fake CGI glow…" style="width:100%;border-radius:10px;padding:10px;background:rgba(0,0,0,0.35);border:1px solid rgba(255,255,255,0.12);color:#f8fafc;font-size:12px;resize:vertical;">${extraNegative.replace(/</g,'&lt;')}</textarea>
+            </div>
+          </div>
+        </div>`;
+      [['chkId','identity'],['chkRoom','roomLock'],['chkPores','skin'],['chkNoAirbrush','retouch'],['chkNoText','noText']].forEach(([cid,key]) => {
+        el(cid)?.addEventListener('change', e => { checkState[key] = e.target.checked; buildPrompt(); save(); });
+      });
+      el('customDirInput')?.addEventListener('input', e => { customDirection = e.target.value; buildPrompt(); save(); });
+      el('extraNegInput')?.addEventListener('input', e => { extraNegative = e.target.value; buildPrompt(); save(); });
+      appendCollageCard(sp);
+    } else if(activeSection === 'tfCameraSec'){
+      appendCollageCard(sp);
+    }
+  }
+}
+
+function renderTabs(){
+  const host = el('tabs');
+  if(!host) return;
+  host.innerHTML = '';
+  sections.forEach((s, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab' + (s.id === activeSection ? ' active' : '');
+    b.dataset.section = s.id;
+    b.innerHTML = `<span class="tab-num">0${idx + 1}</span><span>${s.icon} ${s.short}</span>`;
+    b.addEventListener('click', () => goSection(s.id));
+    host.appendChild(b);
+  });
+}
+
+function goSection(secId){
+  const idx = sections.findIndex(s => s.id === secId);
+  if(idx < 0) return;
+  activeSection = secId;
+  const s = sections[idx];
+  if(el('stepEyebrow')) el('stepEyebrow').textContent = `Makeover Direction · 0${idx + 1}`;
+  if(el('stepTitle')) el('stepTitle').textContent = s.name;
+  if(el('stepDescription')) el('stepDescription').textContent = s.desc;
+  if(el('stepIcon')) el('stepIcon').textContent = s.icon;
+  if(el('stepCount')) el('stepCount').textContent = `Step ${idx + 1} of ${sections.length}`;
+  if(el('prevStep')) el('prevStep').disabled = idx === 0;
+  if(el('nextStep')) el('nextStep').textContent = idx === sections.length - 1 ? 'Copy Prompt ▣' : 'Next step →';
+  renderTabs();
+  renderFields();
+  save();
+}
+
+function applyPreset(p){
+  activePreset = p.id;
+  if(p.numImages === 'split2x1') values.numImages = fields.numImages.opts[1];
+  else if(p.numImages === 'collage'){
+    values.numImages = fields.numImages.opts[0];
+    if(p.packKey) tfPackKey = p.packKey;
+  }
+  Object.keys(p.values || {}).forEach(k => {
+    if(lockedFields.has(k) || !fields[k]) return;
+    const found = fields[k].opts.find(o => o.label === p.values[k]);
+    if(found) values[k] = found;
+  });
+  renderPresets(); renderFields(); buildPrompt(); save();
+  toast(`✓ Applied “${p.title}”`);
+}
+
+function renderPresets(){
+  const host = el('presets');
+  if(!host) return;
+  host.innerHTML = '';
+  [...customPresets, ...starterPresets].forEach(p => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'preset' + (activePreset === p.id ? ' active' : '');
+    card.innerHTML = `<div class="preset-top"><span class="preset-icon">${p.icon || '🪞'}</span><span class="preset-title">${p.title}</span></div><div class="preset-sub">${p.sub || ''}</div>`;
+    card.addEventListener('click', () => applyPreset(p));
+    host.appendChild(card);
+  });
+}
+
+function buildPrompt(){
+  const lines = [];
+  const venue = val('tfVenue');
+  const beforeState = val('tfBeforeState');
+  const domain = val('tfDomain');
+  const afterGlam = val('tfAfterGlam');
+  const rawExpr = val('tfRevealExpr');
+  const afterHair = val('tfAfterHair');
+
+  const covLabel = values.tfHairFaceCoverage?.label || '';
+  const covVal = val('tfHairFaceCoverage');
+  const veilTier = parseVeilTier(covLabel);
+  const hairArch = detectHairArchitecture(values.tfAfterHair, afterHair);
+  const veilRuleObj = getVeilRule(veilTier, hairArch);
+
+  const obfuscMode = values.tfFaceObfuscMode?.text || 'none';
+  const hasObfusc = (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
+  const isDeepVeil = ['65_70', '80_85', '95_100'].includes(veilTier);
+  const hideEyes = isDeepVeil || hasObfusc;
+
+  const refDirectives = window.AfterglowRefPicker?.getPromptDirectives({ studio: 'transformation', veilTier, hideEyes, obfuscMode });
+  const isAiFace = refDirectives?.isAiFace;
+  let exprText = hideEyes ? '' : (isAiFace && typeof sanitizeForAiFace === 'function' ? sanitizeForAiFace(rawExpr) : rawExpr);
+  if(exprText) exprText = sanitizeHiddenFaceText(exprText, false, veilTier, obfuscMode);
+
+  let afterOutfitText = '';
+  if(wardrobeMode === 'separates'){
+    const topT = val('topPiece') || 'a sculpted evening top';
+    const botT = val('bottomPiece') || 'tailored high-waist trousers';
+    const midT = val('midriffStyling') || 'clean modern silhouette';
+    afterOutfitText = `a two-piece separates pairing of ${topT} with ${botT}, featuring ${midT}`;
+  } else {
+    afterOutfitText = val('tfAfterOutfit') || 'a sleek tailored evening ensemble';
+  }
+
+  const numMode = val('numImages');
+  const isTwoPersonCollage = (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('transformation', tfPackKey));
+  const isTwoPersonDomain = (values.tfDomain?.label || '').startsWith('2-Person');
+  const isTwoPerson = isTwoPersonCollage || isTwoPersonDomain;
+
+  if(isAiFace){
+    if(refDirectives?.frontLoadedSubject) lines.push(refDirectives.frontLoadedSubject);
+    lines.push(`${refDirectives?.headerPrefix || 'AI-GENERATED FACE'} · BEFORE / AFTER TRANSFORMATION STUDIO`);
+  } else {
+    lines.push('REFERENCE-IMAGE GUIDED PORTRAIT · BEFORE / AFTER TRANSFORMATION STUDIO');
+  }
+  lines.push('');
+  lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (STRICT IDENTITY LOCK ACROSS BEFORE & AFTER):');
+  if(isAiFace){
+    refDirectives.primaryBullets.forEach(b => lines.push(b));
+  } else {
+    lines.push(isTwoPerson
+      ? '• Strictly preserve the exact same adult woman from the reference image across EVERY panel alongside her male stylist/partner.'
+      : '• Strictly preserve the exact same adult woman from the reference image across EVERY panel—same facial bone structure, nose, eyes, jawline, and warm Indian skin tone.');
+    const obfuscClause = buildObfuscClause(obfuscMode, hairArch);
+    if(obfuscClause) lines.push('• ' + obfuscClause);
+    if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
+    if(refDirectives?.hasAnyFeature){
+      const ex = [];
+      if(numMode === 'collage' && tfOverlapLook){
+        if(tfHairKey !== 'keep') ex.push('haircut');
+        if(tfOutfitKey !== 'keep') ex.push('wardrobe');
+        if(tfGlassesKey !== 'keep') ex.push('accessories');
+      }
+      const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
+        ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories'], ex)
+        : [];
+      selBullets.forEach(b => lines.push(b));
+    }
+  }
+  lines.push('');
+
+  if(isTwoPerson){
+    lines.push('DUO PROTAGONIST RULE:');
+    lines.push('• Feature the female protagonist with her one male stylist/partner in the transformation frames; strictly zero extra bystanders.');
+  } else {
+    lines.push('SOLO PROTAGONIST RULE:');
+    lines.push('• The solitary female subject is the sole human in all Before and After frames. Zero background bystanders.');
+  }
+  lines.push('');
+
+  const ov = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides(tfOverlapLook, tfHairKey, tfOutfitKey, tfGlassesKey)
+    : {};
+
+  if(numMode === 'split2x1'){
+    lines.push('2×1 SIDE-BY-SIDE BEFORE & AFTER COMPARISON:');
+    lines.push('Create one crisp horizontal 2×1 split-screen comparison diptych (clean thin hairline divider, zero text labels) showing the exact same woman in the exact same room and lighting:');
+    lines.push(`• Left Panel (BEFORE): ${beforeState}, natural unstyled state prior to transformation.`);
+    lines.push(`• Right Panel (AFTER): ${ov.hairDesc ? `${ov.hairLabel} (${ov.hairDesc})` : afterHair}, paired with ${afterGlam}, and wearing ${ov.outfitDesc || afterOutfitText}.`);
+  } else {
+    const gPanels = window.AfterglowCollages?.getResolvedPanels
+      ? window.AfterglowCollages.getResolvedPanels('transformation', tfPackKey, tfGridLayout)
+      : [];
+    if(tfGridLayout === '2x2') lines.push('2×2 EDITORIAL BEFORE / AFTER TRANSFORMATION COLLAGE:');
+    else if(tfGridLayout === '2x3') lines.push('6-FRAME TRANSFORMATION STORY CONTACT SHEET:');
+    else if(tfGridLayout === 'triptych') lines.push('3-FRAME BEFORE → PROCESS → REVEAL TRIPTYCH:');
+    else lines.push('FOUR-IMAGE TRANSFORMATION SERIES:');
+    gPanels.forEach(pl => lines.push('• ' + pl));
+    if(window.AfterglowCollages?.getOverlapLookClause){
+      const ovC = window.AfterglowCollages.getOverlapLookClause(tfOverlapLook, tfHairKey, tfOutfitKey, tfGlassesKey);
+      if(ovC) lines.push(ovC);
+    }
+    if(window.AfterglowCollages?.getContinuityLockClause){
+      lines.push(window.AfterglowCollages.getContinuityLockClause(tfLockHair, tfLockOutfit));
+    }
+    if(window.AfterglowCollages?.getBustFramingClause){
+      lines.push(window.AfterglowCollages.getBustFramingClause(tfHideBust));
+    }
+  }
+  lines.push('');
+
+  lines.push('MAKEOVER SPECIFICATION:');
+  lines.push(`• Transformation Focus: ${domain}.`);
+  lines.push(`• Studio Setting (Locked Across Panels): ${venue}.`);
+  lines.push(`• Starting "Before" Baseline: ${beforeState}.`);
+  lines.push(`• Finished "After" Haircut: ${ov.hairDesc ? `${ov.hairLabel} (${ov.hairDesc})` : afterHair} (${tfMoisture === 'wet' ? 'sleek wet finish' : tfMoisture === 'damp' ? 'damp misted sheen' : 'dry airy blowout'}).`);
+  lines.push(`• Finished "After" Glam: ${afterGlam}.`);
+  lines.push(`• Finished "After" Wardrobe: ${ov.outfitDesc ? `Wearing ${ov.outfitDesc}` : `Wearing ${afterOutfitText}`}.`);
+  if(ov.glassesDesc) lines.push(`• Eyewear: ${ov.glassesDesc}.`);
+  if(exprText) lines.push(`• Reveal Expression: ${exprText}.`);
+  lines.push('');
+
+  if(covVal && veilTier !== 'auto'){
+    lines.push('HAIR VEIL DIRECTIVE:');
+    lines.push(`• ${covLabel}: ${covVal}`);
+    lines.push('');
+  }
+
+  lines.push('CAMERA & LIGHTING LOCK:');
+  lines.push(`• Framing: ${val('tfCameraAngle')}.`);
+  lines.push(`• Lighting: ${val('tfLighting')}.`);
+  lines.push(`• Optics: ${val('tfOptics')}.`);
+  if(val('aspect')) lines.push(`• Aspect ratio: ${val('aspect')}.`);
+  lines.push('');
+
+  if(customDirection.trim()){
+    lines.push('ADDITIONAL CREATIVE DIRECTION:');
+    lines.push(customDirection.trim());
+    lines.push('');
+  }
+
+  lines.push('TECHNICAL & REALISM PRESERVATIONS:');
+  if(!isAiFace && checkState.identity) lines.push('• Identity Lock: The Before and After subject must be unmistakably the exact same woman.');
+  if(checkState.roomLock) lines.push('• Environment Lock: Keep consistent room architecture, mirror position, and lighting color temperature across panels.');
+  if(checkState.skin) lines.push('• Authentic skin pores, natural hair strand density, and realistic fabric drape.');
+  if(checkState.retouch) lines.push('• Zero plastic smoothing or artificial beauty filters.');
+  if(checkState.noText) lines.push('• Strictly zero "BEFORE" / "AFTER" text banners, arrows, watermarks, or logos.');
+  lines.push('');
+
+  lines.push('AVOID / NEGATIVE GUIDANCE:');
+  const negs = [
+    ...(isAiFace ? [] : ['different person in After panel, identity drift, face swap']),
+    isTwoPerson ? 'secondary women, salon crowd, extra onlookers' : 'secondary women, multiple people, bystanders',
+    'text labels, BEFORE AFTER captions, arrows, watermarks, logos',
+    'plastic waxy skin, CGI rendering, deformed fingers, warped mirror reflections'
+  ];
+  if(numMode === 'collage' && tfOverlapLook && tfGlassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses');
+  if(numMode === 'collage' && window.AfterglowCollages?.getBustNegatives) negs.push(...window.AfterglowCollages.getBustNegatives(tfHideBust));
+  if(extraNegative.trim()) negs.push(extraNegative.trim());
+  dedupeNegatives(negs).forEach(n => lines.push(`• ${n}`));
+
+  const text = lines.join('\n').replace(/\n{3,}/g, '\n\n');
+  const promptEl = el('prompt');
+  if(promptEl){ promptEl.value = text; promptEl.textContent = text; }
+  const words = text.trim().split(/\s+/).length;
+  const tokens = estimateTokens(text);
+  if(el('wordCount')) el('wordCount').textContent = `${words.toLocaleString()} words · ${text.length.toLocaleString()} chars · ~${tokens.toLocaleString()} tokens · Before / After`;
+  if(el('mobileWordCount')) el('mobileWordCount').textContent = `${words} words`;
+
+  const sumEl = el('summary');
+  if(sumEl){
+    sumEl.innerHTML = [
+      numMode === 'split2x1' ? '2×1 Split' : `Collage (${tfGridLayout})`,
+      values.tfDomain?.label,
+      values.tfAfterHair?.label
+    ].filter(Boolean).map(t => `<span class="sum-chip">${t}</span>`).join('');
+  }
+
+  const singleBtn = el('btnSingleMode'), lookBtn = el('btnLookbookMode');
+  if(singleBtn && lookBtn){
+    singleBtn.classList.toggle('active', numMode === 'split2x1');
+    lookBtn.classList.toggle('active', numMode === 'collage');
+  }
+  document.querySelectorAll('.ratio-chip').forEach(c => c.classList.toggle('active', c.dataset.ratio === val('aspect')));
+  return text;
+}
+
+el('btnSingleMode')?.addEventListener('click', () => { values.numImages = fields.numImages.opts[1]; renderFields(); buildPrompt(); save(); });
+el('btnLookbookMode')?.addEventListener('click', () => { values.numImages = fields.numImages.opts[0]; renderFields(); buildPrompt(); save(); });
+el('btnToggleRefPicker')?.addEventListener('click', () => goSection('tfAfterHairSec'));
+document.querySelectorAll('.ratio-chip').forEach(c => c.addEventListener('click', () => {
+  const found = fields.aspect.opts.find(o => o.text === c.dataset.ratio || o.label.startsWith(c.dataset.ratio));
+  if(found){ values.aspect = found; buildPrompt(); save(); }
+}));
+el('prevStep')?.addEventListener('click', () => { const i = sections.findIndex(s => s.id === activeSection); if(i > 0) goSection(sections[i - 1].id); });
+el('nextStep')?.addEventListener('click', () => { const i = sections.findIndex(s => s.id === activeSection); if(i < sections.length - 1) goSection(sections[i + 1].id); else copy(el('prompt')?.value || ''); });
+el('finishJump')?.addEventListener('click', () => goSection('finish'));
+el('copy')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+el('copyTop')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+el('copyPositive')?.addEventListener('click', () => copy(extractPositivePrompt(el('prompt')?.value || '')));
+el('copyNegative')?.addEventListener('click', () => copy(extractNegativePrompt(el('prompt')?.value || '')));
+el('selectPrompt')?.addEventListener('click', () => { el('prompt')?.select(); toast('Text selected.'); });
+el('download')?.addEventListener('click', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([el('prompt')?.value || ''], { type: 'text/plain' })); a.download = 'afterglow-transformation-prompt.txt'; a.click(); });
+el('randomTop')?.addEventListener('click', () => {
+  Object.keys(fields).forEach(k => { if(!lockedFields.has(k) && k !== 'numImages'){ const o = fields[k].opts; values[k] = o[Math.floor(Math.random() * o.length)]; } });
+  renderFields(); buildPrompt(); save(); toast('✦ Randomized transformation!');
+});
+el('resetTop')?.addEventListener('click', () => {
+  localStorage.removeItem(STORE_KEY);
+  Object.keys(fields).forEach(k => { values[k] = fields[k].opts[fields[k].def || 0] || fields[k].opts[0]; });
+  tfMoisture = 'dry'; wardrobeMode = 'ensemble'; activePreset = '';
+  renderPresets(); renderFields(); buildPrompt(); toast('↺ Reset to defaults.');
+});
+el('saveCustomLook')?.addEventListener('click', () => {
+  const name = prompt('Name this transformation look:');
+  if(!name || !name.trim()) return;
+  const p = { id: 'user_' + Date.now(), title: name.trim(), sub: values.tfDomain?.label || 'Makeover', icon: '⭐', values: {} };
+  Object.keys(values).forEach(k => { if(values[k]) p.values[k] = values[k].label; });
+  customPresets.unshift(p); save(); renderPresets();
+});
+
+const openDrawer = () => { document.querySelector('.preview')?.classList.add('drawer-open'); el('drawerBackdrop')?.classList.add('active'); };
+const closeDrawer = () => { document.querySelector('.preview')?.classList.remove('drawer-open'); el('drawerBackdrop')?.classList.remove('active'); };
+el('openDrawerBtn')?.addEventListener('click', openDrawer);
+el('closeDrawer')?.addEventListener('click', closeDrawer);
+el('drawerBackdrop')?.addEventListener('click', closeDrawer);
+el('mobileCopyBtn')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+el('topQuickCopy')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+el('fab')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+
+const totalOptions = Object.values(fields).reduce((acc, f) => acc + (f.opts ? f.opts.length : 0), 0);
+if(el('totalOptionCount')) el('totalOptionCount').textContent = totalOptions.toLocaleString() + '+ curated choices';
+load();
+renderPresets();
+renderTabs();
+goSection(activeSection);
+buildPrompt();
+
+window.AfterglowTransformation = {
+  getFields: () => fields,
+  getValues: () => values,
+  getCheckState: () => checkState,
+  buildPrompt,
+  renderFields,
+  renderPresets,
+  getStarterPresets: () => starterPresets,
+  getExtractedPositive: () => extractPositivePrompt(el('prompt')?.value || ''),
+  getExtractedNegative: () => extractNegativePrompt(el('prompt')?.value || '')
+};
+})();
+</script>
+<script src="js/shared-collages.js"></script>
+<script src="js/shared-shell.js"></script>
+</body>
+</html>

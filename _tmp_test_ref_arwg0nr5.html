@@ -1,0 +1,2708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Afterglow / Tattoo & Body Art Studio</title>
+<link rel="stylesheet" href="css/shared.css">
+</head>
+<body>
+<div class="shell">
+<header class="topbar"><div class="brand"><span class="brand-mark">✦</span><span>Afterglow / Prompt Studio</span></div>
+<nav class="suite-nav" aria-label="Studio Switcher">
+  <a href="index.html" class="suite-nav-link" title="Afterglow Hub">✦ Hub</a>
+  <a href="photoshoot.html" class="suite-nav-link"><span class="studio-btn-icon">📸</span> Photoshoot</a>
+  <a href="salon.html" class="suite-nav-link"><span class="studio-btn-icon">💈</span> Salon & Barbershop</a>
+  <a href="tattoo.html" class="suite-nav-link active"><span class="studio-btn-icon">🖋️</span> Tattoo Studio</a>
+  <a href="makeup_spa.html" class="suite-nav-link"><span class="studio-btn-icon">💄</span> Makeup &amp; Spa</a>
+  <a href="video.html" class="suite-nav-link"><span class="studio-btn-icon">🎬</span> Video Director</a>
+  <a href="storyboard.html" class="suite-nav-link"><span class="studio-btn-icon">🎞️</span> Storyboarder</a>
+  <a href="romance.html" class="suite-nav-link"><span class="studio-btn-icon">💕</span> Romance</a>
+  <a href="image_doctor.html" class="suite-nav-link"><span class="studio-btn-icon">🔬</span> Image Doctor</a>
+  <a href="gym.html" class="suite-nav-link"><span class="studio-btn-icon">🏋️</span> Gym &amp; Fitness</a>
+</nav>
+<div class="top-meta"><span class="pill"><span class="pill-dot"></span> Live prompt preview</span><span class="pill" id="totalOptionCount">180+ curated choices</span><span class="pill">Offline · No uploads</span></div></header>
+<section class="hero"><div><div class="eyebrow" id="heroEyebrow">Reference-led creative direction · Fine-Line & Macro Body Art</div><h1 id="heroTitle">Tattoo & <span>Body Art</span><br>Experience Studio</h1><p id="heroDescription">Direct intimate, tactile, photorealistic fine-line tattoo portraits on your reference model. Choose anatomical body placements, signature haircuts, cinematic shoot locations, fine-line ink motifs, and extreme macro optics.</p><div class="hero-actions"><button class="btn btn-primary" id="randomTop">✦ Surprise me</button><button class="btn btn-secondary" id="copyTop">▣ Copy current prompt</button><button class="btn btn-secondary" id="shareLookTop" type="button">🔗 Share look</button><button class="btn btn-quiet" id="resetTop">↺ Start over</button></div></div><aside class="hero-note"><div class="sparkle">✧ ✦ ✧</div><div><strong>Bold, not generic.</strong><p>Shape the entire shoot, not just the outfit. Every choice updates a detailed prompt in real time.</p><div class="tags"><span class="tag">13 Body Placements</span><span class="tag">Expanded Haircuts</span><span class="tag">Cinematic Locations</span><span class="tag">100mm Macro Framing</span></div></div></aside></section>
+<div class="layout"><main class="builder">
+<section class="preset-strip"><div class="strip-head"><div><h2>Start with a creative direction</h2><p>Presets are starting points—you can customize every choice afterward. Every look is generated on the spot from a coherent style, setting and colour story, and new ones keep appearing. Click one to apply exactly what the card shows.</p></div><div class="strip-actions"><button class="btn btn-secondary btn-small" id="saveCustomLook" type="button">⭐ Save look</button><button class="btn btn-secondary btn-small" id="shuffleLooks" type="button">↻ Shuffle looks</button><button class="btn btn-secondary btn-small" id="exportPresetsBtn" type="button" title="Export custom looks to JSON">⬇ Export</button><button class="btn btn-secondary btn-small" id="importPresetsBtn" type="button" title="Import custom looks from JSON">⬆ Import</button><input type="file" id="importPresetsInput" accept=".json,application/json" hidden></div></div><div class="preset-grid" id="presets"></div></section>
+<nav class="section-tabs" id="tabs" aria-label="Prompt builder sections"></nav>
+<section class="step-card" id="stepCard"><div class="step-head"><div><div class="eyebrow" id="stepEyebrow">Creative direction · 01</div><h2 id="stepTitle">Hair & makeover</h2><p id="stepDescription">Choose the signature post-makeover look.</p></div><div class="step-icon" id="stepIcon">✂</div></div><div class="field-grid" id="fields"></div><div id="fineTuneArea"></div><div id="specialContent"></div><div class="step-foot"><span class="step-count" id="stepCount">Step 1 of 6</span><div class="step-buttons"><button class="btn btn-secondary" id="prevStep">← Previous</button><button class="btn btn-primary" id="nextStep">Next step →</button></div></div></section>
+<section class="advanced-bar"><div><strong>Want a more specific result?</strong><small>Add your own direction or exclusions in the Finish & controls step.</small></div><button class="btn btn-secondary btn-small" id="finishJump">Open finish controls ↗</button></section>
+</main>
+<aside class="preview"><div class="sheet-handle hidden-desktop" id="sheetHandle"></div><div class="preview-head"><div class="preview-top"><div class="eyebrow">Live output</div><div class="preview-top-actions"><button class="btn btn-secondary btn-small" id="openHistoryBtn" type="button" title="View prompt history">🕒 History <span class="badge" id="historyBadge">0</span></button><button class="btn btn-primary btn-small hidden-desktop" id="topQuickCopy" type="button">▣ Copy</button><span class="live">Updating</span><button class="btn-quiet btn-small close-sheet hidden-desktop" id="closeDrawer" type="button">✕ Close</button></div></div><h2>Your prompt, assembled</h2><p>Change any choice. The prompt is rebuilt instantly.</p><div class="summary" id="summary"></div></div><div class="preview-body"><div class="preview-toolbar">
+  <div class="toolbar-row">
+    <div class="seg-control" id="modeSegControl">
+      <button type="button" class="seg-btn active" id="btnSingleMode">Single shot</button>
+      <button type="button" class="seg-btn" id="btnLookbookMode">✦ Lookbook 4-shot series</button>
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <button class="btn btn-secondary btn-small" id="btnToggleRefPicker" type="button" title="Reference Image & Face Direction">📷 Ref Transfer</button>
+      <button class="btn btn-secondary btn-small" id="shareLookBtn" type="button" title="Copy shareable link">🔗 Share</button>
+    </div>
+  </div>
+  <div class="ratio-row">
+    <span class="ratio-label">Ratio:</span>
+    <div class="ratio-chips" id="ratioChips">
+      <button type="button" class="ratio-chip" data-ratio="9:16">9:16</button>
+      <button type="button" class="ratio-chip" data-ratio="4:5">4:5</button>
+      <button type="button" class="ratio-chip" data-ratio="3:4">3:4</button>
+      <button type="button" class="ratio-chip" data-ratio="1:1">1:1</button>
+      <button type="button" class="ratio-chip" data-ratio="3:2">3:2</button>
+    </div>
+  </div>
+</div>
+<div class="prompt-meta"><span id="wordCount">Prompt ready</span><button class="btn btn-quiet btn-small" id="selectPrompt">Select all text</button></div><textarea class="prompt-area" id="prompt" spellcheck="false" aria-label="Generated prompt"></textarea><div class="preview-buttons"><button class="btn btn-primary" id="copy">▣ Copy prompt</button><button class="btn btn-secondary" id="download">↓ Download .txt</button><button class="btn btn-secondary" id="copyPositive" type="button">Copy positive only</button><button class="btn btn-secondary" id="copyNegative" type="button">Copy exclusions only</button></div><div class="toast" id="toast" role="status" aria-live="polite"></div></div><div class="preview-help"><strong>Use it:</strong> attach your reference photo in your image editor, copy this prompt, and paste it into the editor. This page runs locally; it never uploads or stores your photo.</div></aside></div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="mobile-bar" id="mobileBar">
+  <div class="mobile-bar-info">
+    <span class="mobile-stat" id="mobileWordCount">Prompt ready</span>
+    <span class="mobile-sub" id="mobileSummaryMini">Afterglow</span>
+  </div>
+  <div class="mobile-bar-actions">
+    <button class="btn btn-secondary btn-small" id="openDrawerBtn" type="button">Preview prompt ↗</button>
+    <button class="btn btn-primary btn-small" id="mobileCopyBtn" type="button">▣ Copy</button>
+  </div>
+</div>
+<button class="btn btn-primary fab" id="fab" type="button">▣ Copy prompt</button>
+<div class="history-modal" id="historyModal">
+  <div class="history-head">
+    <div>
+      <h3>Prompt History</h3>
+      <p>Recent prompts and looks from this session.</p>
+    </div>
+    <div class="history-head-actions">
+      <button class="btn-quiet btn-small" id="clearHistoryBtn" type="button">Clear</button>
+      <button class="btn-quiet btn-small" id="closeHistoryBtn" type="button">✕ Close</button>
+    </div>
+  </div>
+  <div class="history-list" id="historyList"></div>
+</div>
+<div class="modal-backdrop" id="historyBackdrop"></div>
+<p class="fineprint">AFTERGLOW STUDIO · Made for reference-based image editing · Your choices are saved only in this browser</p>
+</div>
+<script src="js/shared-veil.js"></script>
+<script src="js/shared-datasets.js"></script>
+<script src="js/shared-ref-picker.js"></script>
+<script>
+const {
+  O, makeOpts, addOptions,
+  HAIR_FAMILIES, hair, hairFaceCoverageOpts,
+  OUTFIT_FAMILIES, outfit,
+  TOP_FAMILIES, topPieces,
+  BOTTOM_FAMILIES, bottomPieces,
+  midriffStylings,
+  faceObfuscModeOpts
+} = window.AfterglowDatasets;
+const {
+  parseVeilTier, detectHairArchitecture, getVeilRule,
+  sanitizeHairForVeil, sanitizeMakeupForVeil, sanitizeHiddenFaceText,
+  cleanClause, capFirst, stripBuzzwords, dedupeNegatives, estimateTokens,
+  extractPositivePrompt, extractNegativePrompt,
+  buildObfuscClause, getObfuscNegatives
+} = window.AfterglowVeil;
+const el = id => document.getElementById(id);
+
+// ==========================================
+// TATTOO STUDIO SECTIONS
+// ==========================================
+const tattooSections = [
+  { id: 'tattooSubjectSec', name: 'Model & Haircut', short: 'MODEL', icon: '✂', desc: 'Reference identity, model posture, haircut, and revealing wardrobe styling.' },
+  { id: 'tattooPlacementSec', name: 'Placement & Skin', short: 'PLACEMENT', icon: '📍', desc: 'Select exact anatomical body placement and skin canvas details.' },
+  { id: 'tattooArtSec', name: 'Motif & Ink Style', short: 'MOTIF', icon: '🖋️', desc: 'Curated tattoo motifs, line techniques, scale, and custom descriptions.' },
+  { id: 'tattooSessionSec', name: 'Session & Location', short: 'SESSION', icon: '⏱️', desc: 'Ointment gloss vs healed state, gloved artist interaction, and shoot location.' },
+  { id: 'tattooCameraSec', name: 'Camera & Macro Light', short: 'CAMERA', icon: '📷', desc: '100mm macro lenses, tactile glancing sidelight, and film grade.' },
+  { id: 'finish', name: 'Finish & Controls', short: 'FINISH', icon: '✦', desc: 'Model reference preservation, 2x2 macro collage, and negative guidance.' }
+];
+
+// ==========================================
+// OPTION BANKS: SHOOT LOCATIONS & SETTINGS
+// ==========================================
+
+const tattooLocationCategories = [
+  O('✦ All Shoot Locations (52 options)', 'all'),
+  O('🖋️ Boutique Tattoo Studios & Lofts (8 options)', 'studio'),
+  O('🏛️ Luxury Suites, Havelis & Villas (8 options)', 'luxury'),
+  O('🌊 Coastal, Oceanfront & Poolside (8 options)', 'coastal'),
+  O('🌿 Botanical Conservatories & Groves (8 options)', 'nature'),
+  O('🍸 Urban Rooftops, Speakeasies & Terraces (8 options)', 'urban'),
+  O('🛏️ Intimate Minimalist Morning Light (7 options)', 'minimal'),
+  O('🏋️ Gym, Wellness & Athletic Spaces (5 options)', 'gym')
+];
+
+const tattooLocations = makeOpts([
+  
+  ["Sunlit Soho industrial loft tattoo studio with exposed brick", "a boutique Soho tattoo loft with tall cast-iron arched windows streaming soft northern daylight, exposed weathered brick walls, polished timber floors, and vintage potted monstera plants", "", "studio"],
+  ["Moody artisan atelier with warm Edison sconces & flash art", "an atmospheric mood-lit private tattoo atelier with warm brass filament sconces, framed hand-painted flash art in dark mahogany, and dark charcoal walls", "", "studio"],
+  ["Ultra-clean minimalist private medical-aesthetic studio", "a pristine minimalist private studio with clinical cleanliness, matte white surfaces, sleek black ergonomic furniture, and soft architectural recessed coves", "", "studio"],
+  ["Brooklyn converted warehouse with dramatic skylights", "a spacious converted Brooklyn warehouse studio with dramatic sawtooth skylights, black steel beams, and warm afternoon light pooling on polished concrete floors", "", "studio"],
+  ["Tokyo Harajuku intimate hidden tattoo atelier", "an intimate minimalist Japanese tattoo studio with natural shoji screens, light hinoki cypress wood counters, and soft diffused paper lantern illumination", "", "studio"],
+  ["Berlin Kreuzberg sun-faded industrial loft tattoo studio", "a spacious Kreuzberg artist loft with high arched brick windows streaming cool daylight, whitewashed brick walls, cast-iron radiators, and worn timber workbenches with stainless steel Mayo trays", "", "studio"],
+  ["London Shoreditch brick studio with crittall steel windows", "an authentic Shoreditch tattoo atelier with black crittall steel-framed glass windows, dark exposed brick, vintage leather dentist chair, and warm brass task lamps", "", "studio"],
+  ["Kyoto artisan machiya townhouse studio with garden view", "a quiet historic Kyoto machiya wooden townhouse studio with cedar wood beams, sliding washi paper screens, and a serene moss courtyard garden visible beyond", "", "studio"],
+  ["Parisian Haussmann apartment with gilded moldings", "a classic Parisian Haussmann apartment with intricate carved crown moldings, herringbone parquet flooring, floor-to-ceiling French doors, and soft shearling upholstery", "", "luxury"],
+  ["Rajasthani heritage haveli with carved sandstone jharokhas", "an opulent heritage haveli in Rajasthan featuring intricately carved pink sandstone jharokhas, brass antique lanterns, and soft patterned courtyard shadows", "", "luxury"],
+  ["Modern Mediterranean cliffside villa with stone terrace", "a minimalist whitewashed Mediterranean cliffside villa overlooking the azure sea, with raw travertine stone paving and gentle sea breeze moving sheer drapes", "", "luxury"],
+  ["Luxury Milanese penthouse with floor-to-ceiling city views", "a sleek Milanese penthouse with smoky glass partitions, dark fluted marble walls, and panoramic urban skyline vistas", "", "luxury"],
+  ["Tranquil heritage courtyard with lotus reflection pond", "a tranquil heritage estate courtyard surrounded by scalloped stone archways, lush tropical frangipani blossoms, and a still reflection pool", "", "luxury"],
+  ["Udaipur Lake Palace marble pavilion overlooking serene waters", "an exquisite white marble pavilion at Lake Pichola in Udaipur, with scalloped archways, delicate jali stone screens, and glistening water reflections at dawn", "", "luxury"],
+  ["Art Deco Parisian penthouse suite with curved glass walls", "a lavish 1930s Art Deco penthouse in Paris with curved floor-to-ceiling glass walls, polished brass inlay in dark oak parquet, and sweeping views of the Seine", "", "luxury"],
+  ["Florence Renaissance palazzo with frescoed ceilings & stone loggia", "a historic Florentine palazzo salon with vaulted frescoed ceilings, antique stone fireplace, tall open loggia overlooking terracotta rooftops, and warm golden light", "", "luxury"],
+  ["Sun-drenched travertine infinity pool edge", "the warm travertine stone edge of a private luxury infinity pool, with shimmering turquoise water caustics reflecting gently onto the model's skin", "", "coastal"],
+  ["Secluded Mediterranean rocky cove with turquoise sea", "a private sun-warmed rocky cove on the Mediterranean coast, with salt-sprayed limestone boulders, turquoise shallows, and golden sunbeams", "", "coastal"],
+  ["Golden hour coastal sand dunes with wild sea grass", "wind-sculpted coastal sand dunes at low tide during warm golden hour, with wisps of wild sea oats and warm horizon light", "", "coastal"],
+  ["Private teak yacht deck with open sea horizon", "the polished teak deck of a luxury wooden sailing yacht anchored in a calm bay, with warm golden rim light bouncing off the water", "", "coastal"],
+  ["Shaded resort cabana with billowing linen curtains", "a shaded private resort cabana with sheer cream linen curtains drifting in the warm breeze, cast travertine pillars, and soft dappled sunlight", "", "coastal"],
+  ["Amalfi coast sunlit lemon grove terrace over the sea", "a sun-drenched private cliffside stone terrace in Positano shaded by fragrant lemon trellises, overlooking the deep sapphire Mediterranean sea far below", "", "coastal"],
+  ["Santorini whitewashed cave suite with private plunge pool", "an intimate whitewashed volcanic cave suite in Oia, with smooth sculptural lime-plaster walls, private turquoise plunge pool, and caldera views under Aegean sunlight", "", "coastal"],
+  ["Big Sur coastal headlands with dramatic ocean mist", "a secluded private redwood timber deck perched high on the Big Sur cliffs, with coastal sea mist rolling over wild sagebrush and distant Pacific surf crashing below", "", "coastal"],
+  ["Lush Victorian botanical greenhouse with glass dome", "a humid Victorian conservatory with an antique curved glass dome, surrounded by giant cascading monsteras, bird of paradise leaves, and filtered tropical light", "", "nature"],
+  ["Minimalist Zen rock garden with bamboo water spout", "a serene Japanese Zen garden featuring raked pale gravel patterns, dark basalt stone slabs, and tall emerald bamboo stalks", "", "nature"],
+  ["Ancient sunlit olive grove with dappled canopy shadows", "an ancient Mediterranean olive grove with gnarled silver-leaf trees casting soft dappled lace shadows across the model's shoulders and skin", "", "nature"],
+  ["Wildflower meadow at dusk with soft twilight sky", "an open golden meadow filled with wild chamomile, lavender, and Queen Anne's lace under a peaceful, pastel-hued twilight sky", "", "nature"],
+  ["Dappled bamboo forest sanctuary with misty morning rays", "a secluded misty bamboo forest grove with straight emerald stalks filtering diagonal morning sunbeams onto the damp mossy ground", "", "nature"],
+  ["Kyoto Arashiyama bamboo forest path with dappled morning rays", "a secluded path deep within a towering green bamboo forest grove, with morning sunbeams angling through tall emerald stalks and gentle mist hovering over the earth", "", "nature"],
+  ["English country estate conservatory with climbing jasmine", "a vintage glasshouse conservatory in the Cotswolds filled with fragrant climbing star jasmine, aged terracotta urns, stone flagstones, and filtered natural greenhouse light", "", "nature"],
+  ["Icelandic volcanic moss glade with thermal steam plumes", "a dramatic Icelandic highland setting with vibrant emerald moss covering dark volcanic basalt, distant geothermal steam vents, and clean, cool Nordic daylight", "", "nature"],
+  ["Golden hour rooftop terrace overlooking Manhattan skyline", "a private Manhattan rooftop terrace at sunset, with warm amber horizon light casting long cinematic shadows against industrial parapets and water towers", "", "urban"],
+  ["Dimly lit velvet speakeasy lounge with amber candlelight", "a moody speakeasy lounge with emerald green velvet banquettes, fluted amber cocktail glasses, and warm flickering candlelight", "", "urban"],
+  ["Minimalist brutalist concrete terrace with stark geometry", "an architectural brutalist rooftop terrace with smooth board-formed concrete walls, crisp geometric shadow lines, and open blue sky", "", "urban"],
+  ["Cobblestone European balcony with wrought iron railings", "an intimate second-floor wrought iron Juliet balcony overlooking a quiet cobblestone alley in Florence with warm streetlamps", "", "urban"],
+  ["High-rise infinity balcony overlooking neon city dusk", "a contemporary high-rise glass balcony hovering above a bustling metropolis at dusk, with ambient neon reflections and cool evening breeze", "", "urban"],
+  ["Tribeca cobblestone fire-escape balcony with cast-iron framing", "a low-angle urban perspective from a historic Tribeca black wrought-iron fire escape, framing weathered red brick masonry, cobblestone street below, and soft afternoon sky", "", "urban"],
+  ["Seoul Seongsu-dong rooftop greenhouse cafe at twilight", "a trendy industrial rooftop glasshouse in Seoul at blue hour, with hanging ambient fairy bulbs, steel planters, and panoramic neon metropolis skyline", "", "urban"],
+  ["London South Bank brutalist terrace overlooking Thames", "a dramatic board-formed concrete terrace along the Thames, with crisp architectural geometry, open overcast sky, and the London river skyline in soft focus", "", "urban"],
+  ["Sun-drenched bedroom with rumpled white linen sheets", "an intimate minimalist bedroom flooded with soft morning sunlight, featuring rumpled crisp white organic linen sheets and sheer linen curtains", "", "minimal"],
+  ["Freestanding stone soaking tub in sunlit master bathroom", "a luxury spa-like master bathroom with a sculptural freestanding matte-stone soaking tub, pale limestone walls, and diffused natural window light", "", "minimal"],
+  ["Minimalist living space with low floor cushion & tatami", "a serene minimalist Japanese-inspired living space with a low linen floor cushion, tatami texture, and soft natural daylight through paper screens", "", "minimal"],
+  ["Quiet private study with floor-to-ceiling oak bookshelves", "an intimate private library with floor-to-ceiling dark oak bookshelves, a vintage brown leather chaise lounge, and soft afternoon window light", "", "minimal"],
+  ["Modern Scandinavian birch-and-linen morning reading room", "a serene Nordic interior with pale birch wall paneling, natural oat-colored linen upholstery, floor-to-ceiling sheer curtains, and pure, soft, diffused morning daylight", "", "minimal"],
+  ["Sunlit concrete artist atelier with raw linen canvases", "a high-ceilinged minimalist artist studio with raw plastered concrete walls, oversized stretched linen canvases leaning against walls, and pools of warm morning sunlight on pine floors", "", "minimal"],
+  ["Kyoto ryokan tatami room opening onto rain-washed moss garden", "an authentic Japanese ryokan room with fragrant woven tatami mats, low cypress timber table, open sliding shoji doors, and quiet rain droplets falling on garden stones outside", "", "minimal"],
+  ["Sunlit reformer Pilates studio with blonde oak & barre", "a sunlit boutique reformer Pilates studio with pale blonde oak floors, wall-mounted wooden barres, and soft diffused sheer window light revealing natural skin contours", "", "gym"],
+  ["Minimalist cedarwood sauna lounge with amber glow", "a serene Scandinavian cedar-slat sauna wellness lounge with warm ambient cove lighting, gentle rising mist, and warm wood textures", "", "gym"],
+  ["Raw boxing gym ring apron with dramatic rim backlight", "an authentic industrial boxing gym ring apron with heavy canvas ropes, dramatic directional rim lighting, and atmospheric chalk haze", "", "gym"],
+  ["Rooftop athletic terrace overlooking sunset skyline", "an open-air high-rise athletic rooftop terrace at golden hour with synthetic turf, minimalist glass rail, and warm sunset backlight tracing the model's silhouette", "", "gym"],
+  ["Luxury athletic club marble bath & recovery lounge", "a private luxury athletic club wellness suite with fluted marble walls, chilled plunge bath, and soft recessed architectural lighting", "", "gym"],
+
+]);
+
+// ==========================================
+// OPTION BANKS: BODY PLACEMENTS & MOTIFS
+// ==========================================
+
+const tattooPlacements = makeOpts([
+  ["🦴 Torso · Collarbone & Clavicle Contour", "along the graceful horizontal curve of the left clavicle collarbone, delicately following the bone contour into the hollow of the throat", "", "placement_torso"],
+  ["🦴 Torso · Ribcage & Underbust Flank", "along the delicate contour of the left ribcage just beneath the underbust line, accentuating the natural curvature of the ribs and breathing posture", "", "placement_torso"],
+  ["🦴 Torso · Nape of Neck & Cervical Spine", "centered precisely at the nape of the neck just beneath the hairline, gracefully revealed by her swept-up hair", "", "placement_torso"],
+  ["🦴 Torso · Spine Centerline & Vertebrae", "running vertically down the centerline of the upper spine between the shoulder blades, aligned with the dorsal vertebrae", "", "placement_torso"],
+  ["🦴 Torso · Shoulder Blade & Scapula", "positioned elegantly across the surface of the right shoulder blade (scapula), following the sculptural curvature of the upper back", "", "placement_torso"],
+  ["🦴 Torso · Center Sternum & Décolletage", "centered vertically along the breastbone (sternum) in the décolletage, forming an exquisite symmetrical focal point", "", "placement_torso"],
+  ["💪 Arms & Hands · Inner Forearm & Wrist Crease", "placed along the smooth inner forearm just two inches above the wrist crease, showing fine skin grain and tendon contours", "", "placement_arms"],
+  ["💪 Arms & Hands · Outer Bicep & Deltoid Curve", "anchored on the outer curve of the upper bicep and deltoid, wrapping subtly around the contour of the arm", "", "placement_arms"],
+  ["💪 Arms & Hands · Hand & Middle Knuckle Micro-Detail", "delicate miniature single-needle symbols placed cleanly along the top of the middle phalanx of the fingers", "", "placement_arms"],
+  ["🦵 Lower Body · Behind the Ear & Mastoid", "curving delicately along the groove behind the left earlobe and mastoid bone, framed by fine wisps of loose hair", "", "placement_limbs"],
+  ["🦵 Lower Body · Hip Bone & Iliac Crest", "resting delicately along the forward crest of the pelvic hip bone, just peeking above the waistband", "", "placement_limbs"],
+  ["🦵 Lower Body · Upper Thigh & Outer Flank Line", "positioned along the outer high thigh and flank curve, contouring naturally with the leg silhouette", "", "placement_limbs"],
+  ["🦵 Lower Body · Outer Ankle & Achilles Tendon", "wrapping subtly around the outer ankle bone (lateral malleolus) and tracing slightly toward the Achilles tendon", "", "placement_limbs"]
+]);
+
+const tattooSecondaryPlacements = makeOpts([
+  ['None (Single Placement Only)', 'none'],
+  ['Behind-Ear Micro-Whisper', 'accompanied by a secondary miniature micro-symbol tucked delicately behind the left earlobe along the mastoid curve'],
+  ['Inner Wrist Whispered Accent', 'echoed by a delicate secondary single-needle linework whisper along the inner wrist crease'],
+  ['Nape of Neck Anchor Dot', 'paired with a secondary vertical micro-stippling spine anchor at the cervical nape of the neck'],
+  ['Exterior Ankle Delicate Trace', 'subtly echoed by a matching micro-fine accent tracing the outer ankle lateral malleolus'],
+  ['Clavicle Hollow Twin Accent', 'balanced by a miniature companion accent resting in the opposing clavicle hollow']
+]);
+
+const tattooContourFlows = makeOpts([
+  ["\u2194\ufe0f Horizontal Flow \u00b7 Contouring naturally along horizontal bone contour", "delicately aligned with the natural horizontal curvature of the skeletal structure, flowing organically across the skin", "", "flow_bone"],
+  ["\u2195\ufe0f Vertical Flow \u00b7 Vertical centerline alignment along vertebrae", "strictly following a razor-straight vertical alignment down the body centerline", "", "flow_vertical"],
+  ["\ud83d\udd04 Spiral Wrap \u00b7 Intimate diagonal slant hugging muscle grain", "angled on a subtle 30-degree diagonal that compliments the natural muscular tension and movement of the canvas", "", "flow_wrap"],
+  ["\ud83d\udd04 Spiral Wrap \u00b7 Delicate anatomical wrap around limb curvature", "gracefully wrapping partially around the cylindrical curvature of the limb in a seamless spiral arc", "", "flow_wrap"]
+]);
+
+const tattooSkinSensories = makeOpts([
+  ['Authentic skin pores & natural clavicle/rib shadows', 'revealing authentic skin pore texture, realistic skin translucency, and subtle natural bone shadows without airbrushing'],
+  ['Subtle goosebumps & fine dermal micro-texture', 'featuring realistic micro-texture with subtle goosebumps and micro-creases responding naturally to ambient air'],
+  ['Warm golden Indian undertones with natural sheen', 'radiating a natural warm golden undertone with authentic dermal hydration and organic skin glow'],
+  ['Ultra-smooth bare canvas with delicate shadow falloff', 'pristine bare skin with soft, gentle anatomical shadow gradients across the collarbone hollows and spine ridge']
+]);
+
+const tattooMotifCategories = [
+  O('✦ All Motif Families (38 styles)', 'all'),
+  O('🌿 Fine-Line Botanical & Flora (8 options)', 'botanical'),
+  O('🌸 Sacred Geometry & Mandala (5 options)', 'mandala'),
+  O('🌙 Celestial & Cosmic (5 options)', 'celestial'),
+  O('🕉️ Traditional Indian & Devanagari (5 options)', 'indian'),
+  O('🦋 Micro-Realism & Wildlife (5 options)', 'realism'),
+  O('✒️ Delicate Cursive Typography (4 options)', 'typography'),
+  O('〰️ Abstract Single-Line Contour (3 options)', 'abstract'),
+  O('🐍 Sinuous Serpent & Fauna (3 options)', 'serpent')
+];
+
+const tattooMotifs = makeOpts([
+  // Botanical
+  ['Wildflower Sprig with Chamomile & Baby\'s Breath', 'a delicate botanical sprig of wild chamomile and baby\'s breath, with ultra-fine stems, tiny serrated leaves, and soft petal contours', '', 'botanical'],
+  ['Slender Mediterranean Olive Branch', 'a slender Mediterranean olive branch with tiny pointed leaves and delicate fruit nodes, curving organically along the skin', '', 'botanical'],
+  ['Single Fine-Stemmed Peony Blossom', 'a single blooming garden peony with paper-thin translucent petal layers and delicate micro-stamen detailing', '', 'botanical'],
+  ['Minimalist Vertical Eucalyptus Foliage', 'a vertical stalk of round eucalyptus leaves with delicate leaf venation and airy negative space', '', 'botanical'],
+  ['Single-Needle Garden Rose with Micro-Thorns', 'an elegant single-needle garden rose with razor-sharp micro-thorns, a slender stem, and detailed curled petal edges', '', 'botanical'],
+  ['Opening Lotus Blossom in Early Bloom', 'a serene sacred lotus blossom opening outward with pristine symmetrical petals and a tiny seed pod center', '', 'botanical'],
+  ['Delicate Lavender Sprig with Stippled Florets', 'a fragrant lavender sprig with tiny stippled purple-black florets clustered along an ultra-fine stem', '', 'botanical'],
+  ['Wild Fern Frond with Microscopic Pinnae', 'an arching woodland fern frond with microscopic, feather-like leaflet pinnae rendered with surgical precision', '', 'botanical'],
+  
+  // Sacred Geometry & Mandala
+  ['Micro-Stippled Concentric Lotus Mandala', 'an intricate micro-stippled concentric mandala with razor-thin concentric circles, miniature lotus petal tips, and delicate dotwork gradients', '', 'mandala'],
+  ['Sacred Sri Yantra Nine Interlocking Triangles', 'a sacred Sri Yantra geometric configuration of nine interlocking triangles rendered with razor-sharp single-needle precision', '', 'mandala'],
+  ['Sunburst Lotus Centerpiece with Micro-Beads', 'a balanced ornamental lotus with radiating fine-line sunburst filaments and microscopic geometric beadwork', '', 'mandala'],
+  ['Unalome Spiral Path Rising to Lotus', 'an authentic unalome path with smooth spiral curves, a zigzag ascent, and a serene miniature lotus crest', '', 'mandala'],
+  ['Geometric Golden Ratio Sacred Spiral', 'a clean Fibonacci golden ratio logarithmic spiral composed of hair-thin arcs and subtle dotted coordinate axes', '', 'mandala'],
+  
+  // Celestial & Cosmic
+  ['Crescent Moon with Stippled Crater Shading', 'an elegant slender crescent moon with delicate stipple shading inside the crater curve, accompanied by a single radiant star', '', 'celestial'],
+  ['Radiant Fine-Line Sunburst & Solar Filaments', 'a minimalist radiant sunburst featuring an array of alternating long and short single-needle rays with micro-dot tips', '', 'celestial'],
+  ['Astronomical Constellation with Hairline Links', 'a precise astronomical star constellation with tiny pinpoint stellar dots connected by faint hairline vector traces', '', 'celestial'],
+  ['Solar Eclipse Ring with Ethereal Corona Halo', 'a modern minimalist solar eclipse with an ultra-thin black ring and delicate ethereal corona rays', '', 'celestial'],
+  ['Phases of the Moon Vertical Sequence', 'a vertical progression of five lunar phases from waxing crescent to full moon and waning crescent, delicately stippled', '', 'celestial'],
+  
+  // Traditional Indian & Devanagari
+  ['Devanagari Sanskrit Calligraphy ("शान्ति" - Shanti)', 'the sacred Sanskrit word "शान्ति" (Shanti / Peace) in bespoke handwritten Devanagari calligraphy with crisp horizontal shirorekha line and flowing fluid vowels', '', 'indian'],
+  ['Devanagari Sanskrit Calligraphy ("प्राण" - Prana)', 'the sacred Sanskrit word "प्राण" (Prana / Life Force) in delicate bespoke Devanagari script with fine pen-nib stroke contrast', '', 'indian'],
+  ['Miniature Ornamental Indian Paisley (Kalka)', 'a miniature ornate traditional Indian paisley motif with intricate inner micro-florals and delicate jali mesh line work', '', 'indian'],
+  ['Minimalist Henna-Inspired Jali Trace', 'a delicate henna-inspired single-needle jali pattern tracing along the skin with microscopic mandala florets', '', 'indian'],
+  ['Devanagari Sanskrit Calligraphy ("आनन्द" - Ananda)', 'the Sanskrit word "आनन्द" (Ananda / Bliss) rendered in refined, graceful Devanagari calligraphy', '', 'indian'],
+  
+  // Micro-Realism & Wildlife
+  ['Miniature Hummingbird Hovering in Motion', 'a micro-realism miniature hummingbird suspended mid-hover with blurred wing beat lines and razor-sharp beak and eye reflections', '', 'realism'],
+  ['Monarch Butterfly with Translucent Veined Wings', 'a photorealistic miniature monarch butterfly with hyper-detailed wing veins, micro-spotted borders, and soft dimensional drop shadow', '', 'realism'],
+  ['Graceful Swallow in Swooping Flight', 'a classic nautical swallow rendered in delicate single-needle modern realism, swooping downward with outstretched fanned tail feathers', '', 'realism'],
+  ['Tiny Honeybee with Gossamer Wing Textures', 'a lifelike miniature honeybee with delicate cross-hatched translucent wings, fuzzy thorax texture, and tiny segmented legs', '', 'realism'],
+  ['Minimalist Slender Dragonfly with Filigree Wings', 'an elegant slender dragonfly with razor-sharp filigree wing veins and an ultra-fine segmented tail', '', 'realism'],
+  
+  // Delicate Cursive Typography
+  ['Cursive Script ("Breathe")', 'the single word "Breathe" in fine-line handwritten cursive calligraphy with delicate ascending loops and soft ink tapering', '', 'typography'],
+  ['Cursive Script ("Grace")', 'the word "Grace" in whisper-thin single-needle cursive typography, flowing effortlessly across the skin', '', 'typography'],
+  ['Cursive Script ("Serenity")', 'the word "Serenity" in elegant italicized fountain-pen script with clean ligature connections', '', 'typography'],
+  ['Cursive Script ("Stillness")', 'the word "Stillness" in delicate modern script with extended, feathery exit strokes', '', 'typography'],
+  
+  // Abstract Single-Line Contour
+  ['Continuous Single-Line Female Face Contour', 'an abstract Picasso-inspired continuous single-line contour drawing of a serene female face, executed in one unbroken hairline', '', 'abstract'],
+  ['Minimalist Kissing Profiles Single-Line Art', 'a fluid continuous single-line abstract depiction of two serene facial profiles gently converging', '', 'abstract'],
+  ['Fluid Oceanic Wave Contour', 'a Japanese-inspired minimalist wave crest curving in fluid unbroken lines with fine spray droplets', '', 'abstract'],
+  
+  // Sinuous Serpent & Fauna
+  ['Sinuous Slender Snake Coiling Anatomically', 'a slender sinuous snake with delicate micro-scaled belly plates and a poised head, coiling gracefully along the bone ridge', '', 'serpent'],
+  ['Coiling Viper with Microscopic Scales', 'a delicate coiling viper silhouette with micro-stippled crosshatch scales and fine flickering tongue detail', '', 'serpent'],
+  ['Minimalist Hummingbird Line Silhouette', 'a minimalist single-line silhouette of a hummingbird sipping nectar from a delicate petal', '', 'serpent']
+]);
+
+const tattooStyles = makeOpts([
+  ["\ud83d\udd8b\ufe0f Single-Needle \u00b7 Single-needle 1RL ultra fine-line (0.20mm micron precision)", "crisp, razor-thin single-needle 1RL precision linework with razor-sharp contours, consistent micron line weight, and zero ink blowouts", "", "style_fine"],
+  ["\ud83c\udfa8 Pepper & Shading \u00b7 Soft whip / pepper shading with stipple dotwork", "delicate whip shading and pepper stippling technique, using microscopic ink dots to create a soft organic tonal gradient", "", "style_shading"],
+  ["\ud83c\udfa8 Pepper & Shading \u00b7 Micro-realism with smooth grayscale tonal gradient", "photorealistic micro-realism technique with ultra-smooth grayscale gradients, subtle drop shadows, and microscopic depth without heavy outlines", "", "style_shading"],
+  ["\ud83c\udfa8 Pepper & Shading \u00b7 Saturated rich blackwork with bold solid contrast", "deeply saturated rich blackwork with opaque midnight-black density and sharp graphic silhouette edges", "", "style_shading"],
+  ["\ud83c\udf08 Editorial Color \u00b7 Editorial crimson red single-needle line art", "striking editorial crimson-red ink linework, rendered in ultra-thin single-needle precision for a vivid, modern art look", "", "style_color"],
+  ["\ud83c\udf08 Editorial Color \u00b7 Micro-color pastel wash with watercolor softness", "delicate black line art accented with translucent watercolor washes of soft blush rose and muted sage green", "", "style_color"]
+]);
+
+const tattooScales = makeOpts([
+  ['Delicate micro-tattoo (1.5 to 2.5 inches)', 'a delicate miniature scale measuring approximately two inches across, designed with subtle minimalism and intimate proportions'],
+  ['Medium anatomical contour (3.5 to 5 inches)', 'a medium-scale composition spanning four inches, flowing organically with the natural curvature and musculature of the body'],
+  ['Elongated vertical run (6 to 8 inches)', 'an elongated vertical design spanning approximately seven inches, tracing an elegant line along the spine or limb'],
+  ['Graceful limb wrap contour', 'a curving composition designed to wrap gracefully around the anatomical curve of the limb or bone']
+]);
+
+const tattooFreshnesses = makeOpts([
+  ["\u2728 Fresh Inked \u00b7 Freshly inked with subtle natural erythema & Aquaphor gloss sheen", "a brand-new fresh tattoo with subtle natural skin redness (erythema) softly haloing the crisp black ink lines, coated in a micro-thin glossy sheen of protective Aquaphor healing ointment catching crisp specular light highlights, with microscopic ink pores visible", "", "fresh_new"],
+  ["\ud83e\udde4 In-Session Process \u00b7 Active in-session tattoo process (gloved hands & wipe)", "an authentic active tattoo session in progress: a black nitrile-gloved hand gently stretches the skin while another holds a damp sterile paper towel wiping excess black ink streaks across the surface, with a modern sleek rotary pen machine resting close by", "", "fresh_session"],
+  ["\ud83d\udc8e Settled & Healed \u00b7 Day-three settled healing with subtle natural flaking", "a three-day-old tattoo in its natural settling stage: ink settling into the upper dermis with delicate microscopic skin flaking around the perimeter, soft semi-matte sheen, and natural skin hydration", "", "fresh_healed"],
+  ["\ud83d\udc8e Settled & Healed \u00b7 Fully healed smooth skin with matte dermis integration", "a completely healed, pristine tattoo: smooth, natural skin texture with matte ink permanently fused into the dermis, where natural pores, fine hairs, and skin wrinkles pass seamlessly directly through the black linework with zero redness", "", "fresh_healed"]
+]);
+
+const tattooInteractions = makeOpts([
+  ["👤 Solo Model · Solo model admiring her tattoo candidly", "the solitary female model is alone in the frame, gracefully turning her head with a relaxed candid expression as she admires the finished artwork in natural soft light", "", "fresh_new"],
+  ["👤 Solo Model · Model inspecting ink in a handheld brass mirror", "the model holds a small antique brass handheld mirror, gazing at the reflection of the tattoo with an authentic, gentle, candid expression of quiet satisfaction", "", "fresh_new"],
+  ["👤 Solo Model · Model sweeping hair & pinning nape locks with matte alligator clip", "in-session hair prep: the model gently sweeps lower hair locks upward and clips them cleanly with a matte salon alligator clamp to expose her bare nape and upper back ink canvas cleanly while retaining her signature haircut silhouette", "", "fresh_new"],
+  ["👤 Solo Model · Tucking hair cleanly behind ink-side ear while opposite curtain veil drapes", "asymmetric hair-work poise: the model keeps her tattooed shoulder and jawline side tucked cleanly behind the ear while allowing soft front locks to veil naturally across her opposite cheek", "", "fresh_new"],
+  ["👤 Solo Model · Adjusting damp tousled wisps clear of finished ink perimeter", "post-session tactile reset: running gentle fingertips through her lightly misted, freshly settled hair wisps to keep strands lifted cleanly away from the completed fine-line tattoo", "", "fresh_new"],
+  ["🧤 Gloved Artist · Black nitrile-gloved artist hand gently wiping with damp cloth", "a close-up framing featuring the female model, with an artist's hand in a sterile black nitrile glove delicately wiping a damp lint-free cloth across the skin, revealing the crisp, immaculate lines beneath", "", "fresh_session"],
+  ["🧤 Gloved Artist · Artist hand stretching skin as wireless rotary pen hovers", "an artist's gloved thumb and forefinger gently stretching the canvas of the skin, with a matte-black wireless rotary tattoo pen machine held poised with artisan concentration", "", "fresh_session"],
+  ["🧤 Gloved Artist · Gloved artist pinning stray neck/ear hair wisps back with duckbill clip", "pre-ink detailing: a black nitrile-gloved artist hand gently tucks loose neck and ear wisps out of the ink zone using a sleek metal salon duckbill clip, while a matte rotary tattoo pen rests within reach", "", "fresh_session"],
+  ["🧤 Gloved Artist · Disposable razor pre-ink shave clearing peach fuzz along placement", "pre-stencil grooming prep: an artist's black nitrile-gloved hand carefully glides a clean single-blade prep razor across light moisturizing foam to clear fine peach fuzz hairs smoothly before stencil application", "", "fresh_session"],
+  ["🧤 Gloved Artist · Model holding gathered hair bundle clear of shoulder during active ink pass", "live tattooing teamwork: the model gently gathers and holds her hair bundle over her opposite shoulder with calm fingers to keep the inked shoulder and collarbone skin completely unobstructed while the gloved artist's wireless rotary pen works smoothly", "", "fresh_session"],
+  ["🧤 Gloved Artist · Gloved hand spritzing green-soap wash beside clipped hair sections", "active session pause: an artist's black-gloved hand mists green-soap cleansing spray across the inked skin beside sectioned upper hair locks pinned in salon butterfly clips, blotting droplets with folded clean paper towel", "", "fresh_session"],
+  ["🧤 Gloved Artist · Applying purple thermal transfer stencil beneath parted neck locks", "pre-ink placement craft: delicately peeling a crisp purple carbon tattoo stencil paper off prepared smooth skin right below the parted hairline while loose temple strands frame her cheek", "", "fresh_session"]
+]);
+
+const tattooExpressions = makeOpts([
+  ["😌 Serene & Calm · Serene contemplative gaze with parted lips", "a serene, contemplative facial expression with soft lips slightly parted, calm relaxed gaze directed gently off-camera", "", "exp_serene"],
+  ["😌 Serene & Calm · Closed eyes in relaxed meditative bliss", "eyes gently closed in peaceful, meditative stillness, breathing smoothly with relaxed jaw and serene poise", "", "exp_serene"],
+  ["😌 Serene & Calm · Delicate vulnerability with soft eyes", "a delicate, vulnerable expression with wide luminous eyes and gentle emotional depth", "", "exp_serene"],
+  ["😌 Serene & Calm · Soft nostalgic reverence", "a tender, nostalgic reverence in her eyes as if the tattoo holds deep personal meaning", "", "exp_serene"],
+  ["😊 Soft Smile · Quiet satisfaction admiring fresh ink", "an expression of quiet satisfaction and subtle awe, gazing softly at the fresh ink with a gentle, content smile", "", "exp_smile"],
+  ["😊 Soft Smile · Subtle playful half-smile over shoulder", "a subtle, playful half-smile looking back over her shoulder toward the camera with quiet charisma", "", "exp_smile"],
+  ["😊 Soft Smile · Gentle knowing smirk", "one eyebrow faintly arched with a faint, knowing smirk playing on her lips", "", "exp_smile"],
+  ["😊 Soft Smile · Candid genuine half-laugh", "a spontaneous, genuine half-laugh breaking through her composure in an unposed behind-the-scenes moment", "", "exp_smile"],
+  ["😊 Soft Smile · Warm approachable smile", "a warm, naturally disarming smile with soft crinkles around the eyes conveying comfort and joy", "", "exp_smile"],
+  ["🔥 Fierce & Direct · Fierce direct gaze with grounded intensity", "a fierce, unwavering direct gaze looking straight into the lens with magnetic self-possession and strength", "", "exp_fierce"],
+  ["🔥 Fierce & Direct · Candid soft breath caught mid-exhale", "a candid, unstaged expression caught mid-breath with relaxed facial symmetry and soft temple lines", "", "exp_fierce"],
+  ["🔥 Fierce & Direct · Cool unbothered editorial aloofness", "a cool, nonchalant high-fashion editorial expression with an unbothered, poised demeanor", "", "exp_fierce"],
+  ["🔥 Fierce & Direct · Subtle intrigued side-glance", "an intrigued, curious side-glance watching the artist's gloved fingers work with quiet fascination", "", "exp_fierce"],
+  ["🔥 Fierce & Direct · Poised radiant confidence", "a glowing, poised expression radiating renewed personal confidence and bodily self-assurance", "", "exp_fierce"],
+  ["🔥 Fierce & Direct · Calm steady profile composure", "a calm, steady expression held in profile, chin slightly lifted with relaxed neck muscles", "", "exp_fierce"],
+  ["🔥 Fierce & Direct · Intimate tactile focus", "eyes cast softly downward toward the placement area, attentive to the sensory feeling on her skin", "", "exp_fierce"],
+  ["🔥 Fierce & Direct · Bold defiant elegance", "a bold, unapologetic expression with raised chin, relaxed lips, and an empowered, modern aura", "", "exp_fierce"],
+  ["🔥 Fierce & Direct · Quiet introspective reverie", "lost in quiet introspective thought, eyes soft with gentle emotional clarity", "", "exp_fierce"]
+]);
+
+const tattooModelPoses = makeOpts([
+  ["🧍 Seated & Low Stool · Seated curved spine with head gently tilted forward", "seated upright on a low backless stool with relaxed posture, head gently tilted forward and to the side, elongating the neck and collarbone in a calm, contemplative moment", "", "pose_seated"],
+  ["🧍 Seated & Low Stool · Leaning forward resting forearms on knees", "leaning forward with forearms resting casually on her knees, curving the spine to stretch the back canvas and highlight tattoo geometry", "", "pose_seated"],
+  ["🧍 Seated & Low Stool · Admiring tattoo reflection in antique brass handheld mirror", "turning her head over her bare shoulder, looking with a subtle candid smile into a small antique brass handheld mirror to inspect the fresh ink", "", "pose_seated"],
+  ["🧍 Seated & Low Stool · Head tilted down exposing crown, nape and spine", "seated with head tilted deeply down toward her chest, chin tucked in contemplation, curving the cervical spine to fully display the nape, upper vertebrae, and shoulder tattoo", "", "pose_seated"],
+  ["🧍 Seated & Low Stool · Seated curled forward with elbows on knees, head bowed", "seated on the studio bench bent forward with elbows on knees and head bowed down, quiet contemplative posture highlighting spine and neck ink", "", "pose_seated"],
+  ["🧍 Seated & Low Stool · Perched sideways on edge of stool with one arm resting on knee", "perched on the edge of the backless stool turned sideways, one forearm resting across her knee, head angled away from the camera to reveal ribcage and waist contours in clean silhouette", "", "pose_seated"],
+  ["🛋️ Reclined & Bent · Reclining on black leather studio examination bench", "reclining comfortably on a sleek black leather studio examination bench with one arm resting loosely above her head, body curved naturally", "", "pose_reclined"],
+  ["🛋️ Reclined & Bent · Bent down forward at waist displaying full back & ribcage", "bent down forward at the waist with hands resting on shins, flattening the back and stretching the ribcage to clearly display tattoo geometry and muscle contour", "", "pose_reclined"],
+  ["🛋️ Reclined & Bent · Kneeling bent forward with forearms on leather bench", "kneeling on the floor bent forward with forearms resting across the studio leather bench, spine arched gracefully to display flank and back ink", "", "pose_reclined"],
+  ["🚶 Standing Posture · Standing 3/4 profile beside natural window light", "standing in a graceful 3/4 profile beside a tall sunlit studio window, torso angled softly with one hand resting naturally on her hip", "", "pose_standing"],
+  ["🚶 Standing Posture · Standing with chin tilted down looking up through lashes", "standing with chin angled down toward collarbone while gazing upward through dark eyelashes, creating an intimate, moody portrait angle", "", "pose_standing"],
+  ["🚶 Standing Posture · Standing in lateral profile resting one hand on artist stool", "standing in pure lateral silhouette beside the stainless steel workstation, one hand resting on the artist's hydraulic stool, head turned away looking toward the industrial loft window", "", "pose_standing"],
+  ["🙈 Turned Away · Turned sideways looking away with hand shielding face", "turned sideways in profile looking away from the camera into the scene, with one hand casually raised to her temple or forehead to naturally shield her face so her facial features are not visible, showcasing her body art, posture, and silhouette", "", "pose_concealed"],
+  ["🙈 Turned Away · Turned sideways facing away with hair falling forward hiding face", "standing in side-profile turned away from the camera looking into the background, with her hair falling forward to naturally and completely conceal her face from view, focusing optical clarity on her tattoo and figure", "", "pose_concealed"],
+  ["🙈 Turned Away · Turned sideways in profile looking away from camera", "standing or seated turned sideways in profile looking away from the camera into the setting, her head turned away so her face is not visible, maintaining her natural hair styling while showcasing her tattoo placement and posture", "", "pose_concealed"],
+  ["🙈 Turned Away · Reclining sideways on tattoo bench with arm draped overhead & gaze away", "reclining in lateral profile on the black examination bench with one arm draped gracefully overhead, head turned away into the moody studio backdrop, highlighting flank and ribcage contours", "", "pose_concealed"],
+  ["🙈 Turned Away · Seated sideways on examination bench with torso twisted away", "seated sideways on the edge of the leather bench with legs crossed, upper torso twisted subtly away into the setting, displaying collarbone and upper shoulder blade ink", "", "pose_concealed"],
+  ["🙈 Turned Away · Leaning sideways against studio brick wall looking away", "leaning her side shoulder and arm against the exposed loft brick wall, body held in clean lateral profile with head turned away from the camera, highlighting spine and shoulder canvas", "", "pose_concealed"],
+  ["🙈 Turned Away · Kneeling sideways on studio mat with hands on thighs looking away", "kneeling upright in side profile on a leather studio cushion with hands resting on thighs, head turned away into the ambient room light, highlighting anatomical curves and delicate ink", "", "pose_concealed"],
+  ["🙈 Turned Away · Standing in lateral stride pausing mid-step gazing away", "standing in side-profile mid-stride between tattoo passes, body facing laterally with head turned away into the studio setting, emphasizing posture and dermal placement", "", "pose_concealed"],
+  ["🙈 Turned Away · Seated sideways on bench hugging knees to chest looking away", "seated sideways on the leather bench drawing her knees loosely toward her chest, arms wrapped around shins while her head is turned away into the atmospheric studio shadow", "", "pose_concealed"]
+]);
+
+const tattooRevealingFits = makeOpts([
+  ['Ultra-thin spaghetti-strap black silk slip dress', 'an ultra-thin black mulberry silk slip dress with delicate thread-thin spaghetti straps, drooping slightly off one shoulder to fully expose the collarbone, décolletage, and upper back'],
+  ['Oversized unbuttoned white linen shirt falling off shoulder', 'a relaxed oversized crisp white linen button-down shirt, loosely unbuttoned and casually slipping completely off one bare shoulder to reveal the upper chest, clavicle, and ink'],
+  ['High-cut ribbed racerback crop tank top', 'a fitted black ribbed cotton racerback crop tank, cut high at the shoulders and open at the ribs to showcase the flank and upper vertebrae'],
+  ['Minimalist soft cotton bralette & relaxed linen trousers', 'a minimalist charcoal stretch-cotton bralette with thin elastic strapping, paired with low-slung linen trousers that reveal the ribcage, sternum, and hip crest'],
+  ['Dramatic deep open-back cowl dress', 'a dramatic deep open-back cowl neck dress in fluid jersey fabric, exposing the entire length of the spine down to the lower back'],
+  ['Architectural monokini with geometric side cutouts', 'a modern high-fashion monokini with sculptural geometric side cutouts and a high-leg hip cut that leaves the entire flank and hip bone bare'],
+  ['Draped black cotton studio towel & bib', 'draped in a clean textured black salon towel tucked cleanly below the chest and secured across the lap, keeping the placement completely unobstructed'],
+  ['Cropped ribbed baby tee & frayed cutoff denim shorts', 'a vintage washed cropped white baby tee exposing the ribs, navel, and waist, paired with frayed cutoff denim shorts'],
+  ['Distressed micro denim shorts & thin spaghetti-strap crop camisole', 'a thread-thin black silk crop camisole exposing collarbone and upper back, paired with low-slung distressed micro denim shorts exposing the hip crest and thighs'],
+  ['Low-rise frayed denim cutoff shorts & black bandeau crop top', 'a minimalist black stretch bandeau crop top leaving the sternum, shoulders, and entire ribcage bare, paired with low-rise frayed denim cutoff shorts'],
+  ['Cropped halter top & high-waisted raw-hem denim shorts', 'a backless tie-neck knit crop halter top completely exposing the back and spine, paired with high-waisted raw-hem denim shorts'],
+  ['Lace-trimmed satin crop camisole & vintage Levi\'s denim cutoffs', 'a delicate champagne silk crop camisole with scalloped lace trim paired with vintage Levi\'s denim cutoff shorts with raw edges'],
+  ['Structured denim corset bustier & matching frayed micro denim shorts', 'a structured indigo denim corset bustier with exposed hardware leaving shoulders bare, paired with matching micro denim cutoff shorts'],
+  ['Oversized unbuttoned linen shirt falling off shoulder over crop top & denim shorts', 'an oversized unbuttoned white linen shirt casually slipping off one bare shoulder over a minimalist crop top and cutoff denim shorts'],
+  ['Bohemian crochet knit halter crop & low-slung denim cutoffs', 'a backless cream crochet halter top with open stitching exposing spine and ribs, paired with low-waisted frayed denim cutoffs'],
+  ['Asymmetric one-shoulder ribbed crop top & raw-edge denim shorts', 'an asymmetric single-shoulder ribbed crop top exposing one full shoulder and collarbone, paired with raw-edge denim shorts'],
+  ['Square-neck ribbed cotton crop top & distressed denim shorts', 'a fitted square-neck cotton crop top framing the décolletage and clavicle, paired with distressed denim shorts'],
+  ['Deep-V knit crop sweater & vintage medium-wash denim cutoffs', 'a slouchy deep-V open knit crop sweater falling off the collarbone, paired with vintage medium-wash denim cutoffs'],
+  ['Strapless tube crop top & bleached frayed cutoff denim shorts', 'a clean white strapless tube crop top leaving shoulders and upper chest bare, paired with bleached denim cutoff shorts'],
+  ['Cropped long-sleeve athletic top & micro denim shorts', 'a sleek black athletic long-sleeve crop top with open back, paired with micro cutoff denim shorts'],
+  ['Black leather-look crop bandeau & vintage high-rise denim cutoffs', 'a structured black leather-look crop bandeau paired with high-waisted vintage wash denim cutoff shorts'],
+  ['Tie-front linen crop top & relaxed raw-edge denim jorts', 'a relaxed tie-front white linen crop top exposing the midriff, paired with raw-edge denim cutoff jorts'],
+  ['Vintage denim trucker vest worn buttoned as crop top & denim cutoff shorts', 'a sleeveless vintage denim trucker vest cropped at the waist, paired with coordinated distressed denim cutoff shorts']
+]);
+
+const tattooCameras = makeOpts([
+  // 🔍 Macro & Needlework (6)
+  ['🔍 Macro · Extreme 100mm f/2.8 Close-Up & Dermal Pores', 'an extreme macro close-up shot with a 100mm f/2.8 Macro lens, focusing with razor-sharp fidelity on the individual tattoo lines, microscopic ink stippling, and natural skin pore texture, with creamy shallow depth-of-field falloff', '', 'macro'],
+  ['🔍 Macro · Ultra-Macro 2:1 on Single-Needle Precision', 'an extreme 2:1 ultra-macro lens perspective capturing individual skin pores, microscopic pigment stipples, and razor-sharp single-needle line edges with microscopic depth', '', 'macro'],
+  ['🔍 Macro · High-Angle Downward Anatomical Crop', 'a high-angle top-down macro detail crop looking directly down at the anatomical contour and tattoo placement', '', 'macro'],
+  ['🔍 Macro · Top-Down 90° Flat-Lay Architectural Crop', 'a clinical, geometric top-down 90-degree overhead angle looking squarely down at the anatomical placement and skeletal contour', '', 'macro'],
+  ['🔍 Macro · Flush 90° Profile Along Body Curvature', 'a flush 90-degree side-profile macro angle aligned squarely with the anatomical plane of the body, capturing the silhouette of the tattooed skin skimming against the studio background with micro-contrast precision', '', 'macro'],
+  ['🔍 Macro · Split-Field Needle Grip & Model Profile', 'a lateral split-field perspective holding the tattoo machine grip in the side foreground and the model\'s elegant side profile in the midground both with razor clarity', '', 'macro'],
+
+  // 👤 Beauty Portrait & Silhouette (6)
+  ['👤 Portrait · Intimate 3/4 Beauty Framing (85mm f/1.4)', 'an intimate 3/4 beauty portrait shot on an 85mm f/1.4 lens, keeping the model\'s candid facial profile softly visible in creamy bokeh while the tattoo on her bare skin is rendered with tack-sharp clarity', '', 'portrait'],
+  ['👤 Portrait · 105mm f/1.4 Art Prime Intimate Framing', 'shot on a 105mm f/1.4 telephoto prime wide open, isolating the model\'s collarbone and tattoo in tack-sharp focus with buttery, painterly background bokeh', '', 'portrait'],
+  ['👤 Portrait · 50mm f/1.2 Candid Eye-Level Balance', 'a classic 50mm normal lens perspective at eye level, presenting natural human eye proportions without optical compression or wide distortion', '', 'portrait'],
+  ['👤 Portrait · Tight Beauty Crop (Lips, Jaw & Clavicle)', 'a tight vertical crop framing the model\'s parted lips, sculpted jawline, and the delicate tattoo resting on the collarbone below', '', 'portrait'],
+  ['👤 Portrait · Side-Profile Silhouette with Backlit Rim', 'a crisp side-profile camera angle capturing the contour of the skin rim-lit against soft background daylight, highlighting fine dermal texture and ink contrast', '', 'portrait'],
+  ['👤 Portrait · Sideways Profile with Hand Shielding Face', 'a side-profile camera angle where the model is turned sideways looking away from the camera into the setting, with one hand casually raised to her temple or forehead to shield and conceal her face so her facial features are completely hidden, drawing full optical focus to her tattoo placement, bare skin contour, and hair silhouette', '', 'portrait'],
+
+  // 📐 Raking & Dynamic Angles (6)
+  ['📐 Low Rake · Glancing Sidelight Across Skin Topography', 'a low-angle glancing raking camera perspective skimming across the curve of the skin, capturing the light reflection glinting off the ointment sheen and revealing the subtle physical topography of the skin', '', 'rake'],
+  ['📐 Low Oblique · Skimming Clavicle Bone & Ribcage', 'a low oblique raking side-angle skimming across the clavicle bone and ribcage from the side, accentuating the physical topography of bare skin and fine-line tattoo ink', '', 'rake'],
+  ['📐 Low Hip-Level · Upward Oblique Torso Angle', 'a low hip-level oblique camera angle looking upward along the curve of the torso, emphasizing tall posture, clavicle bone lines, and ink flow', '', 'rake'],
+  ['📐 Dutch Angle · Dynamic Tension & Specular Highlights', 'a stylish low-angled Dutch tilt perspective skimming across the skin, capturing dynamic diagonal lines and glancing specular highlights off ointment', '', 'rake'],
+  ['📐 High-Rake · Downward Diagonal Across Shoulder & Flank', 'a high-angled raking downward camera view from the side, looking diagonally across the shoulder and flank to showcase tattoo alignment and authentic skin sheen', '', 'rake'],
+  ['📐 Over-Armrest · Intimate Bench-Level Beauty Crop', 'an intimate side-profile crop framed just above the leather studio bench armrest, holding the model\'s poised neckline and ink placement in tack-sharp focus with soft ambient room falloff', '', 'rake'],
+
+  // 📸 Artist POV & Over-the-Shoulder (5)
+  ['📸 Artist POV · Past Gloved Knuckles Toward Needle', 'an intimate over-the-shoulder perspective looking past the black-gloved knuckles of the artist directly toward the tattooed skin surface', '', 'artist_pov'],
+  ['📸 Split-Diopter · Tack-Sharp Inking Hand & Model Profile', 'a split-diopter optical framing holding both the artist\'s gloved hand in extreme foreground and the model\'s profile in the background simultaneously tack-sharp', '', 'artist_pov'],
+  ['📸 Handheld Mirror · Antique Brass Secondary Angle POV', 'a creative framing capturing the tattoo seen clearly reflected through a small antique brass handheld mirror tilted toward the camera', '', 'artist_pov'],
+  ['📸 Tray Framing · Foreground Ink Caps & Stencil Bokeh', 'a low perspective framed through the blurred silhouettes of tattoo ink caps and stencil bottles on the stainless steel tray in the immediate foreground', '', 'artist_pov'],
+  ['📸 Over-Shoulder · Turned Sideways with Hair Concealing Face', 'a cinematic side-profile perspective capturing the model turned sideways facing away into the background, her thick hair falling forward naturally to completely obscure her face from the lens, framing the body art, anatomical curves, and environment with zero facial exposure', '', 'artist_pov'],
+
+  // 🎬 Wide Studio & Documentary (5)
+  ['🎬 Wide · 2.39:1 Anamorphic Studio Horizon', 'an anamorphic 2.39:1 widescreen framing with horizontal oval bokeh flares and rich cinematic studio atmosphere framing the model\'s silhouette', '', 'studio_wide'],
+  ['🎬 Wide · 35mm Photojournalistic Documentary Snapshot', 'a natural 35mm photojournalism angle capturing the studio environment, natural ambient motion blur, and spontaneous unposed tattoo session reality', '', 'studio_wide'],
+  ['🎬 Wide · 50mm Editorial Medium Crop with Drapes', 'a high-fashion editorial medium shot with a 50mm f/1.2 lens, balancing the crisp detail of the body art with the model\'s elegant posture and draped garment context', '', 'studio_wide'],
+  ['🎬 Wide · 35mm Side Silhouette in Industrial Daylight', 'a photojournalistic 35mm wide side-profile angle placing the model in natural side silhouette beside the floor-to-ceiling industrial window, bathed in soft side daylight', '', 'studio_wide'],
+  ['🎬 Wide · Model Turned Away into Ambient Loft Scene', 'a side-profile camera angle capturing the model turned sideways looking away from the camera into the setting, her head turned away into the background so her face is not visible to the lens, retaining her natural hairstyle and focusing optical clarity on her body art placement, skin contour, and silhouette', '', 'studio_wide']
+]);
+
+const tattooLightings = makeOpts([
+  ["\u2600\ufe0f Natural Daylight \u00b7 Tactile glancing window sidelight revealing skin topography", "soft, tactile natural daylight streaming from an adjacent window at a low glancing angle, skimming across the skin surface to cast micro-shadows that accentuate both the tattoo line precision and authentic skin pores", "", "lighting_daylight"],
+  ["\u26a1 Direct Flash & Rim \u00b7 Direct on-camera editorial flash with crisp specular highlights", "a crisp on-camera direct flash snapshot aesthetic, producing sharp specular gleams on the ointment gloss, bold contrast, and pristine skin clarity without shadows", "", "lighting_flash"],
+  ["\u26a1 Direct Flash & Rim \u00b7 Warm golden hour rim light & soft sunlit halo", "warm late-afternoon golden hour sunlight wrapping around the curve of the body as a luminous rim light, illuminating fine peach fuzz and delicate ink lines", "", "lighting_flash"],
+  ["\ud83c\udf07 Warm Amber \u00b7 Moody boutique tattoo studio interior", "atmospheric indoor boutique tattoo studio lighting, with warm vintage Edison filament sconces, exposed brick textures in the background, and a focused cool LED task light illuminating the tattooed skin", "", "lighting_warm"],
+  ["\ud83c\udf07 Warm Amber \u00b7 Diffused commercial beauty studio softbox", "large octa-softbox studio lighting creating perfectly even, soft, flattering wrap-around illumination with neutral skin tones and zero harsh hot spots", "", "lighting_warm"]
+]);
+
+const tattooFilmFeels = makeOpts([
+  ["\ud83d\udc8e 100MP RAW \u00b7 Ultra-sharp modern 100MP digital RAW clarity", "ultra-crisp medium-format digital sensor rendering with extreme resolution, perfect edge micro-contrast, and clean neutral color science", "", "film_digital"],
+  ["\ud83c\udf9e\ufe0f Portra 400 \u00b7 Kodak Portra 400 fine organic film grain", "warm analog 35mm film aesthetic with subtle organic grain, gentle highlight roll-off, and flattering skin tone reproduction", "", "film_portra"],
+  ["\ud83c\udfac Muted Palette \u00b7 Muted editorial high-fashion palette", "sophisticated desaturated tones with deep blacks, soft muted highlights, and focused editorial contrast", "", "film_editorial"],
+  ["\ud83c\udfac Muted Palette \u00b7 Rich high-contrast monochrome black & white", "striking fine-art black and white conversion with silver halide tonal gradation, deep velvety blacks, and luminous skin highlights", "", "film_editorial"]
+]);
+
+const tattooOutputFormats = makeOpts([
+  ['Single finished macro portrait', 'single', 'One single high-resolution photorealistic image'],
+  ['Collage / Multi-Panel Grid', 'collage', 'Tailor-made 2×2, 2×3, 1×3 triptych, or 4-shot tattoo progression']
+]);
+let tattooGridLayout = '2x2';
+let tattooPackKey = 'tattoo_macro_context';
+let tattooHideBust = false;
+let tattooLockHair = true;
+let tattooLockOutfit = true;
+let tattooOverlapLook = false;
+let tattooHairKey = 'butterfly';
+let tattooOutfitKey = 'charcoal_zip';
+let tattooGlassesKey = 'clear_frames';
+
+const aspect = makeOpts([
+  ['Vertical 9:16 · Stories / Reels portrait', 'vertical 9:16 aspect ratio composition framed for full mobile screens'],
+  ['Portrait 4:5 · Instagram standard feed', 'vertical 4:5 portrait aspect ratio composition with balanced top and bottom margins'],
+  ['Classic 3:4 · Editorial photo portrait', 'classic 3:4 vertical editorial aspect ratio composition with refined portrait framing'],
+  ['Square 1:1 · Balanced geometric feed', 'balanced 1:1 square aspect ratio composition centering the macro subject'],
+  ['Landscape 3:2 · Cinematic horizontal', 'horizontal 3:2 cinematic aspect ratio framing the macro skin landscape and environment']
+]);
+
+// ==========================================
+// FIELDS DEFINITIONS
+// ==========================================
+
+let tattooHairMoisture = 'dry';
+let wardrobeMode = 'separates';
+
+const fields = {
+  // tattooSubjectSec
+  tattooPose: { label: 'Model Pose & Posture', opts: tattooModelPoses, def: 0, section: 'tattooSubjectSec', _grp: 'Model & Posture' },
+  tattooExpression: { label: 'Model Facial Expression', opts: tattooExpressions, def: 0, section: 'tattooSubjectSec', _grp: 'Model & Posture' },
+  outfitCategory: { label: 'Ensemble Outfit Family', opts: OUTFIT_FAMILIES, def: 0, section: 'tattooSubjectSec', _grp: 'Wardrobe & Apparel' },
+  outfit: { label: 'Full Outfit Ensemble (Dresses, Casual, Streetwear, Sets)', opts: outfit, def: 0, section: 'tattooSubjectSec', _grp: 'Wardrobe & Apparel' },
+  topCategory: { label: 'Top Piece Category', opts: TOP_FAMILIES, def: 0, section: 'tattooSubjectSec', _grp: 'Two-Piece Separates' },
+  topPiece: { label: 'Top Garment (Tees, Shirts, Sweaters, Tops)', opts: topPieces, def: 0, section: 'tattooSubjectSec', _grp: 'Two-Piece Separates' },
+  bottomCategory: { label: 'Bottom Piece Category', opts: BOTTOM_FAMILIES, def: 0, section: 'tattooSubjectSec', _grp: 'Two-Piece Separates' },
+  bottomPiece: { label: 'Bottom Garment (Jeans, Trousers, Skirts, Shorts)', opts: bottomPieces, def: 0, section: 'tattooSubjectSec', _grp: 'Two-Piece Separates' },
+  midriffStyling: { label: 'Waistline & Midriff Styling', opts: midriffStylings, def: 0, section: 'tattooSubjectSec', _grp: 'Two-Piece Separates' },
+  tattooHairCategory: { label: 'Haircut Family Filter (276 styles)', opts: HAIR_FAMILIES, def: 0, section: 'tattooSubjectSec', _grp: 'Haircut & Styling' },
+  tattooHair: { label: 'Haircut & Hair Styling (276 styles)', opts: hair, def: 0, section: 'tattooSubjectSec', _grp: 'Haircut & Styling' },
+  tattooHairFaceCoverage: { label: '% of face behind hair (veil coverage)', opts: hairFaceCoverageOpts, def: 0, section: 'tattooSubjectSec', _grp: 'Haircut & Styling' },
+  tattooFaceObfuscMode: { label: 'Face concealment method', opts: faceObfuscModeOpts, def: 0, section: 'tattooSubjectSec', _grp: 'Haircut & Styling' },
+
+  // tattooPlacementSec
+  tattooPlacement: { label: 'Anatomical Body Placement', opts: tattooPlacements, def: 0, section: 'tattooPlacementSec', _grp: 'Anatomical Placement' },
+  tattooSecondaryPlacement: { label: 'Secondary / Dual Placement Layer', opts: tattooSecondaryPlacements, def: 0, section: 'tattooPlacementSec', _grp: 'Anatomical Placement' },
+  tattooContour: { label: 'Skeletal Contour & Alignment', opts: tattooContourFlows, def: 0, section: 'tattooPlacementSec', _grp: 'Anatomical Placement' },
+  tattooSkinSensory: { label: 'Skin Canvas & Pore Detail', opts: tattooSkinSensories, def: 0, section: 'tattooPlacementSec', _grp: 'Anatomical Placement' },
+
+  // tattooArtSec
+  tattooMotifCategory: { label: 'Motif Family Filter', opts: tattooMotifCategories, def: 0, section: 'tattooArtSec', _grp: 'Tattoo Art & Technique' },
+  tattooMotif: { label: 'Curated Tattoo Motif', opts: tattooMotifs, def: 0, section: 'tattooArtSec', _grp: 'Tattoo Art & Technique' },
+  tattooStyle: { label: 'Technique & Line Weight', opts: tattooStyles, def: 0, section: 'tattooArtSec', _grp: 'Tattoo Art & Technique' },
+  tattooScale: { label: 'Tattoo Scale & Density', opts: tattooScales, def: 0, section: 'tattooArtSec', _grp: 'Tattoo Art & Technique' },
+
+  // tattooSessionSec
+  tattooFreshness: { label: 'Tattoo Freshness & Skin State', opts: tattooFreshnesses, def: 0, section: 'tattooSessionSec', _grp: 'Session & Skin State' },
+  tattooInteraction: { label: 'Artist Interaction & Process', opts: tattooInteractions, def: 0, section: 'tattooSessionSec', _grp: 'Session & Skin State' },
+  tattooLocationCategory: { label: 'Location Family Filter', opts: tattooLocationCategories, def: 0, section: 'tattooSessionSec', _grp: 'Location & Atmosphere' },
+  tattooLocation: { label: 'Shoot Location & Setting', opts: tattooLocations, def: 0, section: 'tattooSessionSec', _grp: 'Location & Atmosphere' },
+
+  // tattooCameraSec
+  tattooCamera: { label: 'Macro Framing & Lens Angle', opts: tattooCameras, def: 0, section: 'tattooCameraSec', _grp: 'Optics & Lighting' },
+  tattooLighting: { label: 'Lighting & Tactile Sidelight', opts: tattooLightings, def: 0, section: 'tattooCameraSec', _grp: 'Optics & Lighting' },
+  tattooFilm: { label: 'Film Feel & Sensor Color Grade', opts: tattooFilmFeels, def: 0, section: 'tattooCameraSec', _grp: 'Optics & Lighting' },
+  aspect: { label: 'Image Aspect Ratio', opts: aspect, def: 0, section: 'tattooCameraSec', _grp: 'Optics & Lighting' },
+
+  // finish
+  numImages: { label: 'Image Output Format', opts: tattooOutputFormats, def: 0, section: 'finish', _grp: 'Output Controls' }
+};
+
+// Presets (Expanded with rich haircuts and locations)
+const tattooPresets = [
+  {
+    id: 'backless-spine-reveal',
+    title: 'Open Spine & Scapula Reveal',
+    sub: 'Backless silk slip gown in boutique reformer Pilates studio',
+    icon: '🗡️',
+    wardrobeMode: 'ensemble',
+    values: {
+      tattooPlacement: tattooPlacements.find(x => /spine|vertebrae|scapula/i.test(x.label)) || tattooPlacements[2],
+      tattooMotif: tattooMotifs.find(x => /celestial|botanical|mandala/i.test(x.label)) || tattooMotifs[2],
+      tattooStyle: tattooStyles[0],
+      tattooFreshness: tattooFreshnesses[0],
+      outfitCategory: OUTFIT_FAMILIES.find(x => x.text === 'tattoo') || OUTFIT_FAMILIES[0],
+      outfit: outfit.find(x => x.cat === 'tattoo') || outfit[0],
+      tattooPose: tattooModelPoses.find(x => /over-the-shoulder|back/i.test(x.label)) || tattooModelPoses[2],
+      tattooHair: hair.find(x => /high pony|updo|bun|bob/i.test(x.label)) || hair[0],
+      tattooLocationCategory: tattooLocationCategories.find(x => x.text === 'gym') || tattooLocationCategories[0],
+      tattooLocation: tattooLocations.find(x => x.cat === 'gym') || tattooLocations[0],
+      tattooCamera: tattooCameras[0],
+      tattooLighting: tattooLightings[0]
+    }
+  },
+  {
+    id: 'botanical-clavicle',
+    title: 'Botanical Clavicle Whisper',
+    sub: 'French bob & ribbed crop tank in Soho industrial loft',
+    icon: '🌿',
+    wardrobeMode: 'separates',
+    values: {
+      tattooPlacement: tattooPlacements[0],
+      tattooMotif: tattooMotifs[0],
+      tattooStyle: tattooStyles[0],
+      tattooFreshness: tattooFreshnesses[0],
+      topPiece: topPieces.find(x => /ribbed/i.test(x.label)) || topPieces[0],
+      bottomPiece: bottomPieces.find(x => /denim cutoff/i.test(x.label)) || bottomPieces[0],
+      tattooPose: tattooModelPoses[0],
+      tattooHair: hair.find(x => /Chin-length French bob/i.test(x.label)) || hair[0],
+      tattooLocation: tattooLocations[0],
+      tattooCamera: tattooCameras[0],
+      tattooLighting: tattooLightings[0]
+    }
+  },
+  {
+    id: 'sacred-mandala-ribs',
+    title: 'Sacred Lotus Mandala Ribcage',
+    sub: 'Side-swept waves & halter top in Mediterranean cliffside villa',
+    icon: '🌸',
+    wardrobeMode: 'separates',
+    values: {
+      tattooPlacement: tattooPlacements[1],
+      tattooMotif: tattooMotifs[8],
+      tattooStyle: tattooStyles[1],
+      tattooFreshness: tattooFreshnesses[0],
+      topPiece: topPieces.find(x => /halter/i.test(x.label)) || topPieces[0],
+      bottomPiece: bottomPieces.find(x => /shorts/i.test(x.label)) || bottomPieces[0],
+      tattooPose: tattooModelPoses[1],
+      tattooHair: hair.find(x => /All hair swept to one side/i.test(x.label)) || hair[0],
+      tattooLocation: tattooLocations[7],
+      tattooCamera: tattooCameras[1],
+      tattooLighting: tattooLightings[0]
+    }
+  },
+  {
+    id: 'celestial-crescent-spine',
+    title: 'Celestial Sun & Moon Spine',
+    sub: 'High messy topknot & backless slip on Manhattan rooftop',
+    icon: '🌙',
+    wardrobeMode: 'ensemble',
+    values: {
+      tattooPlacement: tattooPlacements[4],
+      tattooMotif: tattooMotifs[13],
+      tattooStyle: tattooStyles[1],
+      tattooFreshness: tattooFreshnesses[3],
+      outfit: outfit.find(x => /off-shoulder|slip/i.test(x.label)) || outfit[0],
+      tattooPose: tattooModelPoses[3],
+      tattooHair: hair.find(x => /Loose topknot/i.test(x.label)) || hair[0],
+      tattooLocation: tattooLocations[19],
+      tattooCamera: tattooCameras[0],
+      tattooLighting: tattooLightings[2]
+    }
+  },
+  {
+    id: 'sanskrit-shanti-sternum',
+    title: 'Devanagari "Shanti" Sternum',
+    sub: 'Chignon updo in Rajasthani heritage haveli',
+    icon: '🕉️',
+    wardrobeMode: 'separates',
+    values: {
+      tattooPlacement: tattooPlacements[8],
+      tattooMotif: tattooMotifs[18],
+      tattooStyle: tattooStyles[0],
+      tattooFreshness: tattooFreshnesses[0],
+      topPiece: topPieces.find(x => /bralette|bandeau/i.test(x.label)) || topPieces[0],
+      bottomPiece: bottomPieces[0],
+      tattooPose: tattooModelPoses[0],
+      tattooHair: hair.find(x => /Chignon/i.test(x.label)) || hair[0],
+      tattooLocation: tattooLocations[6],
+      tattooCamera: tattooCameras[0],
+      tattooLighting: tattooLightings[1]
+    }
+  },
+  {
+    id: 'micro-monarch-wrist',
+    title: 'Micro-Realism Monarch Wrist',
+    sub: 'Bottleneck curtain bangs & ponytail in Victorian conservatory',
+    icon: '🦋',
+    wardrobeMode: 'separates',
+    values: {
+      tattooPlacement: tattooPlacements[6],
+      tattooMotif: tattooMotifs[24],
+      tattooStyle: tattooStyles[2],
+      tattooFreshness: tattooFreshnesses[3],
+      topPiece: topPieces.find(x => /crop/i.test(x.label)) || topPieces[0],
+      bottomPiece: bottomPieces[0],
+      tattooPose: tattooModelPoses[2],
+      tattooHair: hair.find(x => /bottleneck curtain bangs/i.test(x.label)) || hair[0],
+      tattooLocation: tattooLocations[14],
+      tattooCamera: tattooCameras[0],
+      tattooLighting: tattooLightings[0]
+    }
+  },
+  {
+    id: 'crimson-nape-olive',
+    title: 'Crimson Single-Needle Nape',
+    sub: 'French twist updo in moody artisan atelier',
+    icon: '🔴',
+    wardrobeMode: 'separates',
+    values: {
+      tattooPlacement: tattooPlacements[2],
+      tattooMotif: tattooMotifs[1],
+      tattooStyle: tattooStyles[4],
+      tattooFreshness: tattooFreshnesses[0],
+      topPiece: topPieces.find(x => /strapless|halter|tank/i.test(x.label)) || topPieces[0],
+      bottomPiece: bottomPieces[0],
+      tattooPose: tattooModelPoses[0],
+      tattooHair: hair.find(x => /French twist/i.test(x.label)) || hair[0],
+      tattooLocation: tattooLocations[1],
+      tattooCamera: tattooCameras[0],
+      tattooLighting: tattooLightings[1]
+    }
+  },
+  {
+    id: 'sinuous-snake-scapula',
+    title: 'Sinuous Serpent Scapula',
+    sub: 'Textured bixie cut on brutalist concrete terrace',
+    icon: '🐍',
+    wardrobeMode: 'separates',
+    values: {
+      tattooPlacement: tattooPlacements[5],
+      tattooMotif: tattooMotifs[35],
+      tattooStyle: tattooStyles[0],
+      tattooFreshness: tattooFreshnesses[0],
+      topPiece: topPieces.find(x => /backless|tank/i.test(x.label)) || topPieces[0],
+      bottomPiece: bottomPieces[0],
+      tattooPose: tattooModelPoses[4],
+      tattooHair: hair.find(x => /bixie/i.test(x.label)) || hair[0],
+      tattooLocation: tattooLocations[21],
+      tattooCamera: tattooCameras[2],
+      tattooLighting: tattooLightings[0]
+    }
+  },
+  {
+    id: 'fluid-wave-ankle',
+    title: 'Fluid Wave Ankle Wrap',
+    sub: 'Wet-look comb-back & monokini by travertine pool',
+    icon: '🌊',
+    wardrobeMode: 'ensemble',
+    values: {
+      tattooPlacement: tattooPlacements[11],
+      tattooMotif: tattooMotifs[34],
+      tattooStyle: tattooStyles[0],
+      tattooFreshness: tattooFreshnesses[3],
+      outfit: outfit.find(x => /monokini/i.test(x.label)) || outfit[0],
+      tattooPose: tattooModelPoses[1],
+      tattooHair: hair.find(x => /Wet-look slicked comb-back/i.test(x.label)) || hair[0],
+      tattooLocation: tattooLocations[9],
+      tattooCamera: tattooCameras[0],
+      tattooLighting: tattooLightings[0]
+    }
+  }
+];
+
+let sections = tattooSections;
+let activeSection = 'tattooSubjectSec';
+let values = {};
+let lockedFields = new Set();
+let subjectRef = null;
+let styleRef = null;
+let customPresets = [];
+let activePreset = '';
+let customDirection = '';
+let extraNegative = '';
+let promptHistory = [];
+const TATTOO_KEY = 'afterglow_tattoo_v1';
+const TATTOO_HIST_KEY = 'afterglow_tattoo_hist_v1';
+
+function serializeTattooPresetSet(valMap){
+  const out = {};
+  Object.entries(valMap || {}).forEach(([k, v]) => {
+    if(v && v.label) out[k] = v.label;
+  });
+  return out;
+}
+
+function hydrateTattooPresetSet(rawSet){
+  const out = {};
+  Object.entries(rawSet || {}).forEach(([k, rawVal]) => {
+    const f = fields[k];
+    if(!f || !f.opts) return;
+    const lbl = typeof rawVal === 'object' && rawVal !== null ? (rawVal.label || rawVal.text || '') : String(rawVal || '').trim();
+    if(!lbl) return;
+    let found = f.opts.find(x => x.label === lbl);
+    if(!found){
+      const lower = lbl.toLowerCase();
+      found = f.opts.find(x => x.label && x.label.trim().toLowerCase() === lower);
+      if(!found) found = f.opts.find(x => x.text && x.text.trim().toLowerCase() === lower);
+      if(!found) found = f.opts.find(x => x.label && (x.label.toLowerCase().includes(lower) || lower.includes(x.label.toLowerCase())));
+    }
+    if(found) out[k] = found;
+    else out[k] = { label: lbl, text: lbl };
+  });
+  return out;
+}
+
+function save(){
+  try {
+    const o = {
+      wm: wardrobeMode,
+      hm: tattooHairMoisture,
+      sec: activeSection,
+      cs: checkState,
+      ap: activePreset,
+      d: customDirection,
+      n: extraNegative,
+      lk: Array.from(lockedFields),
+      v: serializeTattooPresetSet(values),
+      u: customPresets.map(p => ({
+        id: p.id,
+        title: p.title,
+        sub: p.sub,
+        icon: p.icon || '⭐',
+        wardrobeMode: p.wardrobeMode || wardrobeMode,
+        hairMoisture: p.hairMoisture || tattooHairMoisture,
+        v: serializeTattooPresetSet(p.values)
+      }))
+    };
+    localStorage.setItem(TATTOO_KEY, JSON.stringify(o));
+  } catch(e){}
+}
+
+function load(){
+  try {
+    const o = JSON.parse(localStorage.getItem(TATTOO_KEY) || 'null');
+    if(o){
+      if(o.wm === 'ensemble' || o.wm === 'separates') wardrobeMode = o.wm;
+      if(o.hm === 'dry' || o.hm === 'damp' || o.hm === 'wet') tattooHairMoisture = o.hm;
+      if(o.sec && sections.some(s => s.id === o.sec)) activeSection = o.sec;
+      if(o.cs) Object.assign(checkState, o.cs);
+      if(o.ap) activePreset = o.ap;
+      if(typeof o.d === 'string') customDirection = o.d;
+      if(typeof o.n === 'string') extraNegative = o.n;
+      if(Array.isArray(o.lk)) lockedFields = new Set(o.lk.filter(k => fields[k]));
+      if(o.v) Object.assign(values, hydrateTattooPresetSet(o.v));
+      if(Array.isArray(o.u)){
+        customPresets = o.u.map(p => ({
+          id: p.id,
+          title: p.title,
+          sub: p.sub || 'Custom Ink',
+          icon: p.icon || '⭐',
+          isCustom: true,
+          wardrobeMode: p.wardrobeMode,
+          hairMoisture: p.hairMoisture,
+          values: hydrateTattooPresetSet(p.v || p.set)
+        }));
+      }
+    }
+  } catch(e){}
+  try {
+    promptHistory = JSON.parse(localStorage.getItem(TATTOO_HIST_KEY) || '[]');
+    const b = el('historyBadge');
+    if(b) b.textContent = promptHistory.length;
+  } catch(e){}
+}
+
+
+const checkState = {
+  identity: true,
+  skin: true,
+  body: true,
+  skinTone: true,
+  retouch: true,
+  lightingReal: true,
+  noText: true,
+  candid: true,
+  soloSubject: true
+};
+
+// Initialize default values
+Object.keys(fields).forEach(k => {
+  const f = fields[k];
+  values[k] = f.opts[f.def || 0];
+});
+
+function val(k){ return values[k]?.text || ''; }
+
+// Clean any legacy hash from URL
+if(window.location.hash === '#salon' || window.location.hash === '#photoshoot' || window.location.hash === '#tattoo'){
+  if(history.replaceState) history.replaceState(null, null, window.location.pathname);
+}
+
+// ==========================================
+// RENDERING FUNCTIONS
+// ==========================================
+
+function renderTabs(){
+  const tabs = el('tabs');
+  if(!tabs) return;
+  tabs.innerHTML = '';
+  sections.forEach((s, idx) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'tab' + (s.id === activeSection ? ' active' : '');
+    b.dataset.section = s.id;
+    b.innerHTML = `<span class="tab-no">0${idx+1}</span>${s.name}`;
+    b.addEventListener('click', () => goSection(s.id));
+    tabs.appendChild(b);
+  });
+}
+
+function goSection(secId){
+  activeSection = secId;
+  const s = sections.find(x => x.id === secId);
+  if(!s) return;
+  const idx = sections.indexOf(s);
+  el('stepEyebrow').textContent = `Creative direction · 0${idx+1}`;
+  el('stepTitle').textContent = s.name;
+  el('stepDescription').textContent = s.desc;
+  el('stepIcon').textContent = s.icon;
+  el('stepCount').textContent = `Step ${idx+1} of ${sections.length}`;
+  const prevBtn = el('prevStep');
+  if(prevBtn){
+    prevBtn.disabled = (idx === 0);
+    prevBtn.style.opacity = (idx === 0) ? '.42' : '1';
+    prevBtn.style.cursor = (idx === 0) ? 'not-allowed' : 'pointer';
+  }
+  const nextBtn = el('nextStep');
+  if(nextBtn){
+    nextBtn.textContent = (idx === sections.length - 1) ? '← Back to top' : 'Next step →';
+  }
+  renderTabs();
+  renderFields();
+  save();
+}
+
+const CAT_DISPLAY_NAMES = {
+  // Tattoo Cameras
+  macro: '🔍 Macro & Needlework',
+  portrait: '👤 Beauty Portrait & Silhouette',
+  rake: '📐 Raking & Dynamic Angles',
+  artist_pov: '📸 Artist POV & Over-Shoulder',
+  studio_wide: '🎬 Wide Studio & Documentary',
+  // Anatomical Placements
+  placement_torso: '🦴 Clavicle, Ribs & Spine',
+  placement_arms: '💪 Arms, Wrists & Hands',
+  placement_limbs: '🦵 Legs & Ankles',
+  // Contour & Sensory
+  flow_bone: '↔️ Horizontal Bone Flow',
+  flow_vertical: '↕️ Vertical Centerline',
+  flow_wrap: '🔄 Spiral & Muscle Wrap',
+  // Ink Techniques
+  style_fine: '🖋️ Single-Needle Fine-Line',
+  style_shading: '🎨 Whip & Pepper Shading',
+  style_color: '🌈 Editorial & Color Wash',
+  // Freshness & Process
+  fresh_new: '✨ Fresh Inked & Gloss',
+  fresh_session: '🧤 Live Session & Glove Work',
+  fresh_healed: '💎 Healed & Settled',
+  // Model Poses
+  pose_seated: '🧍 Seated & Low Stool',
+  pose_reclined: '🛋️ Reclined on Bench',
+  pose_standing: '🚶 Standing & Window',
+  pose_concealed: '🙈 Turned Away & Concealed',
+  // Expressions
+  exp_serene: '😌 Serene & Blissful',
+  exp_smile: '😊 Quiet Satisfaction',
+  exp_fierce: '🔥 Fierce & Grounded',
+  // Lighting & Films
+  lighting_daylight: '☀️ Glancing Window Light',
+  lighting_flash: '⚡ Direct On-Camera Flash',
+  lighting_warm: '🌇 Warm Golden Hour',
+  film_digital: '💎 100MP Digital RAW',
+  film_portra: '🎞️ Kodak Portra 400',
+  film_editorial: '🎬 Desaturated Editorial'
+};
+
+function formatCategoryName(cat){
+  if(CAT_DISPLAY_NAMES[cat]) return CAT_DISPLAY_NAMES[cat];
+  return cat.charAt(0).toUpperCase() + cat.slice(1);
+}
+
+function formatCategoryHeader(cat){
+  const name = formatCategoryName(cat).toUpperCase();
+  return `<span>${name}</span>`;
+}
+
+function filterChoices(menu, q, activeCat = 'all'){
+  let shown = 0;
+  const list = menu.querySelector('.option-list');
+  [...list.querySelectorAll('.choice')].forEach(b => {
+    const textOk = !q || b.textContent.toLowerCase().includes(q.toLowerCase());
+    const catOk = (activeCat === 'all') || (b.dataset.cat === activeCat);
+    const ok = textOk && catOk;
+    b.classList.toggle('hidden', !ok);
+    if(ok) shown++;
+  });
+  list.querySelectorAll('.choice-group-header').forEach(header => {
+    let next = header.nextElementSibling;
+    let hasVisible = false;
+    while(next && !next.classList.contains('choice-group-header')){
+      if(next.classList.contains('choice') && !next.classList.contains('hidden')){
+        hasVisible = true;
+        break;
+      }
+      next = next.nextElementSibling;
+    }
+    header.classList.toggle('hidden', !hasVisible);
+  });
+  let no = menu.querySelector('.no-results');
+  if(!shown){
+    if(!no){
+      no = document.createElement('div');
+      no.className = 'no-results';
+      no.textContent = 'No matching options. Try another search.';
+      list.appendChild(no);
+    }
+  } else if(no) no.remove();
+}
+
+function updateCustom(custom, id){
+  const curr = custom.querySelector('.current');
+  const isRefLocked = !!(window.AfterglowRefPicker && window.AfterglowRefPicker.isFieldLocked(id));
+  if(curr){
+    if(isRefLocked){
+      curr.textContent = '📷 Preserved from Reference Photo';
+    } else if(values[id]){
+      curr.textContent = values[id].label;
+    }
+  }
+  custom.querySelectorAll('.choice').forEach(b => {
+    const active = !isRefLocked && fields[id].opts[Number(b.dataset.index)] === values[id];
+    b.classList.toggle('selected', active);
+    const old = b.querySelector('.checkmark');
+    if(old) old.remove();
+    if(active){
+      const cm = document.createElement('span');
+      cm.className = 'checkmark';
+      cm.textContent = '✓ ';
+      b.prepend(cm);
+    }
+  });
+}
+
+function createFieldElement(id, f){
+  const wrap = document.createElement('div');
+  wrap.className = 'field' + (['tattooPlacement', 'tattooMotif', 'tattooHair', 'tattooLocation'].includes(id) ? ' full' : '');
+  
+  const isRefLocked = !!(window.AfterglowRefPicker && window.AfterglowRefPicker.isFieldLocked(id));
+  if(isRefLocked){
+    wrap.classList.add('ref-locked');
+  }
+
+  const lab = document.createElement('div');
+  lab.className = 'label-row';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'label-title-wrap';
+
+  const label = document.createElement('label');
+  label.textContent = f.label;
+  label.htmlFor = 'field-' + id;
+
+  const isLocked = lockedFields.has(id);
+  const lockBtn = document.createElement('button');
+  lockBtn.type = 'button';
+  lockBtn.className = 'lock-btn' + (isLocked ? ' locked' : '');
+  lockBtn.title = isLocked ? 'Locked (won\'t change during shuffle). Click to unlock.' : 'Lock this choice during shuffle';
+  lockBtn.innerHTML = isLocked ? '🔒' : '🔓';
+  lockBtn.addEventListener('click', () => {
+    if(lockedFields.has(id)){
+      lockedFields.delete(id);
+      toast(`Unlocked ${f.label}`);
+    } else {
+      lockedFields.add(id);
+      toast(`Locked ${f.label}`);
+    }
+    save();
+    renderFields();
+  });
+
+  titleWrap.append(label, lockBtn);
+
+  if(isRefLocked){
+    const badge = document.createElement('span');
+    badge.className = 'ref-locked-badge';
+    badge.textContent = '📷 From Ref Photo';
+    titleWrap.appendChild(badge);
+
+    const unlockBtn = document.createElement('button');
+    unlockBtn.type = 'button';
+    unlockBtn.className = 'btn-ref-unlock';
+    unlockBtn.textContent = '✕ Unlock';
+    unlockBtn.title = 'Unlock to choose custom choice from menu';
+    unlockBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const feat = window.AfterglowRefPicker.getFeatureForField(id);
+      if(feat){
+        window.AfterglowRefPicker.setFeature(feat, false);
+        renderFields();
+        buildPrompt();
+        toast(`Unlocked ${f.label} from reference inheritance`);
+      }
+    });
+    titleWrap.appendChild(unlockBtn);
+  }
+
+  let visibleOpts = f.opts;
+  if(id === 'tattooMotif' && values.tattooMotifCategory && values.tattooMotifCategory.text && values.tattooMotifCategory.text !== 'all'){
+    const cat = values.tattooMotifCategory.text;
+    visibleOpts = f.opts.filter(o => o.cat === cat);
+    if(!visibleOpts.includes(values.tattooMotif)) values.tattooMotif = visibleOpts[0] || f.opts[0];
+  } else if(id === 'tattooHair' && values.tattooHairCategory && values.tattooHairCategory.text && values.tattooHairCategory.text !== 'all'){
+    const cat = values.tattooHairCategory.text;
+    visibleOpts = f.opts.filter(o => o.cat === cat);
+    if(!visibleOpts.includes(values.tattooHair)) values.tattooHair = visibleOpts[0] || f.opts[0];
+  } else if(id === 'tattooLocation' && values.tattooLocationCategory && values.tattooLocationCategory.text && values.tattooLocationCategory.text !== 'all'){
+    const cat = values.tattooLocationCategory.text;
+    visibleOpts = f.opts.filter(o => o.cat === cat);
+    if(!visibleOpts.includes(values.tattooLocation)) values.tattooLocation = visibleOpts[0] || f.opts[0];
+  } else if(id === 'topPiece' && values.topCategory && values.topCategory.text && values.topCategory.text !== 'all'){
+    const cat = values.topCategory.text;
+    visibleOpts = f.opts.filter(o => o.cat === cat);
+    if(!visibleOpts.includes(values.topPiece)) values.topPiece = visibleOpts[0] || f.opts[0];
+  } else if(id === 'bottomPiece' && values.bottomCategory && values.bottomCategory.text && values.bottomCategory.text !== 'all'){
+    const cat = values.bottomCategory.text;
+    visibleOpts = f.opts.filter(o => o.cat === cat);
+    if(!visibleOpts.includes(values.bottomPiece)) values.bottomPiece = visibleOpts[0] || f.opts[0];
+  } else if(id === 'outfit' && values.outfitCategory && values.outfitCategory.text && values.outfitCategory.text !== 'all'){
+    const cat = values.outfitCategory.text;
+    visibleOpts = f.opts.filter(o => o.cat === cat || (o.label && o.label.toLowerCase().includes(cat)));
+    if(!visibleOpts.includes(values.outfit)) values.outfit = visibleOpts[0] || f.opts[0];
+  }
+
+  const count = document.createElement('span');
+  count.className = 'option-count';
+  count.textContent = visibleOpts.length + ' options';
+  lab.append(titleWrap, count);
+
+  const custom = document.createElement('div');
+  custom.className = 'custom-select';
+  custom.dataset.id = id;
+
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'select-trigger';
+  trigger.setAttribute('aria-expanded', 'false');
+  trigger.innerHTML = `<span class="current"></span><span class="chevron">⌄</span>`;
+  trigger.querySelector('.current').textContent = values[id]?.label || '';
+
+  const menu = document.createElement('div');
+  menu.className = 'select-menu';
+  menu.innerHTML = `<input class="select-search" type="search" placeholder="Search ${f.label.toLowerCase()}…" aria-label="Search ${f.label}"><div class="option-list"></div>`;
+
+  const list = menu.querySelector('.option-list');
+
+  // Category chips
+  const cats = [];
+  const seenCats = new Set();
+  visibleOpts.forEach(opt => {
+    if(opt.cat && opt.cat !== 'all' && !seenCats.has(opt.cat)){
+      seenCats.add(opt.cat);
+      cats.push(opt.cat);
+    }
+  });
+
+  if(cats.length >= 2){
+    const catBar = document.createElement('div');
+    catBar.className = 'select-category-bar';
+    const allChip = document.createElement('button');
+    allChip.type = 'button';
+    allChip.className = 'select-category-chip active';
+    allChip.dataset.cat = 'all';
+    allChip.textContent = `✦ All (${visibleOpts.length})`;
+    catBar.appendChild(allChip);
+
+    cats.forEach(c => {
+      const count = visibleOpts.filter(opt => opt.cat === c).length;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'select-category-chip';
+      chip.dataset.cat = c;
+      chip.textContent = `${formatCategoryName(c)} (${count})`;
+      catBar.appendChild(chip);
+    });
+
+    catBar.addEventListener('click', (e) => {
+      const chip = e.target.closest('.select-category-chip');
+      if(!chip) return;
+      catBar.querySelectorAll('.select-category-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      const selectedCat = chip.dataset.cat || 'all';
+      const searchInp = menu.querySelector('.select-search');
+      filterChoices(menu, searchInp ? searchInp.value : '', selectedCat);
+    });
+    menu.insertBefore(catBar, list);
+  }
+
+  // Populate choices
+  // Populate choices (category grouped)
+  const createChoiceButton = (o) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'choice' + (values[id] === o ? ' selected' : '');
+    b.dataset.index = f.opts.indexOf(o);
+    if(o.cat) b.dataset.cat = o.cat;
+
+    if(o.label.includes(' · ')){
+      const [t, ...sub] = o.label.split(' · ');
+      b.innerHTML = `<span class="choice-title">${t}</span><span class="choice-subtitle">${sub.join(' · ')}</span>`;
+    } else if(o.label.includes(' — ')){
+      const [t, ...sub] = o.label.split(' — ');
+      b.innerHTML = `<span class="choice-title">${t}</span><span class="choice-subtitle">${sub.join(' — ')}</span>`;
+    } else {
+      b.innerHTML = `<span class="choice-title">${o.label}</span>`;
+    }
+    b.addEventListener('click', () => {
+      values[id] = o;
+      if(id === 'tattooMotifCategory'){
+        const cat = o.text || 'all';
+        if(cat !== 'all'){
+          const matchFirst = fields.tattooMotif.opts.find(opt => opt.cat === cat);
+          if(matchFirst) values.tattooMotif = matchFirst;
+        }
+      } else if(id === 'tattooHairCategory'){
+        const cat = o.text || 'all';
+        if(cat !== 'all'){
+          const matchFirst = fields.tattooHair.opts.find(opt => opt.cat === cat);
+          if(matchFirst) values.tattooHair = matchFirst;
+        }
+      } else if(id === 'tattooLocationCategory'){
+        const cat = o.text || 'all';
+        if(cat !== 'all'){
+          const matchFirst = fields.tattooLocation.opts.find(opt => opt.cat === cat);
+          if(matchFirst) values.tattooLocation = matchFirst;
+        }
+      } else if(id === 'outfitCategory'){
+        const cat = o.text || 'all';
+        if(cat !== 'all'){
+          const matchFirst = fields.outfit.opts.find(opt => opt.cat === cat || (opt.label && opt.label.toLowerCase().includes(cat)));
+          if(matchFirst) values.outfit = matchFirst;
+        }
+      } else if(id === 'topCategory'){
+        const cat = o.text || 'all';
+        if(cat !== 'all'){
+          const matchFirst = fields.topPiece.opts.find(opt => opt.cat === cat);
+          if(matchFirst) values.topPiece = matchFirst;
+        }
+      } else if(id === 'bottomCategory'){
+        const cat = o.text || 'all';
+        if(cat !== 'all'){
+          const matchFirst = fields.bottomPiece.opts.find(opt => opt.cat === cat);
+          if(matchFirst) values.bottomPiece = matchFirst;
+        }
+      }
+      updateCustom(custom, id);
+      custom.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      if(id === 'tattooMotifCategory' || id === 'tattooHairCategory' || id === 'tattooLocationCategory' || id === 'outfitCategory' || id === 'topCategory' || id === 'bottomCategory' || id === 'numImages'){
+        renderFields();
+      }
+      buildPrompt();
+    });
+    return b;
+  };
+
+  if (cats.length >= 2) {
+    cats.forEach(c => {
+      const catOpts = visibleOpts.filter(o => o.cat === c);
+      if (!catOpts.length) return;
+      const grp = document.createElement('div');
+      grp.className = 'choice-group-header';
+      grp.dataset.cat = c;
+      grp.innerHTML = formatCategoryHeader(c);
+      list.appendChild(grp);
+      catOpts.forEach(o => list.appendChild(createChoiceButton(o)));
+    });
+    const misc = visibleOpts.filter(o => !o.cat || o.cat === 'all');
+    misc.forEach(o => list.appendChild(createChoiceButton(o)));
+  } else {
+    visibleOpts.forEach(o => list.appendChild(createChoiceButton(o)));
+  }
+
+  trigger.addEventListener('click', () => {
+    if(window.AfterglowRefPicker && window.AfterglowRefPicker.isFieldLocked(id)){
+      toast('Inherited from reference image. Click "Unlock" on the label to choose from menu.');
+      return;
+    }
+    const was = custom.classList.contains('open');
+    document.querySelectorAll('.custom-select.open').forEach(x => {
+      x.classList.remove('open');
+      x.querySelector('.select-trigger').setAttribute('aria-expanded', 'false');
+    });
+    if(!was){
+      custom.classList.add('open');
+      trigger.setAttribute('aria-expanded', 'true');
+      const inp = menu.querySelector('input');
+      inp.value = '';
+      const activeChip = menu.querySelector('.select-category-chip.active');
+      const cat = activeChip ? activeChip.dataset.cat : 'all';
+      filterChoices(menu, '', cat);
+      inp.focus({ preventScroll: true });
+      const sel = menu.querySelector('.choice.selected:not(.hidden)');
+      if(sel) sel.scrollIntoView({ block: 'nearest' });
+    }
+  });
+
+  menu.querySelector('input').addEventListener('input', e => {
+    const activeChip = menu.querySelector('.select-category-chip.active');
+    const cat = activeChip ? activeChip.dataset.cat : 'all';
+    filterChoices(menu, e.target.value, cat);
+  });
+  menu.querySelector('input').addEventListener('keydown', e => {
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      const first = menu.querySelector('.choice:not(.hidden)');
+      if(first) first.click();
+    }
+  });
+
+  custom.append(trigger, menu);
+  wrap.append(lab, custom);
+  updateCustom(custom, id);
+  return wrap;
+}
+
+function renderFields(){
+  const host = el('fields');
+  const fineArea = el('fineTuneArea');
+  if(!host) return;
+  host.innerHTML = '';
+  if(fineArea) fineArea.innerHTML = '';
+
+  if(window.AfterglowRefPicker && activeSection === 'tattooSubjectSec'){
+    host.appendChild(window.AfterglowRefPicker.createRefPickerCard(() => {
+      if(window.AfterglowRefPicker?.getFaceMode() === 'ai_generated'){
+        checkState.identity = false;
+      }
+      renderFields();
+      buildPrompt();
+    }));
+  }
+
+  if(activeSection === 'tattooSubjectSec'){
+    const isSeparates = (wardrobeMode === 'separates');
+    const switchWrap = document.createElement('div');
+    switchWrap.className = 'wardrobe-mode-card';
+    switchWrap.style.cssText = 'grid-column: 1 / -1; margin: 0 0 16px 0; padding: 14px 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 12px; display: flex; flex-direction: column; gap: 10px;';
+    switchWrap.innerHTML = `
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+        <div>
+          <strong style="font-size: 13px; color: var(--text, #fff); display: block;">Wardrobe Configuration</strong>
+          <span style="font-size: 11px; color: var(--text-dim, #999);">Choose between revealing full-length ensembles or two-piece separates (crop tops & denim shorts).</span>
+        </div>
+        <div class="seg-control" style="display: flex; background: rgba(0,0,0,0.4); padding: 3px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08); gap: 4px;">
+          <button type="button" class="seg-btn ${!isSeparates ? 'active' : ''}" id="btnTattooEnsemble" style="padding: 6px 14px; font-size: 11px; border-radius: 6px; cursor: pointer; border: none; background: ${!isSeparates ? 'var(--pink, #ec4899)' : 'transparent'}; color: #fff; font-weight: 600;">👗 Revealing Ensembles</button>
+          <button type="button" class="seg-btn ${isSeparates ? 'active' : ''}" id="btnTattooSeparates" style="padding: 6px 14px; font-size: 11px; border-radius: 6px; cursor: pointer; border: none; background: ${isSeparates ? 'var(--pink, #ec4899)' : 'transparent'}; color: #fff; font-weight: 600;">👚 Two-Piece Separates</button>
+        </div>
+      </div>
+    `;
+
+    switchWrap.querySelector('#btnTattooEnsemble').addEventListener('click', () => {
+      wardrobeMode = 'ensemble';
+      renderFields();
+      buildPrompt();
+      toast('Switched to Revealing Ensembles.');
+    });
+
+    switchWrap.querySelector('#btnTattooSeparates').addEventListener('click', () => {
+      wardrobeMode = 'separates';
+      renderFields();
+      buildPrompt();
+      toast('Switched to Two-Piece Separates (Crop Tops & Bottoms).');
+    });
+
+    host.appendChild(switchWrap);
+}
+
+  let secFields = Object.keys(fields).filter(k => fields[k].section === activeSection);
+  if(activeSection === 'tattooSubjectSec'){
+    if(wardrobeMode === 'separates'){
+      secFields = secFields.filter(k => k !== 'outfitCategory' && k !== 'outfit');
+    } else {
+      secFields = secFields.filter(k => k !== 'topCategory' && k !== 'topPiece' && k !== 'bottomCategory' && k !== 'bottomPiece' && k !== 'midriffStyling');
+    }
+  }
+
+  
+  let lastGrp = '';
+  function createTattooMoisturePillsCard(){
+    const card = document.createElement('div');
+    card.className = 'moisture-toggle-card';
+    card.id = 'moistureToggleCard';
+    const head = document.createElement('div');
+    head.className = 'moisture-header';
+    head.innerHTML = `
+      <span class="moisture-label">💧 Hair Moisture State</span>
+      <span class="moisture-hint">Dry airy blowout vs freshly misted dampness vs soaked wet-look ribbons</span>
+    `;
+    const pillsWrap = document.createElement('div');
+    pillsWrap.className = 'moisture-pills';
+    pillsWrap.setAttribute('role', 'radiogroup');
+    pillsWrap.setAttribute('aria-label', 'Hair moisture state');
+    const options = [
+      { id: 'dry', label: '💨 Dry & Blown-out', desc: 'bone-dry blowout with natural bounce and airy volume' },
+      { id: 'damp', label: '💦 Damp / Spray-Misted', desc: 'lightly misted damp strands with fine droplets and cool sheen' },
+      { id: 'wet', label: '🌊 Soaked / Wet-Look', desc: 'deeply saturated wet look slicked to scalp with heavy drape' }
+    ];
+    options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'moisture-pill' + (tattooHairMoisture === opt.id ? ' active' : '');
+      btn.dataset.moisture = opt.id;
+      btn.textContent = opt.label;
+      btn.title = opt.desc;
+      btn.setAttribute('aria-checked', tattooHairMoisture === opt.id ? 'true' : 'false');
+      btn.addEventListener('click', () => {
+        tattooHairMoisture = opt.id;
+        pillsWrap.querySelectorAll('.moisture-pill').forEach(b => {
+          const isAct = b.dataset.moisture === opt.id;
+          b.classList.toggle('active', isAct);
+          b.setAttribute('aria-checked', isAct ? 'true' : 'false');
+        });
+        buildPrompt();
+        toast(`💧 Hair moisture set to: ${opt.label}`);
+      });
+      pillsWrap.appendChild(btn);
+    });
+    card.append(head, pillsWrap);
+    return card;
+  }
+
+  secFields.forEach(id => {
+    const f = fields[id];
+    if(f._grp && f._grp !== lastGrp){
+      lastGrp = f._grp;
+      const g = document.createElement('h3');
+      g.className = 'grp';
+      g.textContent = lastGrp;
+      host.appendChild(g);
+    }
+    host.appendChild(createFieldElement(id, f));
+    if(id === 'tattooHairFaceCoverage' && activeSection === 'tattooSubjectSec'){
+      host.appendChild(createTattooMoisturePillsCard());
+    }
+  });
+
+  const sp = el('specialContent');
+  if(sp){
+    if(activeSection === 'finish'){
+      sp.innerHTML = `
+        <div class="field-card" style="margin-top:16px; padding:16px; background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.08); border-radius:12px;">
+          <h3 style="font-size:14px; margin:0 0 12px 0; color:#f1f5f9;">Technical & Realism Preservations</h3>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:10px;">
+            <label class="toggle-pill" style="display:${window.AfterglowRefPicker?.getFaceMode() === 'ai_generated' ? 'none' : 'flex'}; align-items:center; gap:8px; font-size:12px; cursor:pointer;"><input type="checkbox" id="chkId" ${checkState.identity ? 'checked' : ''}> Preserve Reference Model Identity</label>
+            <label class="toggle-pill" style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;"><input type="checkbox" id="chkPores" ${checkState.skin ? 'checked' : ''}> Authentic Skin Pores & Micro-Texture</label>
+            <label class="toggle-pill" style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;"><input type="checkbox" id="chkNoAirbrush" ${checkState.retouch ? 'checked' : ''}> Zero Airbrushing or Plastic Skin</label>
+            <label class="toggle-pill" style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;"><input type="checkbox" id="chkAnatomy" ${checkState.body ? 'checked' : ''}> Natural Anatomical Curvature</label>
+            <label class="toggle-pill" style="display:flex; align-items:center; gap:8px; font-size:12px; cursor:pointer;"><input type="checkbox" id="chkNoText" ${checkState.noText ? 'checked' : ''}> Exclude Graphic Watermarks & Logos</label>
+          </div>
+          <div style="margin-top:16px; display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+            <div>
+              <label for="customDirInput" style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Additional Ink & Creative Direction</label>
+              <textarea id="customDirInput" rows="3" placeholder="e.g., silver rosewater mist on collarbone, fine stippling gradient fade toward throat…" style="width:100%; border-radius:10px; padding:10px; background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.12); color:#f8fafc; font-size:12px; resize:vertical;">${customDirection.replace(/</g,'&lt;')}</textarea>
+            </div>
+            <div>
+              <label for="extraNegInput" style="display:block; font-size:12px; font-weight:600; color:#cbd5e1; margin-bottom:6px;">Extra Exclusions (Negative)</label>
+              <textarea id="extraNegInput" rows="3" placeholder="e.g., heavy blowout lines, dark thick tribal ink, scarred skin, bandages…" style="width:100%; border-radius:10px; padding:10px; background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.12); color:#f8fafc; font-size:12px; resize:vertical;">${extraNegative.replace(/</g,'&lt;')}</textarea>
+            </div>
+          </div>
+        </div>
+      `;
+      ['chkId', 'chkPores', 'chkNoAirbrush', 'chkAnatomy', 'chkNoText'].forEach(id => {
+        const box = el(id);
+        if(box){
+          box.addEventListener('change', () => {
+            if(id === 'chkId') checkState.identity = box.checked;
+            if(id === 'chkPores') checkState.skin = box.checked;
+            if(id === 'chkNoAirbrush') checkState.retouch = box.checked;
+            if(id === 'chkAnatomy') checkState.body = box.checked;
+            if(id === 'chkNoText') checkState.noText = box.checked;
+            buildPrompt();
+          });
+        }
+      });
+      el('customDirInput')?.addEventListener('input', (e) => {
+        customDirection = e.target.value;
+        buildPrompt();
+      });
+      el('extraNegInput')?.addEventListener('input', (e) => {
+        extraNegative = e.target.value;
+        buildPrompt();
+      });
+      if(values.numImages?.text === 'collage' && window.AfterglowCollages){
+        const cWrap = document.createElement('div');
+        cWrap.style.marginTop = '14px';
+        cWrap.appendChild(window.AfterglowCollages.renderStudioCollageCard({
+          studio: 'tattoo',
+          gridLayout: tattooGridLayout,
+          packKey: tattooPackKey,
+          hideBust: tattooHideBust,
+          lockHair: tattooLockHair,
+          lockOutfit: tattooLockOutfit,
+          overlapLook: tattooOverlapLook,
+          hairKey: tattooHairKey,
+          outfitKey: tattooOutfitKey,
+          glassesKey: tattooGlassesKey,
+          onChange: (next) => {
+            tattooGridLayout = next.gridLayout;
+            tattooPackKey = next.packKey;
+            tattooHideBust = next.hideBust;
+            tattooLockHair = next.lockHair !== false;
+            tattooLockOutfit = next.lockOutfit !== false;
+            tattooOverlapLook = !!next.overlapLook;
+            tattooHairKey = next.hairKey || 'butterfly';
+            tattooOutfitKey = next.outfitKey || 'charcoal_zip';
+            tattooGlassesKey = next.glassesKey || 'clear_frames';
+            renderFields();
+            buildPrompt();
+          }
+        }));
+        sp.appendChild(cWrap);
+      }
+    } else {
+      sp.innerHTML = '';
+    }
+  }
+}
+
+// Document click to close open custom selects
+document.addEventListener('click', e => {
+  if(!e.target.closest('.custom-select')){
+    document.querySelectorAll('.custom-select.open').forEach(c => {
+      c.classList.remove('open');
+      c.querySelector('.select-trigger').setAttribute('aria-expanded', 'false');
+    });
+  }
+});
+
+// Presets Rendering
+function deleteCustomPreset(id, e){
+  if(e) e.stopPropagation();
+  customPresets = customPresets.filter(p => p.id !== id);
+  if(activePreset === id) activePreset = '';
+  save();
+  renderPresets();
+  toast('Custom tattoo preset removed.');
+}
+
+function promptExportName(defaultName, studioSlug, optName) {
+  let title;
+  if (typeof optName === 'string' && optName.trim()) {
+    title = optName.trim();
+  } else {
+    const chosen = prompt('Name for this preset export (or bundle):', defaultName);
+    if (chosen === null) return null; // Clean abort
+    title = chosen.trim() || defaultName;
+  }
+  const slug = title.toLowerCase().replace(/[^a-z0-9_-]+/g, '-').replace(/^-+|-+$/g, '') || studioSlug;
+  return { title, filename: `afterglow-${studioSlug}-${slug}.json` };
+}
+
+function summarizePresetChanges(preset, prevValues, fieldDefs) {
+  const changes = [];
+  const allSettings = [];
+  const source = preset.set || preset.values || preset.edits || preset.global || {};
+
+  Object.entries(source).forEach(([k, val]) => {
+    const fld = fieldDefs ? fieldDefs[k] : null;
+    const newLbl = typeof val === 'object' && val !== null ? (val.label || val.text || '') : String(val || '').trim();
+    if (!newLbl) return;
+    const oldVal = prevValues ? prevValues[k] : null;
+    const oldLbl = typeof oldVal === 'object' && oldVal !== null ? (oldVal.label || oldVal.text || '') : String(oldVal || '').trim();
+
+    const cleanFieldName = fld?.label?.replace(/\s*\(.*?\)/, '')?.replace(/^[^\w\s]+\s*/, '')?.trim() || k;
+    allSettings.push(`${cleanFieldName}: “${newLbl}”`);
+
+    if (!prevValues || newLbl !== oldLbl) {
+      changes.push(`${cleanFieldName} → “${newLbl}”`);
+    }
+  });
+
+  if (preset.hairMoisture) {
+    allSettings.push(`Hair Moisture: ${preset.hairMoisture}`);
+    if (!prevValues || preset.hairMoisture !== prevValues._moisture) {
+      changes.push(`Hair Moisture → ${preset.hairMoisture}`);
+    }
+  }
+  if (preset.wardrobeMode) {
+    allSettings.push(`Wardrobe: ${preset.wardrobeMode}`);
+    if (!prevValues || preset.wardrobeMode !== prevValues._wardrobeMode) {
+      changes.push(`Wardrobe → ${preset.wardrobeMode}`);
+    }
+  }
+  if (preset.locks && typeof preset.locks === 'object') {
+    const lockedCount = Object.values(preset.locks).filter(Boolean).length;
+    allSettings.push(`${lockedCount} features locked`);
+    changes.push(`${lockedCount} features locked`);
+  }
+  if (preset.frameCount) {
+    allSettings.push(`Sequence: ${preset.frameCount} frames`);
+    if (!prevValues || preset.frameCount !== prevValues._frameCount) {
+      changes.push(`Sequence → ${preset.frameCount} frames`);
+    }
+  }
+
+  return { changes, allSettings };
+}
+
+function showAppliedPresetBanner(presetTitle, diffResult, containerSelector = '.preset-strip', onSavePreset = null) {
+  const host = document.querySelector(containerSelector);
+  if (!host) return;
+  const old = host.querySelector('.applied-preset-diff');
+  if (old) old.remove();
+
+  const changes = Array.isArray(diffResult) ? diffResult : (diffResult?.changes || []);
+  const allSettings = Array.isArray(diffResult) ? diffResult : (diffResult?.allSettings || changes);
+
+  const isMatching = changes.length === 0;
+  const itemsToShow = isMatching ? allSettings : changes;
+  if (!itemsToShow || !itemsToShow.length) return;
+
+  const banner = document.createElement('div');
+  banner.className = 'applied-preset-diff';
+  const displayItems = itemsToShow.slice(0, 8);
+  const remainingCount = itemsToShow.length - displayItems.length;
+  const listHtml = displayItems.map(item => `<span>${item}</span>`).join(' &nbsp;·&nbsp; ') +
+    (remainingCount > 0 ? ` &nbsp;·&nbsp; <em>(+${remainingCount} more)</em>` : '');
+
+  const titleHtml = isMatching
+    ? `Applied: ${presetTitle || 'Preset'} (All settings match current studio configuration)`
+    : `Applied: ${presetTitle || 'Preset'} (${changes.length} setting${changes.length === 1 ? '' : 's'} updated)`;
+
+  banner.innerHTML = `
+    <span class="diff-icon">✦</span>
+    <div class="diff-content">
+      <div class="diff-title">${titleHtml}</div>
+      <p class="diff-list">${listHtml}</p>
+    </div>
+    <div class="diff-actions">
+      ${onSavePreset ? '<button type="button" class="diff-save-btn">★ Save to presets</button>' : ''}
+      <button type="button" class="diff-close" title="Dismiss" aria-label="Dismiss diff banner">✕</button>
+    </div>
+  `;
+
+  if (onSavePreset) {
+    const saveBtn = banner.querySelector('.diff-save-btn');
+    if (saveBtn) {
+      saveBtn.addEventListener('click', () => {
+        const ok = onSavePreset();
+        if (ok) {
+          saveBtn.disabled = true;
+          saveBtn.classList.add('saved');
+          saveBtn.textContent = '✓ Saved in library';
+        }
+      });
+    }
+  }
+
+  banner.querySelector('.diff-close').addEventListener('click', () => banner.remove());
+
+  const grid = host.querySelector('.preset-grid, #presets, #customPresets');
+  if (grid) {
+    host.insertBefore(banner, grid);
+  } else {
+    host.appendChild(banner);
+  }
+}
+
+function applyPresetObj(p){
+  const prevValues = Object.assign({}, values);
+  prevValues._moisture = tattooHairMoisture;
+  prevValues._wardrobeMode = wardrobeMode;
+
+  activePreset = p.id;
+  if(p.wardrobeMode) wardrobeMode = p.wardrobeMode;
+  if(p.hairMoisture) tattooHairMoisture = p.hairMoisture;
+  Object.keys(p.values || {}).forEach(k => {
+    if(!lockedFields.has(k) && p.values[k]) values[k] = p.values[k];
+  });
+  renderPresets();
+  renderFields();
+  buildPrompt();
+
+  const diffResult = summarizePresetChanges(p, prevValues, fields);
+  showAppliedPresetBanner(p.title, diffResult, '.preset-strip');
+  if (diffResult.changes.length) {
+    const summaryText = diffResult.changes.slice(0, 3).join(' · ');
+    const moreText = diffResult.changes.length > 3 ? ` (+${diffResult.changes.length - 3} more)` : '';
+    toast(`✓ Applied “${p.title}”! Updated: ${summaryText}${moreText}`);
+  } else {
+    toast(`✓ Applied “${p.title}”! All settings match current studio configuration.`);
+  }
+}
+
+function renderPresets(){
+  const host = el('presets');
+  if(!host) return;
+  host.innerHTML = '';
+  customPresets.forEach(p => {
+    const esc = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const b = document.createElement('div');
+    b.setAttribute('role', 'button');
+    b.setAttribute('tabindex', '0');
+    b.className = 'preset custom-preset' + (p.id === activePreset ? ' active' : '');
+    b.dataset.preset = p.id;
+    b.innerHTML = `<div style="display:flex;align-items:center;width:100%"><span class="preset-icon">${esc(p.icon || '⭐')}</span><strong style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(p.title)}</strong><button type="button" class="preset-del" title="Delete custom look" data-del="${esc(p.id)}">✕</button></div><small>${esc(p.sub || 'Custom Ink')}</small>`;
+    const activate = (e) => {
+      if(e.target && e.target.closest('.preset-del')){
+        deleteCustomPreset(p.id, e);
+        return;
+      }
+      applyPresetObj(p);
+    };
+    b.addEventListener('click', activate);
+    b.addEventListener('keydown', (e) => {
+      if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); activate(e); }
+    });
+    host.appendChild(b);
+  });
+  tattooPresets.forEach(p => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'preset' + (p.id === activePreset ? ' active' : '');
+    b.dataset.preset = p.id;
+    b.innerHTML = `<span class="preset-icon">${p.icon}</span><strong>${p.title}</strong><small>${p.sub}</small>`;
+    b.addEventListener('click', () => {
+      applyPresetObj(p);
+    });
+    host.appendChild(b);
+  });
+}
+
+// ==========================================
+// TATTOO PROMPT GENERATION ENGINE
+// ==========================================
+
+function buildPrompt(){
+  const lines = [];
+  const p = val('tattooPlacement');
+  const secP = val('tattooSecondaryPlacement');
+  const contour = val('tattooContour');
+  const skinSensory = val('tattooSkinSensory');
+  const m = val('tattooMotif');
+  const s = val('tattooStyle');
+  const f = val('tattooFreshness');
+  const fLabel = values['tattooFreshness']?.label || '';
+  const isHealedMatte = /healed|matte|settled/i.test(fLabel + ' ' + f);
+
+  let w = '';
+  if(wardrobeMode === 'separates'){
+    const topText = val('topPiece') || 'a minimalist white ribbed racerback crop tank top';
+    const bottomText = val('bottomPiece') || 'high-waisted vintage wash denim cutoff shorts';
+    const waistText = val('midriffStyling') || 'bare midriff with natural skin texture & subtle tone';
+    w = `a stylish two-piece separates ensemble featuring ${topText} paired with ${bottomText}, with ${waistText}, leaving the tattoo placement completely unobstructed`;
+  } else {
+    w = (val('outfit') || 'an ultra-thin black silk slip dress') + ', leaving the tattoo placement completely unobstructed';
+  }
+  const pose = val('tattooPose');
+  const rawExpr = val('tattooExpression');
+  const tattooFaceCovVal = val('tattooHairFaceCoverage') || '';
+  const tattooFaceCovLabel = values['tattooHairFaceCoverage']?.label || '';
+  const tattooTier = parseVeilTier(tattooFaceCovLabel);
+  const hairVal = val('tattooHair');
+  const tattooHairArch = detectHairArchitecture(values.tattooHair, hairVal);
+  const tattooVeilRuleObj = getVeilRule(tattooTier, tattooHairArch);
+  const isTattoo40_45 = (tattooTier === '40_45');
+  const isTattoo50 = (tattooTier === '50');
+  const isTattoo65_70 = (tattooTier === '65_70');
+  const isTattoo80_85 = (tattooTier === '80_85');
+  const isTattoo95_100 = (tattooTier === '95_100');
+  const isTattooHeavyVeil = isTattoo80_85 || isTattoo95_100;
+
+  const cam = val('tattooCamera');
+  const camObj = values['tattooCamera'];
+  const poseObj = values['tattooPose'];
+  const camStr = (camObj?.label || '') + ' ' + (cam || '');
+  const poseStr = (poseObj?.label || '') + ' ' + (pose || '');
+  const isFaceHidden = /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple|face.*not visible|face.*turned away|turned.*looking away|gazing away|gaze.*away|turned.*away|sideways.*away|gazing.*distance/i.test(camStr) ||
+                       /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple|face.*not visible|face.*turned away|turned.*looking away|gazing away|gaze.*away|turned.*away|sideways.*away|gazing.*distance/i.test(poseStr);
+  const tattooObfuscMode = values.tattooFaceObfuscMode?.text || 'none';
+  const hasTattooObfusc = (tattooObfuscMode !== 'none' && tattooObfuscMode !== 'hair_veil');
+  const hideEyes = isFaceHidden || isTattooHeavyVeil || isTattoo65_70 || hasTattooObfusc;
+
+  const refDirectives = window.AfterglowRefPicker?.getPromptDirectives({ studio: 'tattoo', veilTier: tattooTier, hideEyes, obfuscMode: tattooObfuscMode });
+  const isAiFace = refDirectives?.isAiFace;
+
+  let expr = hideEyes
+    ? ''
+    : (['40_45', '50'].includes(tattooTier)
+        ? rawExpr.replace(/both eyes/gi, 'her single uncovered eye').replace(/symmetrical/gi, 'asymmetric veiled').replace(/eye contact/gi, 'one-eyed gaze from behind the heavy hair curtain')
+        : rawExpr);
+  if(isAiFace && expr){
+    expr = typeof sanitizeForAiFace === 'function'
+      ? sanitizeForAiFace(expr)
+      : expr.replace(/laughter|half-laugh|half-smile|subtle self-assured smile|subtle smile|self-assured smile|smiling|smile|smirk|grin|laughing|giggle/gi, 'calm composed gaze and neutral closed lips (zero visible teeth)');
+  }
+
+  const light = val('tattooLighting');
+  const film = val('tattooFilm');
+  const asp = val('aspect');
+  const loc = val('tattooLocation');
+  const act = val('tattooInteraction');
+  const scale = val('tattooScale');
+  const numMode = val('numImages');
+
+  // Header / Reference Subject preservation
+  if(isAiFace){
+    if(refDirectives?.frontLoadedSubject) lines.push(refDirectives.frontLoadedSubject);
+    lines.push(`${refDirectives?.headerPrefix || 'AI-GENERATED FACE WITH SELECTIVE REFERENCE TRANSFER'} · FINE-LINE TATTOO BEAUTY EDITORIAL`);
+  } else {
+    lines.push('REFERENCE-IMAGE GUIDED PORTRAIT · FINE-LINE TATTOO BEAUTY EDITORIAL');
+  }
+  lines.push('');
+  lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
+  if(isAiFace){
+    refDirectives.primaryBullets.forEach(b => lines.push(b));
+    if(tattooVeilRuleObj?.primary){
+      lines.push(tattooVeilRuleObj.primary);
+    }
+  } else {
+    lines.push('• Strictly preserve the adult woman from the reference image as the sole female model in the frame.');
+    if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+      lines.push('• Hairstyle & Silhouette (From Reference Photo): Strictly replicate and sculpt the exact hairstyle, haircut, length, and silhouette from the reference image.');
+    }
+    const tattooObfuscClause = buildObfuscClause(tattooObfuscMode, tattooHairArch);
+    if(tattooObfuscClause){
+      lines.push('• ' + tattooObfuscClause);
+    }
+    if(isFaceHidden){
+      lines.push('• Maintain her authentic Indian heritage features, warm skin tone, natural hair texture, and silhouette while respecting that her face is turned sideways looking away and not visible to the lens.');
+    } else if(isTattoo95_100){
+      lines.push('• Maintain her authentic Indian heritage features, warm skin tone, natural hair density, and silhouette while keeping 95–100% of her face (forehead, eyes, nose) frontally veiled behind a continuous, sleek, fine-tooth-combed glossy hair veil matched strictly to her haircut length + chin-tucked poise (ZERO visible eyes, ZERO eyebrows, ZERO nose, ZERO mouth).');
+    } else if(isTattoo80_85){
+      lines.push('• Maintain her authentic Indian heritage features, warm skin tone, natural hair density, and lower-chin/lip texture while hiding 80–85% of her upper face—ZERO visible eyeballs, ZERO pupils, ZERO eyebrows, ZERO bare forehead—beneath a continuous, fine-tooth-combed glossy front hair sheet matched to her haircut length + slight chin dip.');
+    } else if(isTattoo65_70){
+      lines.push('• Maintain her authentic Indian heritage features, warm skin tone, and hair density while hiding ~65–70% of her face (forehead, both eyebrows, nose bridge, and one full eye 100% unseen; zero open wide eyes) behind a sleek fine-tooth-combed satin sweep + 3/4 chin dip.');
+    } else if(isTattoo50 || isTattoo40_45){
+      lines.push('• Retain her recognizable Indian heritage identity on her exposed lower face and single uncovered eye, while keeping the opposite eye 100% hidden (ZERO covered eyeball visible) behind a continuous, sleek, fine-tooth-combed diagonal hair wave matched strictly to her haircut length.');
+    } else {
+      lines.push('• Retain her recognizable facial structure, authentic Indian heritage features, warm skin tone, and natural skin pores without airbrushing.');
+    }
+    if(tattooVeilRuleObj?.primary){
+      lines.push(tattooVeilRuleObj.primary);
+    }
+    if(refDirectives?.hasAnyFeature){
+      const tatEx = [];
+      if(numMode === 'collage' && tattooOverlapLook){
+        if(tattooHairKey !== 'keep') tatEx.push('haircut');
+        if(tattooOutfitKey !== 'keep') tatEx.push('wardrobe');
+        if(tattooGlassesKey !== 'keep') tatEx.push('accessories');
+      }
+      const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
+        ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], tatEx)
+        : [];
+      selBullets.forEach(b => lines.push(b));
+    }
+  }
+  const isExplicitWetTattooCut = /\bwet\b|\bdamp\b|hydro|ocean-soaked|drenched|post-swim|wet-look/i.test((values.tattooHair?.label || '') + ' ' + hairVal);
+  if(!isAiFace){
+    lines.push('• Maintain her authentic natural Indian hair strand density and texture.');
+  }
+  if(tattooHairMoisture === 'wet'){
+    lines.push("• Mandatory Soaked Wet Hair Physics: The female model's hair is thoroughly water-soaked and dripping wet—heavy wet hair ribbons clinging flush against her scalp, temples, and collarbone with glistening aquatic water sheen and zero dry fluffy flyaways.");
+  } else if(tattooHairMoisture === 'damp'){
+    lines.push('• Damp Hair Physics: Evenly spray-misted damp hair texture with fine translucent water droplets and softly clumped organic strand separation.');
+  } else if(!isExplicitWetTattooCut){
+    lines.push('• Dry Blown-Out Hair Physics: Completely dry, airy natural hair with buoyant organic bounce, smooth separation, and zero wet clumping.');
+  }
+  lines.push('');
+
+  // Format header
+  if(numMode === 'collage'){
+    const tPack = window.AfterglowCollages?.STUDIO_COLLAGE_PACKS?.tattoo?.[tattooPackKey];
+    const tLayoutMeta = window.AfterglowCollages?.GRID_LAYOUTS?.find(g => g.id === tattooGridLayout) || { id: '2x2', label: '2×2 Grid', count: 4 };
+    const tIntro = tattooGridLayout === '2x3'
+      ? 'Create one 6-frame 2×3 tattoo study contact sheet with strict model, ink geometry, and color grade continuity.'
+      : (tattooGridLayout === 'triptych'
+          ? 'Create one three-frame horizontal tattoo triptych with strict model and ink continuity.'
+          : (tattooGridLayout === 'set'
+              ? 'Create a cohesive four-image editorial set featuring varied angles of the same model and tattoo with identical line work.'
+              : 'Create one 2×2 macro photography collage with four distinct detail crops and angles of the tattoo.'));
+    lines.push(tIntro);
+    const tPanels = window.AfterglowCollages?.getResolvedPanels
+      ? window.AfterglowCollages.getResolvedPanels('tattoo', tattooPackKey, tattooGridLayout)
+      : (tPack?.panels || []).slice(0, tLayoutMeta.count);
+    tPanels.forEach(pl => lines.push(pl));
+    if(window.AfterglowCollages?.getOverlapLookClause){
+      const ov = window.AfterglowCollages.getOverlapLookClause(tattooOverlapLook, tattooHairKey, tattooOutfitKey, tattooGlassesKey);
+      if(ov) lines.push(ov);
+    }
+    if(window.AfterglowCollages?.getContinuityLockClause){
+      lines.push(window.AfterglowCollages.getContinuityLockClause(tattooLockHair, tattooLockOutfit));
+    }
+    if(window.AfterglowCollages?.getBustFramingClause){
+      lines.push(window.AfterglowCollages.getBustFramingClause(tattooHideBust));
+    }
+    lines.push('Maintain strict continuity of the model\'s identity, the exact tattoo geometry, and color grade across all panels.');
+  } else {
+    lines.push('Create one finished high-fashion macro editorial photograph.');
+  }
+  lines.push('');
+
+  // Core scene prose
+  lines.push(`Photorealistic high-fashion fine-line tattoo portrait focusing on an intricate tattoo placed ${p}.`);
+  if(secP && secP !== 'none' && !secP.startsWith('none')){
+    lines.push(`Dual-placement accent: ${secP}.`);
+  }
+  lines.push(`Anatomical alignment: ${contour}. Skin canvas: ${skinSensory}.`);
+  lines.push(`The body art features ${m}, executed with ${s}. Scale: ${scale}.`);
+  lines.push(`Tattoo condition & skin state: ${f}.`);
+  const tattooMoistClause = (tattooHairMoisture === 'wet')
+    ? ' Hair moisture: thoroughly water-soaked dripping wet hair ribbons with glistening aquatic water sheen.'
+    : (tattooHairMoisture === 'damp'
+      ? ' Hair moisture: evenly spray-misted damp strands with fine droplets and cool luster.'
+      : (!isExplicitWetTattooCut ? ' Hair moisture: completely dry, airy blown-out strands with zero wetness.' : ''));
+  const isTatRefPose = window.AfterglowRefPicker?.isFeatureInherited('pose');
+  const isTatRefWardrobe = window.AfterglowRefPicker?.isFeatureInherited('wardrobe');
+  const isTatRefHaircut = window.AfterglowRefPicker?.isFeatureInherited('haircut');
+  const isTatRefBg = window.AfterglowRefPicker?.isFeatureInherited('background');
+
+  const tatOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides(tattooOverlapLook, tattooHairKey, tattooOutfitKey, tattooGlassesKey)
+    : {};
+  const rawEffPose = isTatRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : pose;
+  const effPose = sanitizeHiddenFaceText(isAiFace && !isTatRefPose && typeof sanitizeForAiFace === 'function' ? sanitizeForAiFace(rawEffPose) : rawEffPose, hideEyes, tattooTier, tattooObfuscMode);
+  const safeCam = hideEyes ? sanitizeHiddenFaceText(cam, true, tattooTier, tattooObfuscMode) : cam;
+  const effWardrobe = tatOv.outfitDesc
+    ? `wearing ${tatOv.outfitDesc}`
+    : (isTatRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `wearing ${w}`);
+  const effHaircut = tatOv.hairDesc
+    ? `${tatOv.hairLabel} (${tatOv.hairDesc})`
+    : (isTatRefHaircut ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : hairVal);
+  const effLoc = isTatRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : loc;
+
+  lines.push(`Model stance & styling: the female subject is ${effPose}, ${effWardrobe}. Haircut & styling: ${effHaircut}.${tatOv.glassesDesc ? ' Eyewear: ' + tatOv.glassesDesc + '.' : ''}${tattooFaceCovVal ? ' Face-behind-hair veil: ' + tattooFaceCovVal + ' (preserve base haircut silhouette intact).' : ''}${tattooMoistClause}`);
+  if(expr) lines.push(`Model expression & attitude: ${expr}.`);
+
+  // Dedicated Hair Veil Directive
+  if(tattooFaceCovVal && tattooTier !== 'auto'){
+    const strictEnforce = tattooVeilRuleObj?.strict || '';
+    lines.push('');
+    lines.push('HAIR VEIL DIRECTIVE (MANDATORY — STRICT FACIAL COVERAGE ENFORCEMENT):');
+    lines.push(`• Selected Tier: ${tattooFaceCovLabel}`);
+    lines.push(`• Drape & Coverage: ${tattooFaceCovVal}`);
+    lines.push(`• Strict Enforcement: ${strictEnforce}`);
+    lines.push(`• Silhouette Integrity: Strictly keep the chosen haircut (${tatOv.hairLabel || (isTatRefHaircut ? 'the reference haircut' : (values.tattooHair?.label || 'selected style'))}) authentic in length, crown, and shape—integrate this cohesive veil cleanly without spawning mismatched loose strings.`);
+    lines.push('');
+  }
+
+  const isTwoPersonTattoo = (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('tattoo', tattooPackKey));
+  const effAct = (isTwoPersonTattoo && /solitary female model is alone/i.test(act))
+    ? 'close two-person tattoo studio session with the female model and male tattoo artist / partner as depicted in the collage panels'
+    : act;
+  lines.push(`Session moment: ${effAct}. Shoot location & environment: ${effLoc}.`);
+  lines.push(`Camera direction & optics (MANDATORY CAMERA OVERRIDE — ignore reference photo's camera angle & crop; re-shoot from this exact position): ${safeCam}. Color grade & film feel: ${film}.`);
+  lines.push(`Lighting & ambiance: ${light}.${asp ? ' Aspect ratio: ' + asp + '.' : ''}`);
+  if(isFaceHidden){
+    lines.push('Face Concealment & Occlusion: The model is turned sideways looking away from the camera with her face not visible to the lens (head turned away into the setting / shielded from view); zero direct facial features or front facial profile are visible. Retain her authentic natural hair and focus the photographic composition entirely on her silhouette, posture, bare skin canvas, and fine-line tattoo artistry.');
+  }
+  lines.push('');
+
+  if(customDirection.trim()){
+    lines.push('ADDITIONAL INK & CREATIVE DIRECTION:');
+    lines.push(customDirection.trim());
+    lines.push('');
+  }
+
+  // Preservations & Quality Checks
+  const checks = [];
+  if(hasTattooObfusc){
+    checks.push(`Apply strict face privacy (${values.tattooFaceObfuscMode?.label || tattooObfuscMode}): facial features must remain concealed per chosen obfuscation method with zero clear identity portraits.`);
+  }
+  if(isAiFace){
+    checks.push('Synthesize a fresh, photorealistic, unique face autonomously with natural skin texture, visible pores, and authentic facial proportions; completely decoupled from reference facial identity.');
+  } else if(checkState.identity){
+    if(isFaceHidden){
+      checks.push('Preserve the same adult woman from the reference, maintaining her warm Indian skin tone, body proportions, and natural hair texture, while respecting that her face is turned sideways looking away and not visible to the lens.');
+    } else if(isTattooHeavyVeil){
+      checks.push(`Preserve the same adult woman from the reference, maintaining her warm Indian skin tone, body proportions, and hair density with ZERO visible eyeballs/eyebrows—face cleanly hidden behind a sleek continuous fine-tooth-combed satin hair sheet matched strictly to her haircut length (${tattooFaceCovLabel}).`);
+    } else if(isTattoo65_70){
+      checks.push(`Preserve the same adult woman from the reference, maintaining her warm Indian skin tone, body proportions, and hair density while keeping forehead, both eyebrows, nose bridge, and one full eye 100% hidden behind a sleek fine-tooth-combed satin sweep + 3/4 chin dip (${tattooFaceCovLabel}).`);
+    } else if(isTattoo50 || isTattoo40_45){
+      checks.push(`Preserve the same adult woman from the reference through her exposed lower face and single uncovered eye, while keeping the covered eye 100% hidden behind a continuous sleek glossy diagonal hair sheet matched strictly to her haircut length (${tattooFaceCovLabel}).`);
+    } else {
+      checks.push('Preserve the same adult woman from the reference, retaining her recognizable facial identity, warm Indian skin tone, and authentic facial proportions.');
+    }
+  }
+  if(checkState.skin) checks.push('Render authentic skin pores, delicate goosebumps, natural clavicle/rib shadows, and realistic dermal texture; zero plastic skin or waxy beauty filters.');
+  if(checkState.retouch) checks.push('Avoid artificial airbrushing, heavy digital smoothing, or waxy cartoon rendering; preserve micro-pores directly beneath and surrounding the ink lines.');
+  if(checkState.body) checks.push('Maintain natural, believable body proportions and authentic skeletal contours without distortion.');
+  if(checkState.noText) checks.push('Strictly zero artificial text overlays, graphic watermarks, logo stamps, or digital font typography.');
+  checks.push('Subdermal single-needle micro-stippling with authentic skin pore integration, organic ink diffusion, and realistic physical dermal interaction.');
+
+  lines.push('TECHNICAL & REALISM PRESERVATIONS:');
+  checks.forEach(c => lines.push(`• ${c}`));
+
+  if(isAiFace && refDirectives?.closingMandate){
+    lines.push('');
+    lines.push(refDirectives.closingMandate);
+  }
+  lines.push('');
+  lines.push('AVOID / NEGATIVE GUIDANCE:');
+  const negs = [
+    isAiFace
+      ? 'secondary women, multiple women, plastic waxy airbrushed skin, wig-like hairline, plastic mannequin hair, uniform CGI hair sheen, blurry distorted tattoo lines, misspelled lettering'
+      : 'secondary women, multiple women, identity drift, plastic waxy airbrushed skin, wig-like hairline, plastic mannequin hair, uniform CGI hair sheen, blurry distorted tattoo lines, misspelled lettering',
+    isHealedMatte ? 'fresh red inflammation, shiny oily bandage ointment gloss' : 'faded chalky washed-out ink when fresh ink requested'
+  ];
+  if(isAiFace && refDirectives?.negativeAdditions?.length){
+    negs.push(...refDirectives.negativeAdditions);
+  }
+  if(isFaceHidden) negs.push('visible front facial view, frontal eye contact, revealing turned-away face');
+  const tattooObfuscNegs = getObfuscNegatives(tattooObfuscMode);
+  if(tattooObfuscNegs.length){
+    negs.push(...tattooObfuscNegs);
+  }
+
+  // Tier-matched negatives
+  if(tattooVeilRuleObj?.neg){
+    negs.push(tattooVeilRuleObj.neg);
+  }
+  if(tattooHairMoisture === 'wet'){
+    negs.push('dry hair, blown-out airy volume, static flyaways, dry un-clumped crown, cottony dryness');
+  } else if(tattooHairMoisture === 'damp'){
+    negs.push('completely dry fluffy hair, static flyaways, frizzy bone dryness');
+  } else if(!isExplicitWetTattooCut){
+    negs.push('soaked wet hair, dripping hair, wet slicked scalp, waterlogged clumps');
+  }
+  if(numMode === 'collage' && tattooOverlapLook && tattooGlassesKey === 'none'){
+    negs.push('eyeglasses, sunglasses, glasses, spectacles');
+  }
+  if(extraNegative.trim()){
+    negs.push(extraNegative.trim());
+  }
+
+  const dedupedNegs = dedupeNegatives(negs);
+  dedupedNegs.forEach(n => lines.push(`• ${n}`));
+
+  const text = lines.join('\n').replace(/\n{3,}/g, '\n\n');
+  const promptEl = el('prompt');
+  if(promptEl){
+    promptEl.value = text;
+    promptEl.textContent = text;
+  }
+  const words = text.trim().split(/\s+/).length;
+  const tokens = estimateTokens(text);
+  const wc = el('wordCount');
+  if(wc) wc.textContent = `${words.toLocaleString()} words · ${text.length.toLocaleString()} characters · ~${tokens.toLocaleString()} tokens · Tattoo Studio`;
+
+  // Update summary tags
+  const summaryIds = [
+    'tattooPlacement',
+    ...(values.tattooSecondaryPlacement && values.tattooSecondaryPlacement.text !== 'none' ? ['tattooSecondaryPlacement'] : []),
+    'tattooMotif', 'tattooStyle',
+    ...(wardrobeMode === 'separates' ? ['topPiece', 'bottomPiece'] : ['outfit']),
+    'tattooHair', 'tattooHairFaceCoverage',
+    ...(hasTattooObfusc ? ['tattooFaceObfuscMode'] : []),
+    'tattooCamera', 'tattooLocation'
+  ];
+  const summaryEl = el('summary');
+  if(summaryEl){
+    const moistMap = { dry: 'Dry & Blown-out', damp: 'Damp / Misted', wet: 'Soaked Wet' };
+    const tags = summaryIds
+      .filter(id => fields[id] && values[id])
+      .map(id => `<span class="summary-tag" title="${fields[id].label}: ${val(id).replace(/&/g,'&amp;').replace(/"/g,'&quot;')}">${fields[id].label}: <strong>${values[id].label}</strong></span>`);
+    tags.splice(4, 0, `<span class="summary-tag" title="Hair moisture state">Moisture: <strong>${moistMap[tattooHairMoisture] || 'Dry'}</strong></span>`);
+    summaryEl.innerHTML = tags.join('');
+  }
+  const mobSummary = el('mobileSummaryMini');
+  if(mobSummary && values.tattooPlacement && values.tattooMotif){
+    mobSummary.textContent = `${values.tattooPlacement.label} · ${values.tattooMotif.label}`;
+  }
+
+  // Update ratio chip active state
+  if(values.aspect){
+    document.querySelectorAll('.ratio-chip').forEach(chip => {
+      chip.classList.toggle('active', values.aspect.label.includes(chip.dataset.ratio));
+    });
+  }
+
+  // Update single vs lookbook buttons
+  const isCollage = (values.numImages?.text === 'collage');
+  el('btnSingleMode')?.classList.toggle('active', !isCollage);
+  el('btnLookbookMode')?.classList.toggle('active', isCollage);
+
+  save();
+  return text;
+}
+
+
+function recordHistory(){
+  const t = el('prompt')?.value.trim();
+  if(!t) return;
+  if(!promptHistory.length || promptHistory[0].text !== t){
+    promptHistory.unshift({ id: Date.now(), text: t, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), words: t.split(/\s+/).length });
+    if(promptHistory.length > 30) promptHistory.pop();
+    const b = el('historyBadge');
+    if(b) b.textContent = promptHistory.length;
+    try { localStorage.setItem(TATTOO_HIST_KEY, JSON.stringify(promptHistory)); } catch(e){}
+  }
+}
+
+function copy(text){
+  recordHistory();
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(() => toast('Copied prompt to clipboard.')).catch(() => fallbackCopy(text));
+  } else fallbackCopy(text);
+}
+
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  toast('Copied prompt to clipboard.');
+}
+
+function toast(msg){
+  let t = el('toast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.className = 'toast';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+function randomizeAll(){
+  Object.keys(fields).forEach(k => {
+    if(lockedFields.has(k)) return;
+    const f = fields[k];
+    const pick = f.opts[Math.floor(Math.random() * f.opts.length)];
+    values[k] = pick;
+  });
+  renderFields();
+  buildPrompt();
+  toast('✦ Generated random tattoo configuration!');
+}
+
+function resetAll(){
+  Object.keys(fields).forEach(k => {
+    if(!lockedFields.has(k)) values[k] = fields[k].opts[fields[k].def || 0];
+  });
+  tattooHairMoisture = 'dry';
+  activePreset = '';
+  customDirection = '';
+  extraNegative = '';
+  save();
+  renderPresets();
+  renderFields();
+  buildPrompt();
+  toast(lockedFields.size > 0 ? '↺ Reset choices to defaults (locked choices kept).' : '↺ Reset all selections to defaults.');
+}
+
+el('randomTop')?.addEventListener('click', randomizeAll);
+el('copyTop')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+el('copy')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+el('resetTop')?.addEventListener('click', resetAll);
+
+// Step Navigation Buttons
+el('prevStep')?.addEventListener('click', () => {
+  const i = sections.findIndex(s => s.id === activeSection);
+  if(i > 0) goSection(sections[i - 1].id);
+});
+el('nextStep')?.addEventListener('click', () => {
+  const i = sections.findIndex(s => s.id === activeSection);
+  if(i < sections.length - 1) {
+    goSection(sections[i + 1].id);
+  } else {
+    goSection(sections[0].id);
+  }
+});
+el('finishJump')?.addEventListener('click', () => goSection('finish'));
+
+// Mode switcher (Single vs 2x2 Collage)
+const btnSingle = el('btnSingleMode');
+const btnLookbook = el('btnLookbookMode');
+if(btnSingle){
+  btnSingle.addEventListener('click', () => {
+    values.numImages = tattooOutputFormats[0];
+    btnSingle.classList.add('active');
+    btnLookbook?.classList.remove('active');
+    buildPrompt();
+    renderFields();
+    toast('Single finished macro portrait mode activated.');
+  });
+}
+if(btnLookbook){
+  btnLookbook.addEventListener('click', () => {
+    values.numImages = tattooOutputFormats[1];
+    btnLookbook.classList.add('active');
+    btnSingle?.classList.remove('active');
+    buildPrompt();
+    renderFields();
+    toast('Lookbook 2×2 macro collage mode activated.');
+  });
+}
+
+// Ratio chips
+document.querySelectorAll('.ratio-chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    const ratio = chip.dataset.ratio;
+    const match = fields.aspect?.opts.find(o => o.label.includes(ratio));
+    if(match){
+      values.aspect = match;
+      document.querySelectorAll('.ratio-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      buildPrompt();
+      renderFields();
+      toast(`Aspect ratio set to ${ratio}.`);
+    }
+  });
+});
+
+// Download .txt
+function downloadPrompt(){
+  const t = el('prompt')?.value || '';
+  if(!t) return;
+  const a = document.createElement('a');
+  a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(t);
+  a.download = 'afterglow-tattoo-prompt.txt';
+  a.click();
+}
+el('download')?.addEventListener('click', downloadPrompt);
+
+// Copy Positive Only & Copy Exclusions Only
+el('copyPositive')?.addEventListener('click', () => {
+  const t = el('prompt')?.value || '';
+  const pos = extractPositivePrompt(t);
+  copy(pos || t);
+  toast('✓ Copied positive prompt only (exclusions omitted).');
+});
+
+el('copyNegative')?.addEventListener('click', () => {
+  const t = el('prompt')?.value || '';
+  const neg = extractNegativePrompt(t);
+  if(neg){
+    copy(neg);
+    toast('✓ Copied exclusions only to clipboard.');
+  } else {
+    toast('No negative guidance found.');
+  }
+});
+
+// Select prompt text
+el('selectPrompt')?.addEventListener('click', () => {
+  const p = el('prompt');
+  if(p){
+    p.focus();
+    p.select();
+  }
+});
+
+// Share URL
+function generateShareUrl(){
+  try {
+    const params = new URLSearchParams();
+    Object.keys(values).forEach(k => {
+      if(values[k]) params.set(k, values[k].label);
+    });
+    params.set('wm', wardrobeMode);
+    const url = window.location.origin + window.location.pathname + '?' + params.toString();
+    if(navigator.clipboard && window.isSecureContext){
+      navigator.clipboard.writeText(url).then(() => toast('🔗 Shareable look URL copied to clipboard!'));
+    } else {
+      fallbackCopy(url);
+    }
+  } catch(e){
+    toast('Could not generate share link.');
+  }
+}
+el('shareLookBtn')?.addEventListener('click', generateShareUrl);
+el('shareLookTop')?.addEventListener('click', generateShareUrl);
+
+// Reference Picker Button
+const refToggleBtn = el('btnToggleRefPicker');
+if(refToggleBtn){
+  refToggleBtn.addEventListener('click', () => {
+    if(activeSection !== 'tattooSubjectSec'){
+      activeSection = 'tattooSubjectSec';
+      renderTabs();
+      renderFields();
+    }
+    const card = document.getElementById('refPickerCard');
+    if(card){
+      card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      card.classList.add('pulse-highlight');
+      setTimeout(() => card.classList.remove('pulse-highlight'), 1200);
+    }
+  });
+}
+
+el('topQuickCopy')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+function shuffleTattooPresets(){
+  for(let i = tattooPresets.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [tattooPresets[i], tattooPresets[j]] = [tattooPresets[j], tattooPresets[i]];
+  }
+  renderPresets();
+  toast('↻ Shuffled preset direction cards (your current builder choices remain intact).');
+}
+el('shuffleLooks')?.addEventListener('click', shuffleTattooPresets);
+
+function saveCustomTattooPreset(optionalName){
+  const name = (typeof optionalName === 'string' && optionalName.trim())
+    ? optionalName
+    : prompt('Enter a name for this custom tattoo preset:', 'Custom Ink ' + (customPresets.length + 1));
+  if(!name || !name.trim()) return null;
+  const newPreset = {
+    id: 'user_' + Date.now(),
+    title: name.trim(),
+    sub: [values.tattooPlacement?.label, values.tattooMotif?.label].filter(Boolean).join(' · ') || 'Custom Ink',
+    icon: '⭐',
+    isCustom: true,
+    wardrobeMode,
+    hairMoisture: tattooHairMoisture,
+    values: Object.assign({}, values)
+  };
+  customPresets.unshift(newPreset);
+  save();
+  renderPresets();
+  toast(`Saved “${name.trim()}” to custom presets.`);
+  return newPreset;
+}
+el('saveCustomLook')?.addEventListener('click', () => saveCustomTattooPreset());
+
+function exportTattooPresets(optName){
+  const defaultTitle = [values.tattooMotif?.label, values.tattooPlacement?.label].filter(Boolean).join(' · ') || 'Active Tattoo Look';
+  const naming = promptExportName(defaultTitle, 'tattoo', optName);
+  if (!naming) return null; // Clean abort
+
+  const activeLook = {
+    id: 'active_tattoo_' + Date.now(),
+    title: naming.title,
+    sub: 'Snapshot of current tattoo studio configuration',
+    icon: '✦',
+    isCustom: true,
+    wardrobeMode,
+    hairMoisture: tattooHairMoisture,
+    set: serializeTattooPresetSet(values)
+  };
+
+  const formattedCustom = customPresets.map(p => ({
+    id: p.id,
+    title: p.title,
+    sub: p.sub,
+    icon: p.icon || '⭐',
+    wardrobeMode: p.wardrobeMode || 'separates',
+    hairMoisture: p.hairMoisture || 'dry',
+    set: serializeTattooPresetSet(p.values)
+  }));
+
+  const starterList = (tattooPresets || []).map(p => ({
+    id: p.id,
+    title: p.title,
+    sub: p.sub,
+    icon: p.icon || '✦',
+    wardrobeMode: p.wardrobeMode || 'separates',
+    hairMoisture: p.hairMoisture || 'dry',
+    set: serializeTattooPresetSet(p.values)
+  }));
+
+  const payload = {
+    version: 2,
+    generator: 'Afterglow Prompt Studio',
+    studio: 'tattoo',
+    title: naming.title,
+    exportedAt: new Date().toISOString(),
+    activeLook,
+    customPresets: formattedCustom,
+    starterPresets: starterList
+  };
+
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url;
+  a.download = naming.filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+  toast(`✓ Exported “${naming.title}” as .json.`);
+  return { title: naming.title, filename: naming.filename, payload };
+}
+
+function importTattooPresetsFromData(parsed){
+  if (!parsed || typeof parsed !== 'object') throw new Error('Invalid preset JSON format');
+
+  let rawList = [];
+  if (Array.isArray(parsed.customPresets)) rawList = parsed.customPresets;
+  else if (Array.isArray(parsed.presets)) rawList = parsed.presets;
+  else if (Array.isArray(parsed) && parsed.length > 1) rawList = parsed;
+
+  const realCustomPresets = rawList.filter(p => {
+    if (!p) return false;
+    const isSnapshot = (p.sub && String(p.sub).includes('Snapshot of current')) ||
+                       (p.id && String(p.id).startsWith('active_'));
+    return !isSnapshot;
+  });
+
+  let added = 0;
+  let firstAdded = null;
+  if (realCustomPresets.length > 0) {
+    realCustomPresets.forEach(raw => {
+      if (!raw) return;
+      const title = raw.title || raw.name || ('Imported Ink ' + (added + 1));
+      const hydrated = hydrateTattooPresetSet(raw.set || raw.values || raw.v || raw.edits);
+      if (!Object.keys(hydrated).length) return;
+      if (raw.id && customPresets.some(p => p.id === raw.id)) return;
+
+      let finalTitle = String(title).slice(0, 80);
+      if (customPresets.some(p => p.title === finalTitle)) {
+        finalTitle += ` (${added + 1})`;
+      }
+
+      const newPreset = {
+        id: raw.id || ('user_' + Date.now() + '_' + added),
+        title: finalTitle,
+        sub: raw.sub || 'Imported Ink',
+        icon: raw.icon || '⭐',
+        isCustom: true,
+        wardrobeMode: raw.wardrobeMode || 'separates',
+        hairMoisture: raw.hairMoisture || 'dry',
+        values: hydrated
+      };
+      customPresets.unshift(newPreset);
+      if (!firstAdded) firstAdded = newPreset;
+      added++;
+    });
+
+    save();
+    renderPresets();
+    if (!firstAdded && !parsed.activeLook) {
+      return added;
+    }
+  }
+
+  let lookSource = null;
+  let isStandaloneLook = false;
+
+  if (parsed.activeLook) {
+    lookSource = parsed.activeLook;
+    isStandaloneLook = true;
+  } else if (firstAdded) {
+    lookSource = firstAdded;
+  } else if (Array.isArray(parsed.starterPresets) && parsed.starterPresets.length === 1) {
+    lookSource = parsed.starterPresets[0];
+    isStandaloneLook = true;
+  } else if (parsed.set || parsed.values || parsed.v || parsed.edits) {
+    lookSource = parsed;
+    isStandaloneLook = true;
+  } else if (Array.isArray(parsed) && parsed.length === 1) {
+    lookSource = parsed[0];
+    isStandaloneLook = true;
+  }
+
+  if (!lookSource) {
+    if (added > 0) return added;
+    throw new Error('No valid look found in preset JSON');
+  }
+
+  const title = lookSource.title || parsed.title || 'Imported Tattoo Look';
+  const hydrated = hydrateTattooPresetSet(lookSource.set || lookSource.values || lookSource.v || lookSource.edits);
+  if (!Object.keys(hydrated).length) throw new Error('No compatible fields found in look');
+
+  const lookToApply = {
+    id: lookSource.id || ('imported_' + Date.now()),
+    title: String(title).slice(0, 80),
+    sub: lookSource.sub || 'Imported Tattoo Look',
+    icon: lookSource.icon || '✦',
+    wardrobeMode: lookSource.wardrobeMode || 'separates',
+    hairMoisture: lookSource.hairMoisture || 'dry',
+    values: hydrated
+  };
+
+  // Callback to allow the user to save this look as a custom preset card if they want
+  const onSavePreset = isStandaloneLook ? () => {
+    const chosenName = prompt('Save this imported look as a preset:', lookToApply.title);
+    if (!chosenName || !chosenName.trim()) return false;
+    const newPreset = {
+      id: 'user_' + Date.now(),
+      title: chosenName.trim(),
+      sub: lookToApply.sub || [values.tattooMotif?.label, values.tattooPlacement?.label].filter(Boolean).join(' · '),
+      icon: '⭐',
+      isCustom: true,
+      wardrobeMode: lookToApply.wardrobeMode,
+      hairMoisture: lookToApply.hairMoisture,
+      values: Object.assign({}, hydrated)
+    };
+    customPresets.unshift(newPreset);
+    save();
+    renderPresets();
+    toast(`Saved “${chosenName.trim()}” to presets.`);
+    return true;
+  } : null;
+
+  const prevValues = Object.assign({}, values);
+  prevValues._moisture = tattooHairMoisture;
+  prevValues._wardrobeMode = wardrobeMode;
+
+  activePreset = '';
+  if (lookToApply.wardrobeMode) wardrobeMode = lookToApply.wardrobeMode;
+  if (lookToApply.hairMoisture) tattooHairMoisture = lookToApply.hairMoisture;
+  Object.keys(lookToApply.values || {}).forEach(k => {
+    if (lookToApply.values[k]) values[k] = lookToApply.values[k];
+  });
+  renderPresets();
+  renderFields();
+  buildPrompt();
+
+  const diffResult = summarizePresetChanges(lookToApply, prevValues, fields);
+  showAppliedPresetBanner(lookToApply.title, diffResult, '.preset-strip', onSavePreset);
+
+  if (diffResult.changes.length) {
+    const summaryText = diffResult.changes.slice(0, 3).join(' · ');
+    const moreText = diffResult.changes.length > 3 ? ` (+${diffResult.changes.length - 3} more)` : '';
+    toast(`✓ Applied “${lookToApply.title}”! Updated: ${summaryText}${moreText}`);
+  } else {
+    toast(`✓ Applied “${lookToApply.title}”! All settings match current studio configuration.`);
+  }
+
+  return realCustomPresets.length > 0 ? added : 1;
+}
+
+el('exportPresetsBtn')?.addEventListener('click', exportTattooPresets);
+if(el('importPresetsBtn') && el('importPresetsInput')){
+  el('importPresetsBtn').addEventListener('click', () => el('importPresetsInput').click());
+  el('importPresetsInput').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        importTattooPresetsFromData(JSON.parse(reader.result));
+      } catch(err){
+        toast('Could not import presets: invalid or incompatible .json file.');
+      } finally {
+        e.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  });
+}
+
+// Reference uploaders removed - prompts inherently target reference model
+
+// History modal
+function openHistory(){
+  const l = el('historyList');
+  if(l){
+    if(!promptHistory.length){
+      l.innerHTML = '<div class="history-empty"><p>No saved history yet.</p><small>Prompts you generate, randomize or copy are automatically preserved here.</small></div>';
+    } else {
+      l.innerHTML = promptHistory.map((item, idx) => `
+        <div class="history-item">
+          <div class="history-item-top">
+            <strong class="history-item-title">${item.title || 'Tattoo Prompt'}</strong>
+            <span class="history-item-time">${item.time}</span>
+          </div>
+          <div class="history-item-sub">${item.sub || 'Prompt output'} · ${item.words} words</div>
+          <div class="history-item-actions">
+            <button class="btn btn-primary btn-small copy-hist" data-idx="${idx}" type="button">Copy ▣</button>
+          </div>
+        </div>
+      `).join('');
+      l.querySelectorAll('.copy-hist').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.idx);
+          if(promptHistory[idx]){
+            copy(promptHistory[idx].text);
+            closeHistory();
+          }
+        });
+      });
+    }
+  }
+  el('historyModal')?.classList.add('active');
+  el('historyBackdrop')?.classList.add('active');
+}
+
+function closeHistory(){
+  el('historyModal')?.classList.remove('active');
+  el('historyBackdrop')?.classList.remove('active');
+}
+
+el('openHistoryBtn')?.addEventListener('click', openHistory);
+el('closeHistoryBtn')?.addEventListener('click', closeHistory);
+el('clearHistoryBtn')?.addEventListener('click', () => {
+  promptHistory = [];
+  try { localStorage.removeItem(TATTOO_HIST_KEY); } catch(e){}
+  const b = el('historyBadge');
+  if(b) b.textContent = '0';
+  openHistory();
+  toast('History cleared.');
+});
+el('historyBackdrop')?.addEventListener('click', closeHistory);
+
+// Mobile drawer & FAB
+const drawerBtn = el('openDrawerBtn');
+const backdrop = el('drawerBackdrop');
+const mobileCopy = el('mobileCopyBtn');
+const topCopy = el('topQuickCopy');
+const handle = el('sheetHandle');
+const fabBtn = el('fab');
+
+function openDrawer(){
+  const preview = document.querySelector('.preview');
+  if(preview) preview.classList.add('drawer-open');
+  if(backdrop) backdrop.classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+function closeDrawer(){
+  const preview = document.querySelector('.preview');
+  if(preview) preview.classList.remove('drawer-open');
+  if(backdrop) backdrop.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+drawerBtn?.addEventListener('click', openDrawer);
+el('closeDrawer')?.addEventListener('click', closeDrawer);
+backdrop?.addEventListener('click', closeDrawer);
+if(handle) handle.addEventListener('click', () => {
+  const p = document.querySelector('.preview');
+  if(p && p.classList.contains('drawer-open')) closeDrawer();
+  else openDrawer();
+});
+if(mobileCopy) mobileCopy.addEventListener('click', () => {
+  copy(el('prompt')?.value || '');
+  mobileCopy.textContent = '✓ Copied';
+  setTimeout(() => mobileCopy.textContent = '▣ Copy', 1500);
+});
+if(topCopy) topCopy.addEventListener('click', () => {
+  copy(el('prompt')?.value || '');
+  topCopy.textContent = '✓ Copied';
+  setTimeout(() => topCopy.textContent = '▣ Copy', 1500);
+});
+if(fabBtn) fabBtn.addEventListener('click', () => {
+  copy(el('prompt')?.value || '');
+  fabBtn.textContent = '✓ Copied';
+  setTimeout(() => fabBtn.textContent = '▣ Copy prompt', 1500);
+});
+
+// Initialize Studio
+const totalOptions = Object.values(fields).reduce((acc, f) => acc + (f.opts ? f.opts.length : 0), 0);
+if(el('totalOptionCount')) el('totalOptionCount').textContent = totalOptions.toLocaleString() + ' curated choices';
+load();
+
+if(window.AfterglowRefPicker){
+  if(window.AfterglowRefPicker.getFaceMode() === 'ai_generated'){
+    checkState.identity = false;
+  }
+  if(typeof window.AfterglowRefPicker.addListener === 'function'){
+    window.AfterglowRefPicker.addListener(st => {
+      if(st && st.faceMode === 'ai_generated') checkState.identity = false;
+    });
+  }
+}
+
+renderPresets();
+renderTabs();
+goSection(activeSection || 'tattooSubjectSec');
+buildPrompt();
+
+window.AfterglowTattoo = {
+  getFields: () => fields,
+  getValues: () => values,
+  buildPrompt,
+  renderFields,
+  renderPresets,
+  save,
+  load,
+  resetAll,
+  saveCustomTattooPreset,
+  deleteCustomPreset,
+  exportTattooPresets,
+  importTattooPresetsFromData,
+  summarizePresetChanges,
+  showAppliedPresetBanner,
+  getCustomPresets: () => customPresets,
+  getTattooPresets: () => tattooPresets,
+  getHair: () => hair,
+  getHairFaceCoverageOpts: () => hairFaceCoverageOpts,
+  getFaceObfuscModeOpts: () => faceObfuscModeOpts,
+  getMoisture: () => tattooHairMoisture,
+  setMoisture: (m) => { tattooHairMoisture = m; renderFields(); buildPrompt(); },
+  getExtractedPositive: () => extractPositivePrompt(el('prompt')?.value || ''),
+  getExtractedNegative: () => extractNegativePrompt(el('prompt')?.value || '')
+};
+</script>
+<script src="js/shared-collages.js"></script>
+<script src="js/shared-shell.js"></script>
+
+<script>
+window.__testErrors = [];
+window.addEventListener('error', function(e) {
+  window.__testErrors.push('Error: ' + (e.message || e.error));
+});
+window.addEventListener('unhandledrejection', function(e) {
+  window.__testErrors.push('Rejection: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+});
+setTimeout(function() {
+  const results = [];
+  const ok = (name, cond, detail) => results.push({ name, ok: !!cond, detail: cond ? '' : (detail || 'assertion failed') });
+  try {
+    ok('zero_startup_js_errors', window.__testErrors.length === 0, window.__testErrors.join(' | '));
+    (function() {
+      
+      ok('ref_picker_available', typeof window.AfterglowRefPicker === 'object');
+      const api = window.AfterglowTattoo;
+      ok('tattoo_api_available', typeof api === 'object');
+      const rp = window.AfterglowRefPicker;
+
+      rp.setFeature('haircut', true);
+      ok('tattoo_hair_locked', rp.isFieldLocked('tattooHair'));
+
+      api.buildPrompt();
+      const p1 = document.getElementById('prompt').value;
+      ok('tattoo_haircut_bullet', p1.includes('Strictly replicate and sculpt the exact hairstyle, haircut, length, and silhouette from the reference image'));
+
+      rp.setFaceMode('ai_generated');
+      api.buildPrompt();
+      const pAi = document.getElementById('prompt').value;
+      ok('tattoo_ai_face_header', pAi.includes('AI-GENERATED FACE WITH SELECTIVE REFERENCE TRANSFER · FINE-LINE TATTOO BEAUTY EDITORIAL'));
+      ok('tattoo_ai_face_negatives', pAi.includes('cloned face') || pAi.includes('duplicate face'));
+      ok('tattoo_ai_face_no_her_authentic_indian_hair', !pAi.includes('Maintain her authentic natural Indian hair strand density'));
+
+      rp.applyPreset('clear');
+      rp.setFaceMode('reference');
+      api.buildPrompt();
+    
+    })();
+    ok('zero_runtime_js_errors', window.__testErrors.length === 0, window.__testErrors.join(' | '));
+  } catch (err) {
+    results.push({ name: 'fatal_harness_exception', ok: false, detail: (err && err.stack) ? err.stack : String(err) });
+  }
+  const out = document.createElement('div');
+  out.id = 'afterglow-test-report';
+  out.textContent = JSON.stringify(results);
+  document.body.appendChild(out);
+}, 250);
+</script>
+
+</body>
+</html>

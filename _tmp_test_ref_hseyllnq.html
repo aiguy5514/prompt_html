@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Afterglow / Makeover Photoshoot Studio</title>
+<link rel="stylesheet" href="css/shared.css">
+</head>
+<body>
+<div class="shell">
+<header class="topbar"><div class="brand"><span class="brand-mark">✦</span><span>Afterglow / Prompt Studio</span></div>
+<nav class="suite-nav" aria-label="Studio Switcher">
+  <a href="index.html" class="suite-nav-link" title="Afterglow Hub">✦ Hub</a>
+  <a href="photoshoot.html" class="suite-nav-link active"><span class="studio-btn-icon">📸</span> Photoshoot</a>
+  <a href="salon.html" class="suite-nav-link"><span class="studio-btn-icon">💈</span> Salon & Barbershop</a>
+  <a href="tattoo.html" class="suite-nav-link"><span class="studio-btn-icon">🖋️</span> Tattoo Studio</a>
+  <a href="makeup_spa.html" class="suite-nav-link"><span class="studio-btn-icon">💄</span> Makeup &amp; Spa</a>
+  <a href="video.html" class="suite-nav-link"><span class="studio-btn-icon">🎬</span> Video Director</a>
+  <a href="storyboard.html" class="suite-nav-link"><span class="studio-btn-icon">🎞️</span> Storyboarder</a>
+  <a href="romance.html" class="suite-nav-link"><span class="studio-btn-icon">💕</span> Romance</a>
+  <a href="image_doctor.html" class="suite-nav-link"><span class="studio-btn-icon">🔬</span> Image Doctor</a>
+  <a href="gym.html" class="suite-nav-link"><span class="studio-btn-icon">🏋️</span> Gym &amp; Fitness</a>
+</nav>
+<div class="top-meta"><span class="pill"><span class="pill-dot"></span> Live prompt preview</span><span class="pill" id="totalOptionCount">2,600+ searchable choices</span><span class="pill">Offline · No uploads</span></div></header>
+<section class="hero"><div><div class="eyebrow" id="heroEyebrow">Reference-led creative direction · Editorial Fashion</div><h1 id="heroTitle">Makeover <span>Photoshoot</span><br>Prompt Studio</h1><p id="heroDescription">Build a confident, candid, bold fashion-editorial prompt after the makeover. Mix hairstyles, statement looks, expressive poses, camera direction, lighting and realism controls—then copy a finished prompt ready for your image editor.</p><div class="hero-actions"><button class="btn btn-primary" id="randomTop">✦ Surprise me</button><button class="btn btn-secondary" id="copyTop">▣ Copy current prompt</button><button class="btn btn-secondary" id="shareLookTop" type="button">🔗 Share look</button><button class="btn btn-quiet" id="resetTop">↺ Start over</button></div></div><aside class="hero-note"><div class="sparkle">✧ ✦ ✧</div><div><strong>Bold, not generic.</strong><p>Shape the entire shoot, not just the outfit. Every choice updates a detailed prompt in real time.</p><div class="tags"><span class="tag">Expanded hair library</span><span class="tag">Hundreds of looks</span><span class="tag">Searchable menus</span><span class="tag">Identity controls</span></div></div></aside></section>
+<div class="layout"><main class="builder">
+<section class="preset-strip"><div class="strip-head"><div><h2>Start with a creative direction</h2><p>Presets are starting points—you can customize every choice afterward. Every look is generated on the spot from a coherent style, setting and colour story, and new ones keep appearing. Click one to apply exactly what the card shows.</p></div><div class="strip-actions"><button class="btn btn-secondary btn-small" id="saveCustomLook" type="button">⭐ Save look</button><button class="btn btn-secondary btn-small" id="shuffleLooks" type="button">↻ Shuffle looks</button><button class="btn btn-secondary btn-small" id="exportPresetsBtn" type="button" title="Export custom looks to JSON">⬇ Export</button><button class="btn btn-secondary btn-small" id="importPresetsBtn" type="button" title="Import custom looks from JSON">⬆ Import</button><input type="file" id="importPresetsInput" accept=".json,application/json" hidden><button class="btn btn-secondary btn-small" id="btnQuickGrooming" type="button" style="border-color: rgba(244,114,182,0.4); color: #f472b6; font-weight: 600;">✂️ Men Grooming</button></div></div><div class="preset-grid" id="presets"></div></section>
+<nav class="section-tabs" id="tabs" aria-label="Prompt builder sections"></nav>
+<section class="step-card" id="stepCard"><div class="step-head"><div><div class="eyebrow" id="stepEyebrow">Creative direction · 01</div><h2 id="stepTitle">Hair & makeover</h2><p id="stepDescription">Choose the signature post-makeover look.</p></div><div class="step-icon" id="stepIcon">✂</div></div><div class="field-grid" id="fields"></div><div id="fineTuneArea"></div><div id="specialContent"></div><div class="step-foot"><span class="step-count" id="stepCount">Step 1 of 6</span><div class="step-buttons"><button class="btn btn-secondary" id="prevStep">← Previous</button><button class="btn btn-primary" id="nextStep">Next step →</button></div></div></section>
+<section class="advanced-bar"><div><strong>Want a more specific result?</strong><small>Add your own direction or exclusions in the Finish & controls step.</small></div><button class="btn btn-secondary btn-small" id="finishJump">Open finish controls ↗</button></section>
+</main>
+<aside class="preview"><div class="sheet-handle hidden-desktop" id="sheetHandle"></div><div class="preview-head"><div class="preview-top"><div class="eyebrow">Live output</div><div class="preview-top-actions"><button class="btn btn-secondary btn-small" id="openHistoryBtn" type="button" title="View prompt history">🕒 History <span class="badge" id="historyBadge">0</span></button><button class="btn btn-primary btn-small hidden-desktop" id="topQuickCopy" type="button">▣ Copy</button><span class="live">Updating</span><button class="btn-quiet btn-small close-sheet hidden-desktop" id="closeDrawer" type="button">✕ Close</button></div></div><h2>Your prompt, assembled</h2><p>Change any choice. The prompt is rebuilt instantly.</p><div class="summary" id="summary"></div></div><div class="preview-body"><div class="preview-toolbar">
+  <div class="toolbar-row">
+    <div class="seg-control" id="modeSegControl">
+      <button type="button" class="seg-btn active" id="btnSingleMode">Single shot</button>
+      <button type="button" class="seg-btn" id="btnLookbookMode">✦ Lookbook series</button>
+    </div>
+    <div style="display: flex; gap: 6px;">
+      <button class="btn btn-secondary btn-small" id="btnToggleRefPicker" type="button" title="Reference Image & Face Direction">📷 Ref Transfer</button>
+      <button class="btn btn-secondary btn-small" id="shareLookBtn" type="button" title="Copy shareable link">🔗 Share</button>
+    </div>
+  </div>
+  <div class="seg-control" id="lookbookFormatBar" style="display: none; margin-top: 8px; width: 100%;">
+    <button type="button" class="seg-btn active" data-format="campaign_4">4-Shot Campaign</button>
+    <button type="button" class="seg-btn" data-format="triptych_3">3-Panel Triptych</button>
+    <button type="button" class="seg-btn" data-format="feature_5">5-Shot Feature</button>
+    <button type="button" class="seg-btn" data-format="contact_6">6-Frame Contact</button>
+  </div>
+  <div class="ratio-row">
+    <span class="ratio-label">Ratio:</span>
+    <div class="ratio-chips" id="ratioChips">
+      <button type="button" class="ratio-chip" data-ratio="9:16">9:16</button>
+      <button type="button" class="ratio-chip" data-ratio="4:5">4:5</button>
+      <button type="button" class="ratio-chip" data-ratio="3:4">3:4</button>
+      <button type="button" class="ratio-chip" data-ratio="1:1">1:1</button>
+      <button type="button" class="ratio-chip" data-ratio="3:2">3:2</button>
+    </div>
+  </div>
+  <div class="shot-tabs hidden" id="shotTabs">
+    <button type="button" class="shot-tab active" data-shot="all">All 4 Shots Series</button>
+    <button type="button" class="shot-tab" data-shot="1">Shot 1 · Close-up</button>
+    <button type="button" class="shot-tab" data-shot="2">Shot 2 · 3/4 Pose</button>
+    <button type="button" class="shot-tab" data-shot="3">Shot 3 · Full Body</button>
+    <button type="button" class="shot-tab" data-shot="4">Shot 4 · Detail Macro</button>
+  </div>
+</div>
+<div class="prompt-meta"><span id="wordCount">Prompt ready</span><button class="btn btn-quiet btn-small" id="selectPrompt">Select all text</button></div><textarea class="prompt-area" id="prompt" spellcheck="false" aria-label="Generated prompt"></textarea><div class="preview-buttons"><button class="btn btn-primary" id="copy">▣ Copy prompt</button><button class="btn btn-secondary" id="download">↓ Download .txt</button><button class="btn btn-secondary" id="copyPositive" type="button">Copy positive only</button><button class="btn btn-secondary" id="copyNegative" type="button">Copy exclusions only</button></div><div class="toast" id="toast" role="status" aria-live="polite"></div></div><div class="preview-help"><strong>Use it:</strong> attach your reference photo in your image editor, copy this prompt, and paste it into the editor. This page runs locally; it never uploads or stores your photo.</div></aside></div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+<div class="mobile-bar" id="mobileBar">
+  <div class="mobile-bar-info">
+    <span class="mobile-stat" id="mobileWordCount">Prompt ready</span>
+    <span class="mobile-sub" id="mobileSummaryMini">Afterglow</span>
+  </div>
+  <div class="mobile-bar-actions">
+    <button class="btn btn-secondary btn-small" id="openDrawerBtn" type="button">Preview prompt ↗</button>
+    <button class="btn btn-primary btn-small" id="mobileCopyBtn" type="button">▣ Copy</button>
+  </div>
+</div>
+<button class="btn btn-primary fab" id="fab" type="button">▣ Copy prompt</button>
+<div class="history-modal" id="historyModal">
+  <div class="history-head">
+    <div>
+      <h3>Prompt History</h3>
+      <p>Recent prompts and looks from this session.</p>
+    </div>
+    <div class="history-head-actions">
+      <button class="btn-quiet btn-small" id="clearHistoryBtn" type="button">Clear</button>
+      <button class="btn-quiet btn-small" id="closeHistoryBtn" type="button">✕ Close</button>
+    </div>
+  </div>
+  <div class="history-list" id="historyList"></div>
+</div>
+<div class="modal-backdrop" id="historyBackdrop"></div>
+<p class="fineprint">AFTERGLOW STUDIO · Made for reference-based image editing · Your choices are saved only in this browser</p>
+</div>
+<script>window.DEFAULT_STUDIO_MODE = "photoshoot";</script>
+<script src="js/shared-veil.js"></script>
+<script src="js/shared-datasets.js"></script>
+<script src="js/shared-ref-picker.js"></script>
+<script src="js/studio-core.js"></script>
+<script src="js/shared-collages.js"></script>
+<script src="js/shared-shell.js"></script>
+
+<script>
+window.__testErrors = [];
+window.addEventListener('error', function(e) {
+  window.__testErrors.push('Error: ' + (e.message || e.error));
+});
+window.addEventListener('unhandledrejection', function(e) {
+  window.__testErrors.push('Rejection: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
+});
+setTimeout(function() {
+  const results = [];
+  const ok = (name, cond, detail) => results.push({ name, ok: !!cond, detail: cond ? '' : (detail || 'assertion failed') });
+  try {
+    ok('zero_startup_js_errors', window.__testErrors.length === 0, window.__testErrors.join(' | '));
+    (function() {
+      
+      ok('ref_picker_available', typeof window.AfterglowRefPicker === 'object');
+      const api = window.AfterglowStudio;
+      ok('photoshoot_api_available', typeof api === 'object');
+      
+      const rp = window.AfterglowRefPicker;
+      ok('default_face_mode_reference', rp.getFaceMode() === 'reference');
+      ok('default_all_features_false', Object.keys(rp.FEATURES).every(k => !rp.isFeatureInherited(k)));
+      ok('hair_unlocked_by_default', !rp.isFieldLocked('hair'));
+      ok('hair_texture_unlocked_by_default', !rp.isFieldLocked('hairTexture'));
+
+      // Test selective haircut locking (hair locked, hairTexture unlocked)
+      rp.setFeature('haircut', true);
+      rp.setFeature('hairTexture', false);
+      ok('hair_locked_when_haircut_true', rp.isFieldLocked('hair'));
+      ok('hair_texture_still_unlocked', !rp.isFieldLocked('hairTexture'));
+      ok('outfit_still_unlocked', !rp.isFieldLocked('outfit'));
+
+      // Rebuild photoshoot prompt and verify haircut inheritance bullet
+      api.buildPrompt();
+      const p1 = document.getElementById('prompt').value;
+      ok('prompt_has_inherited_haircut_bullet', p1.includes('Replicate the exact hairstyle silhouette, length, haircut, and parting directly from the reference photo'));
+
+      // Test selective hair texture locking (haircut unlocked, hairTexture locked)
+      rp.setFeature('haircut', false);
+      rp.setFeature('hairTexture', true);
+      ok('hair_unlocked_when_haircut_false', !rp.isFieldLocked('hair'));
+      ok('hair_texture_locked', rp.isFieldLocked('hairTexture'));
+
+      // Test AI-generated face mode
+      rp.setFaceMode('ai_generated');
+      rp.setFeature('haircut', true);
+      rp.setFeature('wardrobe', true);
+      api.buildPrompt();
+      const pAi = document.getElementById('prompt').value;
+      ok('ai_face_header_present', pAi.includes('AI-GENERATED FACE WITH SELECTIVE REFERENCE TRANSFER · BOLD POST-MAKEOVER PHOTOSHOOT'));
+      ok('ai_face_multimodal_directive_present', pAi.includes('[REFERENCE IMAGE USAGE DIRECTIVE:'));
+      ok('ai_face_multimodal_anti_copy_mandate', pAi.includes('STRICTLY DO NOT copy, preserve, or replicate the face'));
+      ok('ai_face_subject_bullet_present', pAi.includes('Synthesize a fresh, photorealistic, unique face autonomously'));
+      ok('ai_face_negatives_present', pAi.includes('cloned face') || pAi.includes('duplicate face'));
+      ok('identity_drift_removed_from_negs', !pAi.includes('• identity drift or a different face'));
+
+      // Test Retain Original Look + Fresh AI Face (all 8 features active)
+      rp.applyPreset('original_look_fresh_face');
+      api.buildPrompt();
+      const pFull = document.getElementById('prompt').value;
+      ok('full_look_ai_face_header', pFull.includes('AI-GENERATED FACE WITH FULL REFERENCE LOOK RETENTION · BOLD POST-MAKEOVER PHOTOSHOOT'));
+      ok('full_look_ai_face_master_directive', pFull.includes('Master Synthesis Directive (Retain Original Look + Fresh AI Face)'));
+      ok('full_look_wardrobe_replicated', pFull.includes('Faithfully retain and replicate the exact original wardrobe'));
+      ok('full_look_no_builder_dress_collision', !pFull.includes('bold red asymmetrical off-shoulder'));
+      ok('full_look_no_builder_hair_collision', !pFull.includes('shoulder-length bob with soft wispy bangs'));
+      ok('full_look_no_builder_studio_collision', !pFull.includes('clean, seamless white studio'));
+      ok('full_look_no_creative_intent_contradiction', !pFull.includes('preserving the same adult woman'));
+      ok('full_look_radical_face_replacement', pFull.includes('FULL AUTONOMOUS FACIAL ANATOMY (MANDATORY 100% INDEPENDENT IDENTITY)'));
+      ok('full_look_discard_reference_face', pFull.includes('unique, photorealistic facial architecture') && pFull.includes('completely independent facial anatomy'));
+      ok('full_look_archetype_tokens', pFull.includes('distinct high-fashion bone structure with defined cheekbones'));
+      ok('full_look_zero_sd_colon_weights', !/:\d\.\d+/.test(pFull));
+      ok('full_look_anti_resemblance_negs', pFull.includes('cloned face') && pFull.includes('duplicate face') && pFull.includes('twin likeness'));
+      ok('full_look_decoupled_makeup', pFull.includes("without copying the reference subject's lips"));
+      ok('full_look_decoupled_accessories', pFull.includes("fitted naturally onto this new model"));
+      ok('full_look_multimodal_directive_present', pFull.includes('[REFERENCE IMAGE USAGE DIRECTIVE:'));
+      ok('full_look_decoupled_accessories_no_piercing', pFull.includes('strictly do not copy nose piercings'));
+      ok('full_look_no_nose_ring_leak', !pFull.includes('a nose ring'));
+      ok('full_look_pose_head_decoupled', pFull.includes('distinct head angle and independent jawline posture') && !pFull.includes('exact original body pose, shoulder orientation, head angle'));
+      ok('full_look_pose_expression_closed_lips', pFull.includes('neutral closed lips (zero visible teeth)') && !pFull.includes('Natural, confident facial expression and realistic gaze.'));
+      ok('full_look_body_proportions_decoupled', pFull.includes('proportions tailored to this newly synthesized model') && !pFull.includes('Preserve her natural body proportions'));
+      ok('full_look_skin_tone_decoupled', !pFull.includes('Keep skin tone consistent with the reference image') && pFull.includes('rendered on this newly synthesized model'));
+
+      // Test archetype switching
+      rp.setFaceArchetype('chiseled');
+      api.buildPrompt();
+      const pChiseled = document.getElementById('prompt').value;
+      ok('archetype_chiseled_tokens_emitted', pChiseled.includes('chiseled architectural bone structure with sharp prominent high cheekbones'));
+      rp.setFaceArchetype('auto');
+
+      // Test Sibling Variation mode
+      rp.setFaceSynthesisMode('sibling');
+      api.buildPrompt();
+      const pSibling = document.getElementById('prompt').value;
+      ok('synthesis_mode_sibling_directive', pSibling.includes('MANDATORY SIBLING DIFFERENTIATION (BIOLOGICAL SISTER, NOT A CLONE)'));
+      ok('synthesis_mode_sibling_header', pSibling.includes('AI SIBLING VARIATION FACE WITH FULL REFERENCE LOOK RETENTION'));
+      ok('synthesis_mode_sibling_alter_jaw', pSibling.includes('alter the jawline width and chin contour, reshape the eye contour'));
+      ok('synthesis_mode_sibling_anti_clone_neg', pSibling.includes('cloned face') && pSibling.includes('twin likeness'));
+
+      // Test Sibling with Dramatic Intensity
+      rp.setDivergenceIntensity('dramatic');
+      api.buildPrompt();
+      const pSiblingDram = document.getElementById('prompt').value;
+      ok('synthesis_mode_sibling_dramatic', pSiblingDram.includes('Mandatory dramatic sibling divergence: render strong structural contrast in facial planes'));
+      rp.setDivergenceIntensity('distinct');
+
+      // Test Editorial Re-imagination mode
+      rp.setFaceSynthesisMode('reimagined');
+      api.buildPrompt();
+      const pReimagined = document.getElementById('prompt').value;
+      ok('synthesis_mode_reimagined_directive', pReimagined.includes('HAUTE COUTURE EDITORIAL FACIAL RE-SCULPTING & STRUCTURAL REMODELING'));
+      ok('synthesis_mode_reimagined_header', pReimagined.includes('AI RE-IMAGINED EDITORIAL FACE WITH FULL REFERENCE LOOK RETENTION'));
+      ok('synthesis_mode_reimagined_cheekbones', pReimagined.includes('carve razor-sharp, prominent high cheekbones with sculpted hollows'));
+      ok('synthesis_mode_reimagined_no_preserve_eyes', !pReimagined.toLowerCase().includes('preserve her eye shape'));
+      ok('synthesis_mode_reimagined_anti_casual_neg', pReimagined.includes('casual snapshot face'));
+
+      // Test Editorial with Dramatic Intensity
+      rp.setDivergenceIntensity('dramatic');
+      api.buildPrompt();
+      const pReimaginedDram = document.getElementById('prompt').value;
+      ok('synthesis_mode_reimagined_dramatic', pReimaginedDram.includes('Mandatory dramatic editorial transformation: apply extreme haute couture bone architecture'));
+      rp.setDivergenceIntensity('distinct');
+
+      // Restore to unrelated
+      rp.setFaceSynthesisMode('unrelated');
+
+      // Test User's Exact Configuration: Unrelated Person + Selective Transfer (Haircut, Texture, Color, Pose)
+      rp.setDivergenceIntensity('dramatic');
+      rp.setFaceArchetype('auto');
+      rp.setFeature('haircut', true);
+      rp.setFeature('hairTexture', true);
+      rp.setFeature('hairColor', true);
+      rp.setFeature('wardrobe', false);
+      rp.setFeature('makeup', false);
+      rp.setFeature('accessories', false);
+      rp.setFeature('pose', true);
+      rp.setFeature('background', false);
+      api.buildPrompt();
+      const pUserConfig = document.getElementById('prompt').value;
+
+      ok('unrelated_dramatic_mandate', pUserConfig.includes('Mandatory dramatic identity replacement: total anatomical decoupling'));
+      ok('unrelated_anti_bleed_negs', pUserConfig.includes('identical facial structure') && pUserConfig.includes('duplicate facial geometry'));
+      ok('unrelated_no_ref_makeup_leak', !pUserConfig.includes('makeup consistent with the reference image'));
+      ok('unrelated_no_ref_acc_leak', !pUserConfig.includes('retain any signature jewelry or nose ring visible in the reference'));
+      ok('unrelated_no_checklist_acc_leak', !pUserConfig.includes('Retain signature reference accessories when visible and requested'));
+      ok('unrelated_no_full_look_hallucination', !pUserConfig.includes('strictly retains the full original look, hairstyle, wardrobe, pose, and aesthetic environment'));
+      ok('unrelated_has_neutral_makeup', pUserConfig.includes("fresh, natural editorial makeup tailored to this new model's distinct facial features"));
+      ok('unrelated_has_neutral_acc', pUserConfig.includes("tasteful contemporary accessories chosen to complement the outfit (strictly zero reference jewelry or nose ring)"));
+      ok('unrelated_has_selective_intent', pUserConfig.includes("transferring ONLY the explicitly selected reference attributes [Hairstyle & Cut, Hair Texture, Hair Color, Pose & Stance]"));
+      ok('unrelated_no_selected_placeholder', !pUserConfig.includes('selected styling features'));
+      ok('unrelated_no_unselected_wardrobe_retention', !pUserConfig.includes('strictly retaining all selected styling, wardrobe, and scene attributes'));
+      ok('unrelated_skin_tone_decoupled', !pUserConfig.includes('Keep skin tone consistent with the reference image') && pUserConfig.includes('rendered on this newly synthesized model'));
+      ok('unrelated_seed_stabilization_negs', pUserConfig.includes('cloned face') && pUserConfig.includes('artificial face twin') && pUserConfig.includes('digital face swap mask'));
+
+      // Test User Scenario 2: Soft Oval + Dramatic + Unchecked Hair Color
+      rp.setFaceArchetype('soft_oval');
+      rp.setFeature('hairColor', false);
+      api.buildPrompt();
+      const pSoftOval = document.getElementById('prompt').value;
+      ok('soft_oval_dramatic_harmonious', pSoftOval.includes('unmistakably distinct soft oval silhouette') && !pSoftOval.includes('sharply sculpted mandibular angle'));
+      ok('hair_color_unchecked_no_leak', !pSoftOval.includes('the original hair color from the reference image') && pSoftOval.includes('natural rich dark hair color'));
+      const negBlock = pSoftOval.split('AVOID / NEGATIVE GUIDANCE')[1] || '';
+      ok('zero_reference_photo_in_negatives', !negBlock.includes('reference photo') && !negBlock.includes('reference image'));
+      rp.setFaceArchetype('auto');
+      rp.setFeature('hairColor', true);
+
+      // Test Lookbook Mode Neutralization
+      const btnLookbook = document.getElementById('btnLookbookMode');
+      if(btnLookbook) btnLookbook.click();
+      api.buildPrompt();
+      const pLbConfig = document.getElementById('prompt').value;
+      ok('lookbook_ai_face_no_same_adult_woman', !pLbConfig.includes('same adult woman'));
+      ok('lookbook_ai_face_no_ref_identity_continuity', !pLbConfig.includes('Identical identity from reference'));
+      ok('lookbook_ai_face_new_model_continuity', pLbConfig.includes('this newly synthesized adult model') || pLbConfig.includes('Consistent newly synthesized model identity'));
+      ok('lookbook_ai_face_front_directive', pLbConfig.includes('REFERENCE IMAGE USAGE DIRECTIVE') && pLbConfig.includes('Treat her face as fully redacted'));
+      ok('lookbook_ai_face_anatomy_mandate', pLbConfig.includes('FULL AUTONOMOUS FACIAL ANATOMY'));
+      ok('lookbook_ai_face_dramatic_decoupling', pLbConfig.includes('no facial feature or proportion may be reused from the reference person'));
+      const btnSingle = document.getElementById('btnSingleMode');
+      if(btnSingle) btnSingle.click();
+      api.buildPrompt();
+
+      // Test 1-click unlock
+      rp.setFeature('haircut', false);
+      ok('hair_unlocked_after_toggle', !rp.isFieldLocked('hair'));
+
+      // Test User Scenario 3: AI Generate Fresh Face with ONLY haircut, hairTexture, hairColor
+      rp.setFaceMode('ai_generated');
+      rp.setFeature('haircut', true);
+      rp.setFeature('hairTexture', true);
+      rp.setFeature('hairColor', true);
+      rp.setFeature('wardrobe', false);
+      rp.setFeature('makeup', false);
+      rp.setFeature('accessories', false);
+      rp.setFeature('pose', false);
+      rp.setFeature('background', false);
+      api.buildPrompt();
+      const pHairOnly = document.getElementById('prompt').value;
+      ok('hair_only_has_decoupling_bullet', pHairOnly.includes('CRITICAL FACE DECOUPLING & ZERO IDENTITY RETENTION'));
+      ok('hair_only_has_portrait_safe_directive', pHairOnly.includes('PORTRAIT-SAFE FACIAL DIVERGENCE (CLOSE-UP REFERENCE OVERRIDE)'));
+      ok('hair_only_has_hairline_boundary_directive', pHairOnly.includes('Isolated Hair Transfer Boundary'));
+      ok('hair_only_multimodal_directive_scope', pHairOnly.includes('provided EXCLUSIVELY for hairstyle, hair texture, and hair color'));
+      ok('hair_only_no_preserve_adult_woman', !pHairOnly.includes('Strictly preserve the adult woman from the reference') && !pHairOnly.includes('Preserve the same adult woman'));
+      ok('hair_only_no_recognizable_facial_identity', !pHairOnly.includes('recognizable facial identity'));
+      ok('hair_only_no_ref_subject_hair_texture', !pHairOnly.includes("reference subject's natural organic hair texture"));
+      ok('hair_only_has_face_freedom_negs', pHairOnly.includes('cloned face') && pHairOnly.includes('facial identity bleed'));
+      ok('hair_only_has_portrait_negs', pHairOnly.includes('digital face swap mask') || pHairOnly.includes('duplicate face'));
+      const hairNegBlock = pHairOnly.split('AVOID / NEGATIVE GUIDANCE')[1] || '';
+      ok('hair_only_zero_reference_affirming_negs', !hairNegBlock.includes('same face as reference') && !hairNegBlock.includes('face preservation'));
+      ok('hair_only_auto_dramatic_intensity', pHairOnly.includes('Mandatory dramatic identity replacement: total anatomical decoupling'));
+      ok('hair_only_has_closed_mouth_expression', pHairOnly.includes('zero visible teeth') && pHairOnly.includes('neutral relaxed lips'));
+      ok('hair_only_zero_sd_colon_weights', !/:\d\.\d+/.test(pHairOnly));
+      ok('hair_only_has_smile_exclusions_in_negs', hairNegBlock.includes('open mouth smile') && hairNegBlock.includes('visible teeth'));
+      api.renderFields();
+      ok('ref_sanitizer_canvas_present', !!document.getElementById('refSanitizerCanvas'));
+      const psPill = document.getElementById('afterglowFaceStatusPill');
+      ok('hair_only_session_pill_text', psPill && psPill.textContent.includes('Hair-Only Transfer · Face Decoupled'));
+
+      // Restore defaults
+      rp.applyPreset('clear');
+      rp.setFaceMode('reference');
+      api.buildPrompt();
+    
+    })();
+    ok('zero_runtime_js_errors', window.__testErrors.length === 0, window.__testErrors.join(' | '));
+  } catch (err) {
+    results.push({ name: 'fatal_harness_exception', ok: false, detail: (err && err.stack) ? err.stack : String(err) });
+  }
+  const out = document.createElement('div');
+  out.id = 'afterglow-test-report';
+  out.textContent = JSON.stringify(results);
+  document.body.appendChild(out);
+}, 250);
+</script>
+
+</body>
+</html>
