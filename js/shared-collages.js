@@ -169,6 +169,46 @@
           'Panel 6 (Bottom-Right): Leaning close toward the lens with a playful wink.'
         ]
       },
+      tattoo_nape_hairlift_2x2: {
+        cat: '💋 Solo Flirty & Seductive Ink',
+        label: '🎀 Hair-Lift Nape Ink & Coy Glance (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Gathering all hair high off her neck with both hands to reveal fine-line nape ink.',
+          'Panel 2 (Top-Right): Glancing back over her bare shoulder with a soft parted-lip smile.',
+          'Panel 3 (Bottom-Left): Chin dipped low toward her shoulder in warm rim light.',
+          'Panel 4 (Bottom-Right): Playful wink letting a few wisps fall across her cheek.'
+        ]
+      },
+      tattoo_hip_crop_tease_2x2: {
+        cat: '💋 Solo Flirty & Seductive Ink',
+        label: '🔥 Cropped Hem & Hip Ink Reveal (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Tugging cropped top hem slightly upward to reveal delicate hip/rib ink.',
+          'Panel 2 (Top-Right): Leaning against the studio wall with a confident raised-brow smirk.',
+          'Panel 3 (Bottom-Left): Turned 3/4 sideways catching raking light across her waistline.',
+          'Panel 4 (Bottom-Right): Leaning toward the lens with a warm parted-lip smile.'
+        ]
+      },
+      tattoo_artist_stool_close_2x2: {
+        cat: '🔥 2-Person Flirty & Seductive',
+        label: '🪑 Artist on Low Stool & Close Ink Check (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Artist seated close on a rolling stool leaning in to inspect upper-arm ink while she smiles coyly.',
+          'Panel 2 (Top-Right): Her hand resting lightly on the artist\'s shoulder as she glances down through lashes.',
+          'Panel 3 (Bottom-Left): Quiet close-up banter inches apart between needle passes.',
+          'Panel 4 (Bottom-Right): Shared smirk in the studio mirror admiring the fresh placement.'
+        ]
+      },
+      tattoo_wrist_forearm_flirt_2x2: {
+        cat: '🔥 2-Person Flirty & Seductive',
+        label: '🤝 Held Wrist & Forearm Ink Flirt (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Artist holding her wrist gently palm-up to trace fine-line forearm ink while she holds lingering eye contact.',
+          'Panel 2 (Top-Right): Leaning forward across the armrest with a soft lip-bite and warm gaze.',
+          'Panel 3 (Bottom-Left): Artist\'s thumb brushing soothing balm across her wrist.',
+          'Panel 4 (Bottom-Right): Playful wink holding up her freshly inked wrist.'
+        ]
+      },
       tattoo_six_study: {
         cat: '🎞️ 6-Panel Contact (2×3)',
         label: '🎞️ 6-Panel Ink Study (2×3)',
@@ -335,6 +375,46 @@
           'Panel 4 (Bottom-Left): Arm raised behind head lifting tousled hair.',
           'Panel 5 (Bottom-Center): Fingertips resting on collarbone with dreamy gaze.',
           'Panel 6 (Bottom-Right): Playful wink leaning toward the camera.'
+        ]
+      },
+      prep_perfume_neck_tease_2x2: {
+        cat: '💋 Solo Flirty & Seductive Glam',
+        label: '🌸 Perfume Mist & Neckline Pulse Point (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Tilting head aside misting perfume onto bare neck and collarbone with heavy-lidded eyes.',
+          'Panel 2 (Top-Right): Fingertips dabbing fragrance behind her ear with a coy parted-lip smile.',
+          'Panel 3 (Bottom-Left): Glancing into the vanity mirror with a soft lip-bite.',
+          'Panel 4 (Bottom-Right): Leaning close toward the lens with a playful wink.'
+        ]
+      },
+      prep_bath_candle_glow_2x2: {
+        cat: '💋 Solo Flirty & Seductive Glam',
+        label: '🕯️ Candlelit Bath-Edge & Dewy Shoulders (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Seated at candlelit bath edge wrapped in a plush towel with dewy shoulders.',
+          'Panel 2 (Top-Right): Gathering damp hair into a loose clip while gazing through lashes.',
+          'Panel 3 (Bottom-Left): Resting chin on knuckles with warm amber reflection on skin.',
+          'Panel 4 (Bottom-Right): Soft seductive half-smile in warm candlelight.'
+        ]
+      },
+      prep_mua_brush_sweep_2x2: {
+        cat: '🔥 2-Person Flirty & Seductive',
+        label: '🖌️ MUA Collarbone Shimmer & Eye Contact (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): MUA sweeping soft fan brush shimmer across her bare collarbone while she holds lingering eye contact.',
+          'Panel 2 (Top-Right): Leaning close to blend cheek highlight as she smirks coyly.',
+          'Panel 3 (Bottom-Left): Her hand resting lightly on his forearm at the vanity.',
+          'Panel 4 (Bottom-Right): Shared mirror smile and playful wink.'
+        ]
+      },
+      prep_hair_clip_release_2x2: {
+        cat: '🔥 2-Person Flirty & Seductive',
+        label: '🎀 MUA Hair-Clip Release & Shoulder Cascade (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): MUA standing behind her chair popping open sectioning clips so glossy waves cascade over her shoulders.',
+          'Panel 2 (Top-Right): She tilts her head back looking up at him with a sultry half-smile.',
+          'Panel 3 (Bottom-Left): MUA smoothing front strands behind her ear while their eyes meet in the mirror.',
+          'Panel 4 (Bottom-Right): Coy parted-lip pout leaning toward the vanity mirror.'
         ]
       },
       prep_six_story: {
@@ -515,6 +595,26 @@
           'Panel 6 (Bottom-Right): Breathless closing portrait in warm amber bokeh.'
         ]
       },
+      romance_elevator_close_2x2: {
+        cat: '🔥 2-Person Flirty & Seductive',
+        label: '🛗 Late-Night Elevator & Mirror Lean (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Stepping close inside a warm brass-lit elevator as he leans beside her shoulder.',
+          'Panel 2 (Top-Right): Her fingers resting lightly on his chest looking up through lashes.',
+          'Panel 3 (Bottom-Left): Reflected together in the elevator mirror with a teasing half-smile.',
+          'Panel 4 (Bottom-Right): Whispering inches apart before the doors open.'
+        ]
+      },
+      romance_bookshop_corner_2x2: {
+        cat: '🔥 2-Person Flirty & Seductive',
+        label: '📚 Dim Lounge Corner & Chin-Lift Gaze (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Tucked into a quiet lamp-lit corner booth with his arm draped behind her shoulders.',
+          'Panel 2 (Top-Right): Soft chin-lift turning her face toward his with parted lips.',
+          'Panel 3 (Bottom-Left): Her hand resting on his jawline with a coy raised-brow smirk.',
+          'Panel 4 (Bottom-Right): Leaning forehead-to-temple in warm golden bokeh.'
+        ]
+      },
       romance_six_seductive: {
         cat: '🎞️ 6-Panel Contact (2×3)',
         label: '🎞️ 6-Panel Seductive After-Hours (2×3)',
@@ -693,6 +793,46 @@
           'Panel 4 (Bottom-Left): Towel trace along neck with soft lip-bite.',
           'Panel 5 (Bottom-Center): 3/4 over-shoulder glance in warm rim light.',
           'Panel 6 (Bottom-Right): Leaning close with a playful wink.'
+        ]
+      },
+      gym_treadmill_cooldown_2x2: {
+        cat: '💋 Solo Flirty & Seductive Fitness',
+        label: '🏃‍♀️ Cooldown Walk & Ponytail Pull (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Slow cooldown walk gripping treadmill rails with dewy post-cardio glow and parted-lip smile.',
+          'Panel 2 (Top-Right): Pulling hair tie loose so damp waves fall over her shoulders.',
+          'Panel 3 (Bottom-Left): Sipping water while glancing sideways through lashes.',
+          'Panel 4 (Bottom-Right): Leaning forward on the console with a playful wink.'
+        ]
+      },
+      gym_kettlebell_pause_2x2: {
+        cat: '💋 Solo Flirty & Seductive Fitness',
+        label: '🔔 Kettlebell Rest & Collarbone Glow (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Seated on plyo box between sets with hands resting on knees and sultry half-smile.',
+          'Panel 2 (Top-Right): Raising one arm behind her head stretching shoulders with dreamy eyes.',
+          'Panel 3 (Bottom-Left): Turned 3/4 sideways glancing back over her shoulder.',
+          'Panel 4 (Bottom-Right): Leaning toward the lens with a cheeky raised-brow smirk.'
+        ]
+      },
+      gym_partner_plank_tease_2x2: {
+        cat: '🔥 2-Person Flirty & Seductive',
+        label: '🔥 Partner Plank Hold & Eye-Level Tease (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Holding a mat plank while partner kneels eye-level in front offering a playful challenge smirk.',
+          'Panel 2 (Top-Right): High-five / hand-touch tap mid-set inches apart.',
+          'Panel 3 (Bottom-Left): Collapsing into a shared laugh sitting side-by-side on the mat.',
+          'Panel 4 (Bottom-Right): Partner leaning close passing her water bottle with warm eye contact.'
+        ]
+      },
+      gym_partner_dumbbell_spot_2x2: {
+        cat: '🔥 2-Person Flirty & Seductive',
+        label: '💪 Seated Bench Spot & Mirror Glance (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Seated on incline bench while partner stands close behind guiding her elbows with lingering mirror eye contact.',
+          'Panel 2 (Top-Right): Looking up over her shoulder at him with a soft lip-bite between reps.',
+          'Panel 3 (Bottom-Left): Partner resting a hand lightly on her shoulder during post-set breath.',
+          'Panel 4 (Bottom-Right): Playful wink together in the gym mirror.'
         ]
       },
       gym_six_circuit: {
