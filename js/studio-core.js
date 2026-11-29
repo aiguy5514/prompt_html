@@ -1716,12 +1716,24 @@ const salonCollageFlow = makeOpts([
   ['✂️ Active Scissor-Over-Comb & Chin-Tilt 2×2 (Comb Cheek → Layer Elevation → Chin-Tilt → Collar Brush)', 'active_scissor_comb_flirt'],
   ['🪞 Active Dual-Mirror Bangs & Layer Check 2×2 (Bangs Cut → Mirror Bangs → Handheld Mirror → Unfasten)', 'active_mirror_check_flirt'],
   ['🎞️ 6-Panel Active Barber Craft & Flirt (2×3) (Clips → Shampoo → Bangs → Layers → Blowout → Mirror)', 'active_six_barber_craft_flirt'],
+  ['🚿 Active Basin Wash & Scalp Rinse 2×2 (Basin → Shampoo Foam → Scalp Massage → Towel Turban)', 'active_basin_wash_2p'],
+  ['✂️ Active Precision Perimeter & Point-Cut 2×2 (Misting → Parting → Blunt Cut → Point-Cut)', 'active_precision_cut_2p'],
+  ['🪒 Active Razor Feather & Foil Nape 2×2 (Clips → Feather Razor → Nape Shaver → Duster)', 'active_razor_foil_2p'],
+  ['💨 Active Diffuser & Flat-Iron Bevel 2×2 (Towel Unwrap → Diffuser → Flat-Iron → Mirror Bangs)', 'active_thermal_style_2p'],
+  ['🌿 Active Champi Oil & Herbal Towel 2×2 (Dry Comb → Scalp Massage → Hot Towel → Layer Elevation)', 'active_champi_session_2p'],
   ['💎 Collarbone Sweep & Lip-Bite 2×2 (Collarbone Sweep → Lip-Bite → 3/4 Turn → Wink)', 'collarbone_sweep_tease'],
   ['🪞 Vanity Mirror Lash-Peek 2×2 (Lash Peek → Lip-Bite → Arm Lift → Wink)', 'mirror_lipbite_allure'],
   ['🪑 Low Stool Seductive Reveal 2×2 (Stool Lean → Arm Lift → Over-Shoulder → Smirk)', 'stool_legs_crossed_glam'],
   ['💧 Damp Post-Wash Towel Slip 2×2 (Towel Slip → Ear Tuck → Collarbone → Dreamy Gaze)', 'damp_postwash_seduction'],
   ['👀 Curtain Bangs Peek & Finger-on-Lips 2×2 (Bangs Peek → Coy Turn → Mirror Lip-Bite → Wink)', 'bangs_peek_seduction'],
   ['🎞️ 6-Frame Salon Seduction 2×3 (Cape → Whisper → Chin-Tilt → Mirror → Collarbone → Wink)', 'six_frame_salon_seduction'],
+  ['🌸 Solo Post-Cut Side-Sweep & Collarbone 2×2 (Side Profile → Collarbone Sweep → Coy Turn → Wink)', 'solo_sidesweep_tease'],
+  ['✨ Solo Post-Cut Mirror Admirer 2×2 (Mirror Admire → Mirror Lip-Bite → Arm Lift → Wink)', 'solo_mirror_admirer'],
+  ['🎀 Solo Post-Cut Bangs & Lash Peek 2×2 (Bangs Peek → Lash Peek → Coy Turn → Leaning Smirk)', 'solo_bangs_lash_peek'],
+  ['💧 Solo Post-Wash Towel & Damp Glow 2×2 (Towel Slip → Towel Turban → Collarbone Sweep → Wink)', 'solo_damp_towel_glow'],
+  ['🪑 Solo Low Stool Post-Cut Glamour 2×2 (Stool Lean → Mirror Lip-Bite → Arm Lift → Wink)', 'solo_stool_postcut_glam'],
+  ['📸 Solo Dual-Angle Post-Cut Portrait 2×2 (Side Profile → Leaning Smirk → Arm Lift → Coy Turn)', 'solo_dual_angle_postcut'],
+  ['💫 Solo Freshly Blown-Out Bounce 2×2 (Blowout Ends → Mirror Admire → Collarbone Sweep → Wink)', 'solo_blowout_bounce'],
   ['✦ Custom 4-Panel Selection (Individually Chosen Below)', 'custom']
 ]);
 
@@ -1781,7 +1793,19 @@ const COLLAGE_PRESETS = {
   damp_postwash_seduction: ['postcut_towel_slip', 'flirt_ear_tuck', 'postcut_collarbone_sweep', 'postcut_mirror_lash_peek'],
   bangs_peek_seduction: ['postcut_bangs_finger_lips', 'postcut_coy_turn', 'postcut_mirror_lipbite', 'postcut_playful_wink'],
   six_frame_salon_seduction: ['flirt_cape_collarbone', 'flirt_chair_whisper', 'flirt_chin_tilt_trim', 'flirt_mirror_fingers'],
-  six_frame_salon_makeover: ['consultation_chair', 'spray_misting', 'scissor_blunt_perimeter', 'blowout_round_brush']
+  six_frame_salon_makeover: ['consultation_chair', 'spray_misting', 'scissor_blunt_perimeter', 'blowout_round_brush'],
+  active_basin_wash_2p: ['shampoo_basin', 'flirt_shampoo_foam', 'scalp_massage_rinse', 'towel_turban_dry'],
+  active_precision_cut_2p: ['spray_misting', 'carbon_comb_parting', 'scissor_blunt_perimeter', 'scissor_point_cutting'],
+  active_razor_foil_2p: ['sectioning_clips', 'feathering_razor_ends', 'flirt_nape_shaver_close', 'talcum_neck_duster'],
+  active_thermal_style_2p: ['flirt_towel_turban_unwrap', 'diffuser_volume', 'flat_iron_c_bevel', 'flirt_mirror_bangs_check'],
+  active_champi_session_2p: ['comb_through_dry', 'scalp_massage_rinse', 'steam_towel_nape', 'flirt_layer_elevation'],
+  solo_sidesweep_tease: ['side_profile_check', 'postcut_collarbone_sweep', 'postcut_coy_turn', 'postcut_playful_wink'],
+  solo_mirror_admirer: ['front_mirror_admire', 'postcut_mirror_lipbite', 'postcut_arm_lift', 'postcut_playful_wink'],
+  solo_bangs_lash_peek: ['postcut_bangs_finger_lips', 'postcut_mirror_lash_peek', 'postcut_coy_turn', 'postcut_leaning_smirk'],
+  solo_damp_towel_glow: ['postcut_towel_slip', 'towel_turban_dry', 'postcut_collarbone_sweep', 'postcut_playful_wink'],
+  solo_stool_postcut_glam: ['postcut_stool_lean', 'postcut_mirror_lipbite', 'postcut_arm_lift', 'postcut_playful_wink'],
+  solo_dual_angle_postcut: ['side_profile_check', 'postcut_leaning_smirk', 'postcut_arm_lift', 'postcut_coy_turn'],
+  solo_blowout_bounce: ['blowout_curved_ends', 'front_mirror_admire', 'postcut_collarbone_sweep', 'postcut_playful_wink']
 };
 
 const STAGE_SCENE_MAP = {
@@ -3375,6 +3399,106 @@ const COLLAGE_POSE_PACKS = {
       'PANEL 6 (Bottom-Right): Cheeky playful wink with warm parted-lip smile.'
     ]
   },
+  ps_seductive_strap_tease: {
+    label: '🔥 Strap Slip & Collarbone Gaze 2×2',
+    panels: [
+      'PANEL 1 (Top-Left): One shoulder strap slipped lightly with a sultry parted-lip half-smile.',
+      'PANEL 2 (Top-Right): Fingertips grazing her collarbone with heavy-lidded eyes.',
+      'PANEL 3 (Bottom-Left): Turned 3/4 sideways looking back over her shoulder.',
+      'PANEL 4 (Bottom-Right): Leaning close toward the lens with a playful wink.'
+    ]
+  },
+  ps_seductive_chin_hand: {
+    label: '💋 Chin-on-Hand & Lash Allure 2×2',
+    panels: [
+      'PANEL 1 (Top-Left): Chin resting lightly on knuckles looking up through lashes.',
+      'PANEL 2 (Top-Right): Soft lower-lip bite with angled shoulders.',
+      'PANEL 3 (Bottom-Left): Raising one arm behind her head lifting crown layers.',
+      'PANEL 4 (Bottom-Right): Confident raised-brow smirk toward the camera.'
+    ]
+  },
+  ps_seductive_afterdark: {
+    label: '🌙 After-Dark Lamp Glow 2×2',
+    panels: [
+      'PANEL 1 (Top-Left): Dim golden lamp light across cheekbones with parted lips.',
+      'PANEL 2 (Top-Right): Leaning back on one palm with relaxed torso arch.',
+      'PANEL 3 (Bottom-Left): Sweeping hair across one shoulder with a coy smile.',
+      'PANEL 4 (Bottom-Right): Direct magnetic eye contact leaning slightly forward.'
+    ]
+  },
+  ps_seductive_hair_play: {
+    label: '💫 Finger-Through-Hair & Wink 2×2',
+    panels: [
+      'PANEL 1 (Top-Left): Running spread fingers lightly through her hair with dreamy gaze.',
+      'PANEL 2 (Top-Right): Tucking front strands behind her ear exposing jawline.',
+      'PANEL 3 (Bottom-Left): 3/4 sideways turn with soft parted-lip pout.',
+      'PANEL 4 (Bottom-Right): Playful wink with warm candid smile.'
+    ]
+  },
+  ps_seductive_close_lash: {
+    label: '✨ Close-Up Lash Peek & Lip-Bite 2×2',
+    panels: [
+      'PANEL 1 (Top-Left): Tight medium close-up with chin dipped and alluring lash peek.',
+      'PANEL 2 (Top-Right): Subtle lower-lip bite in soft warm sidelight.',
+      'PANEL 3 (Bottom-Left): Fingertips resting lightly near her neck.',
+      'PANEL 4 (Bottom-Right): Coy downward half-smile.'
+    ]
+  },
+  ps_lifestyle_balcony_coffee: {
+    label: '☕ Morning Balcony Coffee 2×2',
+    panels: [
+      'PANEL 1 (Top-Left): Holding warm mug by sunlit balcony railing.',
+      'PANEL 2 (Top-Right): Breeze lifting front hair wisps as she smiles softly.',
+      'PANEL 3 (Bottom-Left): Leaning sideways resting chin on hand.',
+      'PANEL 4 (Bottom-Right): Relaxed candid portrait.'
+    ]
+  },
+  ps_lifestyle_book_nook: {
+    label: '📖 Cozy Window Reading Nook 2×2',
+    panels: [
+      'PANEL 1 (Top-Left): Curled by window cushion with relaxed shoulders.',
+      'PANEL 2 (Top-Right): Tucking hair behind ear looking out window.',
+      'PANEL 3 (Bottom-Left): Shy amused smile glancing toward camera.',
+      'PANEL 4 (Bottom-Right): Calm warm daylight portrait.'
+    ]
+  },
+  ps_lifestyle_golden_walk: {
+    label: '🌅 Golden-Hour Stroll & Glance 2×2',
+    panels: [
+      'PANEL 1 (Top-Left): Mid-stride candid look back in warm sunset rim light.',
+      'PANEL 2 (Top-Right): Adjusting sunglasses/hair in soft breeze.',
+      'PANEL 3 (Bottom-Left): Turned 3/4 sideways with serene smile.',
+      'PANEL 4 (Bottom-Right): Close golden-hour portrait.'
+    ]
+  },
+  ps_lifestyle_rainy_window: {
+    label: '🌧️ Rainy Window & Soft Light 2×2',
+    panels: [
+      'PANEL 1 (Top-Left): Leaning shoulder against rain-speckled windowpane.',
+      'PANEL 2 (Top-Right): Dreamy half-lidded gaze in cool diffused light.',
+      'PANEL 3 (Bottom-Left): Chin tilted down with gentle parted lips.',
+      'PANEL 4 (Bottom-Right): Soft candid smile.'
+    ]
+  },
+  ps_lifestyle_staircase_editorial: {
+    label: '🏛️ Architectural Staircase Candid 2×2',
+    panels: [
+      'PANEL 1 (Top-Left): Seated casually on wide stone/wood steps.',
+      'PANEL 2 (Top-Right): Leaning forward resting forearms on knees.',
+      'PANEL 3 (Bottom-Left): Over-the-shoulder glance up the stairs.',
+      'PANEL 4 (Bottom-Right): Confident standing portrait.'
+    ]
+  },
+  ...[
+    ['ps_six_golden_window', '☀️ 6-Panel Golden Window Story (2×3)', ['PANEL 1 (Top-Left): Window lean.', 'PANEL 2 (Top-Center): Hair tuck.', 'PANEL 3 (Top-Right): Side profile.', 'PANEL 4 (Bottom-Left): Chin on hand.', 'PANEL 5 (Bottom-Center): Soft smile.', 'PANEL 6 (Bottom-Right): Warm gaze.']],
+    ['ps_six_mirror_glam', '🪞 6-Panel Vanity Mirror Glam (2×3)', ['PANEL 1 (Top-Left): Mirror check.', 'PANEL 2 (Top-Center): Collarbone touch.', 'PANEL 3 (Top-Right): Lip-bite.', 'PANEL 4 (Bottom-Left): Arm-lift.', 'PANEL 5 (Bottom-Center): 3/4 turn.', 'PANEL 6 (Bottom-Right): Playful wink.']],
+    ['ps_six_cafe_afternoon', '☕ 6-Panel Cozy Café Afternoon (2×3)', ['PANEL 1 (Top-Left): Table seat.', 'PANEL 2 (Top-Center): Cup hold.', 'PANEL 3 (Top-Right): Window glance.', 'PANEL 4 (Bottom-Left): Hair sweep.', 'PANEL 5 (Bottom-Center): Coy smile.', 'PANEL 6 (Bottom-Right): Direct gaze.']],
+    ['ps_six_evening_velvet', '🌙 6-Panel Evening Velvet Lounge (2×3)', ['PANEL 1 (Top-Left): Sofa lean.', 'PANEL 2 (Top-Center): Lash peek.', 'PANEL 3 (Top-Right): Arm behind head.', 'PANEL 4 (Bottom-Left): Lip-bite.', 'PANEL 5 (Bottom-Center): Over-shoulder.', 'PANEL 6 (Bottom-Right): Sultry smile.']],
+    ['ps_six_car_roadtrip', '🚗 6-Panel Sunset Roadtrip (2×3)', ['PANEL 1 (Top-Left): Window lean.', 'PANEL 2 (Top-Center): Wind hair.', 'PANEL 3 (Top-Right): Sideways smirk.', 'PANEL 4 (Bottom-Left): Collarbone touch.', 'PANEL 5 (Bottom-Center): Shy laugh.', 'PANEL 6 (Bottom-Right): Wink.']],
+    ['ps_six_monochrome_mood', '🖤 6-Panel Monochrome Editorial (2×3)', ['PANEL 1 (Top-Left): Front poise.', 'PANEL 2 (Top-Center): 3/4 profile.', 'PANEL 3 (Top-Right): Chin dip.', 'PANEL 4 (Bottom-Left): Crown touch.', 'PANEL 5 (Bottom-Center): Soft pout.', 'PANEL 6 (Bottom-Right): Closing portrait.']],
+    ['ps_six_morning_sheets', '🛏️ 6-Panel Soft Morning Light (2×3)', ['PANEL 1 (Top-Left): Back-lean.', 'PANEL 2 (Top-Center): Tousled hair.', 'PANEL 3 (Top-Right): Chin on knuckles.', 'PANEL 4 (Bottom-Left): Ear tuck.', 'PANEL 5 (Bottom-Center): Dreamy eyes.', 'PANEL 6 (Bottom-Right): Warm smile.']],
+    ['ps_six_glasses_editorial', '👓 6-Panel Optical Frames Series (2×3)', ['PANEL 1 (Top-Left): Peek over frames.', 'PANEL 2 (Top-Center): Arm-lift.', 'PANEL 3 (Top-Right): Side temple.', 'PANEL 4 (Bottom-Left): Chin-down.', 'PANEL 5 (Bottom-Center): Soft smile.', 'PANEL 6 (Bottom-Right): Playful wink.']]
+  ].reduce((acc, [k, lbl, pans]) => { acc[k] = { label: lbl, panels: pans }; return acc; }, {}),
   custom: {
     label: '✦ Custom Per-Panel Mix & Match (Choose Each Panel Below)',
     panels: []
@@ -5306,10 +5430,9 @@ const renderDirector = () => {
             ${(() => {
               const packGroups = [
                 { id: 'auto_custom', label: '⚙️ Auto & Custom', keys: ['auto', 'custom'] },
-                { id: 'seductive', label: '🔥 Seductive & Flirty (2×2)', keys: ['casual_seductive', 'playful_wink', 'over_shoulder_tease', 'glasses_flirty', 'date_night_ready', 'editorial_close_portraits', 'silk_slip_seduction', 'lip_bite_mirror_tease', 'velvet_couch_allure', 'off_shoulder_glamour'] },
-                { id: 'indoor', label: '🏠 Indoor & Bedroom (2×2)', keys: ['bedroom_candid', 'couch_lounging_sultry', 'mirror_selfie_tease', 'elevator_mirror_selfie', 'window_light_soft', 'morning_golden_selfie'] },
-                { id: 'lifestyle', label: '☀️ Lifestyle & Candid (2×2)', keys: ['fresh_tousled_vibe', 'coy_shy_smile', 'cafe_table_candid', 'car_golden_hour'] },
-                { id: 'six_panel', label: '🎞️ 6-Panel Contact & Story (2×3)', keys: ['six_panel_candid', 'six_panel_flirty_mix', 'six_panel_bedroom_story', 'six_panel_hair_showcase', 'balcony_breeze_six', 'six_panel_sultry_glaze', 'six_panel_wink_and_tease'] }
+                { id: 'seductive', label: '🔥 Seductive & Flirty (2×2)', keys: ['casual_seductive', 'playful_wink', 'over_shoulder_tease', 'glasses_flirty', 'date_night_ready', 'editorial_close_portraits', 'silk_slip_seduction', 'lip_bite_mirror_tease', 'velvet_couch_allure', 'off_shoulder_glamour', 'ps_seductive_strap_tease', 'ps_seductive_chin_hand', 'ps_seductive_afterdark', 'ps_seductive_hair_play', 'ps_seductive_close_lash'] },
+                { id: 'indoor_life', label: '🏠 Indoor, Bedroom & Lifestyle (2×2)', keys: ['bedroom_candid', 'couch_lounging_sultry', 'mirror_selfie_tease', 'elevator_mirror_selfie', 'window_light_soft', 'morning_golden_selfie', 'fresh_tousled_vibe', 'coy_shy_smile', 'cafe_table_candid', 'car_golden_hour', 'ps_lifestyle_balcony_coffee', 'ps_lifestyle_book_nook', 'ps_lifestyle_golden_walk', 'ps_lifestyle_rainy_window', 'ps_lifestyle_staircase_editorial'] },
+                { id: 'six_panel', label: '🎞️ 6-Panel Contact & Story (2×3)', keys: ['six_panel_candid', 'six_panel_flirty_mix', 'six_panel_bedroom_story', 'six_panel_hair_showcase', 'balcony_breeze_six', 'six_panel_sultry_glaze', 'six_panel_wink_and_tease', 'ps_six_golden_window', 'ps_six_mirror_glam', 'ps_six_cafe_afternoon', 'ps_six_evening_velvet', 'ps_six_car_roadtrip', 'ps_six_monochrome_mood', 'ps_six_morning_sheets', 'ps_six_glasses_editorial'] }
               ];
               const activeGroup = packGroups.find(g => g.keys.includes(psCollagePack)) || packGroups[0];
               if (!window._psCollageCat) window._psCollageCat = activeGroup.id;
@@ -5333,10 +5456,9 @@ const renderDirector = () => {
             ${(() => {
               const packGroups = [
                 { id: 'auto_custom', label: '⚙️ Auto & Custom', keys: ['auto', 'custom'] },
-                { id: 'seductive', label: '🔥 Seductive & Flirty (2×2)', keys: ['casual_seductive', 'playful_wink', 'over_shoulder_tease', 'glasses_flirty', 'date_night_ready', 'editorial_close_portraits', 'silk_slip_seduction', 'lip_bite_mirror_tease', 'velvet_couch_allure', 'off_shoulder_glamour'] },
-                { id: 'indoor', label: '🏠 Indoor & Bedroom (2×2)', keys: ['bedroom_candid', 'couch_lounging_sultry', 'mirror_selfie_tease', 'elevator_mirror_selfie', 'window_light_soft', 'morning_golden_selfie'] },
-                { id: 'lifestyle', label: '☀️ Lifestyle & Candid (2×2)', keys: ['fresh_tousled_vibe', 'coy_shy_smile', 'cafe_table_candid', 'car_golden_hour'] },
-                { id: 'six_panel', label: '🎞️ 6-Panel Contact & Story (2×3)', keys: ['six_panel_candid', 'six_panel_flirty_mix', 'six_panel_bedroom_story', 'six_panel_hair_showcase', 'balcony_breeze_six', 'six_panel_sultry_glaze', 'six_panel_wink_and_tease'] }
+                { id: 'seductive', label: '🔥 Seductive & Flirty (2×2)', keys: ['casual_seductive', 'playful_wink', 'over_shoulder_tease', 'glasses_flirty', 'date_night_ready', 'editorial_close_portraits', 'silk_slip_seduction', 'lip_bite_mirror_tease', 'velvet_couch_allure', 'off_shoulder_glamour', 'ps_seductive_strap_tease', 'ps_seductive_chin_hand', 'ps_seductive_afterdark', 'ps_seductive_hair_play', 'ps_seductive_close_lash'] },
+                { id: 'indoor_life', label: '🏠 Indoor, Bedroom & Lifestyle (2×2)', keys: ['bedroom_candid', 'couch_lounging_sultry', 'mirror_selfie_tease', 'elevator_mirror_selfie', 'window_light_soft', 'morning_golden_selfie', 'fresh_tousled_vibe', 'coy_shy_smile', 'cafe_table_candid', 'car_golden_hour', 'ps_lifestyle_balcony_coffee', 'ps_lifestyle_book_nook', 'ps_lifestyle_golden_walk', 'ps_lifestyle_rainy_window', 'ps_lifestyle_staircase_editorial'] },
+                { id: 'six_panel', label: '🎞️ 6-Panel Contact & Story (2×3)', keys: ['six_panel_candid', 'six_panel_flirty_mix', 'six_panel_bedroom_story', 'six_panel_hair_showcase', 'balcony_breeze_six', 'six_panel_sultry_glaze', 'six_panel_wink_and_tease', 'ps_six_golden_window', 'ps_six_mirror_glam', 'ps_six_cafe_afternoon', 'ps_six_evening_velvet', 'ps_six_car_roadtrip', 'ps_six_monochrome_mood', 'ps_six_morning_sheets', 'ps_six_glasses_editorial'] }
               ];
               const curCatId = window._psCollageCat || 'auto_custom';
               if (curCatId === 'all') {
@@ -5453,10 +5575,9 @@ const renderDirector = () => {
         window._psCollageCat = nextCat;
         const catMap = {
           auto_custom: ['auto', 'custom'],
-          seductive: ['casual_seductive', 'playful_wink', 'over_shoulder_tease', 'glasses_flirty', 'date_night_ready', 'editorial_close_portraits', 'silk_slip_seduction', 'lip_bite_mirror_tease', 'velvet_couch_allure', 'off_shoulder_glamour'],
-          indoor: ['bedroom_candid', 'couch_lounging_sultry', 'mirror_selfie_tease', 'elevator_mirror_selfie', 'window_light_soft', 'morning_golden_selfie'],
-          lifestyle: ['fresh_tousled_vibe', 'coy_shy_smile', 'cafe_table_candid', 'car_golden_hour'],
-          six_panel: ['six_panel_candid', 'six_panel_flirty_mix', 'six_panel_bedroom_story', 'six_panel_hair_showcase', 'balcony_breeze_six', 'six_panel_sultry_glaze', 'six_panel_wink_and_tease']
+          seductive: ['casual_seductive', 'playful_wink', 'over_shoulder_tease', 'glasses_flirty', 'date_night_ready', 'editorial_close_portraits', 'silk_slip_seduction', 'lip_bite_mirror_tease', 'velvet_couch_allure', 'off_shoulder_glamour', 'ps_seductive_strap_tease', 'ps_seductive_chin_hand', 'ps_seductive_afterdark', 'ps_seductive_hair_play', 'ps_seductive_close_lash'],
+          indoor_life: ['bedroom_candid', 'couch_lounging_sultry', 'mirror_selfie_tease', 'elevator_mirror_selfie', 'window_light_soft', 'morning_golden_selfie', 'fresh_tousled_vibe', 'coy_shy_smile', 'cafe_table_candid', 'car_golden_hour', 'ps_lifestyle_balcony_coffee', 'ps_lifestyle_book_nook', 'ps_lifestyle_golden_walk', 'ps_lifestyle_rainy_window', 'ps_lifestyle_staircase_editorial'],
+          six_panel: ['six_panel_candid', 'six_panel_flirty_mix', 'six_panel_bedroom_story', 'six_panel_hair_showcase', 'balcony_breeze_six', 'six_panel_sultry_glaze', 'six_panel_wink_and_tease', 'ps_six_golden_window', 'ps_six_mirror_glam', 'ps_six_cafe_afternoon', 'ps_six_evening_velvet', 'ps_six_car_roadtrip', 'ps_six_monochrome_mood', 'ps_six_morning_sheets', 'ps_six_glasses_editorial']
         };
         if(nextCat !== 'all' && catMap[nextCat] && !catMap[nextCat].includes(psCollagePack)){
           psCollagePack = catMap[nextCat][0];
@@ -5967,15 +6088,13 @@ function createHairTextureProtectionCard(){
 
 
 const SALON_PRESET_GROUPS = [
-  { id: 'classic', label: '✂️ Classic Haircut Journeys', items: [
+  { id: 'classic', label: '✂️ Classic & Editorial Haircut Journeys', items: [
     ['journey', 'Chronological Haircut Journey (Prep → Cut → Profile → Reveal)'],
     ['makeover_arc', 'Full Makeover Arc (Arrival → Misting → Crown Layers → Blowout)'],
     ['wash_and_cut', 'Wash, Cut & Blowout (Basin → Spray → Blunt Cut → Curved Ends)'],
     ['glass_bob_transformation', 'Sleek Cut & Blowout Arc (Big Chop → Blunt Perimeter → Flat Iron → Reveal)'],
     ['butterfly_wet_to_blowout', 'Butterfly Wet-to-Blowout (Shampoo → Crown Cut → Face-Frame → Bouncy Blowout)'],
-    ['six_frame_salon_makeover', '6-Frame Salon Makeover (Consultation → Wash → Cut → Dry → Style → Reveal)']
-  ]},
-  { id: 'craft', label: '🪒 Barber Craft, Razor & Stool', items: [
+    ['six_frame_salon_makeover', '6-Frame Salon Makeover (Consultation → Wash → Cut → Dry → Style → Reveal)'],
     ['tool_craft', 'Barber Craft & Tool Detailing (Parting → Scissor-over-Comb → Razor → Duster)'],
     ['precision_craft', 'Close-Up Precision Craft (Parting → Macro Fingers → Thinning → POV)'],
     ['precision_shears_razor', 'Precision Shears & Straight Razor (Parting → Shear Detailing → Nape Razor → Duster)'],
@@ -5983,41 +6102,13 @@ const SALON_PRESET_GROUPS = [
     ['razor_sculpt_flow', 'Razor Sculpting Arc (Strop → Feathering → Temple Lineup → Nape Finish)'],
     ['indian_champi_flow', 'Indian Champi & Oil Flow (Oil Pour → Thapki → Herbal Wrap → Rinse)'],
     ['grooming_shave', 'Barber Grooming & Body Shave (Consultation → Armpit Shave → Chest Shave → Reveal)'],
-    ['stool_intimate_reveal', 'Stool Close-Up & Haircut Reveal (Stool Seated → Cape Drape → Nape Cut → Mirror Reveal)']
-  ]},
-  { id: 'reveals', label: '✨ Reveals, Macro & Editorial', items: [
+    ['stool_intimate_reveal', 'Stool Close-Up & Haircut Reveal (Stool Seated → Cape Drape → Nape Cut → Mirror Reveal)'],
     ['multi_angle', 'Multi-Angle Moment Showcase (Wide → Macro Hands → Profile → POV)'],
     ['dual_mirror', 'Dual-Mirror Reveal & Aftercare (Face Framing → Duster → Rear Mirror → Admire)'],
     ['backstage_editorial_flow', 'Editorial Backstage Arc (Wave Set → Clips Drop → Diffuser → Mirror)'],
     ['close_sensory_macro', 'Close Sensory Macro Arc (Misting → Macro Shears → Clippings → Talc Cloud)']
   ]},
-  { id: 'flirt_chair', label: '🔥 2-Person: Chair, Cape & Whisper Flirt', items: [
-    ['barber_client_flirt', '🔥 Barber & Client Flirty Chemistry 2×2 (Cape → Whisper → Chin-Tilt → Mirror)'],
-    ['cape_unfasten_flirt', '🤍 Cape Unfasten & Shoulder Brush 2×2 (Cape → Comb Cheek → Mirror Fingers → Unfasten)'],
-    ['tailcomb_jawline_flirt', '🪮 Tail-Comb Jawline & Whisper 2×2 (Comb Cheek → Chair Whisper → Chin-Tilt → Mirror)'],
-    ['collarbone_duster_flirt', '✨ Collarbone Duster Trace 2×2 (Collar Brush → Ear Tuck → Collarbone Ends → Wink)'],
-    ['chair_lean_collarbone_flirt', '🔥 Chair Lean & Collarbone Trace 2×2 (Cape → Collarbone Ends → Collar Brush → Mirror)'],
-    ['afterhours_chair_spin', '🌙 After-Hours Chair Spin & Whisper 2×2 (Chair Spin → Whisper → Collarbone → Mirror)'],
-    ['postcut_chai_mirror_flirt', '🥂 Post-Cut Chai & Mirror 2×2 (Consultation Chai → Blowout Laugh → Cape Unfasten → Mirror)']
-  ]},
-  { id: 'flirt_basin', label: '💧 2-Person: Basin, Towel & Blowout Flirt', items: [
-    ['basin_flirty_eye_contact', '🚿 Basin Flirty Eye-Contact 2×2 (Basin Gaze → Ear Tuck → Towel → Chair Spin)'],
-    ['basin_scalp_massage_flirt', '💆‍♀️ Basin Scalp Massage & Gaze 2×2 (Basin Gaze → Scalp Massage → Ear Tuck → Hot Towel)'],
-    ['hot_towel_neck_tease', '♨️ Hot Towel & Jawline Whisper 2×2 (Hot Towel → Ear Tuck → Chin-Tilt → Wink)'],
-    ['damp_strand_spin_flirt', '💧 Damp Strand Ear-Tuck & Spin 2×2 (Mist Close → Ear Tuck → Chair Spin → Blowout Laugh)'],
-    ['dryer_breeze_flirt', '🌬️ Dryer Breeze & Eye Lock 2×2 (Dryer Breeze → Blowout Laugh → Mirror Fingers → Unfasten)'],
-    ['blowout_hair_toss_flirt', '💨 Blowout Hair-Toss & Mirror Laugh 2×2 (Collarbone Ends → Blowout Laugh → Mirror Fingers → Wink)'],
-    ['wet_to_dry_chemistry', '💫 Wet-to-Dry Barber Chemistry 2×2 (Basin Gaze → Mist Close → Dryer Breeze → Blowout Laugh)']
-  ]},
-  { id: 'flirt_stool', label: '💋 2-Person: Stool & Mirror Tease', items: [
-    ['stool_seductive_tease', '💋 Stool Intimate & Seductive Tease 2×2 (Behind Stool → Whisper → Nape → Mirror)'],
-    ['stool_whisper_chintilt', '🪑 Low Stool Whisper & Chin-Tilt 2×2 (Behind Stool → Chair Whisper → Chin-Tilt → Unfasten)'],
-    ['razor_tension_flirt', '🪒 Razor-Close Tension & Mirror 2×2 (Comb Cheek → Nape Razor → Collar Brush → Mirror Fingers)'],
-    ['midnight_private_cut_flirt', '🌙 Midnight Salon Private Cut 2×2 (Chair Spin → Stool Cut → Hot Towel → Cape Unfasten)'],
-    ['dual_mirror_flirty_glance', '👀 Dual-Mirror Flirty Glance 2×2 (Handheld Mirror → Mirror Fingers → Chin-Tilt → Wink)'],
-    ['stool_basin_tease_flirt', '💋 2-Person Stool & Basin Tease 2×2 (Basin Gaze → Behind Stool → Comb Cheek → Unfasten)']
-  ]},
-  { id: 'flirt_active', label: '✂️ 2-Person: Active Cut & Seductive Craft', items: [
+  { id: 'active_2p', label: '🛠️ 2-Person: Active Work & Craft', items: [
     ['active_bangs_trim_flirt', '✂️ Active Curtain Bangs Trim & Gaze 2×2 (Cape → Clips → Bangs Cut → Mirror Bangs)'],
     ['active_crown_layer_flirt', '🪮 Active Crown Layering & Shoulder Steady 2×2 (Comb Cheek → Layer Elevation → Collarbone → Mirror)'],
     ['active_shampoo_foam_flirt', '🧴 Active Basin Lather & Towel Unwrap 2×2 (Shampoo Foam → Ear Tuck → Towel Unwrap → Blowout)'],
@@ -6027,9 +6118,36 @@ const SALON_PRESET_GROUPS = [
     ['active_towel_unwrap_flirt', '💧 Active Towel Turban to Dry Curl 2×2 (Shampoo Foam → Towel Unwrap → Round Brush → Blowout Laugh)'],
     ['active_scissor_comb_flirt', '✂️ Active Scissor-Over-Comb & Chin-Tilt 2×2 (Comb Cheek → Layer Elevation → Chin-Tilt → Collar Brush)'],
     ['active_mirror_check_flirt', '🪞 Active Dual-Mirror Bangs & Layer Check 2×2 (Bangs Cut → Mirror Bangs → Handheld Mirror → Unfasten)'],
-    ['active_six_barber_craft_flirt', '🎞️ 6-Panel Active Barber Craft & Flirt (2×3) (Clips → Shampoo → Bangs → Layers → Blowout → Mirror)']
+    ['active_six_barber_craft_flirt', '🎞️ 6-Panel Active Barber Craft & Flirt (2×3) (Clips → Shampoo → Bangs → Layers → Blowout → Mirror)'],
+    ['active_basin_wash_2p', '🚿 Active Basin Wash & Scalp Rinse 2×2 (Basin → Shampoo Foam → Scalp Massage → Towel Turban)'],
+    ['active_precision_cut_2p', '✂️ Active Precision Perimeter & Point-Cut 2×2 (Misting → Parting → Blunt Cut → Point-Cut)'],
+    ['active_razor_foil_2p', '🪒 Active Razor Feather & Foil Nape 2×2 (Clips → Feather Razor → Nape Shaver → Duster)'],
+    ['active_thermal_style_2p', '💨 Active Diffuser & Flat-Iron Bevel 2×2 (Towel Unwrap → Diffuser → Flat-Iron → Mirror Bangs)'],
+    ['active_champi_session_2p', '🌿 Active Champi Oil & Herbal Towel 2×2 (Dry Comb → Scalp Massage → Hot Towel → Layer Elevation)']
   ]},
-  { id: 'solo_flirt', label: '😉 Solo Post-Cut Flirty & Seductive', items: [
+  { id: 'sexy_2p', label: '🔥 2-Person: Sexy & Seductive', items: [
+    ['barber_client_flirt', '🔥 Barber & Client Flirty Chemistry 2×2 (Cape → Whisper → Chin-Tilt → Mirror)'],
+    ['cape_unfasten_flirt', '🤍 Cape Unfasten & Shoulder Brush 2×2 (Cape → Comb Cheek → Mirror Fingers → Unfasten)'],
+    ['tailcomb_jawline_flirt', '🪮 Tail-Comb Jawline & Whisper 2×2 (Comb Cheek → Chair Whisper → Chin-Tilt → Mirror)'],
+    ['collarbone_duster_flirt', '✨ Collarbone Duster Trace 2×2 (Collar Brush → Ear Tuck → Collarbone Ends → Wink)'],
+    ['chair_lean_collarbone_flirt', '🔥 Chair Lean & Collarbone Trace 2×2 (Cape → Collarbone Ends → Collar Brush → Mirror)'],
+    ['afterhours_chair_spin', '🌙 After-Hours Chair Spin & Whisper 2×2 (Chair Spin → Whisper → Collarbone → Mirror)'],
+    ['postcut_chai_mirror_flirt', '🥂 Post-Cut Chai & Mirror 2×2 (Consultation Chai → Blowout Laugh → Cape Unfasten → Mirror)'],
+    ['basin_flirty_eye_contact', '🚿 Basin Flirty Eye-Contact 2×2 (Basin Gaze → Ear Tuck → Towel → Chair Spin)'],
+    ['basin_scalp_massage_flirt', '💆‍♀️ Basin Scalp Massage & Gaze 2×2 (Basin Gaze → Scalp Massage → Ear Tuck → Hot Towel)'],
+    ['hot_towel_neck_tease', '♨️ Hot Towel & Jawline Whisper 2×2 (Hot Towel → Ear Tuck → Chin-Tilt → Wink)'],
+    ['damp_strand_spin_flirt', '💧 Damp Strand Ear-Tuck & Spin 2×2 (Mist Close → Ear Tuck → Chair Spin → Blowout Laugh)'],
+    ['dryer_breeze_flirt', '🌬️ Dryer Breeze & Eye Lock 2×2 (Dryer Breeze → Blowout Laugh → Mirror Fingers → Unfasten)'],
+    ['blowout_hair_toss_flirt', '💨 Blowout Hair-Toss & Mirror Laugh 2×2 (Collarbone Ends → Blowout Laugh → Mirror Fingers → Wink)'],
+    ['wet_to_dry_chemistry', '💫 Wet-to-Dry Barber Chemistry 2×2 (Basin Gaze → Mist Close → Dryer Breeze → Blowout Laugh)'],
+    ['stool_seductive_tease', '💋 Stool Intimate & Seductive Tease 2×2 (Behind Stool → Whisper → Nape → Mirror)'],
+    ['stool_whisper_chintilt', '🪑 Low Stool Whisper & Chin-Tilt 2×2 (Behind Stool → Chair Whisper → Chin-Tilt → Unfasten)'],
+    ['razor_tension_flirt', '🪒 Razor-Close Tension & Mirror 2×2 (Comb Cheek → Nape Razor → Collar Brush → Mirror Fingers)'],
+    ['midnight_private_cut_flirt', '🌙 Midnight Salon Private Cut 2×2 (Chair Spin → Stool Cut → Hot Towel → Cape Unfasten)'],
+    ['dual_mirror_flirty_glance', '👀 Dual-Mirror Flirty Glance 2×2 (Handheld Mirror → Mirror Fingers → Chin-Tilt → Wink)'],
+    ['stool_basin_tease_flirt', '💋 2-Person Stool & Basin Tease 2×2 (Basin Gaze → Behind Stool → Comb Cheek → Unfasten)']
+  ]},
+  { id: 'solo_flirt', label: '💋 Solo Post-Cut Flirty & Seductive', items: [
     ['casual_seductive_reveal', 'Casual Seductive Selfie Collage (Arm Lift → Hair Tuck → Over-Shoulder → Wink)'],
     ['flirty_wink_reveal', 'Flirty Candid Reveal Arc (Forward Lean → Arm Raise → Side Glance → Playful Wink)'],
     ['collarbone_sweep_tease', '💎 Collarbone Sweep & Lip-Bite 2×2 (Collarbone Sweep → Lip-Bite → 3/4 Turn → Wink)'],
@@ -6037,7 +6155,14 @@ const SALON_PRESET_GROUPS = [
     ['stool_legs_crossed_glam', '🪑 Low Stool Seductive Reveal 2×2 (Stool Lean → Arm Lift → Over-Shoulder → Smirk)'],
     ['damp_postwash_seduction', '💧 Damp Post-Wash Towel Slip 2×2 (Towel Slip → Ear Tuck → Collarbone → Dreamy Gaze)'],
     ['bangs_peek_seduction', '👀 Curtain Bangs Peek & Finger-on-Lips 2×2 (Bangs Peek → Coy Turn → Mirror Lip-Bite → Wink)'],
-    ['six_frame_salon_seduction', '🎞️ 6-Frame Salon Seduction 2×3 (Cape → Whisper → Chin-Tilt → Mirror → Collarbone → Wink)']
+    ['six_frame_salon_seduction', '🎞️ 6-Frame Salon Seduction 2×3 (Cape → Whisper → Chin-Tilt → Mirror → Collarbone → Wink)'],
+    ['solo_sidesweep_tease', '🌸 Solo Post-Cut Side-Sweep & Collarbone 2×2 (Side Profile → Collarbone Sweep → Coy Turn → Wink)'],
+    ['solo_mirror_admirer', '✨ Solo Post-Cut Mirror Admirer 2×2 (Mirror Admire → Mirror Lip-Bite → Arm Lift → Wink)'],
+    ['solo_bangs_lash_peek', '🎀 Solo Post-Cut Bangs & Lash Peek 2×2 (Bangs Peek → Lash Peek → Coy Turn → Leaning Smirk)'],
+    ['solo_damp_towel_glow', '💧 Solo Post-Wash Towel & Damp Glow 2×2 (Towel Slip → Towel Turban → Collarbone Sweep → Wink)'],
+    ['solo_stool_postcut_glam', '🪑 Solo Low Stool Post-Cut Glamour 2×2 (Stool Lean → Mirror Lip-Bite → Arm Lift → Wink)'],
+    ['solo_dual_angle_postcut', '📸 Solo Dual-Angle Post-Cut Portrait 2×2 (Side Profile → Leaning Smirk → Arm Lift → Coy Turn)'],
+    ['solo_blowout_bounce', '💫 Solo Freshly Blown-Out Bounce 2×2 (Blowout Ends → Mirror Admire → Collarbone Sweep → Wink)']
   ]},
   { id: 'custom', label: '⚙️ Custom', items: [
     ['custom', '✦ Custom 4-Panel Selection (Individually Chosen Below)']
