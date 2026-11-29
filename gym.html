@@ -530,7 +530,7 @@ const fields = {
   gymOptics: { section: 'gymCameraSec', label: 'Lens & Optics', opts: gymOptics, default: 0 },
   gymFilmFeel: { section: 'gymCameraSec', label: 'Film Grain & Color Grade', opts: gymFilmFeels, default: 0 },
   aspect: { section: 'gymCameraSec', label: 'Aspect Ratio', opts: gymAspectRatios, default: 0 },
-  numImages: { section: 'gymCameraSec', label: 'Output Format', opts: gymNumImages, default: 0 }
+  numImages: { section: 'finish', label: 'Output Format', opts: gymNumImages, default: 0 }
 };
 
 // ==========================================
@@ -1198,7 +1198,7 @@ function createFieldElement(id, f){
       updateCustom(custom, id);
       custom.classList.remove('open');
       trigger.setAttribute('aria-expanded', 'false');
-      if(id.endsWith('Category')){
+      if(id.endsWith('Category') || id === 'numImages'){
         renderFields();
       }
       buildPrompt();

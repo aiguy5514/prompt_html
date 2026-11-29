@@ -1046,6 +1046,7 @@ const storyArcPresets = [
 let activeSection = 'sbGlobalCastSec';
 let frameCount = 4; // 3, 4, or 6
 let outputMode = 'pack'; // 'pack' | 'grid'
+let sbHideBust = false;
 let activeShotTab = 'all'; // 'all' | '1'..'6'
 let wardrobeMode = 'ensemble';
 let globalHairMoisture = 'dry';
@@ -1606,6 +1607,53 @@ function renderFields(){
     });
     el('customDirInput')?.addEventListener('input', e => { customDirection = e.target.value; buildPrompt(); });
     el('extraNegInput')?.addEventListener('input', e => { extraNegative = e.target.value; buildPrompt(); });
+
+    const gridCard = document.createElement('div');
+    gridCard.className = 'collage-director-card';
+    gridCard.style.marginTop = '14px';
+    gridCard.innerHTML = `
+      <div class="collage-director-header">
+        <div class="collage-director-title-group">
+          <span class="collage-director-badge">🧩 Output &amp; Collage Grid</span>
+          <h4 class="collage-director-title">Storyboard Output Mode &amp; Grid Framing</h4>
+          <p class="collage-director-subtitle">Switch between individual shot prompts or one unified multi-panel collage grid.</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <button type="button" class="btn btn-small ${outputMode === 'pack' ? 'btn-primary' : 'btn-secondary'}" id="btnSbFinishPack">📑 Full Pack (All Shots)</button>
+        <button type="button" class="btn btn-small ${outputMode === 'grid' ? 'btn-primary' : 'btn-secondary'}" id="btnSbFinishGrid">✦ Unified Collage Grid</button>
+      </div>
+      ${outputMode === 'grid' ? `
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+          ${[
+            { c: 3, lbl: '1×3 Triptych (3 Panels)' },
+            { c: 4, lbl: '2×2 Grid (4 Panels)' },
+            { c: 6, lbl: '2×3 Sheet (6 Panels)' }
+          ].map(g => `<button type="button" class="btn btn-small ${frameCount === g.c ? 'btn-primary' : 'btn-secondary'} sb-grid-count-btn" data-count="${g.c}">${g.lbl}</button>`).join('')}
+        </div>
+        <div class="collage-lock-toggles" style="display:flex;gap:14px;flex-wrap:wrap;padding:8px 10px;border-radius:var(--radius-sm);font-size:12px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="sbGridHideBustChk" ${sbHideBust ? 'checked' : ''}>
+            <span>🚫 Hide Bust / Modest Above-Collarbone Crop</span>
+          </label>
+        </div>
+      ` : ''}
+    `;
+    gridCard.querySelector('#btnSbFinishPack')?.addEventListener('click', () => { outputMode = 'pack'; activeShotTab = 'all'; renderFields(); buildPrompt(); });
+    gridCard.querySelector('#btnSbFinishGrid')?.addEventListener('click', () => { outputMode = 'grid'; activeShotTab = 'all'; renderFields(); buildPrompt(); });
+    gridCard.querySelectorAll('.sb-grid-count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        frameCount = Number(btn.dataset.count) || 4;
+        activeShotTab = 'all';
+        renderFields();
+        buildPrompt();
+      });
+    });
+    gridCard.querySelector('#sbGridHideBustChk')?.addEventListener('change', e => {
+      sbHideBust = !!e.target.checked;
+      buildPrompt();
+    });
+    sp.appendChild(gridCard);
   }
 }
 
@@ -2080,9 +2128,13 @@ function buildPrompt(){
       gLines.push(`• PANEL 0${d.idx} (${d.action.label.split(':')[0]}): ${pCrop}, ${pAngle}, ${d.lensText}. ${pAct}. Moisture: ${d.moistStr}.${d.veilRuleObj?.strict ? ' VEIL LOCK: ' + d.veilRuleObj.strict : ''} Lighting: ${pLight}.${pNote ? ' Note: ' + pNote : ''}`);
     });
     gLines.push('', 'CONTINUITY & REALISM SAFEGUARDS:', checks.map(c => '• ' + c).join('\n'));
+    if(window.AfterglowCollages?.getBustFramingClause){
+      gLines.push('', window.AfterglowCollages.getBustFramingClause(sbHideBust));
+    }
     if(customDirection.trim()) gLines.push('', 'SERIES DIRECTION:', customDirection.trim());
     if(isAiFace && refDirectives?.closingMandate) gLines.push('', refDirectives.closingMandate);
-    const combinedNegs = dedupeNegatives(resolved.flatMap(d => getNegatives(d)));
+    const bustNegs = window.AfterglowCollages?.getBustNegatives ? window.AfterglowCollages.getBustNegatives(sbHideBust) : [];
+    const combinedNegs = dedupeNegatives([...resolved.flatMap(d => getNegatives(d)), ...bustNegs]);
     gLines.push('', 'AVOID / NEGATIVE GUIDANCE:', combinedNegs.map(n => '• ' + n).join('\n'));
     masterText = gLines.join('\n').replace(/\n{3,}/g, '\n\n');
   } else {
@@ -2434,8 +2486,8 @@ el('selectPrompt')?.addEventListener('click', () => { el('prompt').focus(); el('
 el('prevStep')?.addEventListener('click', () => { const i = sections.findIndex(s=>s.id===activeSection); if(i>0) goSection(sections[i-1].id); });
 el('nextStep')?.addEventListener('click', () => { const i = sections.findIndex(s=>s.id===activeSection); goSection(sections[(i+1)%sections.length].id); });
 el('finishJump')?.addEventListener('click', () => goSection('finish'));
-el('btnPackMode')?.addEventListener('click', () => { outputMode = 'pack'; activeShotTab = 'all'; buildPrompt(); });
-el('btnGridMode')?.addEventListener('click', () => { outputMode = 'grid'; activeShotTab = 'all'; buildPrompt(); });
+el('btnPackMode')?.addEventListener('click', () => { outputMode = 'pack'; activeShotTab = 'all'; renderFields(); buildPrompt(); });
+el('btnGridMode')?.addEventListener('click', () => { outputMode = 'grid'; activeShotTab = 'all'; renderFields(); buildPrompt(); });
 document.querySelectorAll('.ratio-chip').forEach(c => c.addEventListener('click', () => {
   const m = fields.aspect.opts.find(o => o.label.includes(c.dataset.ratio));
   if(m){ values.aspect = m; buildPrompt(); renderFields(); }

@@ -1159,7 +1159,7 @@ function createFieldElement(id, f){
       updateCustom(custom, id);
       custom.classList.remove('open');
       trigger.setAttribute('aria-expanded', 'false');
-      if(id.endsWith('Category') || id === 'prepDiscipline' || id === 'prepActiveAction'){
+      if(id.endsWith('Category') || id === 'prepDiscipline' || id === 'prepActiveAction' || id === 'numImages'){
         renderFields();
       }
       buildPrompt();

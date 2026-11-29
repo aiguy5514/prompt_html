@@ -1183,6 +1183,13 @@ function renderFields(){
             </label>
           </div>
 
+          <h3 class="grp" style="margin-top:10px;">Output Format</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" id="romFinishOutputBtns">
+            <button type="button" class="btn btn-small ${!reelMode && !romCollageMode ? 'btn-primary' : 'btn-secondary'}" data-rom-out="single">📷 Single Shot</button>
+            <button type="button" class="btn btn-small ${romCollageMode && !reelMode ? 'btn-primary' : 'btn-secondary'}" data-rom-out="collage">🧩 Couple Collage (2×2 / 2×3 / Triptych)</button>
+            <button type="button" class="btn btn-small ${reelMode ? 'btn-primary' : 'btn-secondary'}" data-rom-out="reel">🎬 IG Reel / Video</button>
+          </div>
+
           <h3 class="grp" style="margin-top:10px;">Custom Creative Direction</h3>
           <textarea id="customDirInput" class="prompt-area" style="min-height:70px;" placeholder="Add custom romantic storyline, specific motorcycle brand (e.g. Royal Enfield Meteor 350 / cafe racer), or jewelry detail...">${customDirection}</textarea>
 
@@ -1190,6 +1197,16 @@ function renderFields(){
           <textarea id="extraNegInput" class="prompt-area" style="min-height:55px;" placeholder="Add extra unwanted elements (e.g. helmets with full face shields, crowded tourist background)...">${extraNegative}</textarea>
         </div>
       `;
+      sp.querySelectorAll('#romFinishOutputBtns [data-rom-out]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = btn.dataset.romOut;
+          reelMode = (m === 'reel');
+          romCollageMode = (m === 'collage');
+          syncReelModeButtons();
+          renderFields();
+          buildPrompt();
+        });
+      });
       sp.querySelector('#chkIdentity')?.addEventListener('change', e => { checkState.identity = e.target.checked; buildPrompt(); });
       sp.querySelector('#chkDuo')?.addEventListener('change', e => { checkState.duo = e.target.checked; buildPrompt(); });
       sp.querySelector('#chkSkin')?.addEventListener('change', e => { checkState.skinTexture = e.target.checked; buildPrompt(); });
