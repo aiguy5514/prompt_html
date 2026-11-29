@@ -61,7 +61,7 @@
         panels: [
           'Panel 1 (Top-Left): Tattoo artist leaning in close to align the stencil along her collarbone/shoulder while she holds lingering, flirty eye contact.',
           'Panel 2 (Top-Right): Artist\'s hand gently steadying her waist/shoulder during fine-line work as she glances back over her shoulder with a coy parted-lip smile.',
-          'Panel 3 (Bottom-Left): Quiet candid banter inches apart under warm studio lamp light, her fingertips resting lightly on his forearm.',
+          'Panel 3 (Bottom-Left): Artist\'s ungloved thumb gently stretching skin beside her collarbone/rib while his other hand steadies her shoulder.',
           'Panel 4 (Bottom-Right): Standing close together in front of the studio mirror admiring the fresh ink with a playful seductive half-smile.'
         ]
       },
@@ -195,7 +195,7 @@
         panels: [
           'Panel 1 (Top-Left): Artist seated close on a rolling stool leaning in to inspect upper-arm ink while she smiles coyly.',
           'Panel 2 (Top-Right): Her hand resting lightly on the artist\'s shoulder as she glances down through lashes.',
-          'Panel 3 (Bottom-Left): Quiet close-up banter inches apart between needle passes.',
+          'Panel 3 (Bottom-Left): Artist gently sweeping hair strands off her shoulder while checking ink linework inches away.',
           'Panel 4 (Bottom-Right): Shared smirk in the studio mirror admiring the fresh placement.'
         ]
       },
@@ -215,7 +215,7 @@
         panels: [
           'Panel 1 (Top-Left): Reclined sideways on the tattoo bed as artist leans close to map ribcage stencil.',
           'Panel 2 (Top-Right): Her fingers gripping the edge of his sleeve with heavy-lidded eye contact.',
-          'Panel 3 (Bottom-Left): Soft whispered banter inches apart under warm studio spot.',
+          'Panel 3 (Bottom-Left): Artist\'s hand resting firmly on her waist/ribcage stretching skin cleanly under warm studio spot.',
           'Panel 4 (Bottom-Right): Coy parted-lip smile glancing up at him after wiping clean.'
         ]
       },
@@ -1026,7 +1026,7 @@
         label: '🥊 Partner Hand-Wrap & Ring Tease (2×2)',
         panels: [
           'Panel 1 (Top-Left): Partner kneeling/leaning close wrapping her knuckles while she looks down with a soft seductive smirk.',
-          'Panel 2 (Top-Right): Holding focus mitts inches from her face during playful light spar banter.',
+          'Panel 2 (Top-Right): Partner stepping close to guide her guard and waist rotation with hands on her hips.',
           'Panel 3 (Bottom-Left): Leaning together against the ring ropes catching breath with dewy post-round glow.',
           'Panel 4 (Bottom-Right): Playful chin-tap tease with a cheeky parted-lip smile.'
         ]
@@ -1161,7 +1161,7 @@
         panels: [
           'Panel 1 (Top-Left): Partner gently dabbing sweat off her cheek/neck with a gym towel inches apart.',
           'Panel 2 (Top-Right): She holds his wrist with a teasing, heavy-lidded gaze.',
-          'Panel 3 (Bottom-Left): Sharing a cold water bottle leaning shoulder-to-shoulder.',
+          'Panel 3 (Bottom-Left): Partner sweeping damp hair off her neck and wiping sweat gently along her collarbone.',
           'Panel 4 (Bottom-Right): Playful wink in warm post-cardio glow.'
         ]
       },
@@ -1182,7 +1182,7 @@
           'Panel 1 (Top-Left): Coach/partner leaning over the reformer adjusting her shoulder alignment.',
           'Panel 2 (Top-Right): She glances up through lashes with a parted-lip half-smile.',
           'Panel 3 (Bottom-Left): Partner holding her ankle/strap steady during a graceful extension.',
-          'Panel 4 (Bottom-Right): Post-session seated chat inches apart.'
+          'Panel 4 (Bottom-Right): Coach/partner kneeling beside the reformer resting hands on her waist and shoulders to guide her cool-down arch.'
         ]
       },
       gym_partner_cable_crossover_2x2: {
