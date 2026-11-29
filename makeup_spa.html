@@ -515,6 +515,8 @@ const prepOutputFormats = makeOpts([
 let prepGridLayout = '2x2';
 let prepPackKey = 'prep_vanity_arc';
 let prepHideBust = false;
+let prepLockHair = true;
+let prepLockOutfit = true;
 
 let wardrobeMode = 'ensemble';
 let prepHairMoisture = 'dry';
@@ -1391,10 +1393,14 @@ function renderFields(){
           gridLayout: prepGridLayout,
           packKey: prepPackKey,
           hideBust: prepHideBust,
+          lockHair: prepLockHair,
+          lockOutfit: prepLockOutfit,
           onChange: (next) => {
             prepGridLayout = next.gridLayout;
             prepPackKey = next.packKey;
             prepHideBust = next.hideBust;
+            prepLockHair = next.lockHair !== false;
+            prepLockOutfit = next.lockOutfit !== false;
             renderFields();
             buildPrompt();
           }
@@ -1772,6 +1778,9 @@ function buildPrompt(){
     }
     if(pPack && Array.isArray(pPack.panels)){
       pPack.panels.slice(0, pLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
+    }
+    if(window.AfterglowCollages?.getContinuityLockClause){
+      lines.push(window.AfterglowCollages.getContinuityLockClause(prepLockHair, prepLockOutfit));
     }
     if(window.AfterglowCollages?.getBustFramingClause){
       lines.push(window.AfterglowCollages.getBustFramingClause(prepHideBust));

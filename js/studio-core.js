@@ -2971,6 +2971,8 @@ let psCollageOverlapLook=false;
 let psCollageGridLayout='2x2';
 let psCollageHideBust=false;
 let salonCollageHideBust=false;
+let salonCollageLockHair=true;
+let salonCollageLockOutfit=true;
 let salonCollageGridLayout='2x2';
 let psCollagePresetHairKey='butterfly';
 let psCollagePresetOutfitKey='charcoal_zip';
@@ -5136,8 +5138,16 @@ const renderDirector = () => {
     const bustBar = document.createElement('div');
     bustBar.className = 'collage-lock-toggles';
     bustBar.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;';
-    bustBar.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>`;
+    bustBar.innerHTML = `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageLockHairChk" ${salonCollageLockHair ? 'checked' : ''}><span>💇‍♀️ Same Haircut Across All Panels</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageLockOutfitChk" ${salonCollageLockOutfit ? 'checked' : ''}><span>👗 Same Outfit Across All Panels</span></label><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>`;
     wrap.appendChild(bustBar);
+    el('salonCollageLockHairChk')?.addEventListener('change', e => {
+      salonCollageLockHair = !!e.target.checked;
+      buildPrompt();
+    });
+    el('salonCollageLockOutfitChk')?.addEventListener('change', e => {
+      salonCollageLockOutfit = !!e.target.checked;
+      buildPrompt();
+    });
     const sBustChk = el('salonCollageHideBustChk');
     if(sBustChk){
       sBustChk.addEventListener('change', e => {
@@ -8026,6 +8036,9 @@ function buildSalonPrompt(){
       lines.push('');
       lines.push(`• FRAME 6 (BOTTOM-RIGHT) — ${formatFrameHeader('Finished Mirror & Blowout Reveal')}:\n${getCleanDir('front_mirror_admire', collageCtx)}`);
     }
+    if(window.AfterglowCollages?.getContinuityLockClause){
+      lines.push(window.AfterglowCollages.getContinuityLockClause(salonCollageLockHair, salonCollageLockOutfit));
+    }
     if(window.AfterglowCollages?.getBustFramingClause){
       lines.push(window.AfterglowCollages.getBustFramingClause(salonCollageHideBust));
     }
@@ -9705,6 +9718,8 @@ try{
     pcgl:psCollageGridLayout,
     pchb:psCollageHideBust,
     schb:salonCollageHideBust,
+    sclh:salonCollageLockHair,
+    sclo:salonCollageLockOutfit,
     scgl:salonCollageGridLayout,
     pcph:psCollagePresetHairKey,
     pcpo:psCollagePresetOutfitKey,
@@ -9747,6 +9762,8 @@ try{
   if(o.pcgl) psCollageGridLayout = o.pcgl;
   if(o.pchb !== undefined) psCollageHideBust = !!o.pchb;
   if(o.schb !== undefined) salonCollageHideBust = !!o.schb;
+  if(o.sclh !== undefined) salonCollageLockHair = !!o.sclh;
+  if(o.sclo !== undefined) salonCollageLockOutfit = !!o.sclo;
   if(o.scgl) salonCollageGridLayout = o.scgl;
   if(o.pcph) psCollagePresetHairKey = o.pcph;
   if(o.pcpo) psCollagePresetOutfitKey = o.pcpo;

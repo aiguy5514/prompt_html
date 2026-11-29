@@ -484,6 +484,8 @@ const gymNumImages = makeOpts([
 let gymGridLayout = '2x2';
 let gymPackKey = 'gym_reformer_pilates';
 let gymHideBust = false;
+let gymLockHair = true;
+let gymLockOutfit = true;
 
 // ==========================================
 // FIELD CONFIGURATION
@@ -1415,10 +1417,14 @@ function renderFields(){
           gridLayout: gymGridLayout,
           packKey: gymPackKey,
           hideBust: gymHideBust,
+          lockHair: gymLockHair,
+          lockOutfit: gymLockOutfit,
           onChange: (next) => {
             gymGridLayout = next.gridLayout;
             gymPackKey = next.packKey;
             gymHideBust = next.hideBust;
+            gymLockHair = next.lockHair !== false;
+            gymLockOutfit = next.lockOutfit !== false;
             renderFields();
             buildPrompt();
           }
@@ -1434,10 +1440,14 @@ function renderFields(){
         gridLayout: gymGridLayout,
         packKey: gymPackKey,
         hideBust: gymHideBust,
+        lockHair: gymLockHair,
+        lockOutfit: gymLockOutfit,
         onChange: (next) => {
           gymGridLayout = next.gridLayout;
           gymPackKey = next.packKey;
           gymHideBust = next.hideBust;
+          gymLockHair = next.lockHair !== false;
+          gymLockOutfit = next.lockOutfit !== false;
           renderFields();
           buildPrompt();
         }
@@ -2017,6 +2027,9 @@ function buildPrompt(){
     }
     if(gPack && Array.isArray(gPack.panels)){
       gPack.panels.slice(0, gLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
+    }
+    if(window.AfterglowCollages?.getContinuityLockClause){
+      lines.push(window.AfterglowCollages.getContinuityLockClause(gymLockHair, gymLockOutfit));
     }
     if(window.AfterglowCollages?.getBustFramingClause){
       lines.push(window.AfterglowCollages.getBustFramingClause(gymHideBust));

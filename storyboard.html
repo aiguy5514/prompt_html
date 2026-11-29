@@ -1047,6 +1047,8 @@ let activeSection = 'sbGlobalCastSec';
 let frameCount = 4; // 3, 4, or 6
 let outputMode = 'pack'; // 'pack' | 'grid'
 let sbHideBust = false;
+let sbLockHair = true;
+let sbLockOutfit = true;
 let activeShotTab = 'all'; // 'all' | '1'..'6'
 let wardrobeMode = 'ensemble';
 let globalHairMoisture = 'dry';
@@ -1633,6 +1635,14 @@ function renderFields(){
         </div>
         <div class="collage-lock-toggles" style="display:flex;gap:14px;flex-wrap:wrap;padding:8px 10px;border-radius:var(--radius-sm);font-size:12px;">
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="sbGridLockHairChk" ${sbLockHair ? 'checked' : ''}>
+            <span>💇‍♀️ Same Haircut Across All Panels</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" id="sbGridLockOutfitChk" ${sbLockOutfit ? 'checked' : ''}>
+            <span>👗 Same Outfit Across All Panels</span>
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="sbGridHideBustChk" ${sbHideBust ? 'checked' : ''}>
             <span>🚫 Hide Bust / Modest Above-Collarbone Crop</span>
           </label>
@@ -1648,6 +1658,14 @@ function renderFields(){
         renderFields();
         buildPrompt();
       });
+    });
+    gridCard.querySelector('#sbGridLockHairChk')?.addEventListener('change', e => {
+      sbLockHair = !!e.target.checked;
+      buildPrompt();
+    });
+    gridCard.querySelector('#sbGridLockOutfitChk')?.addEventListener('change', e => {
+      sbLockOutfit = !!e.target.checked;
+      buildPrompt();
     });
     gridCard.querySelector('#sbGridHideBustChk')?.addEventListener('change', e => {
       sbHideBust = !!e.target.checked;
@@ -2128,6 +2146,9 @@ function buildPrompt(){
       gLines.push(`• PANEL 0${d.idx} (${d.action.label.split(':')[0]}): ${pCrop}, ${pAngle}, ${d.lensText}. ${pAct}. Moisture: ${d.moistStr}.${d.veilRuleObj?.strict ? ' VEIL LOCK: ' + d.veilRuleObj.strict : ''} Lighting: ${pLight}.${pNote ? ' Note: ' + pNote : ''}`);
     });
     gLines.push('', 'CONTINUITY & REALISM SAFEGUARDS:', checks.map(c => '• ' + c).join('\n'));
+    if(window.AfterglowCollages?.getContinuityLockClause){
+      gLines.push('', window.AfterglowCollages.getContinuityLockClause(sbLockHair, sbLockOutfit));
+    }
     if(window.AfterglowCollages?.getBustFramingClause){
       gLines.push('', window.AfterglowCollages.getBustFramingClause(sbHideBust));
     }

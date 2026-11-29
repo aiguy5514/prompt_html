@@ -469,6 +469,8 @@ const tattooOutputFormats = makeOpts([
 let tattooGridLayout = '2x2';
 let tattooPackKey = 'tattoo_macro_context';
 let tattooHideBust = false;
+let tattooLockHair = true;
+let tattooLockOutfit = true;
 
 const aspect = makeOpts([
   ['Vertical 9:16 · Stories / Reels portrait', 'vertical 9:16 aspect ratio composition framed for full mobile screens'],
@@ -1449,10 +1451,14 @@ function renderFields(){
           gridLayout: tattooGridLayout,
           packKey: tattooPackKey,
           hideBust: tattooHideBust,
+          lockHair: tattooLockHair,
+          lockOutfit: tattooLockOutfit,
           onChange: (next) => {
             tattooGridLayout = next.gridLayout;
             tattooPackKey = next.packKey;
             tattooHideBust = next.hideBust;
+            tattooLockHair = next.lockHair !== false;
+            tattooLockOutfit = next.lockOutfit !== false;
             renderFields();
             buildPrompt();
           }
@@ -1817,6 +1823,9 @@ function buildPrompt(){
     lines.push(tIntro);
     if(tPack && Array.isArray(tPack.panels)){
       tPack.panels.slice(0, tLayoutMeta.count).forEach(pl => lines.push(pl));
+    }
+    if(window.AfterglowCollages?.getContinuityLockClause){
+      lines.push(window.AfterglowCollages.getContinuityLockClause(tattooLockHair, tattooLockOutfit));
     }
     if(window.AfterglowCollages?.getBustFramingClause){
       lines.push(window.AfterglowCollages.getBustFramingClause(tattooHideBust));

@@ -1293,6 +1293,17 @@
       : [];
   }
 
+  function getContinuityLockClause(lockHair = true, lockOutfit = true) {
+    const lockParts = ['exact same subject identity'];
+    if (lockHair) lockParts.push('exact same selected haircut across all panels');
+    if (lockOutfit) lockParts.push('exact same outfit/garment across all panels');
+    lockParts.push('consistent room/lighting');
+    const varyParts = ['pose', 'framing', 'expression'];
+    if (!lockHair) varyParts.push('subtle hair styling');
+    if (!lockOutfit) varyParts.push('outfit/wardrobe variations');
+    return `CONTINUITY LOCK: Maintain ${lockParts.join(', ')}—only ${varyParts.join(', ')} change per panel.`;
+  }
+
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -1304,7 +1315,7 @@
   const studioCatState = {};
 
   function renderStudioCollageCard(opts) {
-    const { studio, gridLayout = '2x2', packKey, hideBust = false, onChange } = opts || {};
+    const { studio, gridLayout = '2x2', packKey, hideBust = false, lockHair = true, lockOutfit = true, onChange } = opts || {};
     const packs = STUDIO_COLLAGE_PACKS[studio] || {};
     const packKeys = Object.keys(packs);
     const activePackKey = (packKey && packs[packKey]) ? packKey : (packKeys[0] || '');
@@ -1365,6 +1376,14 @@
       ` : ''}
       <div class="collage-lock-toggles" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;border-radius:var(--radius-sm);font-size:12px;">
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="studioCollageLockHairChk" ${lockHair ? 'checked' : ''}>
+          <span>💇‍♀️ Same Haircut Across All Panels</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="studioCollageLockOutfitChk" ${lockOutfit ? 'checked' : ''}>
+          <span>👗 Same Outfit Across All Panels</span>
+        </label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="studioCollageHideBustChk" ${hideBust ? 'checked' : ''}>
           <span>🚫 Hide Bust / Modest Above-Collarbone Crop</span>
         </label>
@@ -1378,7 +1397,7 @@
 
     card.querySelectorAll('.atelier-grid-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        if (typeof onChange === 'function') onChange({ gridLayout: btn.dataset.grid, packKey: activePackKey, hideBust });
+        if (typeof onChange === 'function') onChange({ gridLayout: btn.dataset.grid, packKey: activePackKey, hideBust, lockHair, lockOutfit });
       });
     });
     const catSel = card.querySelector('#studioCollageCatSel');
@@ -1388,19 +1407,31 @@
         studioCatState[studio] = nextCat;
         const nextList = (nextCat === '__all__' || !byCat[nextCat]) ? packKeys : byCat[nextCat];
         const nextPack = nextList.includes(activePackKey) ? activePackKey : (nextList[0] || activePackKey);
-        if (typeof onChange === 'function') onChange({ gridLayout, packKey: nextPack, hideBust });
+        if (typeof onChange === 'function') onChange({ gridLayout, packKey: nextPack, hideBust, lockHair, lockOutfit });
       });
     }
     const sel = card.querySelector('#studioCollagePackSel');
     if (sel) {
       sel.addEventListener('change', e => {
-        if (typeof onChange === 'function') onChange({ gridLayout, packKey: e.target.value, hideBust });
+        if (typeof onChange === 'function') onChange({ gridLayout, packKey: e.target.value, hideBust, lockHair, lockOutfit });
+      });
+    }
+    const lockHairChk = card.querySelector('#studioCollageLockHairChk');
+    if (lockHairChk) {
+      lockHairChk.addEventListener('change', e => {
+        if (typeof onChange === 'function') onChange({ gridLayout, packKey: activePackKey, hideBust, lockHair: !!e.target.checked, lockOutfit });
+      });
+    }
+    const lockOutfitChk = card.querySelector('#studioCollageLockOutfitChk');
+    if (lockOutfitChk) {
+      lockOutfitChk.addEventListener('change', e => {
+        if (typeof onChange === 'function') onChange({ gridLayout, packKey: activePackKey, hideBust, lockHair, lockOutfit: !!e.target.checked });
       });
     }
     const chk = card.querySelector('#studioCollageHideBustChk');
     if (chk) {
       chk.addEventListener('change', e => {
-        if (typeof onChange === 'function') onChange({ gridLayout, packKey: activePackKey, hideBust: !!e.target.checked });
+        if (typeof onChange === 'function') onChange({ gridLayout, packKey: activePackKey, hideBust: !!e.target.checked, lockHair, lockOutfit });
       });
     }
     return card;
@@ -1411,6 +1442,7 @@
     STUDIO_COLLAGE_PACKS,
     getBustFramingClause,
     getBustNegatives,
+    getContinuityLockClause,
     renderStudioCollageCard
   };
 })();

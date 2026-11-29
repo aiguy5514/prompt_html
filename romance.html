@@ -726,6 +726,8 @@ let romCollageMode = false;
 let romGridLayout = '2x2';
 let romPackKey = 'romance_pillion_sunset';
 let romHideBust = false;
+let romLockHair = true;
+let romLockOutfit = true;
 let currentAspectRatio = '3:4';
 let customDirection = '';
 let extraNegative = '';
@@ -1223,10 +1225,14 @@ function renderFields(){
           gridLayout: romGridLayout,
           packKey: romPackKey,
           hideBust: romHideBust,
+          lockHair: romLockHair,
+          lockOutfit: romLockOutfit,
           onChange: (next) => {
             romGridLayout = next.gridLayout;
             romPackKey = next.packKey;
             romHideBust = next.hideBust;
+            romLockHair = next.lockHair !== false;
+            romLockOutfit = next.lockOutfit !== false;
             renderFields();
             buildPrompt();
           }
@@ -1242,10 +1248,14 @@ function renderFields(){
         gridLayout: romGridLayout,
         packKey: romPackKey,
         hideBust: romHideBust,
+        lockHair: romLockHair,
+        lockOutfit: romLockOutfit,
         onChange: (next) => {
           romGridLayout = next.gridLayout;
           romPackKey = next.packKey;
           romHideBust = next.hideBust;
+          romLockHair = next.lockHair !== false;
+          romLockOutfit = next.lockOutfit !== false;
           renderFields();
           buildPrompt();
         }
@@ -1403,6 +1413,9 @@ function buildPrompt(){
     lines.push(`• Male Partner: ${partnerText}. Setting: ${effRomSetting} under ${lightingText}.`);
     if(rPack && Array.isArray(rPack.panels)){
       rPack.panels.slice(0, rLayoutMeta.count).forEach(pl => lines.push('• ' + pl));
+    }
+    if(window.AfterglowCollages?.getContinuityLockClause){
+      lines.push(window.AfterglowCollages.getContinuityLockClause(romLockHair, romLockOutfit));
     }
     if(window.AfterglowCollages?.getBustFramingClause){
       lines.push(window.AfterglowCollages.getBustFramingClause(romHideBust));
