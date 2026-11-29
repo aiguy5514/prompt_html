@@ -820,6 +820,50 @@ const storyArcPresets = [
       makeFrame(3, 0, 30, 0, 2, 0, 'Between-set recovery lean catching breath'),
       makeFrame(2, 0, 33, 0, 2, 0, 'Post-workout accomplishment glow')
     ]
+  },
+  {
+    id: 'salon-barber-flirt-2x2',
+    title: 'Salon Barber & Client Flirt (2×2)',
+    sub: '4 Frames · Cape eye-contact → Chair whisper → Chin-tilt trim → Mirror fingers',
+    icon: '💋',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('Feathered butterfly wolf cut')) || hair[hair.length - 1],
+      sbHairMoisture: 'dry',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[1]
+    },
+    frames: [
+      makeFrame(2, 0, 1, 0, 1, 0, 'Male barber fastening cape close around neck while she holds lingering flirty eye contact'),
+      makeFrame(3, 1, 4, 0, 1, 2, 'Barber leaning close beside her ear whispering consultation as she gives a coy parted-lip smile'),
+      makeFrame(3, 0, 5, 0, 1, 1, 'Barber gently tilting her chin upward for face-framing trim while she glances up through lashes'),
+      makeFrame(2, 1, 16, 0, 1, 2, 'Barber standing behind running fingers through freshly cut layers as their eyes meet in the mirror')
+    ]
+  },
+  {
+    id: 'romance-seductive-afterhours-2x2',
+    title: '2-Person Seductive After-Hours (2×2)',
+    sub: '4 Frames · Waist pull → Chin-lift gaze → Neck whisper → Mirror embrace',
+    icon: '🔥',
+    frameCount: 4,
+    global: {
+      sbVenue: sbWorldVenues[0],
+      sbHair: hair.find(h => h.label.includes('Feathered butterfly wolf cut')) || hair[hair.length - 1],
+      sbHairMoisture: 'dry',
+      sbVeil: hairFaceCoverageOpts[0],
+      sbOutfit: outfit[0],
+      wardrobeMode: 'ensemble',
+      sbCapeWrap: sbCapesAndExtraApparel[0]
+    },
+    frames: [
+      makeFrame(1, 0, 0, 0, 1, 0, 'Partner pulling her close by the waist in warm dim amber doorway light'),
+      makeFrame(3, 0, 41, 0, 1, 2, 'Soft chin-lift inches apart with parted lips and magnetic heavy-lidded eye contact'),
+      makeFrame(3, 1, 38, 0, 1, 2, 'Partner whispering near her neck/collarbone as her fingers grip his collar'),
+      makeFrame(2, 2, 37, 0, 1, 2, 'Intimate mirror reflection embrace with her head tilted back against his shoulder')
+    ]
   }
 ];
 

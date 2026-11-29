@@ -1638,7 +1638,11 @@ const salonCollageScenes = makeOpts([
   ["Post-Cut Casual · Leaning Forward Chin-Dipped Parted-Lip Smile", "postcut_leaning_smirk", "client leaning subtly forward toward camera with chin dipped and warm parted-lip smile showing finished cut", "Mirror Reveal & Inspection"],
   ["Post-Cut Casual · Arm Raised Behind Head Running Fingers Through Crown", "postcut_arm_lift", "client raising one arm behind her head running fingers lightly through freshly cut back layers with sultry gaze", "Mirror Reveal & Inspection"],
   ["Post-Cut Casual · 3/4 Sideways Coy Turn with Layers Across Cheek", "postcut_coy_turn", "client turned 3/4 sideways with coy downward smile as freshly cut front layers drape across her cheek", "Mirror Reveal & Inspection"],
-  ["Post-Cut Casual · Playful Wink Leaning Toward Lens", "postcut_playful_wink", "client leaning casually forward with a cheeky playful wink and parted-lip smile showcasing finished cut", "Mirror Reveal & Inspection"]
+  ["Post-Cut Casual · Playful Wink Leaning Toward Lens", "postcut_playful_wink", "client leaning casually forward with a cheeky playful wink and parted-lip smile showcasing finished cut", "Mirror Reveal & Inspection"],
+  ["2-Person Flirt · Barber Adjusting Cape & Collarbone Eye Contact", "flirt_cape_collarbone", "male barber standing close fastening the cape around client neck while she holds lingering flirty eye contact", "Intimate Stool & Close Barber Work"],
+  ["2-Person Flirt · Barber Leaning Over Chair Whispering Consultation", "flirt_chair_whisper", "male barber leaning close over styling chair beside client ear during consultation as she gives a coy parted-lip smile", "Intimate Stool & Close Barber Work"],
+  ["2-Person Flirt · Mirror Eye Contact While Barber Runs Fingers Through Hair", "flirt_mirror_fingers", "male barber standing directly behind client running fingers gently through freshly cut layers while their eyes meet playfully in the mirror", "Intimate Stool & Close Barber Work"],
+  ["2-Person Flirt · Barber Tilting Chin for Face-Framing Trim & Coy Smirk", "flirt_chin_tilt_trim", "male barber gently tilting client chin upward to check face-framing length as she glances up through lashes with a seductive smirk", "Intimate Stool & Close Barber Work"]
 ]);
 
 const salonCollageFlow = makeOpts([
@@ -1658,6 +1662,8 @@ const salonCollageFlow = makeOpts([
   ['Close Sensory Macro Flow (Parting → Finger Pivot → Pin Wave → Talc Duster)', 'close_sensory_macro'],
   ['🔥 Casual Seductive Post-Cut Pose 2×2 (Lean → Arm Lift → Coy Turn → Wink)', 'casual_seductive_reveal'],
   ['😉 Playful Wink & Hair-Play Post-Cut 2×2 (Smile → 3/4 Turn → Arm Lift → Wink)', 'flirty_wink_reveal'],
+  ['🔥 Barber & Client Flirty Chemistry 2×2 (Cape → Whisper → Chin-Tilt → Mirror)', 'barber_client_flirt'],
+  ['💋 Stool Intimate & Seductive Tease 2×2 (Behind Stool → Whisper → Nape → Mirror)', 'stool_seductive_tease'],
   ['✦ Custom 4-Panel Selection (Individually Chosen Below)', 'custom']
 ]);
 
@@ -1681,6 +1687,8 @@ const COLLAGE_PRESETS = {
   butterfly_wet_to_blowout: ['spray_misting', 'twisted_butterfly_bangs', 'blowout_round_brush', 'front_mirror_admire'],
   precision_shears_razor: ['carbon_comb_parting', 'scissor_point_cutting', 'feathering_razor_ends', 'handheld_mirror_reveal'],
   stool_intimate_reveal: ['stool_barber_leaning', 'stool_scissor_close', 'stool_nape_intimate', 'front_mirror_admire'],
+  barber_client_flirt: ['flirt_cape_collarbone', 'flirt_chair_whisper', 'flirt_chin_tilt_trim', 'flirt_mirror_fingers'],
+  stool_seductive_tease: ['stool_barber_leaning', 'flirt_chair_whisper', 'stool_nape_intimate', 'flirt_mirror_fingers'],
   six_frame_salon_makeover: ['consultation_chair', 'spray_misting', 'scissor_blunt_perimeter', 'blowout_round_brush']
 };
 
@@ -5862,6 +5870,8 @@ function createCollageDirectorCard(){
           <optgroup label="🔥 Post-Cut Candid & Flirty">
             <option value="casual_seductive_reveal" ${curPreset==='casual_seductive_reveal'?'selected':''}>Casual Seductive Selfie Collage (Arm Lift → Hair Tuck → Over-Shoulder → Wink)</option>
             <option value="flirty_wink_reveal" ${curPreset==='flirty_wink_reveal'?'selected':''}>Flirty Candid Reveal Arc (Forward Lean → Arm Raise → Side Glance → Playful Wink)</option>
+            <option value="barber_client_flirt" ${curPreset==='barber_client_flirt'?'selected':''}>🔥 Barber & Client Flirty Chemistry 2×2 (Cape → Whisper → Chin-Tilt → Mirror)</option>
+            <option value="stool_seductive_tease" ${curPreset==='stool_seductive_tease'?'selected':''}>💋 Stool Intimate & Seductive Tease 2×2 (Behind Stool → Whisper → Nape → Mirror)</option>
           </optgroup>
           <optgroup label="⚙️ Custom">
             <option value="custom" ${curPreset==='custom'?'selected':''}>✦ Custom 4-Panel Selection (Individually Chosen Below)</option>
