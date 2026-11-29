@@ -579,12 +579,12 @@
       },
       prep_couple_sheetmask_laugh_2x2: {
         cat: '🧖‍♀️ 2-Person: Spa, Steam & Couple',
-        label: '💆‍♀️ Couple Skincare Night & Cheek Touch (2×2)',
+        label: '💆‍♀️ MUA Dewy Serum & Lip Gloss Polish (2×2)',
         panels: [
-          'Panel 1 (Top-Left): Applying hydrating serum together in front of a warm bathroom mirror.',
-          'Panel 2 (Top-Right): Partner gently tapping moisturizer onto her nose with a playful smirk.',
-          'Panel 3 (Bottom-Left): Pulling him close by his t-shirt collar with dewy glowing skin.',
-          'Panel 4 (Bottom-Right): Candid close laugh leaning into his shoulder.'
+          'Panel 1 (Top-Left): Male MUA smoothing luminous hydrating serum along her cheekbones and jawline with gentle fingertips.',
+          'Panel 2 (Top-Right): MUA tilting her chin lightly upward while gliding glossy lip balm across her parted lower lip.',
+          'Panel 3 (Bottom-Left): Brushing loose hair strands off her bare collarbone before sweeping fine highlight powder.',
+          'Panel 4 (Bottom-Right): Her fingers resting lightly on his wrist as their eyes meet in the glowing vanity mirror.'
         ]
       },
       prep_guasha_jawline_flirt_2x2: {
@@ -1013,12 +1013,12 @@
       },
       gym_partner_rack_banter_2x2: {
         cat: '🔥 2-Person: Flirty & Seductive',
-        label: '🏋️‍♀️ Barbell Rack Banter & Tease (2×2)',
+        label: '🏋️‍♀️ Barbell Hip-Hinge & Waist Handling (2×2)',
         panels: [
-          'Panel 1 (Top-Left): Leaning casually against the squat rack inches apart in playful between-set banter.',
-          'Panel 2 (Top-Right): Partner passing her a towel while she holds intense, flirty eye contact.',
-          'Panel 3 (Bottom-Left): Standing side-by-side adjusting wrist wraps with a coy downward smile.',
-          'Panel 4 (Bottom-Right): Playful shoulder bump and wink after finishing the final heavy set.'
+          'Panel 1 (Top-Left): Trainer/partner standing close behind her at the barbell rack, hands firmly gripping her waist and hips to guide her hinge posture.',
+          'Panel 2 (Top-Right): His fingers gently sweeping damp hair off her neck and shoulder before she lifts.',
+          'Panel 3 (Bottom-Left): Guiding her wrists and elbows along the bar from behind, chest close to her back as their eyes meet in the mirror.',
+          'Panel 4 (Bottom-Right): Resting a steady hand at the small of her back between sets while she looks back with a sultry parted-lip smile.'
         ]
       },
       gym_boxing_wrap_flirt_2x2: {
@@ -1127,12 +1127,12 @@
       },
       gym_partner_plank_tease_2x2: {
         cat: '🔥 2-Person: Flirty & Seductive',
-        label: '🔥 Partner Plank Hold & Eye-Level Tease (2×2)',
+        label: '🔥 Core Plank Waist-Guide & Hair Sweep (2×2)',
         panels: [
-          'Panel 1 (Top-Left): Holding a mat plank while partner kneels eye-level in front offering a playful challenge smirk.',
-          'Panel 2 (Top-Right): High-five / hand-touch tap mid-set inches apart.',
-          'Panel 3 (Bottom-Left): Collapsing into a shared laugh sitting side-by-side on the mat.',
-          'Panel 4 (Bottom-Right): Partner leaning close passing her water bottle with warm eye contact.'
+          'Panel 1 (Top-Left): Male trainer/partner kneeling beside her mat with both hands resting firmly on her waist guiding her core alignment.',
+          'Panel 2 (Top-Right): Leaning close to gently sweep damp hair strands off her neck and shoulder as she glances up through lashes.',
+          'Panel 3 (Bottom-Left): His hands steadying her hips and lower back during a slow mat stretch while she tilts her head back with a coy half-smile.',
+          'Panel 4 (Bottom-Right): Seated close on the mat as his thumb brushes her collarbone adjusting her posture.'
         ]
       },
       gym_partner_dumbbell_spot_2x2: {
@@ -1187,12 +1187,12 @@
       },
       gym_partner_cable_crossover_2x2: {
         cat: '🔥 2-Person: Flirty & Seductive',
-        label: '⚡ Cable Station Tease & Mirror Smirk (2×2)',
+        label: '⚡ Cable Alignment, Waist Grip & Mirror Gaze (2×2)',
         panels: [
-          'Panel 1 (Top-Left): Partner stepping inside the cable frame to adjust her grip inches away.',
-          'Panel 2 (Top-Right): Locking eyes in the wall mirror with a confident raised-brow smirk.',
-          'Panel 3 (Bottom-Left): Leaning back against the padded upright catching breath as he stands close.',
-          'Panel 4 (Bottom-Right): Playful fist-bump turned hand-hold.'
+          'Panel 1 (Top-Left): Trainer/partner standing chest-to-back behind her, hands guiding her waist and ribcage alignment inside the cable frame.',
+          'Panel 2 (Top-Right): His hands sliding smoothly up to guide her elbows and shoulders while their eyes lock in the gym mirror.',
+          'Panel 3 (Bottom-Left): Gently gathering and adjusting her ponytail clear of her neck between reps as she leans slightly back.',
+          'Panel 4 (Bottom-Right): Standing inches apart beside the cable stack, his hand resting lightly at her hip with a parted-lip half-smile.'
         ]
       },
       gym_partner_rooftop_sprint_2x2: {
@@ -1217,12 +1217,12 @@
       },
       gym_partner_jump_rope_2x2: {
         cat: '🔥 2-Person: Flirty & Seductive',
-        label: '🔥 Cardio Interval Challenge & Cheeky Bet (2×2)',
+        label: '🔥 Waist Posture Check & Hair-Tie Assist (2×2)',
         panels: [
-          'Panel 1 (Top-Left): Standing toe-to-toe with a teasing challenge smirk before timer starts.',
-          'Panel 2 (Top-Right): Breathless mid-interval laugh leaning hands on his shoulders.',
-          'Panel 3 (Bottom-Left): Partner timing her pulse at her wrist inches apart.',
-          'Panel 4 (Bottom-Right): Victory wink leaning close to the camera.'
+          'Panel 1 (Top-Left): Trainer/partner standing behind her adjusting her waist and hip angle before conditioning intervals.',
+          'Panel 2 (Top-Right): Gently tucking loose damp strands behind her ear and smoothing her ponytail while she looks up through lashes.',
+          'Panel 3 (Bottom-Left): His hands resting on her shoulders steadying her breathing between intervals, faces inches apart.',
+          'Panel 4 (Bottom-Right): Leaning close beside the rack as he guides her chin/posture with a lingering half-smile.'
         ]
       },
       gym_partner_foam_roller_2x2: {
