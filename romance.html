@@ -331,6 +331,7 @@
 </div>
 
 <script src="js/shared-veil.js"></script>
+<script src="js/shared-realism.js"></script>
 <script src="js/shared-datasets.js"></script>
 <script src="js/shared-ref-picker.js"></script>
 <script>
@@ -1455,6 +1456,7 @@ function buildPrompt(){
       }
     }
     lines.push(`• Male Partner: ${partnerText}. Setting: ${effRomSetting} under ${lightingText}.`);
+    lines.push('• Duo Composition Rule: Exactly one woman and one man in frame across every panel; strictly zero secondary women, female bystanders, or body fusion.');
     const rPanels = window.AfterglowCollages?.getResolvedPanels
       ? window.AfterglowCollages.getResolvedPanels('romance', romPackKey, romGridLayout)
       : (rPack?.panels || []).slice(0, rLayoutMeta.count);
@@ -1548,8 +1550,10 @@ function buildPrompt(){
     checks.push('Preserve identical facial features, Indian heritage skin tone, and natural eye shape from reference without identity drift.');
   }
   if(checkState.duo) checks.push('Duo Cast Safeguard: Exactly one woman and one man in frame; strictly zero secondary women, extra females, or bystanders.');
-  if(checkState.skinTexture) checks.push('Authentic dermal micro-pores, natural skin luster, and fine facial asymmetry; zero plastic doll smoothing.');
-  if(checkState.hairPhysics) checks.push('Organic kinetic hair strand movement with natural scalp root emergence, fine temple baby hairs, and authentic density; realistic wind drag without synthetic spaghetti clumps or plastic sheen.');
+  checks.push(window.AfterglowRealism.getBodyProportionBullet({ isAiFace, isTwoPerson: true }));
+  if(checkState.skinTexture) checks.push(window.AfterglowRealism.getSkinRealismBullet());
+  if(checkState.hairPhysics) checks.push(window.AfterglowRealism.getHairRealismBullet({ moisture: romanceHairMoisture }));
+  checks.push(window.AfterglowRealism.getDocumentaryPhotoBullet());
   if(checkState.authenticFabric) checks.push('Believable garment weight, natural leather creasing, realistic motorcycle hardware, and believable fabric tension.');
   if(checkState.noWatermark) checks.push('Strictly zero text overlays, brand logos, watermarks, or typography.');
 
@@ -1560,10 +1564,8 @@ function buildPrompt(){
   const negs = [
     'fused bodies, conjoined twins, mutant anatomy, disembodied hands, floating arms, phantom limbs, extra limbs, missing arms, disconnected hands',
     'solitary solo portrait, missing partner, single woman alone, third person, extra women, female passersby, female riders',
-    isAiFace
-      ? 'plastic airbrushed skin, CGI doll faces, deformed hands or extra fingers, missing fingers, poorly drawn hands'
-      : 'identity drift, plastic airbrushed skin, CGI doll faces, deformed hands or extra fingers, missing fingers, poorly drawn hands',
-    'stiff stock-photo poses, awkward disconnected couple distance, artificial waxy glow',
+    ...window.AfterglowRealism.getAntiAiNegatives({ isAiFace, isTwoPerson: true, moisture: romanceHairMoisture }),
+    'awkward disconnected couple distance, artificial waxy glow',
     'impossible motorcycle anatomy, melted engine chrome, floating bike wheels, warped handlebars, melted helmet plastic'
   ];
   if(isAiFace && refDirectives?.negativeAdditions?.length){

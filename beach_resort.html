@@ -191,6 +191,7 @@
 </div>
 
 <script src="js/shared-veil.js"></script>
+<script src="js/shared-realism.js"></script>
 <script src="js/shared-datasets.js"></script>
 <script src="js/shared-ref-picker.js"></script>
 <script>
@@ -328,7 +329,7 @@ const beachExpressions = makeOpts([
 
 const beachSkinFinishes = makeOpts([
   ["Glistening ocean water droplets & sun-kissed glow", "authentic sun-kissed warm skin glistening with crisp clear water droplets across shoulders, collarbones, and arms"],
-  ["Warm dewy bronzed sheen with fine sea-salt sparkle", "luminous natural warm bronze sheen with subtle fine sea-salt sheen and authentic skin pores"],
+  ["Warm dewy bronzed sheen with fine sea-salt sparkle", "authentic warm sun-toned skin with subtle fine sea-salt texture and visible skin pores"],
   ["Pool-fresh satin dampness with zero oiliness", "clean pool-fresh satin skin dampness reflecting soft sky light with realistic dermal texture"],
   ["Dry golden-hour velvet skin texture", "smooth, dry sun-warmed skin with visible fine pores, natural freckles or tone variation, and soft golden highlights"]
 ]);
@@ -1089,13 +1090,13 @@ function buildPrompt(){
 
   if(isAiFace){
     refDirectives.primaryBullets.forEach(b => lines.push(b));
-    lines.push('• Proportions & Silhouette: Natural, graceful feminine coastal proportions with authentic collarbones, waist-to-hip curve, and realistic anatomy.');
+    lines.push(`• Proportions & Silhouette: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace: true, isTwoPerson })}`);
     if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
   } else {
     lines.push(isTwoPerson
       ? '• Strictly preserve the adult woman from the reference image as the female protagonist in the coastal resort scene.'
       : '• Strictly preserve the adult woman from the reference image as the solitary female model in the coastal resort scene.');
-    lines.push('• Proportions & Silhouette: Retain her authentic natural female body proportions, natural curves, and realistic anatomy without artificial distortion.');
+    lines.push(`• Proportions & Silhouette: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace: false, isTwoPerson })}`);
     if(!ov.hairDesc && window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Cut (From Reference Photo): Strictly replicate the exact haircut, hair length, and silhouette from the reference image.');
     }
@@ -1217,8 +1218,10 @@ function buildPrompt(){
   if(isAiFace) checks.push('Synthesize a fresh, unique face decoupled from reference facial identity.');
   else if(checkState.identity) checks.push('Preserve the exact adult woman from the reference image with recognizable facial identity and warm Indian skin tone.');
   if(checkState.skin) checks.push('Render authentic skin pores, glistening water droplets, and natural sun highlights with zero plastic smoothing.');
-  if(checkState.retouch) checks.push('Zero airbrushing, zero doll skin, zero CGI sheen.');
-  if(checkState.body) checks.push('Natural feminine proportions, believable anatomy, and realistic fabric drape.');
+  if(checkState.retouch) checks.push(window.AfterglowRealism.getSkinRealismBullet());
+  if(checkState.body) checks.push(window.AfterglowRealism.getBodyProportionBullet({ isAiFace, isTwoPerson }));
+  checks.push(window.AfterglowRealism.getHairRealismBullet({ moisture: beachHairMoisture }));
+  checks.push(window.AfterglowRealism.getDocumentaryPhotoBullet());
   if(checkState.noText) checks.push('Strictly zero watermarks, commercial logos, or text overlays.');
 
   lines.push('TECHNICAL & REALISM PRESERVATIONS:');
@@ -1235,8 +1238,8 @@ function buildPrompt(){
   const negs = [
     ...(isAiFace ? [] : ['identity drift, different face, facial replacement']),
     crowdNeg,
-    'plastic waxy airbrushed skin, doll skin, CGI rendering, 3D render look, excessive beauty smoothing',
-    'deformed limbs, fused fingers, extra fingers, bad anatomy, impossible swimwear straps, clipping fabric'
+    ...window.AfterglowRealism.getAntiAiNegatives({ isAiFace, isTwoPerson, moisture: beachHairMoisture }),
+    'impossible swimwear straps, clipping fabric'
   ];
   if(isAiFace && refDirectives?.negativeAdditions?.length) negs.push(...refDirectives.negativeAdditions);
   const obNegs = getObfuscNegatives(obfuscMode);

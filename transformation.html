@@ -188,6 +188,7 @@
 </div>
 
 <script src="js/shared-veil.js"></script>
+<script src="js/shared-realism.js"></script>
 <script src="js/shared-datasets.js"></script>
 <script src="js/shared-ref-picker.js"></script>
 <script>
@@ -908,9 +909,11 @@ function buildPrompt(){
 
   lines.push('TECHNICAL & REALISM PRESERVATIONS:');
   if(!isAiFace && checkState.identity) lines.push('• Identity Lock: The Before and After subject must be unmistakably the exact same woman.');
+  lines.push(`• Body Size & Proportions Lock: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace, isTwoPerson, isBeforeAfter: true })}`);
   if(checkState.roomLock) lines.push('• Environment Lock: Keep consistent room architecture, mirror position, and lighting color temperature across panels.');
-  if(checkState.skin) lines.push('• Authentic skin pores, natural hair strand density, and realistic fabric drape.');
-  if(checkState.retouch) lines.push('• Zero plastic smoothing or artificial beauty filters.');
+  if(checkState.skin) lines.push(`• ${window.AfterglowRealism.getSkinRealismBullet()}`);
+  lines.push(`• ${window.AfterglowRealism.getHairRealismBullet({ moisture: tfMoisture })}`);
+  lines.push(`• ${window.AfterglowRealism.getDocumentaryPhotoBullet()}`);
   if(checkState.noText) lines.push('• Strictly zero "BEFORE" / "AFTER" text banners, arrows, watermarks, or logos.');
   lines.push('');
 
@@ -919,7 +922,8 @@ function buildPrompt(){
     ...(isAiFace ? [] : ['different person in After panel, identity drift, face swap']),
     isTwoPerson ? 'secondary women, salon crowd, extra onlookers' : 'secondary women, multiple people, bystanders',
     'text labels, BEFORE AFTER captions, arrows, watermarks, logos',
-    'plastic waxy skin, CGI rendering, deformed fingers, warped mirror reflections'
+    'warped mirror reflections',
+    ...window.AfterglowRealism.getAntiAiNegatives({ isAiFace, isTwoPerson, moisture: tfMoisture })
   ];
   if(numMode === 'collage' && tfOverlapGlasses && tfGlassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses');
   if(numMode === 'collage' && window.AfterglowCollages?.getBustNegatives) negs.push(...window.AfterglowCollages.getBustNegatives(tfHideBust));

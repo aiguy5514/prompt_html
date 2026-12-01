@@ -3822,14 +3822,14 @@
   }
 
   function getContinuityLockClause(lockHair = true, lockOutfit = true) {
-    const lockParts = ['exact same subject identity'];
+    const lockParts = ['exact same subject identity, body size, weight, build, height, and proportions'];
     if (lockHair) lockParts.push('exact same selected haircut across all panels');
     if (lockOutfit) lockParts.push('exact same outfit/garment across all panels');
     lockParts.push('consistent room/lighting');
     const varyParts = ['pose', 'framing', 'expression'];
     if (!lockHair) varyParts.push('subtle hair styling');
     if (!lockOutfit) varyParts.push('outfit/wardrobe variations');
-    return `CONTINUITY LOCK: Maintain ${lockParts.join(', ')}—only ${varyParts.join(', ')} change per panel.`;
+    return `CONTINUITY LOCK: Maintain ${lockParts.join(', ')}—only ${varyParts.join(', ')} change per panel (zero slimming or physique drift between frames).`;
   }
 
   const COLLAGE_UPLOADED_HAIRS = {

@@ -82,6 +82,7 @@
 <p class="fineprint">AFTERGLOW STUDIO · Made for reference-based image editing · Your choices are saved only in this browser</p>
 </div>
 <script src="js/shared-veil.js"></script>
+<script src="js/shared-realism.js"></script>
 <script src="js/shared-datasets.js"></script>
 <script src="js/shared-ref-picker.js"></script>
 <script>
@@ -1996,8 +1997,10 @@ function buildPrompt(){
     }
   }
   if(checkState.skin) checks.push('Render authentic skin pores, delicate goosebumps, natural clavicle/rib shadows, and realistic dermal texture; zero plastic skin or waxy beauty filters.');
-  if(checkState.retouch) checks.push('Avoid artificial airbrushing, heavy digital smoothing, or waxy cartoon rendering; preserve micro-pores directly beneath and surrounding the ink lines.');
-  if(checkState.body) checks.push('Maintain natural, believable body proportions and authentic skeletal contours without distortion.');
+  if(checkState.retouch) checks.push(window.AfterglowRealism.getSkinRealismBullet());
+  if(checkState.body) checks.push(window.AfterglowRealism.getBodyProportionBullet({ isAiFace, isTwoPerson: isTwoPersonTattoo }));
+  checks.push(window.AfterglowRealism.getHairRealismBullet({ moisture: tattooHairMoisture }));
+  checks.push(window.AfterglowRealism.getDocumentaryPhotoBullet());
   if(checkState.noText) checks.push('Strictly zero artificial text overlays, graphic watermarks, logo stamps, or digital font typography.');
   checks.push('Subdermal single-needle micro-stippling with authentic skin pore integration, organic ink diffusion, and realistic physical dermal interaction.');
 
@@ -2011,9 +2014,9 @@ function buildPrompt(){
   lines.push('');
   lines.push('AVOID / NEGATIVE GUIDANCE:');
   const negs = [
-    isAiFace
-      ? 'secondary women, multiple women, plastic waxy airbrushed skin, wig-like hairline, plastic mannequin hair, uniform CGI hair sheen, blurry distorted tattoo lines, misspelled lettering'
-      : 'secondary women, multiple women, identity drift, plastic waxy airbrushed skin, wig-like hairline, plastic mannequin hair, uniform CGI hair sheen, blurry distorted tattoo lines, misspelled lettering',
+    'secondary women, multiple women',
+    'blurry distorted tattoo lines, misspelled lettering',
+    ...window.AfterglowRealism.getAntiAiNegatives({ isAiFace, isTwoPerson: isTwoPersonTattoo, moisture: tattooHairMoisture }),
     isHealedMatte ? 'fresh red inflammation, shiny oily bandage ointment gloss' : 'faded chalky washed-out ink when fresh ink requested'
   ];
   if(isAiFace && refDirectives?.negativeAdditions?.length){
@@ -2038,6 +2041,9 @@ function buildPrompt(){
   }
   if(numMode === 'collage' && tattooOverlapGlasses && tattooGlassesKey === 'none'){
     negs.push('eyeglasses, sunglasses, glasses, spectacles');
+  }
+  if(numMode === 'collage' && window.AfterglowCollages?.getBustNegatives){
+    negs.push(...window.AfterglowCollages.getBustNegatives(tattooHideBust));
   }
   if(extraNegative.trim()){
     negs.push(extraNegative.trim());

@@ -190,6 +190,7 @@
 </div>
 
 <script src="js/shared-veil.js"></script>
+<script src="js/shared-realism.js"></script>
 <script src="js/shared-datasets.js"></script>
 <script src="js/shared-ref-picker.js"></script>
 <script>
@@ -1544,6 +1545,7 @@ function buildPrompt(){
     lines.push(`Environment & Physics: ${effVidEnv}. Ambient movement: ${val('vidEnvPhysics')}. Lighting: ${val('vidLightingShift')}. Film look: ${safeVidStyle}. Amplitude: ${val('vidAmplitude')}.`);
     if(veilRuleObj?.strict) lines.push(`HAIR VEIL LOCK: ${veilRuleObj.strict}`);
     if(vidObfuscClause) lines.push(`FACE PRIVACY: ${vidObfuscClause}`);
+    lines.push(`Body & Realism Lock: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace })} ${window.AfterglowRealism.getSkinRealismBullet()} ${window.AfterglowRealism.getDocumentaryPhotoBullet({ isVideo: true })}`);
     if(customDirection.trim()) lines.push(`Direction: ${customDirection.trim()}`);
   } else {
     if(isAiFace){
@@ -1610,6 +1612,10 @@ function buildPrompt(){
     }
     if(checkState.hairLock) lines.push(`• Exact Hair Geometry Lock: Keep selected haircut (${isVidRefHaircut ? 'the reference haircut' : (values.vidHair?.label || 'style')}) length and crown constant without morphing length mid-clip.`);
     if(checkState.fingerLock) lines.push('• Smooth Hand & Limb Continuity: Five anatomically coherent fingers per hand with realistic joint inertia and zero extra floating hands.');
+    lines.push(`• Body Size & Proportion Lock: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace })}`);
+    lines.push(`• Skin & Pore Realism: ${window.AfterglowRealism.getSkinRealismBullet()}`);
+    lines.push(`• Hair Fiber & Scalp Realism: ${window.AfterglowRealism.getHairRealismBullet({ moisture: vidHairMoisture })}`);
+    lines.push(`• Documentary Cinema Realism: ${window.AfterglowRealism.getDocumentaryPhotoBullet({ isVideo: true })}`);
     if(checkState.solitaryRule) lines.push('• Solitary Female Subject: Strictly zero secondary women appearing dynamically anywhere in background crowds or passing extras.');
     if(checkState.bgLock) lines.push('• Fixed Environmental Geometry: Walls, mirrors, furniture, and chair legs stay solid and non-warping during camera motion.');
     if(checkState.seamlessLoop) lines.push(`• Seamless Loop Continuity: The concluding frame matches the opening frame in ${isVidHideEyes ? 'head tilt and hair drape' : 'head tilt, gaze vector, and hair drape'} for seamless endless looping.`);
@@ -1620,8 +1626,9 @@ function buildPrompt(){
       ? 'temporal face jitter, rubber melting features, fluctuating skin tone'
       : 'facial identity morphing during head turn, melting jaw features, fluctuating skin tone',
     'hair suddenly growing longer or changing cut mid-clip, flickering stray bangs',
-    'extra fingers, rubber warping arms, floating disembodied barber/MUA tools',
-    'secondary women walking into frame, warping walls, flickering strobe noise'
+    'rubber warping arms, floating disembodied barber/MUA tools',
+    'secondary women walking into frame, warping walls, flickering strobe noise',
+    ...window.AfterglowRealism.getAntiAiNegatives({ isAiFace, moisture: vidHairMoisture })
   ];
   if(isAiFace && refDirectives?.negativeAdditions?.length){
     negs.push(...refDirectives.negativeAdditions);
@@ -1629,8 +1636,8 @@ function buildPrompt(){
   const vidObfuscNegs = getObfuscNegatives(vidObfuscMode);
   if(vidObfuscNegs.length) negs.push(...vidObfuscNegs);
   if(veilRuleObj?.neg) negs.push(veilRuleObj.neg);
-  if(vidHairMoisture === 'wet') negs.push('hair magically drying out mid-shot, dry fluffy frizz, wig-like hairline, plastic mannequin hair');
-  else if(vidHairMoisture === 'dry') negs.push('sudden unexplained wet slicked clumps, wig-like hairline, plastic mannequin hair, uniform CGI hair sheen');
+  if(vidHairMoisture === 'wet') negs.push('hair magically drying out mid-shot');
+  else if(vidHairMoisture === 'dry') negs.push('sudden unexplained wet slicked clumps');
   if(checkState.seamlessLoop) negs.push('jump cut at loop point, jarring pose mismatch between final and first frame');
   if(checkState.noText) negs.push('subtitles, corner watermarks, UI overlays, weird text glyphs');
   if(extraNegative.trim()) negs.push(extraNegative.trim());

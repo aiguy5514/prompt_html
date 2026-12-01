@@ -189,6 +189,7 @@
 </div>
 
 <script src="js/shared-veil.js"></script>
+<script src="js/shared-realism.js"></script>
 <script src="js/shared-datasets.js"></script>
 <script src="js/shared-ref-picker.js"></script>
 <script>
@@ -341,7 +342,7 @@ const gymSweatLevels = makeOpts([
 ]);
 
 const gymMuscleTones = makeOpts([
-  
+  ["🏋️ Match Reference · Keep exact reference body size & build (no reshaping)", "exact same natural body size, weight, build, and proportions as the reference photo with zero slimming or reshaping", "", "match_ref"],
   ["🤸 Natural Tone · Natural lean athletic tone with graceful curves", "a naturally toned, lean athletic physique with smooth aesthetic contours, supple posture, and healthy functional strength", "", "lean"],
   ["🧘 Core Definition · Razor-sharp core & abdominal oblique lines", "tight, well-defined abdominal musculature with subtle vertical lineage and defined external oblique lines", "", "lean"],
   ["💪 Sculpted Upper Body · Sculpted deltoids & defined upper back contours", "noticeable shoulder deltoid cap definition, sculpted scapular contours, and crisp athletic posture", "", "sculpted"],
@@ -2036,13 +2037,13 @@ function buildPrompt(){
   lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
   if(isAiFace){
     refDirectives.primaryBullets.forEach(b => lines.push(b));
-    lines.push('• Proportions & Athletic Form: Natural, lean feminine athletic build with realistic human bone structure, graceful muscle tone, and believable joint articulation; strictly zero exaggerated bodybuilding hypertrophy or distorted limb proportions.');
+    lines.push(`• Proportions & Form: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace: true, isTwoPerson: isTwoPersonGym })}`);
     if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
   } else {
     lines.push(isTwoPersonGym
       ? '• Strictly preserve the adult woman from the reference image as the female model and athletic protagonist in the scene.'
       : '• Strictly preserve the adult woman from the reference image as the solitary female model and athletic protagonist in the scene.');
-    lines.push('• Proportions & Athletic Form: Retain her authentic natural female body proportions, healthy lean athletic muscle tone, authentic height, and realistic waist-to-hip contour without exaggerated bodybuilding bulk, muscle swelling, or anatomically distorted limbs.');
+    lines.push(`• Proportions & Form: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace: false, isTwoPerson: isTwoPersonGym })}`);
     if(!gymOv.hairDesc && window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Cut (From Reference Photo): Strictly replicate and sculpt the exact haircut, hair length, and silhouette from the reference image.');
     }
@@ -2234,8 +2235,10 @@ function buildPrompt(){
     }
   }
   if(checkState.skin) checks.push('Render authentic skin pores, fine perspiration micro-droplets, realistic dermal translucency, and natural muscular tension; zero plastic skin or waxy beauty filters.');
-  if(checkState.retouch) checks.push('Avoid artificial airbrushing, heavy digital smoothing, or cartoonish rendering; preserve natural skin grain and functional anatomy.');
-  if(checkState.body) checks.push('Maintain believable, natural female athletic proportions, realistic feminine silhouette, anatomically correct joint articulation, and authentic muscle tone without bodybuilding bulk, swollen traps, or distorted limbs.');
+  if(checkState.retouch) checks.push(window.AfterglowRealism.getSkinRealismBullet());
+  if(checkState.body) checks.push(window.AfterglowRealism.getBodyProportionBullet({ isAiFace, isTwoPerson: isTwoPersonGym }));
+  checks.push(window.AfterglowRealism.getHairRealismBullet({ moisture: gymHairMoisture }));
+  checks.push(window.AfterglowRealism.getDocumentaryPhotoBullet());
   if(checkState.noMirror) checks.push('Avoid confusing secondary mirror reflections or duplicate models in reflective glass panels; prioritize the direct subject.');
   if(checkState.noText) checks.push('Strictly zero artificial text overlays, commercial brand logos, apparel sponsor stamps, or digital font watermarks.');
 
@@ -2269,7 +2272,10 @@ function buildPrompt(){
         'plastic waxy airbrushed skin, doll skin, CGI rendering, 3D render look, excessive beauty smoothing, wig-like hairline, plastic mannequin hair, uniform CGI hair sheen',
         'unrealistic activewear fabric stretching, impossible garment folds, clipping apparel artifacts'
       ];
-  const negs = [...baseNegs];
+  const negs = [
+    ...baseNegs,
+    ...window.AfterglowRealism.getAntiAiNegatives({ isAiFace, isTwoPerson: isTwoPersonGym, moisture: gymHairMoisture })
+  ];
   if(isAiFace && refDirectives?.negativeAdditions?.length){
     negs.push(...refDirectives.negativeAdditions);
   }
@@ -2289,6 +2295,9 @@ function buildPrompt(){
   }
   if(numMode === 'collage' && gymOverlapGlasses && gymGlassesKey === 'none'){
     negs.push('eyeglasses, sunglasses, glasses, spectacles');
+  }
+  if(numMode === 'collage' && window.AfterglowCollages?.getBustNegatives){
+    negs.push(...window.AfterglowCollages.getBustNegatives(gymHideBust));
   }
   if(checkState.noMirror){
     negs.push('confusing mirror reflection, second woman in mirror, duplicate face');

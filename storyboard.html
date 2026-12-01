@@ -217,6 +217,7 @@
 </div>
 
 <script src="js/shared-veil.js"></script>
+<script src="js/shared-realism.js"></script>
 <script src="js/shared-datasets.js"></script>
 <script src="js/shared-ref-picker.js"></script>
 <script>
@@ -2330,14 +2331,18 @@ function buildPrompt(){
   } else if(checkState.solitarySubject){
     checks.push('Solitary female subject: strictly zero secondary women anywhere in frame or background.');
   }
-  if(checkState.naturalSkin) checks.push('Visible natural skin micro-pores, natural crease detail, zero waxy plastic airbrushing.');
+  if(checkState.naturalSkin) checks.push(window.AfterglowRealism.getSkinRealismBullet());
+  checks.push(window.AfterglowRealism.getBodyProportionBullet({ isAiFace, isTwoPerson: isTwoPersonSb }));
+  checks.push(window.AfterglowRealism.getHairRealismBullet({ moisture: globalHairMoisture }));
+  checks.push(window.AfterglowRealism.getDocumentaryPhotoBullet());
 
   const getNegatives = (singleDet) => {
     const negs = [
       isAiFace
         ? 'temporal face jitter across shots, inconsistent haircut length, swapped wardrobe colors'
         : 'identity drift, different face across shots, inconsistent haircut length, swapped wardrobe colors',
-      'secondary women, multiple women in background, plastic CGI airbrushed skin, wig-like hairline, plastic mannequin hair, uniform CGI hair sheen, deformed extra fingers'
+      'secondary women, multiple women in background',
+      ...window.AfterglowRealism.getAntiAiNegatives({ isAiFace, isTwoPerson: isTwoPersonSb, moisture: singleDet?.effMoist || globalHairMoisture })
     ];
     if(outputMode === 'grid' && sbOverlapGlasses && sbGlassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses, spectacles');
     if(isAiFace && refDirectives?.negativeAdditions?.length) negs.push(...refDirectives.negativeAdditions);
