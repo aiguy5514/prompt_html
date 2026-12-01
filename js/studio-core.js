@@ -8027,6 +8027,9 @@ function buildSalonPrompt(){
   const salonVeilRuleObj = getVeilRule(salonVeilTier, salonHairArch);
   const salonVeilPrimaryBullet = salonVeilRuleObj?.primary || '';
 
+  const salonOv = (outputType !== 'single' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey)
+    : {};
   lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
   const salonObfuscClause = buildObfuscClause(salonObfuscMode, salonHairArch, { hasPartner: isFemaleModelBarber });
   if(salonObfuscClause) lines.push('• ' + salonObfuscClause);
@@ -8036,7 +8039,9 @@ function buildSalonPrompt(){
     if(moisturePrimaryBullet) lines.push(moisturePrimaryBullet);
   } else if(isFemaleModelBarber){
     lines.push('• Strictly preserve the adult woman from the reference image as the skilled female barber / practitioner actively attending to her seated male client.');
-    if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+    if(salonOv.hairDesc){
+      lines.push(`• Signature Haircut & Styling (Collage Overlap Override): Transform our female model's hair into ${salonOv.hairLabel} (${salonOv.hairDesc})—preserving authentic natural Indian hair strand density and texture sculpted into this exact silhouette.`);
+    } else if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Silhouette (From Reference Photo): Strictly replicate and sculpt the exact hairstyle, haircut, length, and silhouette from the reference image.');
     } else {
       lines.push(`• Signature Haircut & Styling: Transform our female model's hair into her chosen signature haircut—${haircutText} (${values.salonHaircut?.label || 'selected cut'})—preserving authentic natural Indian hair strand density and texture sculpted into this exact silhouette.`);
@@ -8049,7 +8054,9 @@ function buildSalonPrompt(){
     lines.push(`• Strictly preserve the adult woman from the reference image as the client seated on a ${cleanStoolDesc}.`);
     lines.push(buildSalonSubjectIdentityBullet(false));
     if(salonVeilPrimaryBullet) lines.push(salonVeilPrimaryBullet);
-    if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+    if(salonOv.hairDesc){
+      lines.push(`• Selected Haircut (Collage Overlap Override): Transform her hair into ${salonOv.hairLabel} (${salonOv.hairDesc})—while maintaining her authentic natural Indian hair strand density and texture.`);
+    } else if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Silhouette (From Reference Photo): Strictly replicate and sculpt the exact hairstyle, haircut, length, and silhouette from the reference image.');
       lines.push('• Maintain her authentic natural Indian hair strand density and texture.');
     } else {
@@ -8060,7 +8067,9 @@ function buildSalonPrompt(){
     lines.push('• Strictly preserve the adult woman from the reference image as the client in the barber chair.');
     lines.push(buildSalonSubjectIdentityBullet(false));
     if(salonVeilPrimaryBullet) lines.push(salonVeilPrimaryBullet);
-    if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+    if(salonOv.hairDesc){
+      lines.push(`• Selected Haircut (Collage Overlap Override): Transform her hair into ${salonOv.hairLabel} (${salonOv.hairDesc})—while maintaining her authentic natural Indian hair strand density and texture.`);
+    } else if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Silhouette (From Reference Photo): Strictly replicate and sculpt the exact hairstyle, haircut, length, and silhouette from the reference image.');
       lines.push('• Maintain her authentic natural Indian hair strand density and texture.');
     } else {
@@ -8070,7 +8079,7 @@ function buildSalonPrompt(){
   }
   if(!isAiFace && refDirectives?.hasAnyFeature){
     const salonEx = [];
-    if(outputType === 'collage'){
+    if(outputType !== 'single'){
       if(salonCollageOverlapHair && salonCollageHairKey !== 'keep') salonEx.push('haircut');
       if(salonCollageOverlapOutfit && salonCollageOutfitKey !== 'keep') salonEx.push('wardrobe');
       if(salonCollageOverlapGlasses && salonCollageGlassesKey !== 'keep') salonEx.push('accessories');
@@ -8084,9 +8093,6 @@ function buildSalonPrompt(){
 
   const rawStylistLabel = values['salonStylist']?.label || 'Male barber';
   const stylistLabel = S(rawStylistLabel);
-  const salonOv = (outputType === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey)
-    : {};
   const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
   const hasTwoPersonCollageFrame = (outputType === 'collage') && activeSalonFrames.some(f => /^(flirt_|active_flirt_|stool_|barber_satisfied_finish)/.test(f || ''));
   const isSoloClient = !isFemaleModelBarber && !isStool && !hasTwoPersonCollageFrame && (rawStylistLabel || '').toLowerCase().includes('solo client');
@@ -8274,6 +8280,10 @@ function buildSalonPrompt(){
   const clipperGuardVal = val('salonClipperGuard');
   const clipperGuardNote = clipperGuardVal ? ` (clipper guard & taper: ${clipperGuardVal})` : '';
   const haircutDisplay = `${haircutText}${clipperGuardNote}${wetHaircutNote}`;
+  // Override-aware haircut: use uploaded override when checked, else reference or user-selected
+  const effCutText = salonOv.hairDesc
+    ? `${salonOv.hairLabel} (${salonOv.hairDesc})`
+    : (isSalonRefHaircut ? window.AfterglowRefPicker?.getInheritedFieldText('haircut') || haircutDisplay : haircutDisplay);
   const moistureEnforceDirective = (salonHairMoisture === 'wet' && !isExplicitDryStage)
     ? 'MANDATORY SOAKED / WET-LOOK PHYSICS: Hair fibers are thoroughly drenched from root to tip; strands clump tightly into glossy dark wet ribbons; roots press flat and heavy against crown and nape; gleaming water droplets bead along temples, neck, and collarbones; zero dry puffy volume or loose flyaways.'
     : (isHerbalOilTreatment)
@@ -8290,8 +8300,8 @@ function buildSalonPrompt(){
     const isBarberRefTexture = window.AfterglowRefPicker?.isFeatureInherited('hairTexture');
     const effBarberTex = isBarberRefTexture ? window.AfterglowRefPicker.getInheritedFieldText('hairTexture') : hairTextureText;
     const modelPersonalBase = isAiFace
-      ? `Her hair is freshly cut and styled into ${haircutDisplay}. Hair texture: ${effBarberTex}. Moisture state: ${moistureDescriptions[salonHairMoisture] || moistureDescriptions.damp}. Maintain natural, realistic hair strand density and shine sculpted cleanly into this exact haircut silhouette.`
-      : `Her hair is freshly cut and styled into ${haircutDisplay}. Hair texture: ${effBarberTex}. Moisture state: ${moistureDescriptions[salonHairMoisture] || moistureDescriptions.damp}. Maintain her authentic natural Indian hair strand density and shine sculpted cleanly into this exact haircut silhouette.`;
+      ? `Her hair is freshly cut and styled into ${effCutText}. Hair texture: ${effBarberTex}. Moisture state: ${moistureDescriptions[salonHairMoisture] || moistureDescriptions.damp}. Maintain natural, realistic hair strand density and shine sculpted cleanly into this exact haircut silhouette.`
+      : `Her hair is freshly cut and styled into ${effCutText}. Hair texture: ${effBarberTex}. Moisture state: ${moistureDescriptions[salonHairMoisture] || moistureDescriptions.damp}. Maintain her authentic natural Indian hair strand density and shine sculpted cleanly into this exact haircut silhouette.`;
     lines.push(`Female model's personal hair: ${modelPersonalBase}${salonFaceCovVal ? ' Face-behind-hair veil on female model: ' + salonFaceCovVal + '.' : ''}`);
     if(moistureEnforceDirective) lines.push(moistureEnforceDirective);
     if(salonFaceCovVal && salonVeilTier !== 'auto'){
@@ -8301,14 +8311,12 @@ function buildSalonPrompt(){
       lines.push(`• Selected Tier: ${salonFaceCovLabel}`);
       lines.push(`• Drape & Coverage: ${salonFaceCovVal}`);
       lines.push(`• Strict Enforcement: ${strictEnforce}`);
-      lines.push(`• Silhouette Integrity: Strictly keep her chosen haircut (${isSalonRefHaircut ? 'the reference haircut' : (values.salonHaircut?.label || 'selected cut')}) 100% authentic in length, parting, and back structure while styling this cohesive facial framing.`);
+      lines.push(`• Silhouette Integrity: Strictly keep her chosen haircut (${salonOv.hairLabel || (isSalonRefHaircut ? 'the reference haircut' : (values.salonHaircut?.label || 'selected cut'))}) 100% authentic in length, parting, and back structure while styling this cohesive facial framing.`);
     }
   } else {
     lines.push('HAIRSTYLE BEING CUT');
     const isSalonRefTexture = window.AfterglowRefPicker?.isFeatureInherited('hairTexture');
-    const effCutText = salonOv.hairDesc
-      ? `${salonOv.hairLabel} (${salonOv.hairDesc})`
-      : (isSalonRefHaircut ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : haircutDisplay);
+    // effCutText is already defined above (shared with triptych/set/contact)
     const effTexText = isSalonRefTexture
       ? window.AfterglowRefPicker.getInheritedFieldText('hairTexture')
       : hairTextureText;
@@ -8568,15 +8576,15 @@ function buildSalonPrompt(){
     } else if(isSoloClient){
       lines.push('Generate a continuous 3-panel horizontal triptych capturing the solo client at her styling station from left to right, maintaining strict identity and scene consistency across all 3 panels:');
       lines.push(`• PANEL 1 (LEFT) — INITIAL SEATING: Solo female client draped in ${capeText} sitting peacefully in the styling chair at ${venueText}.`);
-      lines.push(`• PANEL 2 (CENTER) — POST-CUT POISE: Medium close-up of the solo client admiring the silhouette of her ${haircutText} with calm expression.`);
-      lines.push(`• PANEL 3 (RIGHT) — FINISHED REVEAL: Direct styling station view showcasing her completed ${haircutText} under ${lightingText}.`);
+      lines.push(`• PANEL 2 (CENTER) — POST-CUT POISE: Medium close-up of the solo client admiring the silhouette of her ${effCutText} with calm expression.`);
+      lines.push(`• PANEL 3 (RIGHT) — FINISHED REVEAL: Direct styling station view showcasing her completed ${effCutText} under ${lightingText}.`);
     } else {
       lines.push('Generate a continuous 3-panel horizontal triptych depicting the salon haircut journey from left to right, maintaining strict identity and scene consistency across all 3 panels:');
       lines.push(isStool
         ? `• PANEL 1 (LEFT) — PRE-CUT PREP & SEATING: Client draped in ${capeText} seated on a ${stoolTypeVal} at ${venueText}; male barber (${stylistLabel}) standing closely behind (${stoolProxVal}) sectioning hair.`
         : `• PANEL 1 (LEFT) — PRE-CUT PREP & SECTIONING: Client draped in ${capeText} at ${venueText}; barber (${stylistLabel}) sectioning hair with a black carbon comb and clips.`);
-      lines.push(`• PANEL 2 (CENTER) — ACTIVE MOMENT: ${activeClientStageLabel.toUpperCase()}: Close-up of active moment: ${activeClientStageText} on ${haircutText} with professional barber grip, authentic tool mechanics, and proper hair strand tension.`);
-      lines.push(`• PANEL 3 (RIGHT) — ${checkState.noMirror ? (isStool ? 'FINISHED REVEAL & INSPECTION: Direct styling station view showing the finished ' + haircutText + ' under ' + lightingText + ', natural strand texture, and client seated on the low stool admiring the balanced result with hair clippings on ' + capeText + '.' : 'FINISHED REVEAL & INSPECTION: Direct styling station view showing the finished ' + haircutText + ' under ' + lightingText + ', natural strand texture, and client admiring the balanced result with hair clippings on ' + capeText + '.') : (isStool ? 'FINISHED MIRROR REVEAL: Front mirror reflection showing the finished ' + haircutText + ' under ' + lightingText + ', natural strand texture, and client seated on the low stool admiring the balanced result with hair clippings on ' + capeText + '.' : 'FINISHED MIRROR REVEAL: Front mirror reflection showing the finished ' + haircutText + ' under ' + lightingText + ', natural strand texture, and client admiring the balanced result with hair clippings on ' + capeText + '.')}`);
+      lines.push(`• PANEL 2 (CENTER) — ACTIVE MOMENT: ${activeClientStageLabel.toUpperCase()}: Close-up of active moment: ${activeClientStageText} on ${effCutText} with professional barber grip, authentic tool mechanics, and proper hair strand tension.`);
+      lines.push(`• PANEL 3 (RIGHT) — ${checkState.noMirror ? (isStool ? 'FINISHED REVEAL & INSPECTION: Direct styling station view showing the finished ' + effCutText + ' under ' + lightingText + ', natural strand texture, and client seated on the low stool admiring the balanced result with hair clippings on ' + capeText + '.' : 'FINISHED REVEAL & INSPECTION: Direct styling station view showing the finished ' + effCutText + ' under ' + lightingText + ', natural strand texture, and client admiring the balanced result with hair clippings on ' + capeText + '.') : (isStool ? 'FINISHED MIRROR REVEAL: Front mirror reflection showing the finished ' + effCutText + ' under ' + lightingText + ', natural strand texture, and client seated on the low stool admiring the balanced result with hair clippings on ' + capeText + '.' : 'FINISHED MIRROR REVEAL: Front mirror reflection showing the finished ' + effCutText + ' under ' + lightingText + ', natural strand texture, and client admiring the balanced result with hair clippings on ' + capeText + '.')}`);
     }
     lines.push('');
   } else if(outputType === 'set'){
@@ -8585,9 +8593,9 @@ function buildSalonPrompt(){
     if(isFemaleModelBarber){
       lines.push(`Generate four distinct photographic captures covering the male grooming service: 1) Initial preparation and consultation with the female model at ${venueText}, 2) Macro close-up of active moment: ${stageText} with authentic barber tool grip, 3) Side profile showing the draped cape and precise artisan handwork, ${checkState.noMirror ? '4) Direct station view of the completed grooming service under ' + lightingText + '.' : '4) Frontal mirror perspective of the completed grooming service under ' + lightingText + '.'}`);
     } else if(isSoloClient){
-      lines.push(`Generate four distinct photographic captures of the solo female client at ${venueText}: 1) Seated draped in ${capeText}, 2) Macro detail of her finished ${haircutText}, 3) Side profile showing the cape drape, 4) Final reveal under ${lightingText}.`);
+      lines.push(`Generate four distinct photographic captures of the solo female client at ${venueText}: 1) Seated draped in ${capeText}, 2) Macro detail of her finished ${effCutText}, 3) Side profile showing the cape drape, 4) Final reveal under ${lightingText}.`);
     } else {
-      lines.push(`Generate four distinct photographic captures covering the salon experience: 1) Consultation and sectioning with ${stylistLabel} at ${venueText}, 2) Macro close-up of active moment: ${activeClientStageText} on ${haircutText} with authentic barber tool grip, 3) Profile angle showing ${capeText} draped with realistic cut hair clippings, ${checkState.noMirror ? (isStool ? '4) Direct stool reveal with completed silhouette under ' + lightingText + '.' : '4) Direct chair reveal with completed silhouette under ' + lightingText + '.') : (isStool ? '4) Frontal mirror reveal with completed silhouette from the stool under ' + lightingText + '.' : '4) Frontal mirror reveal with completed silhouette under ' + lightingText + '.')}`);
+      lines.push(`Generate four distinct photographic captures covering the salon experience: 1) Consultation and sectioning with ${stylistLabel} at ${venueText}, 2) Macro close-up of active moment: ${activeClientStageText} on ${effCutText} with authentic barber tool grip, 3) Profile angle showing ${capeText} draped with realistic cut hair clippings, ${checkState.noMirror ? (isStool ? '4) Direct stool reveal with completed silhouette under ' + lightingText + '.' : '4) Direct chair reveal with completed silhouette under ' + lightingText + '.') : (isStool ? '4) Frontal mirror reveal with completed silhouette from the stool under ' + lightingText + '.' : '4) Frontal mirror reveal with completed silhouette under ' + lightingText + '.')}`);
     }
     lines.push('');
   } else if(outputType === 'contact'){
@@ -8596,10 +8604,10 @@ function buildSalonPrompt(){
     if(isFemaleModelBarber){
       lines.push(`Generate a classic six-frame contact sheet strip chronicling the grooming service from cape fastening with ${capeText}, preparatory lathering or hot towel, active moment: ${stageText}, precision detailing, soothing after-shave or scalp work, ${checkState.noMirror ? 'to final inspection at the chair in ' + venueText + '.' : 'to final mirror inspection in ' + venueText + '.'}`);
     } else if(isSoloClient){
-      lines.push(`Generate a classic six-frame contact sheet strip of the solo client seated comfortably in ${venueText}, draped in ${capeText}, showcasing the layered texture and movement of ${haircutText} across six candid poses.`);
+      lines.push(`Generate a classic six-frame contact sheet strip of the solo client seated comfortably in ${venueText}, draped in ${capeText}, showcasing the layered texture and movement of ${effCutText} across six candid poses.`);
     } else {
       const contactFrame2 = (salonHairMoisture === 'dry') ? 'dry sectioning with comb and clips' : 'water spray misting';
-      lines.push(`Generate a classic six-frame contact sheet strip chronicling the haircut from cape fastening with ${capeText}, ${contactFrame2}, active moment: ${activeClientStageText}, layer detailing of ${haircutText}, blow-dry styling, ${checkState.noMirror ? (isStool ? 'to final inspection from the low stool in ' + venueText + '.' : 'to final inspection from the styling chair in ' + venueText + '.') : (isStool ? 'to final mirror inspection from the low stool in ' + venueText + '.' : 'to final mirror inspection in ' + venueText + '.')}`);
+      lines.push(`Generate a classic six-frame contact sheet strip chronicling the haircut from cape fastening with ${capeText}, ${contactFrame2}, active moment: ${activeClientStageText}, layer detailing of ${effCutText}, blow-dry styling, ${checkState.noMirror ? (isStool ? 'to final inspection from the low stool in ' + venueText + '.' : 'to final inspection from the styling chair in ' + venueText + '.') : (isStool ? 'to final mirror inspection from the low stool in ' + venueText + '.' : 'to final mirror inspection in ' + venueText + '.')}`);
     }
     lines.push('');
   } else {
@@ -8611,7 +8619,7 @@ function buildSalonPrompt(){
     } else if(isStool){
       lines.push(`When haircutting action is depicted on the stool, the male barber performs ${stoolActVal} with attentive physical posture standing directly behind her, chest practically touching her back. His arms and body are fully connected to his hands with zero floating limbs, executing deliberate professional technique with authentic salon tools.`);
     } else {
-      lines.push(`When haircutting action is depicted, the male barber (${stylistLabel}) performs ${stageText} on ${haircutText} using authentic professional Japanese stainless steel cutting shears (thumb and ring finger in rings, pinky on tang) and a black carbon comb, cutting hair held taut between index and middle fingers. The barber's arms and body must be fully connected to his hands with zero floating limbs.`);
+      lines.push(`When haircutting action is depicted, the male barber (${stylistLabel}) performs ${stageText} on ${effCutText} using authentic professional Japanese stainless steel cutting shears (thumb and ring finger in rings, pinky on tang) and a black carbon comb, cutting hair held taut between index and middle fingers. The barber's arms and body must be fully connected to his hands with zero floating limbs.`);
     }
     if(!isSoloClient){
       if(salonHairMoisture === 'wet' && !isExplicitDryStage){
@@ -8653,7 +8661,7 @@ function buildSalonPrompt(){
   if(checkState.body) {
     if(isFemaleModelBarber){
       salonChecks.push('• Female Model Artisan Posture: Believable standing or leaning posture of the female model as she works around the chair, authentic spinal ergonomics, and focused concentration.');
-      salonChecks.push(`• Female Barber Haircut Execution: Explicitly render the female model with her selected signature haircut (${values.salonHaircut?.label || 'selected cut'} — ${haircutText}), ensuring her haircut silhouette, length, and layered movement are unmistakably distinct.`);
+      salonChecks.push(`• Female Barber Haircut Execution: Explicitly render the female model with her selected signature haircut (${salonOv.hairLabel || values.salonHaircut?.label || 'selected cut'} — ${effCutText}), ensuring her haircut silhouette, length, and layered movement are unmistakably distinct.`);
     } else if(isStool){
       salonChecks.push('• Realistic Seated Stool Posture & Anatomy: Believable seated posture on a low backless stool, natural spinal drape, relaxed shoulders, and convincing physical contact and proximity between the male barber standing directly behind her and the female client.');
     } else {
@@ -9119,6 +9127,11 @@ const psHairArch = detectHairArchitecture(values.hair, S(getFullHairDescription(
 const psVeilRuleObj = getVeilRule(psTier, psHairArch);
 
 lines.push(isPsAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT & EDITORIAL STYLING:');
+const isOverlapBase = (currentStudioMode === 'photoshoot' && outputType !== 'single');
+const overlapHairObj = (isOverlapBase && psCollageOverlapHair && psCollagePresetHairKey !== 'keep') ? (COLLAGE_UPLOADED_HAIRS[psCollagePresetHairKey] || null) : null;
+const overlapOutfitObj = (isOverlapBase && psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') ? (COLLAGE_UPLOADED_OUTFITS[psCollagePresetOutfitKey] || null) : null;
+const overlapGlassesObj = (isOverlapBase && psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') ? (COLLAGE_UPLOADED_GLASSES[psCollagePresetGlassesKey] || null) : null;
+
 if(isPsAiFace){
   psRefDirectives.primaryBullets.forEach(b => lines.push(b));
   lines.push(`• Hair Moisture & Fiber: ${moisturePhysicsLine}`);
@@ -9130,13 +9143,15 @@ if(isPsAiFace){
   const psEffectiveMakeup = window.AfterglowRefPicker?.isFeatureInherited('makeup')
     ? window.AfterglowRefPicker.getInheritedFieldText('makeup')
     : (psMakeupSafe || val('makeup') || 'natural editorial makeup');
-  let outfitLine = `• Model (Reference Subject): Identical adult South Asian woman from reference photo wearing ${outfitSummary}; makeup: ${psEffectiveMakeup}.`;
-  if(window.AfterglowRefPicker?.isFeatureInherited('wardrobe')){
+  let outfitLine = `• Model (Reference Subject): Identical adult South Asian woman from reference photo wearing ${overlapOutfitObj?.outfitDesc || outfitSummary}; makeup: ${psEffectiveMakeup}.`;
+  if(!overlapOutfitObj?.outfitDesc && window.AfterglowRefPicker?.isFeatureInherited('wardrobe')){
     outfitLine = `• Model (Reference Subject): Identical adult South Asian woman from reference photo wearing exact wardrobe & garment construction from reference photo; makeup: ${psEffectiveMakeup}.`;
   }
   lines.push(outfitLine);
 
-  if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+  if(overlapHairObj?.hairDesc){
+    lines.push(`• Signature Post-Makeover Haircut (Collage Overlap Override): Authentic natural hair sculpted into ${overlapHairObj.hairLabel} (${overlapHairObj.hairDesc}).${psFaceCovVal ? ' Face-behind-hair veil: ' + psFaceCovVal + '.' : ''}`);
+  } else if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
     lines.push(`• Signature Post-Makeover Haircut: Replicate the exact hairstyle silhouette, length, haircut, and parting directly from the reference photo.${psFaceCovVal ? ' Face-behind-hair veil: ' + psFaceCovVal + '.' : ''}`);
   } else {
     lines.push(`• Signature Post-Makeover Haircut: Authentic natural hair sculpted into ${hairBlueprint}.${psFaceCovVal ? ' Face-behind-hair veil: ' + psFaceCovVal + '.' : ''}`);
@@ -9266,10 +9281,7 @@ const psHairFinish = (photoHairMoisture === 'wet')
   ? (rawHairFinish.replace(/airy ends.*|soft polished blowout.*|freshly blown-out.*|subtle natural static flyaways/gi, 'high-gloss wet finish with clumped strand separation and natural liquid sheen') || 'high-gloss wet finish with clumped strand separation and natural liquid sheen')
   : rawHairFinish;
 
-const isOverlapBase = (currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto');
-const overlapHairObj = (isOverlapBase && psCollageOverlapHair && psCollagePresetHairKey !== 'keep') ? (COLLAGE_UPLOADED_HAIRS[psCollagePresetHairKey] || null) : null;
-const overlapOutfitObj = (isOverlapBase && psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') ? (COLLAGE_UPLOADED_OUTFITS[psCollagePresetOutfitKey] || null) : null;
-const overlapGlassesObj = (isOverlapBase && psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') ? (COLLAGE_UPLOADED_GLASSES[psCollagePresetGlassesKey] || null) : null;
+// overlapHairObj, overlapOutfitObj, overlapGlassesObj are defined above before PRIMARY SUBJECT
 
 if(overlapHairObj && overlapHairObj.hairDesc){
   const psHairDesc = sanitizeHairForVeil(overlapHairObj.hairDesc, psTier);

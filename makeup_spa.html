@@ -1710,13 +1710,16 @@ function buildPrompt(){
     lines.push('REFERENCE-IMAGE GUIDED PORTRAIT · MAKEUP CHAIR & FACIAL SPA PREP');
   }
   lines.push('');
+  const prepOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: prepOverlapHair, outfit: prepOverlapOutfit, glasses: prepOverlapGlasses }, prepHairKey, prepOutfitKey, prepGlassesKey)
+    : {};
   lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
   if(isAiFace){
     refDirectives.primaryBullets.forEach(b => lines.push(b));
     if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
   } else {
     lines.push('• Strictly preserve the adult woman from the reference image as the solitary female model / protagonist in the scene.');
-    if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+    if(!prepOv.hairDesc && window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Silhouette (From Reference Photo): Strictly replicate and sculpt the exact hairstyle, haircut, length, and silhouette from the reference image.');
     }
     const prepObfuscClause = buildObfuscClause(prepObfuscMode, hairArch);
@@ -1773,12 +1776,16 @@ function buildPrompt(){
     lines.push('');
   }
 
-  const panelApparel = window.AfterglowRefPicker?.isFeatureInherited('wardrobe')
-    ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe')
-    : apparelText;
-  const panelHair = window.AfterglowRefPicker?.isFeatureInherited('haircut')
-    ? window.AfterglowRefPicker.getInheritedFieldText('haircut')
-    : hairHold;
+  const panelApparel = prepOv.outfitDesc
+    ? prepOv.outfitDesc
+    : (window.AfterglowRefPicker?.isFeatureInherited('wardrobe')
+      ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe')
+      : apparelText);
+  const panelHair = prepOv.hairDesc
+    ? `${prepOv.hairLabel} (${prepOv.hairDesc})`
+    : (window.AfterglowRefPicker?.isFeatureInherited('haircut')
+      ? window.AfterglowRefPicker.getInheritedFieldText('haircut')
+      : hairHold);
   const panelSkin = window.AfterglowRefPicker?.isFeatureInherited('makeup')
     ? window.AfterglowRefPicker.getInheritedFieldText('makeup')
     : skinFinishText;
@@ -1825,9 +1832,7 @@ function buildPrompt(){
   const isPrepRefMakeup = window.AfterglowRefPicker?.isFeatureInherited('makeup');
   const isPrepRefPose = window.AfterglowRefPicker?.isFeatureInherited('pose');
 
-  const prepOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides({ hair: prepOverlapHair, outfit: prepOverlapOutfit, glasses: prepOverlapGlasses }, prepHairKey, prepOutfitKey, prepGlassesKey)
-    : {};
+  // prepOv defined above before PRIMARY SUBJECT
   const effPrepLoc = isPrepRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `Environment: ${loc}. Atmosphere: ${atmo}. Room humidity: ${steamDensityText}.`;
   const effPrepHair = prepOv.hairDesc
     ? `${prepOv.hairLabel} (${prepOv.hairDesc})`

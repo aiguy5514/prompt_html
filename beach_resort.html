@@ -1082,6 +1082,9 @@ function buildPrompt(){
     lines.push('REFERENCE-IMAGE GUIDED PORTRAIT · POOLSIDE, BEACH & RESORT STUDIO');
   }
   lines.push('');
+  const ov = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: beachOverlapHair, outfit: beachOverlapOutfit, glasses: beachOverlapGlasses }, beachHairKey, beachOutfitKey, beachGlassesKey)
+    : {};
   lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
 
   if(isAiFace){
@@ -1093,7 +1096,7 @@ function buildPrompt(){
       ? '• Strictly preserve the adult woman from the reference image as the female protagonist in the coastal resort scene.'
       : '• Strictly preserve the adult woman from the reference image as the solitary female model in the coastal resort scene.');
     lines.push('• Proportions & Silhouette: Retain her authentic natural female body proportions, natural curves, and realistic anatomy without artificial distortion.');
-    if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+    if(!ov.hairDesc && window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Cut (From Reference Photo): Strictly replicate the exact haircut, hair length, and silhouette from the reference image.');
     }
     const obfuscClause = buildObfuscClause(obfuscMode, hairArch);
@@ -1133,10 +1136,7 @@ function buildPrompt(){
   }
   lines.push('');
 
-  const ov = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides({ hair: beachOverlapHair, outfit: beachOverlapOutfit, glasses: beachOverlapGlasses }, beachHairKey, beachOutfitKey, beachGlassesKey)
-    : {};
-
+  // ov defined above before PRIMARY SUBJECT
   if(numMode === 'collage'){
     const gPanels = window.AfterglowCollages?.getResolvedPanels
       ? window.AfterglowCollages.getResolvedPanels('beach_resort', beachPackKey, beachGridLayout)

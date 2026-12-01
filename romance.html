@@ -1493,7 +1493,9 @@ function buildPrompt(){
       lines.push(`• Female Model (Reference Subject): Identical adult South Asian woman from reference photo wearing ${effRomWardrobe}; makeup: ${effRomMakeup}.`);
       lines.push(`• Male Partner: ${partnerText}.`);
       lines.push('• Duo Composition Rule: Exactly one woman and one man in frame; strictly zero secondary women, female bystanders, or additional people. Both subjects are distinct, fully formed individuals with natural anatomical boundaries and zero body fusion.');
-      if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+      if(romOv.hairDesc){
+        lines.push(`• Her Signature Haircut: ${effRomHair}.`);
+      } else if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
         lines.push(`• Her Signature Haircut: Replicate the exact hairstyle silhouette, length, haircut, and parting directly from the reference photo.`);
       } else {
         lines.push(`• Her Signature Haircut: Authentic natural hair sculpted into ${hairText} (${hairLabel}).`);

@@ -1974,6 +1974,9 @@ function buildPrompt(){
     lines.push('REFERENCE-IMAGE GUIDED PORTRAIT · GYM & ATHLETIC FITNESS STUDIO');
   }
   lines.push('');
+  const gymOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: gymOverlapHair, outfit: gymOverlapOutfit, glasses: gymOverlapGlasses }, gymHairKey, gymOutfitKey, gymGlassesKey)
+    : {};
   lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
   if(isAiFace){
     refDirectives.primaryBullets.forEach(b => lines.push(b));
@@ -1984,7 +1987,7 @@ function buildPrompt(){
       ? '• Strictly preserve the adult woman from the reference image as the female model and athletic protagonist in the scene.'
       : '• Strictly preserve the adult woman from the reference image as the solitary female model and athletic protagonist in the scene.');
     lines.push('• Proportions & Athletic Form: Retain her authentic natural female body proportions, healthy lean athletic muscle tone, authentic height, and realistic waist-to-hip contour without exaggerated bodybuilding bulk, muscle swelling, or anatomically distorted limbs.');
-    if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+    if(!gymOv.hairDesc && window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Cut (From Reference Photo): Strictly replicate and sculpt the exact haircut, hair length, and silhouette from the reference image.');
     }
     const obfuscClause = buildObfuscClause(obfuscMode, hairArch);
@@ -2088,9 +2091,7 @@ function buildPrompt(){
 
   lines.push('GYM ENVIRONMENT & SETTING:');
 
-  const gymOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides({ hair: gymOverlapHair, outfit: gymOverlapOutfit, glasses: gymOverlapGlasses }, gymHairKey, gymOutfitKey, gymGlassesKey)
-    : {};
+  // gymOv defined above before PRIMARY SUBJECT
   const effGymLoc = isGymRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `Facility: ${loc}. Setting & Time: ${setTime}. Atmosphere: ${atmo}. Architecture: ${archi}.`;
   let effGymHair = '';
   if(gymOv.hairDesc){

@@ -1774,6 +1774,9 @@ function buildPrompt(){
     lines.push('REFERENCE-IMAGE GUIDED PORTRAIT · FINE-LINE TATTOO BEAUTY EDITORIAL');
   }
   lines.push('');
+  const tatOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: tattooOverlapHair, outfit: tattooOverlapOutfit, glasses: tattooOverlapGlasses }, tattooHairKey, tattooOutfitKey, tattooGlassesKey)
+    : {};
   lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
   if(isAiFace){
     refDirectives.primaryBullets.forEach(b => lines.push(b));
@@ -1782,7 +1785,7 @@ function buildPrompt(){
     }
   } else {
     lines.push('• Strictly preserve the adult woman from the reference image as the sole female model in the frame.');
-    if(window.AfterglowRefPicker?.isFeatureInherited('haircut')){
+    if(!tatOv.hairDesc && window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Silhouette (From Reference Photo): Strictly replicate and sculpt the exact hairstyle, haircut, length, and silhouette from the reference image.');
     }
     const tattooObfuscClause = buildObfuscClause(tattooObfuscMode, tattooHairArch);
@@ -1809,8 +1812,8 @@ function buildPrompt(){
       const tatEx = [];
       if(numMode === 'collage'){
         if(tattooOverlapHair && tattooHairKey !== 'keep') tatEx.push('haircut');
-        if(tattooOutfitKey !== 'keep') tatEx.push('wardrobe');
-        if(tattooGlassesKey !== 'keep') tatEx.push('accessories');
+        if(tattooOverlapOutfit && tattooOutfitKey !== 'keep') tatEx.push('wardrobe');
+        if(tattooOverlapGlasses && tattooGlassesKey !== 'keep') tatEx.push('accessories');
       }
       const selBullets = window.AfterglowRefPicker?.getSelectiveRefBullets
         ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], tatEx)
@@ -1881,9 +1884,7 @@ function buildPrompt(){
   const isTatRefHaircut = window.AfterglowRefPicker?.isFeatureInherited('haircut');
   const isTatRefBg = window.AfterglowRefPicker?.isFeatureInherited('background');
 
-  const tatOv = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides({ hair: tattooOverlapHair, outfit: tattooOverlapOutfit, glasses: tattooOverlapGlasses }, tattooHairKey, tattooOutfitKey, tattooGlassesKey)
-    : {};
+  // tatOv defined above before PRIMARY SUBJECT
   const rawEffPose = isTatRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : pose;
   const effPose = sanitizeHiddenFaceText(isAiFace && !isTatRefPose && typeof sanitizeForAiFace === 'function' ? sanitizeForAiFace(rawEffPose) : rawEffPose, hideEyes, tattooTier, tattooObfuscMode);
   const safeCam = hideEyes ? sanitizeHiddenFaceText(cam, true, tattooTier, tattooObfuscMode) : cam;
