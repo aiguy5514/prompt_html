@@ -375,7 +375,7 @@ const gymActivewearSets = outfits.filter(o => o.cat === 'gym').length > 0
   : [
       O('Seamless ribbed matching set (crop tank & high-waist leggings)', 'a premium seamless ribbed activewear set comprising a compressive scoop-neck crop tank and matching ankle-length high-waist contour leggings with subtle micro-rib texture'),
       O('Racerback sports bra + compression biker shorts', 'a high-support racerback athletic sports bra with wide elastic underband paired with matching 7-inch compressive mid-thigh biker shorts with flatlock stitching'),
-      O('Sleek activewear unitard / halter catsuit', 'a streamlined sculpted activewear one-piece unitard with an open halter back, sweetheart neckline, and contouring matte performance fabric')
+      O('Sleek activewear unitard / halter catsuit', 'a fitted matte performance activewear one-piece unitard with an open halter back, sweetheart neckline, and breathable performance fabric')
     ];
 
 const gymFootwearOpts = makeOpts([
@@ -442,14 +442,14 @@ const gymCameraAngles = makeOpts([
 const gymCameraDistances = makeOpts([
   ["\ud83c\udfcb\ufe0f Full-Body \u00b7 Full-body framing with floor & ceiling context", "a full-body composition that shows the complete athlete from head to toe with rich architectural gym context", "", "floor"],
   ["\ud83d\udc64 Medium Distance \u00b7 Three-quarter athletic distance (knees to head)", "a three-quarter portrait distance framing the body from knees up, balancing outfit details with expressive emotion", "", "portrait"],
-  ["\ud83d\udc64 Medium Distance \u00b7 Medium athletic distance (waist to head)", "a medium portrait distance framing from the waist up, capturing upper-body muscular tone and focused expression", "", "portrait"],
-  ["\ud83d\udd0d Tight Portrait & Macro \u00b7 Tight chest-up portrait framing shoulders & throat", "a close chest-up portrait framing toned shoulders, collarbones, and facial focus", "", "pov"],
+  ["\ud83d\udc64 Medium Distance \u00b7 Medium athletic distance (waist to head)", "a medium portrait distance framing from the waist up, capturing natural upper-body posture and focused expression", "", "portrait"],
+  ["\ud83d\udd0d Tight Portrait & Macro \u00b7 Tight chest-up portrait framing shoulders & throat", "a close chest-up portrait framing natural shoulders, collarbones, and facial focus", "", "pov"],
   ["\ud83d\udd0d Tight Portrait & Macro \u00b7 Close macro distance resolving dermal sweat texture", "a tight macro distance resolving tactile skin pores, fine perspiration beads, and fabric weave texture", "", "pov"]
 ]);
 
 const gymLightings = makeOpts([
   ["\u2600\ufe0f Linear LED Grid \u00b7 Architectural linear LED ceiling grid with clean daylight", "overhead architectural linear LED strip lighting balanced with cool natural daylight, casting crisp geometric highlights", "", "daylight"],
-  ["\u26a1 Athletic Rim Light \u00b7 Dramatic high-contrast directional athletic rim light", "high-contrast directional sports lighting with deep sculpted shadows and intense golden rim light carving out muscular separation", "", "dramatic"],
+  ["\u26a1 Athletic Rim Light \u00b7 Dramatic high-contrast directional athletic rim light", "high-contrast directional sports lighting with deep natural shadows and subtle warm rim light", "", "dramatic"],
   ["\ud83c\udf07 Golden Hour \u00b7 Warm golden hour sunset streaming through panoramic glass", "radiant low-angle sunset rays flooding through tall windows, bathing skin and activewear in warm amber luminescence", "", "golden"],
   ["\ud83c\udf19 Moody Neon \u00b7 Atmospheric moody cobalt & magenta neon accents", "a dark moody aesthetic illuminated by soft ambient cobalt floor glow and punchy magenta neon tube accents", "", "neon"],
   ["\u2601\ufe0f Soft Skylight \u00b7 Soft diffused skylight with gentle shadow wrap", "soft, overcast natural light filtering from overhead skylights, wrapping evenly around the body with velvety tonal gradients", "", "soft"]
@@ -559,7 +559,7 @@ const starterPresets = [
       gymDiscipline: gymDisciplines.find(d => d.label.includes('Reformer Pilates')),
       gymMovement: gymMovements.find(m => m.label.includes('Reformer carriage glide')),
       gymSweatLevel: gymSweatLevels.find(s => s.label.includes('Light post-warmup')),
-      gymMuscleTone: gymMuscleTones.find(m => m.label.includes('Natural lean athletic')),
+      gymMuscleTone: gymMuscleTones[0],
       gymHairRestraint: gymHairRestraints.find(h => h.label.includes('workout bun') || h.label.includes('Low neat')),
       gymOutfit: gymActivewearSets.find(o => o.label.includes('Seamless ribbed')) || gymActivewearSets[0],
       gymFootwear: gymFootwearOpts.find(f => f.label.includes('pilates socks')),
@@ -579,7 +579,7 @@ const starterPresets = [
       gymDiscipline: gymDisciplines.find(d => d.label.includes('Heavy Bag Boxing')),
       gymMovement: gymMovements.find(m => m.label.includes('Powerful left hook')),
       gymSweatLevel: gymSweatLevels.find(s => s.label.includes('Glistening workout sweat')),
-      gymMuscleTone: gymMuscleTones.find(m => m.label.includes('Sculpted deltoids')),
+      gymMuscleTone: gymMuscleTones[0],
       gymHairRestraint: gymHairRestraints.find(h => h.label.includes('Double Dutch boxer braids')),
       gymOutfit: gymActivewearSets.find(o => o.label.includes('Racerback sports bra + compression biker')) || gymActivewearSets[1],
       gymFootwear: gymFootwearOpts.find(f => f.label.includes('boxing boots')),
@@ -599,7 +599,7 @@ const starterPresets = [
       gymDiscipline: gymDisciplines.find(d => d.label.includes('Functional Turf')),
       gymMovement: gymMovements.find(m => m.label.includes('Battle ropes double wave')),
       gymSweatLevel: gymSweatLevels.find(s => s.label.includes('Glistening workout sweat')),
-      gymMuscleTone: gymMuscleTones.find(m => m.label.includes('Sculpted deltoids')),
+      gymMuscleTone: gymMuscleTones[0],
       gymHairRestraint: gymHairRestraints.find(h => h.label.includes('Sleek high athletic ponytail')),
       gymOutfit: gymActivewearSets.find(o => o.label.includes('Long-sleeve compression crop')) || gymActivewearSets[0],
       gymFootwear: gymFootwearOpts.find(f => f.label.includes('athletic training sneakers')),
@@ -619,7 +619,7 @@ const starterPresets = [
       gymDiscipline: gymDisciplines.find(d => d.label.includes('Recovery & Cold Plunge') || d.label.includes('Dynamic Mobility')),
       gymMovement: gymMovements.find(m => m.label.includes('Seated foam rolling') || m.label.includes('runner’s lizard')),
       gymSweatLevel: gymSweatLevels.find(s => s.label.includes('Light post-warmup dewy sheen')),
-      gymMuscleTone: gymMuscleTones.find(m => m.label.includes('Natural lean athletic')),
+      gymMuscleTone: gymMuscleTones[0],
       gymHairRestraint: gymHairRestraints.find(h => h.label.includes('workout bun') || h.label.includes('Low neat')),
       gymOutfit: gymActivewearSets.find(o => o.label.includes('unitard') || o.label.includes('Racerback')) || gymActivewearSets[0],
       gymFootwear: gymFootwearOpts.find(f => f.label.includes('Barefoot')),
@@ -639,7 +639,7 @@ const starterPresets = [
       gymDiscipline: gymDisciplines.find(d => d.label.includes('Olympic Weightlifting')),
       gymMovement: gymMovements.find(m => m.label.includes('Deadlift lockout pause')),
       gymSweatLevel: gymSweatLevels.find(s => s.label.includes('Glistening workout sweat')),
-      gymMuscleTone: gymMuscleTones.find(m => m.label.includes('powerlifter quad')),
+      gymMuscleTone: gymMuscleTones[0],
       gymHairRestraint: gymHairRestraints.find(h => h.label.includes('Sleek high athletic ponytail')),
       gymOutfit: gymActivewearSets.find(o => o.label.includes('biker shorts') || o.label.includes('Oversized pump-cover')) || gymActivewearSets[0],
       gymFootwear: gymFootwearOpts.find(f => f.label.includes('zero-drop flat lifting')),
@@ -659,7 +659,7 @@ const starterPresets = [
       gymDiscipline: gymDisciplines.find(d => d.label.includes('Strength Training')),
       gymMovement: gymMovements.find(m => m.label.includes('Dumbbell lateral raise')),
       gymSweatLevel: gymSweatLevels.find(s => s.label.includes('Light post-warmup')),
-      gymMuscleTone: gymMuscleTones.find(m => m.label.includes('Sculpted deltoids')),
+      gymMuscleTone: gymMuscleTones[0],
       gymHairRestraint: gymHairRestraints.find(h => h.label.includes('Sleek high athletic ponytail')),
       gymOutfit: gymActivewearSets.find(o => o.label.includes('unitard') || o.label.includes('Seamless')) || gymActivewearSets[0],
       gymFootwear: gymFootwearOpts.find(f => f.label.includes('athletic training sneakers')),
@@ -679,7 +679,7 @@ const starterPresets = [
       gymDiscipline: gymDisciplines.find(d => d.label.includes('Sprint Athletics')),
       gymMovement: gymMovements.find(m => m.label.includes('sprint acceleration')),
       gymSweatLevel: gymSweatLevels.find(s => s.label.includes('Glistening workout sweat')),
-      gymMuscleTone: gymMuscleTones.find(m => m.label.includes('Razor-sharp core')),
+      gymMuscleTone: gymMuscleTones[0],
       gymHairRestraint: gymHairRestraints.find(h => h.label.includes('Sleek high athletic ponytail')),
       gymOutfit: gymActivewearSets.find(o => o.label.includes('biker shorts')) || gymActivewearSets[1],
       gymFootwear: gymFootwearOpts.find(f => f.label.includes('carbon-plate lightweight road')),
@@ -699,7 +699,7 @@ const starterPresets = [
       gymDiscipline: gymDisciplines.find(d => d.label.includes('Cardio Cycling')),
       gymMovement: gymMovements.find(m => m.label.includes('Hydration pause') || m.label.includes('Seated foam rolling')),
       gymSweatLevel: gymSweatLevels.find(s => s.label.includes('Drenched high-intensity') || s.label.includes('Glistening')),
-      gymMuscleTone: gymMuscleTones.find(m => m.label.includes('Natural lean athletic')),
+      gymMuscleTone: gymMuscleTones[0],
       gymHairRestraint: gymHairRestraints.find(h => h.label.includes('half-up topknot') || h.label.includes('Casual half-up')),
       gymOutfit: gymActivewearSets.find(o => o.label.includes('Strappy cross-back') || o.label.includes('Seamless')) || gymActivewearSets[0],
       gymFootwear: gymFootwearOpts.find(f => f.label.includes('athletic training sneakers')),
@@ -2037,13 +2037,13 @@ function buildPrompt(){
   lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
   if(isAiFace){
     refDirectives.primaryBullets.forEach(b => lines.push(b));
-    lines.push(`• Proportions & Form: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace: true, isTwoPerson: isTwoPersonGym })}`);
+    lines.push(`• Proportions & Form: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace: true, isTwoPerson: isTwoPersonGym, scaleContext: 'gym' })}`);
     if(veilRuleObj?.primary) lines.push(veilRuleObj.primary);
   } else {
     lines.push(isTwoPersonGym
       ? '• Strictly preserve the adult woman from the reference image as the female model and athletic protagonist in the scene.'
       : '• Strictly preserve the adult woman from the reference image as the solitary female model and athletic protagonist in the scene.');
-    lines.push(`• Proportions & Form: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace: false, isTwoPerson: isTwoPersonGym })}`);
+    lines.push(`• Proportions & Form: ${window.AfterglowRealism.getBodyProportionBullet({ isAiFace: false, isTwoPerson: isTwoPersonGym, scaleContext: 'gym' })}`);
     if(!gymOv.hairDesc && window.AfterglowRefPicker?.isFeatureInherited('haircut')){
       lines.push('• Hairstyle & Cut (From Reference Photo): Strictly replicate and sculpt the exact haircut, hair length, and silhouette from the reference image.');
     }
@@ -2188,7 +2188,11 @@ function buildPrompt(){
       lines.push(`• Equipment Props: ${propText}.`);
     }
   }
-  lines.push(`• Physique & Dermal Exertion: ${muscle}. Exertion sheen: ${effGymSweat}. Vascular state: ${vasc}.`);
+  if(values.gymMuscleTone?.cat === 'match_ref'){
+    lines.push(`• Dermal Exertion & State: Exertion sheen: ${effGymSweat}. Vascular state: ${vasc}.`);
+  } else {
+    lines.push(`• Physique & Dermal Exertion: ${muscle}. Exertion sheen: ${effGymSweat}. Vascular state: ${vasc}.`);
+  }
   lines.push('');
 
   if(covVal && veilTier !== 'auto'){
@@ -2236,7 +2240,7 @@ function buildPrompt(){
   }
   if(checkState.skin) checks.push('Render authentic skin pores, fine perspiration micro-droplets, realistic dermal translucency, and natural muscular tension; zero plastic skin or waxy beauty filters.');
   if(checkState.retouch) checks.push(window.AfterglowRealism.getSkinRealismBullet());
-  if(checkState.body) checks.push(window.AfterglowRealism.getBodyProportionBullet({ isAiFace, isTwoPerson: isTwoPersonGym }));
+  if(checkState.body) checks.push(window.AfterglowRealism.getBodyProportionBullet({ isAiFace, isTwoPerson: isTwoPersonGym, scaleContext: 'gym' }));
   checks.push(window.AfterglowRealism.getHairRealismBullet({ moisture: gymHairMoisture }));
   checks.push(window.AfterglowRealism.getDocumentaryPhotoBullet());
   if(checkState.noMirror) checks.push('Avoid confusing secondary mirror reflections or duplicate models in reflective glass panels; prioritize the direct subject.');
@@ -2274,6 +2278,7 @@ function buildPrompt(){
       ];
   const negs = [
     ...baseNegs,
+    'mismatched human-to-equipment scale, miniature body, giant oversized torso, stretched legs, compressed torso',
     ...window.AfterglowRealism.getAntiAiNegatives({ isAiFace, isTwoPerson: isTwoPersonGym, moisture: gymHairMoisture })
   ];
   if(isAiFace && refDirectives?.negativeAdditions?.length){

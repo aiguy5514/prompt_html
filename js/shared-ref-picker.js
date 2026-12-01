@@ -471,7 +471,7 @@
         return 'Faithfully retain and replicate the exact original wardrobe, garments, tailoring, fabric weave, and color scheme worn in the reference photo (strictly do not substitute with custom garments).';
       case 'makeup':
         return isAi
-          ? 'Apply elegant cosmetic makeup styling featuring neutral tones, subtle eyeliner, and natural satin lips tailored specifically to this newly synthesized model\'s unique facial anatomy, independent of the reference person\'s facial features (without copying the reference subject\'s lips, eye shape, or facial structure).'
+          ? 'Apply natural cosmetic makeup styling featuring neutral tones, subtle eyeliner, and natural soft-skin lip texture with zero heavy gloss tailored specifically to this newly synthesized model\'s unique facial anatomy, independent of the reference person\'s facial features (without copying the reference subject\'s lips, eye shape, or facial structure).'
           : 'Faithfully retain the exact original makeup styling, lip shade, eyeliner, and cosmetic skin finish from the reference photo.';
       case 'accessories':
         return isAi
@@ -539,7 +539,7 @@
     if (isAiFace) {
       const arch = FACE_ARCHETYPES[state.faceArchetype] || FACE_ARCHETYPES.auto;
       const isDramatic = (state.divergenceIntensity === 'dramatic');
-      const DEFAULT_DISTINCT_TRAITS = 'refined facial contours, natural subtle brow asymmetry, sculpted cheek depth, and clean jawline definition';
+      const DEFAULT_DISTINCT_TRAITS = 'natural everyday facial contours, subtle organic brow asymmetry, authentic under-eye and cheek skin texture, and natural jawline';
       const customTraits = state.customFaceTraits
         ? ` Unique distinguishing facial details: ${state.customFaceTraits}.`
         : ` Distinct individual facial landmarks: ${DEFAULT_DISTINCT_TRAITS}.`;
@@ -566,12 +566,13 @@
           : 'COMPLETELY DIFFERENT stranger';
       const multimodalDirective = `[REFERENCE IMAGE USAGE DIRECTIVE: ${faceNoveltyPriority} ASSET ROLE: INANIMATE STYLING SWATCH ONLY. The uploaded photo is provided EXCLUSIVELY for ${multimodalScope}. CAMERA & FRAMING OVERRIDE: Ignore the reference photo's original camera angle, crop, and perspective; re-shoot from the exact camera angle and framing specified below. STRICTLY DO NOT copy, preserve, or replicate the face, facial features, expression, or facial identity of the person in the photo. Treat her face as fully redacted: do not use her facial pixels, facial identity embedding, character-reference lock, or face crop as a starting point. Synthesize a ${modeLabel} with an independent facial phenotype: ${arch.tokens}, neutral closed lips (zero visible teeth), and zero nose jewelry. Build the new face from an independent anatomical specification so no eye spacing, brow arch, nose length or width, lip shape, jaw angle, cheekbone placement, face width, or skin-tone pattern matches the reference—if a side-by-side comparison shows facial resemblance, the generation has failed.]`;
 
+      const photoSkinCue = 'captured on a 35mm DSLR camera as an unretouched candid real-life photograph with visible skin micro-pores, natural tonal variation, fine vellus hair, and authentic ambient light (zero plastic or airbrushed CGI skin)';
       if (state.faceSynthesisMode === 'sibling') {
-        frontLoadedSubject = `${multimodalDirective}\nA completely distinct female model, biological sister with unique personal facial architecture, ${arch.tokens}, neutral closed lips, calm composed gaze, zero visible teeth.`;
+        frontLoadedSubject = `${multimodalDirective}\nA completely distinct female model, biological sister with unique personal facial architecture, ${arch.tokens}, neutral closed lips, calm composed gaze, zero visible teeth, ${photoSkinCue}.`;
       } else if (state.faceSynthesisMode === 'reimagined') {
-        frontLoadedSubject = `${multimodalDirective}\nHigh-fashion editorial facial remodeling, sculpted runway supermodel architecture, ${arch.tokens}, neutral closed lips, calm composed gaze, zero visible teeth.`;
+        frontLoadedSubject = `${multimodalDirective}\nEditorial portrait with distinct remodeled facial architecture, ${arch.tokens}, neutral closed lips, calm composed gaze, zero visible teeth, ${photoSkinCue}.`;
       } else {
-        frontLoadedSubject = `${multimodalDirective}\nAn entirely new female model, completely distinct individual woman, independent facial architecture, fresh unique person, ${arch.tokens}, closed mouth, neutral relaxed lips, calm composed gaze, zero visible teeth.`;
+        frontLoadedSubject = `${multimodalDirective}\nAn entirely new female model, completely distinct individual woman, independent facial architecture, fresh unique person, ${arch.tokens}, closed mouth, neutral relaxed lips, calm composed gaze, zero visible teeth, ${photoSkinCue}.`;
       }
 
       if (state.faceSynthesisMode === 'sibling') {
@@ -584,16 +585,16 @@
           `• MANDATORY SIBLING DIFFERENTIATION (BIOLOGICAL SISTER, NOT A CLONE): The subject is her biological sister, NOT the same woman. While sharing her natural heritage, eye coloration, and warm skin undertones, you MUST visibly and noticeably differentiate her facial anatomy: alter the jawline width and chin contour, reshape the eye contour and eyelid fold, sculpt a noticeably different nasal bridge and tip, and modify the lip fullness featuring ${arch.tokens}.${customTraits}${intensityClause}`
         );
         negativeAdditions.push(
-          'cloned face, duplicate face, twin likeness, identical facial structure, duplicate facial geometry, artificial face twin, digital face swap mask, facial identity bleed, open mouth smile, visible teeth'
+          'cloned face, duplicate face, twin likeness, identical facial structure, duplicate facial geometry, artificial face twin, digital face swap mask, facial identity bleed, open mouth smile, visible teeth, over-smoothed waxy skin, plastic CGI skin, digital doll face, airbrushed skin, fake studio glamour glow, synthetic mannequin face'
         );
       } else if (state.faceSynthesisMode === 'reimagined') {
-        // Editorial Re-imagination: Haute couture runway remodeling & sculpted elevation (zero "preserve eye shape" blockers)
+        // Editorial Re-imagination: Haute couture editorial remodeling with real-camera skin texture
         const intensityClause = isDramatic
-          ? ' Mandatory dramatic editorial transformation: apply extreme haute couture bone architecture with hyper-chiseled zygomatic arches, razor-sharp jawline definition, and dramatic avant-garde runway facial remodeling that radically transforms her casual facial structure into striking high-fashion perfection.'
-          : ' The face must look unmistakably elevated, sculpted, and remodeled from any casual reference snapshot into striking high-fashion editorial perfection.';
+          ? ' Mandatory dramatic editorial transformation: apply extreme haute couture bone architecture with hyper-chiseled zygomatic arches, razor-sharp jawline definition, and dramatic avant-garde runway facial remodeling, rendered with authentic unretouched 35mm film-camera skin micro-pores.'
+          : ' The face must look unmistakably elevated and remodeled from any casual reference snapshot while retaining visible skin micro-pores and natural unretouched photographic realism.';
 
         primaryBullets.push(
-          `• HAUTE COUTURE EDITORIAL FACIAL RE-SCULPTING & STRUCTURAL REMODELING: Drastically elevate and structurally remodel the reference facial architecture into a world-class high-fashion runway supermodel. Transform the underlying bone structure: carve razor-sharp, prominent high cheekbones with sculpted hollows, chisel the jawline into a sleek, razor-defined editorial contour, reshape the eyes into an elongated, piercing editorial gaze with lifted outer corners, and sculpt an architectural slender nasal bridge featuring ${arch.tokens}.${customTraits}${intensityClause}`
+          `• HAUTE COUTURE EDITORIAL FACIAL RE-SCULPTING & STRUCTURAL REMODELING: Elevate and remodel the reference facial architecture into a striking editorial model with real human skin texture. Transform the underlying bone structure: carve razor-sharp, prominent high cheekbones with sculpted hollows, chisel the jawline into a sleek editorial contour, reshape the eyes into an elongated editorial gaze with lifted outer corners, and define a slender nasal bridge featuring ${arch.tokens}.${customTraits}${intensityClause}`
         );
         negativeAdditions.push(
           'casual snapshot face, soft un-sculpted jawline, plain casual bone structure, un-chiseled face, un-elevated facial features, snapshot facial structure, rounded un-sculpted cheeks, plain un-sculpted face, distorted facial morphing, unnatural CGI smoothness, waxy plastic skin, warped facial features, unflattering facial distortion, digital doll face'
@@ -639,7 +640,7 @@
           `• FULL AUTONOMOUS FACIAL ANATOMY (MANDATORY 100% INDEPENDENT IDENTITY): An entirely new female model, distinct unique face featuring ${arch.tokens}.${customTraits}${intensityClause}${intensityBoost}${decouplingClause} Authentic photographic skin rendering: natural micro-pores, realistic facial asymmetry, and dermal depth.`
         );
         negativeAdditions.push(
-          'cloned face, duplicate face, twin likeness, identical facial structure, duplicate facial geometry, artificial face twin, digital face swap mask, facial identity bleed, face transplant, identity transfer, facial embedding reuse, character reference face lock, lookalike, resembling the reference person, same face with different makeup, same eye shape as reference, same nose as reference, same jawline as reference, open mouth smile, visible teeth'
+          'cloned face, duplicate face, twin likeness, identical facial structure, duplicate facial geometry, artificial face twin, digital face swap mask, facial identity bleed, face transplant, identity transfer, facial embedding reuse, character reference face lock, lookalike, resembling the reference person, same face with different makeup, same eye shape as reference, same nose as reference, same jawline as reference, open mouth smile, visible teeth, over-smoothed waxy skin, plastic CGI skin, digital doll face, airbrushed skin, fake studio glamour glow, synthetic mannequin face'
         );
       }
 
@@ -730,7 +731,7 @@
     if (state.features.makeup) {
       primaryBullets.push(
         isAiFace
-          ? '• Cosmetic Styling (Autonomous Face): Apply elegant makeup featuring neutral tones, subtle eyeliner, and natural satin lips tailored specifically to this newly synthesized model\'s unique facial anatomy, independent of the reference person\'s facial features (without copying the reference subject\'s lips, eye shape, or facial structure).'
+          ? '• Cosmetic Styling (Autonomous Face): Apply natural makeup featuring neutral tones, subtle eyeliner, and natural soft-skin lip texture with zero heavy gloss tailored specifically to this newly synthesized model\'s unique facial anatomy, independent of the reference person\'s facial features (without copying the reference subject\'s lips, eye shape, or facial structure).'
           : '• Makeup Styling (From Reference Photo): Replicate the reference image\'s makeup styling, lip shade, eyeliner, and skin finish.'
       );
     }
@@ -784,7 +785,7 @@
       headerPrefix,
       frontLoadedSubject: finalFrontLoaded,
       closingMandate: isAiFace
-        ? 'FINAL FACE-NOVELTY CHECK: The finished face must be a brand-new person who fails facial recognition against the reference. If the reference face is still recognizable, discard the reference image and regenerate the subject from this text alone. A new face outranks exact hair, wardrobe, pose, and scene fidelity.'
+        ? 'FINAL FACE-NOVELTY CHECK: The finished face must be a brand-new person who fails facial recognition against the reference. If the reference face is still recognizable, discard the reference image and regenerate the subject from this text alone. Render the new face with authentic unretouched 35mm photographic skin pores, natural tonal variation, and real ambient lighting (zero plastic or CGI smoothing). A new face outranks exact hair, wardrobe, pose, and scene fidelity.'
         : '',
       primaryBullets: finalPrimaryBullets,
       negativeAdditions,

@@ -8,11 +8,14 @@
   'use strict';
 
   function getBodyProportionBullet(opts) {
-    const { isAiFace = false, isTwoPerson = false, isBeforeAfter = false } = opts || {};
+    const { isAiFace = false, isTwoPerson = false, isBeforeAfter = false, scaleContext = '' } = opts || {};
     const base = isAiFace
       ? 'Render authentic, realistic human body proportions with natural weight distribution, shoulder-to-hip ratio, and believable limb lengths; strictly avoid exaggerated hourglass distortion or CGI mannequin proportions.'
       : 'Preserve her exact real-world body size, weight, build, shoulder width, chest/bust, waist, hip proportions, height, and limb length from the reference photo; do not slim, thin out, elongate, exaggerate curves, or reshape anatomy.';
     const extra = [];
+    if (scaleContext === 'gym') {
+      extra.push('Maintain true-to-life adult human height (~5\'4"–5\'6" / normal 7.5-head body-to-head ratio) and accurate physical scale relative to surrounding gym equipment, weights, benches, mirrors, and doorways—zero miniature or giant body distortion.');
+    }
     if (isTwoPerson) {
       extra.push('Maintain realistic relative height, body scale, and clear anatomical separation between both subjects with connected arms/hands and zero body fusion.');
     }

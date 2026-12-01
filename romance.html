@@ -1445,6 +1445,7 @@ function buildPrompt(){
     if(isAiFace){
       lines.push(`• Female Model & AI-Generated Face: ${refDirectives.summaryText}. Wearing ${effRomWardrobe}; haircut: ${effRomHair}${covVal ? ' (' + covVal + ')' : ''}.${romOv.glassesDesc ? ' Eyewear: ' + romOv.glassesDesc + '.' : ''}`);
       refDirectives.primaryBullets.forEach(b => lines.push(b));
+      lines.push('• Photographic Skin & Film Realism (AI Face): Unretouched 35mm candid photograph with visible dermal micro-pores, subtle natural skin texture, fine vellus hair, and natural ambient light falloff—strictly zero airbrushed or plastic CGI finish.');
     } else {
       lines.push(`• Female Model (Reference Subject): Identical adult woman wearing ${effRomWardrobe}; haircut: ${effRomHair}${covVal ? ' (' + covVal + ')' : ''}.${romOv.glassesDesc ? ' Eyewear: ' + romOv.glassesDesc + '.' : ''}`);
       if(refDirectives?.hasAnyFeature && window.AfterglowRefPicker?.getSelectiveRefBullets){
@@ -1485,6 +1486,7 @@ function buildPrompt(){
     if(isAiFace){
       refDirectives.primaryBullets.forEach(b => lines.push(b));
       lines.push(`• Styling & Wardrobe: Wearing ${effRomWardrobe}; haircut: ${effRomHair}; makeup: ${effRomMakeup}.`);
+      lines.push('• Photographic Skin & Film Realism (AI Face): Unretouched 35mm candid photograph with visible dermal micro-pores, subtle natural skin texture, fine vellus hair, and natural ambient light falloff—strictly zero airbrushed or plastic CGI finish.');
       lines.push(`• Male Partner: ${partnerText}.`);
       lines.push('• Duo Composition Rule: Exactly one woman and one man in frame; strictly zero secondary women, female bystanders, or additional people. Both subjects are distinct, fully formed individuals with natural anatomical boundaries and zero body fusion.');
       if(helmetClause) lines.push(`• ${helmetClause}`);
@@ -1525,7 +1527,7 @@ function buildPrompt(){
     lines.push('');
     lines.push('CAMERA, FRAMING & OPTICS:');
     lines.push(`• MANDATORY CAMERA OVERRIDE (ignore reference photo's camera angle & crop; re-shoot from this exact position): Framing: ${framingText}. Perspective: ${angleText}.`);
-    lines.push(`• Optical Character: ${lensText}. Aspect ratio: ${aspectText}.`);
+    lines.push(`• Optical Character: ${lensText}. Natural 35mm film grain, authentic optical depth-of-field, and unretouched photographic realism. Aspect ratio: ${aspectText}.`);
   }
 
   if(veilRuleObj?.strict && !reelMode){
