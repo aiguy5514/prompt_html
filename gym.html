@@ -760,7 +760,12 @@ function save(){
       extraNegative,
       checkState,
       customPresets,
-      lockedFields: Array.from(lockedFields)
+      lockedFields: Array.from(lockedFields),
+      col: {
+        g: gymGridLayout, p: gymPackKey, hb: gymHideBust, lh: gymLockHair, lo: gymLockOutfit,
+        oh: gymOverlapHair, oo: gymOverlapOutfit, og: gymOverlapGlasses,
+        hk: gymHairKey, ok: gymOutfitKey, gk: gymGlassesKey
+      }
     };
     localStorage.setItem(GYM_STORAGE_KEY, JSON.stringify(data));
   } catch(e){}
@@ -782,6 +787,45 @@ function load(){
         const hydrated = hydratePresetSet(data.values);
         Object.keys(hydrated).forEach(k => { if(hydrated[k]) values[k] = hydrated[k]; });
       }
+      if(data.col){
+        if(data.col.g) gymGridLayout = data.col.g;
+        if(data.col.p) gymPackKey = data.col.p;
+        if(data.col.hb !== undefined) gymHideBust = !!data.col.hb;
+        if(data.col.lh !== undefined) gymLockHair = !!data.col.lh;
+        if(data.col.lo !== undefined) gymLockOutfit = !!data.col.lo;
+        if(data.col.oh !== undefined) gymOverlapHair = !!data.col.oh;
+        if(data.col.oo !== undefined) gymOverlapOutfit = !!data.col.oo;
+        if(data.col.og !== undefined) gymOverlapGlasses = !!data.col.og;
+        if(data.col.hk) gymHairKey = data.col.hk;
+        if(data.col.ok) gymOutfitKey = data.col.ok;
+        if(data.col.gk) gymGlassesKey = data.col.gk;
+      }
+    }
+    const qp = new URLSearchParams(window.location.search);
+    if([...qp.keys()].length){
+      qp.forEach((v, k) => {
+        if(k === 'wm' && (v === 'ensemble' || v === 'separates')) wardrobeMode = v;
+        else if(k === 'hm' && ['dry','damp','wet'].includes(v)) gymHairMoisture = v;
+        else if(k === 'col'){
+          try {
+            const c = JSON.parse(v);
+            if(c.g) gymGridLayout = c.g;
+            if(c.p) gymPackKey = c.p;
+            if(c.hb !== undefined) gymHideBust = !!c.hb;
+            if(c.lh !== undefined) gymLockHair = !!c.lh;
+            if(c.lo !== undefined) gymLockOutfit = !!c.lo;
+            if(c.oh !== undefined) gymOverlapHair = !!c.oh;
+            if(c.oo !== undefined) gymOverlapOutfit = !!c.oo;
+            if(c.og !== undefined) gymOverlapGlasses = !!c.og;
+            if(c.hk) gymHairKey = c.hk;
+            if(c.ok) gymOutfitKey = c.ok;
+            if(c.gk) gymGlassesKey = c.gk;
+          } catch(_){}
+        } else if(fields[k]){
+          const m = fields[k].opts.find(o => o.label === v || o.text === v);
+          if(m) values[k] = m;
+        }
+      });
     }
     const rawHist = localStorage.getItem(GYM_HIST_KEY);
     if(rawHist){
@@ -830,6 +874,18 @@ function resetAll(){
   customDirection = '';
   extraNegative = '';
   activePreset = '';
+  gymGridLayout = '2x2';
+  gymPackKey = 'workout_circuits';
+  gymHideBust = false;
+  gymLockHair = true;
+  gymLockOutfit = true;
+  gymOverlapHair = false;
+  gymOverlapOutfit = false;
+  gymOverlapGlasses = false;
+  gymHairKey = 'butterfly';
+  gymOutfitKey = 'charcoal_zip';
+  gymGlassesKey = 'clear_frames';
+  save();
   renderPresets();
   renderFields();
   buildPrompt();
@@ -2092,7 +2148,10 @@ function buildPrompt(){
   lines.push('GYM ENVIRONMENT & SETTING:');
 
   // gymOv defined above before PRIMARY SUBJECT
-  const effGymLoc = isGymRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `Facility: ${loc}. Setting & Time: ${setTime}. Atmosphere: ${atmo}. Architecture: ${archi}.`;
+  const safeGymAtmo = (isTwoPersonGym && /solitary/i.test(atmo))
+    ? 'an intimate private duo training session in a quiet, uncrowded studio'
+    : atmo;
+  const effGymLoc = isGymRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `Facility: ${loc}. Setting & Time: ${setTime}. Atmosphere: ${safeGymAtmo}. Architecture: ${archi}.`;
   let effGymHair = '';
   if(gymOv.hairDesc){
     effGymHair = `${gymOv.hairLabel} (${gymOv.hairDesc})`;
@@ -2446,12 +2505,14 @@ el('btnSingleMode')?.addEventListener('click', () => {
   values.numImages = fields.numImages.opts[0];
   el('btnSingleMode').classList.add('active');
   el('btnLookbookMode').classList.remove('active');
+  renderFields();
   buildPrompt();
 });
 el('btnLookbookMode')?.addEventListener('click', () => {
   values.numImages = fields.numImages.opts[1];
   el('btnLookbookMode').classList.add('active');
   el('btnSingleMode').classList.remove('active');
+  renderFields();
   buildPrompt();
 });
 
@@ -2462,6 +2523,11 @@ function generateShareUrl(){
     Object.keys(values).forEach(k => { if(values[k]) params.set(k, values[k].label); });
     params.set('wm', wardrobeMode);
     params.set('hm', gymHairMoisture);
+    params.set('col', JSON.stringify({
+      g: gymGridLayout, p: gymPackKey, hb: gymHideBust, lh: gymLockHair, lo: gymLockOutfit,
+      oh: gymOverlapHair, oo: gymOverlapOutfit, og: gymOverlapGlasses,
+      hk: gymHairKey, ok: gymOutfitKey, gk: gymGlassesKey
+    }));
     const url = window.location.origin + window.location.pathname + '?' + params.toString();
     copy(url);
     toast('🔗 Shareable workout look URL copied!');

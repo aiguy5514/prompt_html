@@ -746,7 +746,7 @@ function getFilteredOpts(id){
   if(!f.filterBy) return f.opts;
   const filterVal = values[f.filterBy]?.text || 'all';
   if(filterVal === 'all') return f.opts;
-  const filtered = f.opts.filter(o => o.fam === filterVal);
+  const filtered = f.opts.filter(o => o.cat === filterVal);
   return filtered.length ? filtered : f.opts;
 }
 
@@ -1072,7 +1072,7 @@ function buildPrompt(){
   const numMode = val('numImages');
 
   const isTwoPersonCollage = (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('beach_resort', beachPackKey));
-  const isTwoPersonSingle = (numMode !== 'collage' && (values.beachActivity?.label || '').startsWith('Couple ·'));
+  const isTwoPersonSingle = (values.beachActivity?.label || '').startsWith('Couple ·');
   const isTwoPerson = isTwoPersonCollage || isTwoPersonSingle;
 
   if(isAiFace){
@@ -1187,7 +1187,7 @@ function buildPrompt(){
     lines.push(`• Accessories: ${window.AfterglowRefPicker.getInheritedFieldText('accessories')}.`);
   } else {
     lines.push(`• Footwear: ${footText}.`);
-    if(propText && propText !== 'none') lines.push(`• Resort Props: ${propText}.`);
+    if(propText && propText !== 'none' && !(numMode === 'collage' && beachOverlapGlasses && beachGlassesKey === 'none' && /sunglasses|eyewear|glasses/i.test(propText))) lines.push(`• Resort Props: ${propText}.`);
   }
   lines.push(`• Skin & Moisture Texture: ${skinFinish}.`);
   lines.push('');
@@ -1322,7 +1322,28 @@ el('resetTop')?.addEventListener('click', () => {
   localStorage.removeItem(STORE_KEY);
   Object.keys(fields).forEach(k => { values[k] = fields[k].opts[fields[k].def || 0] || fields[k].opts[0]; });
   beachHairMoisture = 'damp'; wardrobeMode = 'ensemble'; activePreset = '';
+  customDirection = ''; extraNegative = '';
+  checkState = { identity: true, skin: true, retouch: true, body: true, noText: true };
+  beachGridLayout = '2x2'; beachPackKey = 'beach_sunset_editorial';
+  beachHideBust = false; beachLockHair = true; beachLockOutfit = true;
+  beachOverlapHair = false; beachOverlapOutfit = false; beachOverlapGlasses = false;
+  beachHairKey = 'butterfly'; beachOutfitKey = 'charcoal_zip'; beachGlassesKey = 'clear_frames';
   renderPresets(); renderFields(); buildPrompt(); toast('↺ Reset to defaults.');
+});
+function generateShareUrl(){
+  const params = new URLSearchParams();
+  Object.keys(values).forEach(k => { if(values[k]) params.set(k, values[k].label); });
+  params.set('wm', wardrobeMode); params.set('hm', beachHairMoisture);
+  const url = window.location.origin + window.location.pathname + '?' + params.toString();
+  copy(url); toast('🔗 Shareable beach look link copied!');
+}
+el('shareLookTop')?.addEventListener('click', generateShareUrl);
+el('shareLookBtn')?.addEventListener('click', generateShareUrl);
+el('shuffleLooks')?.addEventListener('click', () => { renderPresets(); toast('↻ Refreshed look cards.'); });
+el('exportPresetsBtn')?.addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(customPresets, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'afterglow-beach-presets.json'; a.click();
+  toast('⬇ Exported custom beach looks.');
 });
 el('saveCustomLook')?.addEventListener('click', () => {
   const name = prompt('Name this Beach & Resort look:');

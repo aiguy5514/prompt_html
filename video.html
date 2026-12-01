@@ -807,6 +807,20 @@ function load(){
     }
   } catch(e){}
   try {
+    const qp = new URLSearchParams(window.location.search);
+    if([...qp.keys()].length){
+      qp.forEach((v, k) => {
+        if(k === 'wm' && (v === 'ensemble' || v === 'separates')) wardrobeMode = v;
+        else if(k === 'hm' && ['dry','damp','wet'].includes(v)) vidHairMoisture = v;
+        else if(k === 'cm') compactMotionMode = (v === '1' || v === 'true');
+        else if(fields[k]){
+          const m = fields[k].opts.find(o => o.label === v || o.text === v);
+          if(m) values[k] = m;
+        }
+      });
+    }
+  } catch(e){}
+  try {
     promptHistory = JSON.parse(localStorage.getItem(VID_HIST_KEY) || '[]');
     if(el('historyBadge')) el('historyBadge').textContent = promptHistory.length;
   } catch(e){}
@@ -1952,7 +1966,7 @@ document.querySelectorAll('.ratio-chip').forEach(c => c.addEventListener('click'
 function generateShareUrl(){
   try {
     const p = new URLSearchParams(); Object.keys(values).forEach(k => { if(values[k]) p.set(k, values[k].label); });
-    p.set('wm', wardrobeMode); p.set('hm', vidHairMoisture);
+    p.set('wm', wardrobeMode); p.set('hm', vidHairMoisture); p.set('cm', compactMotionMode ? '1' : '0');
     copy(window.location.origin + window.location.pathname + '?' + p.toString()); toast('🔗 Share URL copied!');
   } catch(e){}
 }

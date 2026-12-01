@@ -48,6 +48,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #0c0d10;
   --surface: #14161b;
   --surface-2: #1b1e25;
@@ -602,6 +603,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 
 .field select,
 .field input[type="text"],
+.field input[type="search"],
 .field textarea {
   width: 100%;
   min-width: 0;
@@ -1511,7 +1513,7 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   .preview.drawer-open { display: flex; }
   .preview.drawer-open .prompt-area { min-height: 200px; flex: 0 0 auto; }
   .builder { padding: 12px 12px 76px; max-width: 100%; overflow-x: hidden; }
-  .step-card { padding: 14px; max-width: 100%; overflow: hidden; }
+  .step-card { padding: 14px; max-width: 100%; overflow: visible; }
   .field-grid, .checks, .collage-quadrants-grid, .preset-grid { grid-template-columns: minmax(0, 1fr); }
   .atelier-cmd-right .btn-label-hide-mobile,
   .atelier-brand-link .btn-label-hide-mobile { display: none; }

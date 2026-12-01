@@ -749,6 +749,11 @@ function save(){
       n: extraNegative,
       k: [...lockedFields],
       v: serializePresetSet(values),
+      col: {
+        g: prepGridLayout, p: prepPackKey, hb: prepHideBust, lh: prepLockHair, lo: prepLockOutfit,
+        oh: prepOverlapHair, oo: prepOverlapOutfit, og: prepOverlapGlasses,
+        hk: prepHairKey, ok: prepOutfitKey, gk: prepGlassesKey
+      },
       u: customPresets.map(p => ({
         id: p.id,
         title: p.title,
@@ -776,6 +781,19 @@ function load(){
       if(typeof o.n === 'string') extraNegative = o.n;
       if(Array.isArray(o.k)) lockedFields = new Set(o.k);
       if(o.v) Object.assign(values, hydratePresetSet(o.v));
+      if(o.col){
+        if(o.col.g) prepGridLayout = o.col.g;
+        if(o.col.p) prepPackKey = o.col.p;
+        if(o.col.hb !== undefined) prepHideBust = !!o.col.hb;
+        if(o.col.lh !== undefined) prepLockHair = !!o.col.lh;
+        if(o.col.lo !== undefined) prepLockOutfit = !!o.col.lo;
+        if(o.col.oh !== undefined) prepOverlapHair = !!o.col.oh;
+        if(o.col.oo !== undefined) prepOverlapOutfit = !!o.col.oo;
+        if(o.col.og !== undefined) prepOverlapGlasses = !!o.col.og;
+        if(o.col.hk) prepHairKey = o.col.hk;
+        if(o.col.ok) prepOutfitKey = o.col.ok;
+        if(o.col.gk) prepGlassesKey = o.col.gk;
+      }
       if(Array.isArray(o.u)){
         customPresets = o.u.map(p => ({
           id: p.id,
@@ -788,6 +806,36 @@ function load(){
           values: hydratePresetSet(p.v || p.set)
         }));
       }
+    }
+  } catch(e){}
+  try {
+    const qp = new URLSearchParams(window.location.search);
+    if([...qp.keys()].length){
+      qp.forEach((v, k) => {
+        if(k === 'wm' && (v === 'ensemble' || v === 'separates')) wardrobeMode = v;
+        else if(k === 'hm' && ['dry','damp','wet'].includes(v)) prepHairMoisture = v;
+        else if(k === 'd') customDirection = v;
+        else if(k === 'n') extraNegative = v;
+        else if(k === 'col'){
+          try {
+            const c = JSON.parse(v);
+            if(c.g) prepGridLayout = c.g;
+            if(c.p) prepPackKey = c.p;
+            if(c.hb !== undefined) prepHideBust = !!c.hb;
+            if(c.lh !== undefined) prepLockHair = !!c.lh;
+            if(c.lo !== undefined) prepLockOutfit = !!c.lo;
+            if(c.oh !== undefined) prepOverlapHair = !!c.oh;
+            if(c.oo !== undefined) prepOverlapOutfit = !!c.oo;
+            if(c.og !== undefined) prepOverlapGlasses = !!c.og;
+            if(c.hk) prepHairKey = c.hk;
+            if(c.ok) prepOutfitKey = c.ok;
+            if(c.gk) prepGlassesKey = c.gk;
+          } catch(_){}
+        } else if(fields[k]){
+          const m = fields[k].opts.find(o => o.label === v || o.text === v);
+          if(m) values[k] = m;
+        }
+      });
     }
   } catch(e){}
   try {
@@ -1772,7 +1820,8 @@ function buildPrompt(){
     lines.push('');
   } else {
     lines.push('SOLO PROTAGONIST RULE:');
-    lines.push(`• ${practitionerText}.`);
+    const soloPract = /strictly solitary/i.test(practitionerText) ? practitionerText : 'Strictly solitary female model preparing alone at the vanity with zero makeup artist or assistant present';
+    lines.push(`• ${soloPract}.`);
     lines.push('');
   }
 
@@ -1926,6 +1975,9 @@ function buildPrompt(){
   if(numMode === 'collage' && prepOverlapGlasses && prepGlassesKey === 'none'){
     negs.push('eyeglasses, sunglasses, glasses, spectacles');
   }
+  if(numMode === 'collage' && window.AfterglowCollages?.getBustNegatives){
+    negs.push(...window.AfterglowCollages.getBustNegatives(prepHideBust));
+  }
   if(extraNegative.trim()) negs.push(extraNegative.trim());
 
   const dedupedNegs = dedupeNegatives(negs);
@@ -2051,6 +2103,17 @@ function resetAll(){
   customDirection = '';
   extraNegative = '';
   activePreset = '';
+  prepGridLayout = '2x2';
+  prepPackKey = 'prep_ritual_sequence';
+  prepHideBust = false;
+  prepLockHair = true;
+  prepLockOutfit = true;
+  prepOverlapHair = false;
+  prepOverlapOutfit = false;
+  prepOverlapGlasses = false;
+  prepHairKey = 'butterfly';
+  prepOutfitKey = 'charcoal_zip';
+  prepGlassesKey = 'clear_frames';
   save();
   renderPresets();
   renderFields();
@@ -2394,6 +2457,13 @@ function generateShareUrl(){
     Object.keys(values).forEach(k => { if(values[k]) params.set(k, values[k].label); });
     params.set('wm', wardrobeMode);
     params.set('hm', prepHairMoisture);
+    if(customDirection) params.set('d', customDirection);
+    if(extraNegative) params.set('n', extraNegative);
+    params.set('col', JSON.stringify({
+      g: prepGridLayout, p: prepPackKey, hb: prepHideBust, lh: prepLockHair, lo: prepLockOutfit,
+      oh: prepOverlapHair, oo: prepOverlapOutfit, og: prepOverlapGlasses,
+      hk: prepHairKey, ok: prepOutfitKey, gk: prepGlassesKey
+    }));
     const url = window.location.origin + window.location.pathname + '?' + params.toString();
     copy(url);
     toast('🔗 Shareable look URL copied!');

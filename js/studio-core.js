@@ -2089,6 +2089,9 @@ function sanitizeMirrorProse(text){
   t = t
     // Beauty, metallic blade, and lighting idioms that contain "mirror" but do NOT depict actual mirrors:
     .replace(/vanity mirror bulb strips|mirror vanity bulbs/gi, 'vanity bulb strips')
+    .replace(/\bmirror eye contact\b/gi, 'direct eye contact')
+    .replace(/\bvanity mirror\b/gi, 'styling station')
+    .replace(/\binto the mirror\b|\bin the mirror\b/gi, 'toward the camera')
     .replace(/mirror specular shine|mirror gloss|mirror luster/gi, 'glass-like specular shine')
     .replace(/mirror-bright/gi, 'razor-bright')
     .replace(/mirror-flat/gi, 'glass-flat')
@@ -2356,7 +2359,9 @@ function getCollageSceneDirective(sceneId, ctx){
       const sceneObj = salonCollageScenes.find(s => s.text === sceneId);
       const rawSceneName = sceneObj?.label || 'haircut progression action';
       const sceneName = noMirror ? sanitizeMirrorProse(rawSceneName) : rawSceneName;
-      res = `Authentic salon scene focusing on ${sceneName.toLowerCase()} on ${h} with ${st} inside ${v} (${d}). Client seated draped in ${c} under ${l}.${pStr}`;
+      res = ctx.isSoloClient
+        ? `Authentic solo salon scene focusing on ${sceneName.toLowerCase()} on ${h} inside ${v} (${d}). Solo client seated alone draped in ${c} under ${l}.${pStr}`
+        : `Authentic salon scene focusing on ${sceneName.toLowerCase()} on ${h} with ${st} inside ${v} (${d}). Client seated draped in ${c} under ${l}.${pStr}`;
     }
     if(ctx.isStool){
       res = res
@@ -5610,6 +5615,15 @@ const renderDirector = () => {
         <div class="select-wrap">
           <select id="psCollagePackSelect" class="director-preset-select" aria-label="Collage Pose Pack">
             ${(() => {
+              const qSearch = (window._psPresetSearch || '').trim().toLowerCase();
+              if (qSearch) {
+                const matched = Object.entries(COLLAGE_POSE_PACKS)
+                  .filter(([k, v]) => (v.label || '').toLowerCase().includes(qSearch) || k.toLowerCase().includes(qSearch));
+                if (!matched.length) return `<option value="" disabled selected>No packs matching "${escapeHtml(qSearch)}"</option>`;
+                const hasCur = matched.some(([k]) => k === psCollagePack);
+                const ph = hasCur ? '' : `<option value="" disabled selected>🔍 ${matched.length} matching pack${matched.length === 1 ? '' : 's'} — select one…</option>`;
+                return ph + matched.map(([k, v]) => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('');
+              }
               const packGroups = [
                 { id: 'auto_custom', label: '⚙️ Auto & Custom', keys: ['auto', 'custom'] },
                 { id: 'seductive', label: '🔥 Seductive & Flirty (2×2)', keys: ['casual_seductive', 'playful_wink', 'over_shoulder_tease', 'glasses_flirty', 'date_night_ready', 'editorial_close_portraits', 'silk_slip_seduction', 'lip_bite_mirror_tease', 'velvet_couch_allure', 'off_shoulder_glamour', 'ps_seductive_strap_tease', 'ps_seductive_chin_hand', 'ps_seductive_afterdark', 'ps_seductive_hair_play', 'ps_seductive_close_lash'] },
@@ -5788,20 +5802,31 @@ const renderDirector = () => {
     const psSearchInp = el('psCollagePresetSearch');
     const psPackSel = el('psCollagePackSelect');
     if(psSearchInp && psPackSel){
-      if(!psPackSel._fullHtml) psPackSel._fullHtml = psPackSel.innerHTML;
+      if(!psPackSel._fullHtml){
+        const savedQ = window._psPresetSearch;
+        window._psPresetSearch = '';
+        // Build unfiltered HTML when search is cleared
+        psPackSel._fullHtml = null;
+        window._psPresetSearch = savedQ;
+      }
       psSearchInp.addEventListener('input', e => {
         const q = (e.target.value || '').trim().toLowerCase();
         window._psPresetSearch = e.target.value || '';
         if(!q){
-          psPackSel.innerHTML = psPackSel._fullHtml;
-          psPackSel.value = psCollagePack;
+          renderDirector();
+          const nextInp = el('psCollagePresetSearch');
+          if(nextInp){ nextInp.focus(); }
           return;
         }
         const matched = Object.entries(COLLAGE_POSE_PACKS)
           .filter(([k, v]) => (v.label || '').toLowerCase().includes(q) || k.toLowerCase().includes(q));
-        psPackSel.innerHTML = matched.length
-          ? matched.map(([k, v]) => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')
-          : `<option value="" disabled>No packs matching "${escapeHtml(q)}"</option>`;
+        if(!matched.length){
+          psPackSel.innerHTML = `<option value="" disabled selected>No packs matching "${escapeHtml(q)}"</option>`;
+        } else {
+          const hasCur = matched.some(([k]) => k === psCollagePack);
+          const ph = hasCur ? '' : `<option value="" disabled selected>🔍 ${matched.length} matching pack${matched.length === 1 ? '' : 's'} — select one…</option>`;
+          psPackSel.innerHTML = ph + matched.map(([k, v]) => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('');
+        }
       });
     }
     const lockHairChk = el('psCollageLockHairChk');
@@ -6447,16 +6472,8 @@ function syncCollageDirectorCardUI(cardEl){
   const catSel = card.querySelector('#collagePresetCatSelect');
   const searchInp = card.querySelector('#collagePresetSearch');
   const presetSel = card.querySelector('#collagePresetSelect');
-  if(searchInp && presetSel){
-    searchInp.addEventListener('input', (e) => {
-      window._salonPresetSearch = e.target.value || '';
-      const curVal = presetSel.value;
-      presetSel.innerHTML = buildSalonPresetSelectHtml(window._salonPresetCat || 'classic', curVal, window._salonPresetSearch);
-      const firstValid = presetSel.querySelector('option:not([disabled])');
-      if(firstValid && presetSel.value !== curVal && ![...presetSel.options].some(o => o.value === curVal && !o.disabled)){
-        presetSel.value = firstValid.value;
-      }
-    });
+  if(searchInp && searchInp.value !== (window._salonPresetSearch || '')){
+    searchInp.value = window._salonPresetSearch || '';
   }
   const sel1 = card.querySelector('#selectCollageFrame1');
   const sel2 = card.querySelector('#selectCollageFrame2');
@@ -6472,9 +6489,11 @@ function syncCollageDirectorCardUI(cardEl){
   if(catSel && window._salonPresetCat !== 'all'){
     window._salonPresetCat = matchedGrp.id;
     catSel.value = matchedGrp.id;
-    if(presetSel) presetSel.innerHTML = buildSalonPresetSelectHtml(matchedGrp.id, curPreset);
+    if(presetSel) presetSel.innerHTML = buildSalonPresetSelectHtml(matchedGrp.id, curPreset, window._salonPresetSearch || '');
+  } else if(presetSel && (window._salonPresetSearch || '').trim()){
+    presetSel.innerHTML = buildSalonPresetSelectHtml(window._salonPresetCat || 'classic', curPreset, window._salonPresetSearch || '');
   }
-  if(presetSel && values.salonCollageFlow) presetSel.value = curPreset;
+  if(presetSel && values.salonCollageFlow && [...presetSel.options].some(o => o.value === curPreset && !o.disabled)) presetSel.value = curPreset;
   if(sel1 && values.salonCollageFrame1) {
     sel1.value = values.salonCollageFrame1.text;
     if(desc1) desc1.textContent = values.salonCollageFrame1.desc || values.salonCollageFrame1.label;
@@ -7886,6 +7905,11 @@ function buildSalonPrompt(){
       .replace(/\bmale barber\b/gi, 'female model (barber)')
       .replace(/\bBarber \((?:[^)]+)\)/gi, 'Our female model (barber)')
       .replace(/\bhis focused hands|his hands|his fingers|his other hand|his warm fingers/gi, 'her skilled hands')
+      .replace(/\bhis arms bracket her frame\b/gi, 'her arms bracket his frame')
+      .replace(/\bbeside her\b/gi, 'beside him')
+      .replace(/\bbehind her\b/gi, 'behind him')
+      .replace(/\baround her collar\b/gi, 'around his collar')
+      .replace(/\bher upper back\b/gi, 'his upper back')
       .replace(/\bwatches approvingly\b/gi, 'works with focused artisan precision');
   };
 
@@ -7997,9 +8021,12 @@ function buildSalonPrompt(){
   } else {
     lines.push(mode.startsWith('Edit') ? 'REFERENCE-IMAGE EDIT · AUTHENTIC SALON & BARBERSHOP SCENE' : 'REFERENCE-GUIDED PORTRAIT · AUTHENTIC SALON & BARBERSHOP SCENE');
   }
+  const salonOv = (outputType !== 'single' && window.AfterglowCollages?.getOverlapOverrides)
+    ? window.AfterglowCollages.getOverlapOverrides({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey)
+    : {};
   const salonCamPreview = sanitizeHiddenFaceText(S(val('salonCamera')), hideEyes, salonVeilTier, salonObfuscMode);
   if(salonCamPreview){
-    const salonCamHairNote = isSalonRefHaircut ? 'from reference photo' : (values.salonHaircut?.label || haircutText);
+    const salonCamHairNote = salonOv.hairLabel || (isSalonRefHaircut ? 'from reference photo' : (values.salonHaircut?.label || haircutText));
     lines.push(`[CAMERA & COMPOSITION OVERRIDE: Re-shoot this scene from a brand-new camera position: ${salonCamPreview}. Strictly IGNORE and DISCARD the reference photo's original camera angle, crop, and sideways body/shoulder orientation, while strictly applying the selected haircut (${salonCamHairNote}) and requested styling in this new camera perspective.]`);
   }
   lines.push('');
@@ -8027,9 +8054,6 @@ function buildSalonPrompt(){
   const salonVeilRuleObj = getVeilRule(salonVeilTier, salonHairArch);
   const salonVeilPrimaryBullet = salonVeilRuleObj?.primary || '';
 
-  const salonOv = (outputType !== 'single' && window.AfterglowCollages?.getOverlapOverrides)
-    ? window.AfterglowCollages.getOverlapOverrides({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey)
-    : {};
   lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
   const salonObfuscClause = buildObfuscClause(salonObfuscMode, salonHairArch, { hasPartner: isFemaleModelBarber });
   if(salonObfuscClause) lines.push('• ' + salonObfuscClause);
@@ -8094,7 +8118,10 @@ function buildSalonPrompt(){
   const rawStylistLabel = values['salonStylist']?.label || 'Male barber';
   const stylistLabel = S(rawStylistLabel);
   const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
-  const hasTwoPersonCollageFrame = (outputType === 'collage') && activeSalonFrames.some(f => /^(flirt_|active_flirt_|stool_|barber_satisfied_finish)/.test(f || ''));
+  const curSalonFlow = values.salonCollageFlow?.text || '';
+  const isActive2pPreset = SALON_PRESET_GROUPS.some(g => (g.id === 'active_2p' || g.id === 'sexy_2p') && g.items.some(([v]) => v === curSalonFlow));
+  const twoPersonSceneRe = /^(flirt_|active_flirt_|stool_|barber_satisfied_finish|spray_misting|carbon_comb_parting|sectioning_clips|scissor_|thinning_shears_bulk|razor_|feathering_razor_ends|blowout_|diffuser_volume|talcum_|cape_|shampoo_basin|scalp_massage_rinse|handheld_mirror_reveal|clip_release_drop|twisted_butterfly_bangs|foil_nape_shave|flat_iron_c_bevel|duckbill_wave_set|steam_towel_nape|paddle_cape_sweep|channel_carving_crown|comb_down_veil_soak|armpit_shave|chest_hair_shave|body_hair_shave|post_shave_balm)/;
+  const hasTwoPersonCollageFrame = (outputType === 'collage') && (isActive2pPreset || activeSalonFrames.some(f => twoPersonSceneRe.test(f || '')));
   const isSoloClient = !isFemaleModelBarber && !isStool && !hasTwoPersonCollageFrame && (rawStylistLabel || '').toLowerCase().includes('solo client');
 
   if(isFemaleModelBarber){
@@ -8367,7 +8394,7 @@ function buildSalonPrompt(){
     || /translucent frosted|sheer|loosely draped|partially unsnapped|parted/i.test(val('salonCape'));
   const isSalonRefWardrobe = window.AfterglowRefPicker?.isFeatureInherited('wardrobe');
   if(salonOv.outfitDesc){
-    lines.push(`Client wardrobe (Collage Overlap Override): Wearing ${salonOv.outfitDesc} with natural fabric drape visible.`);
+    lines.push(`${isFemaleModelBarber ? 'Model barber attire' : 'Client wardrobe'} (Collage Overlap Override): Wearing ${salonOv.outfitDesc} with natural fabric drape visible.`);
   } else if(!isFemaleModelBarber && !isCapeRevealing){
     lines.push('Client under-cape coverage: The client is completely covered from the sealed sanitary neck strip down past the knees by the closed cutting cape; her under-cape clothing is fully concealed beneath the opaque cape with zero exposed shirt, collar, midriff, or shorts.');
   } else if(isSalonRefWardrobe){
@@ -8528,6 +8555,7 @@ function buildSalonPrompt(){
       let res = getCollageSceneDirective(val, ctx);
       if(isFemaleModelBarber) res = sanitizeGrooming(res);
       if(isSoloClient) res = sanitizeSoloClientCamera(res);
+      if(checkState.noMirror) res = sanitizeMirrorProse(res);
       return isStool ? sanitizeStool(res) : res;
     };
     const pos1 = salonCollageGridLayout === 'triptych' ? 'LEFT' : 'TOP-LEFT';
@@ -9116,9 +9144,14 @@ if(isPsAiFace && psRefDirectives?.frontLoadedSubject){
   lines.push(psRefDirectives.frontLoadedSubject);
 }
 lines.push(dynamicHeader);
+const isOverlapBase = (currentStudioMode === 'photoshoot' && outputType !== 'single');
+const overlapHairObj = (isOverlapBase && psCollageOverlapHair && psCollagePresetHairKey !== 'keep') ? (COLLAGE_UPLOADED_HAIRS[psCollagePresetHairKey] || null) : null;
+const overlapOutfitObj = (isOverlapBase && psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') ? (COLLAGE_UPLOADED_OUTFITS[psCollagePresetOutfitKey] || null) : null;
+const overlapGlassesObj = (isOverlapBase && psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') ? (COLLAGE_UPLOADED_GLASSES[psCollagePresetGlassesKey] || null) : null;
+
 const psCamFront = [val('framing'), val('angle')].filter(Boolean).join(', ');
 if(psCamFront){
-  const psCamHairNote = window.AfterglowRefPicker?.isFeatureInherited('haircut') ? 'from reference photo' : (values.hair?.label || 'selected hairstyle');
+  const psCamHairNote = overlapHairObj?.hairLabel || (window.AfterglowRefPicker?.isFeatureInherited('haircut') ? 'from reference photo' : (values.hair?.label || 'selected hairstyle'));
   lines.push(`[CAMERA & COMPOSITION OVERRIDE: Re-shoot this scene from a brand-new camera position: ${psCamFront}. Strictly IGNORE and DISCARD the reference photo's original camera angle, crop, and sideways body/shoulder orientation, while strictly applying the selected hairstyle (${psCamHairNote}) and requested styling in this new camera perspective.]`);
 }
 lines.push('');
@@ -9127,10 +9160,6 @@ const psHairArch = detectHairArchitecture(values.hair, S(getFullHairDescription(
 const psVeilRuleObj = getVeilRule(psTier, psHairArch);
 
 lines.push(isPsAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT & EDITORIAL STYLING:');
-const isOverlapBase = (currentStudioMode === 'photoshoot' && outputType !== 'single');
-const overlapHairObj = (isOverlapBase && psCollageOverlapHair && psCollagePresetHairKey !== 'keep') ? (COLLAGE_UPLOADED_HAIRS[psCollagePresetHairKey] || null) : null;
-const overlapOutfitObj = (isOverlapBase && psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') ? (COLLAGE_UPLOADED_OUTFITS[psCollagePresetOutfitKey] || null) : null;
-const overlapGlassesObj = (isOverlapBase && psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') ? (COLLAGE_UPLOADED_GLASSES[psCollagePresetGlassesKey] || null) : null;
 
 if(isPsAiFace){
   psRefDirectives.primaryBullets.forEach(b => lines.push(b));
@@ -9924,7 +9953,15 @@ function generateShareUrl(){
     hm:salonHairMoisture,
     pm:photoHairMoisture,
     pt:preserveHairTexture,
-    o:outputType
+    o:outputType,
+    pcp:psCollagePack, pcpanels:psCustomPanels, pcgl:psCollageGridLayout, pchb:psCollageHideBust,
+    pclh:psCollageLockHair, pclo:psCollageLockOutfit,
+    pcolH:psCollageOverlapHair, pcolO:psCollageOverlapOutfit, pcolG:psCollageOverlapGlasses,
+    pcph:psCollagePresetHairKey, pcpo:psCollagePresetOutfitKey, pcpg:psCollagePresetGlassesKey,
+    scgl:salonCollageGridLayout, schb:salonCollageHideBust,
+    sclh:salonCollageLockHair, sclo:salonCollageLockOutfit,
+    scolH:salonCollageOverlapHair, scolO:salonCollageOverlapOutfit, scolG:salonCollageOverlapGlasses,
+    schk:salonCollageHairKey, scok:salonCollageOutfitKey, scgk:salonCollageGlassesKey
   };
   try{
     const str=JSON.stringify(payload);
@@ -9963,6 +10000,28 @@ function loadFromHash(){
       if(o.pm)photoHairMoisture=o.pm;
       if(o.pt!==undefined)preserveHairTexture=!!o.pt;
       if(o.o)outputType=o.o;
+      if(o.pcp)psCollagePack=o.pcp;
+      if(Array.isArray(o.pcpanels)&&o.pcpanels.length)psCustomPanels=o.pcpanels;
+      if(o.pcgl)psCollageGridLayout=o.pcgl;
+      if(o.pchb!==undefined)psCollageHideBust=!!o.pchb;
+      if(o.pclh!==undefined)psCollageLockHair=!!o.pclh;
+      if(o.pclo!==undefined)psCollageLockOutfit=!!o.pclo;
+      if(o.pcolH!==undefined)psCollageOverlapHair=!!o.pcolH;
+      if(o.pcolO!==undefined)psCollageOverlapOutfit=!!o.pcolO;
+      if(o.pcolG!==undefined)psCollageOverlapGlasses=!!o.pcolG;
+      if(o.pcph)psCollagePresetHairKey=o.pcph;
+      if(o.pcpo)psCollagePresetOutfitKey=o.pcpo;
+      if(o.pcpg)psCollagePresetGlassesKey=o.pcpg;
+      if(o.scgl)salonCollageGridLayout=o.scgl;
+      if(o.schb!==undefined)salonCollageHideBust=!!o.schb;
+      if(o.sclh!==undefined)salonCollageLockHair=!!o.sclh;
+      if(o.sclo!==undefined)salonCollageLockOutfit=!!o.sclo;
+      if(o.scolH!==undefined)salonCollageOverlapHair=!!o.scolH;
+      if(o.scolO!==undefined)salonCollageOverlapOutfit=!!o.scolO;
+      if(o.scolG!==undefined)salonCollageOverlapGlasses=!!o.scolG;
+      if(o.schk)salonCollageHairKey=o.schk;
+      if(o.scok)salonCollageOutfitKey=o.scok;
+      if(o.scgk)salonCollageGlassesKey=o.scgk;
       syncSalonStageWithSeatingMode();
       if(o.m && (o.m === 'salon' || o.m === 'photoshoot')) switchStudioMode(o.m);
       updateModeButtons();
@@ -10021,6 +10080,27 @@ photoHairMoisture='dry';
 salonSeatingMode='chair';
 wardrobeMode='ensemble';
 if(!lockedFields.has('salonCollageFlow')) applyCollagePreset('journey');
+psCollagePack='auto';
+psCollageGridLayout='2x2';
+psCollageHideBust=false;
+psCollageLockHair=true;
+psCollageLockOutfit=true;
+psCollageOverlapHair=false;
+psCollageOverlapOutfit=false;
+psCollageOverlapGlasses=false;
+psCollagePresetHairKey='butterfly';
+psCollagePresetOutfitKey='charcoal_zip';
+psCollagePresetGlassesKey='clear_frames';
+salonCollageGridLayout='2x2';
+salonCollageHideBust=false;
+salonCollageLockHair=true;
+salonCollageLockOutfit=true;
+salonCollageOverlapHair=false;
+salonCollageOverlapOutfit=false;
+salonCollageOverlapGlasses=false;
+salonCollageHairKey='butterfly';
+salonCollageOutfitKey='charcoal_zip';
+salonCollageGlassesKey='clear_frames';
 syncSalonStageWithSeatingMode();
 lookbookMode=false;
 activeShot='all';
@@ -10267,6 +10347,9 @@ try{
     pcph:psCollagePresetHairKey,
     pcpo:psCollagePresetOutfitKey,
     pcpg:psCollagePresetGlassesKey,
+    schk:salonCollageHairKey,
+    scok:salonCollageOutfitKey,
+    scgk:salonCollageGlassesKey,
     pt:preserveHairTexture,
     lb:false,
     tt:transferToggles,
@@ -10317,6 +10400,9 @@ try{
   if(o.pcph) psCollagePresetHairKey = o.pcph;
   if(o.pcpo) psCollagePresetOutfitKey = o.pcpo;
   if(o.pcpg) psCollagePresetGlassesKey = o.pcpg;
+  if(o.schk) salonCollageHairKey = o.schk;
+  if(o.scok) salonCollageOutfitKey = o.scok;
+  if(o.scgk) salonCollageGlassesKey = o.scgk;
   if(o.pt !== undefined) preserveHairTexture=!!o.pt;
   lookbookMode=false;
   activeShot='all';
@@ -10424,7 +10510,9 @@ window.AfterglowStudio = {
   setOutputType: (t) => {
     if(['set','triptych','contact'].includes(t)){
       outputType = 'collage';
-      psCollageGridLayout = (t === 'contact' ? '2x3' : t);
+      const nextGrid = (t === 'contact' ? '2x3' : t);
+      if(currentStudioMode === 'salon') salonCollageGridLayout = nextGrid;
+      else psCollageGridLayout = nextGrid;
     } else {
       outputType = t;
     }

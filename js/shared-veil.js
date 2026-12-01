@@ -99,9 +99,14 @@ function sanitizeHairForVeil(hairText, tier){
 function sanitizeMakeupForVeil(makeupText, tier){
   if(!makeupText) return makeupText;
   if(['65_70', '80_85', '95_100'].includes(tier)){
-    return makeupText
+    let out = makeupText
       .replace(/\b(?:winged black eyeliner|winged eyeliner|dramatic eyeliner|smoky eye shadow|smoky eyeshadow|smoky eyes|kohl-rimmed eyes|kohl-lined eyes|mascara|defined dark eyebrows|sculpted brows|feathered brow emphasis|fluttery false eyelashes|false eyelashes|eyelashes)\b/gi, 'subtle skin-matched finish')
       .replace(/\b(?:[\w-]+\s+)?(?:eyeshadow|eyeliner|eyelids?|eye\s+makeup|eye\s+accent|cat-eye|eyebrows?)\b/gi, 'subtle skin-matched finish');
+    if(tier === '95_100'){
+      out = out
+        .replace(/\b(?:[\w-]+\s+){0,2}(?:lipstick|lip\s+tint|lip\s+gloss|lip\s+stain|lip\s+balm|lip\s+color|lips?)\b/gi, 'hidden behind full hair veil');
+    }
+    return out;
   } else if(['40_45', '50'].includes(tier)){
     return makeupText + ' (makeup applied and visible exclusively on her single uncovered eye, with covered eye fully veiled)';
   }

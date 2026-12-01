@@ -14,17 +14,17 @@ const addOptions = (target, items) => {
 };
 
 const HAIR_FAMILIES = [
-  {"label": "✦ All Styles (276 options)", "text": "all", "desc": "", "cat": "General"},
-  {"label": "⚡ Clippers, Fades & Buzz (15 variations)", "text": "fade", "desc": "", "cat": "General"},
-  {"label": "🦋 Layers & Blowouts (50 variations)", "text": "layer", "desc": "", "cat": "General"},
-  {"label": "💇‍♀️ Bobs & Lobs (83 variations)", "text": "bob", "desc": "", "cat": "General"},
-  {"label": "🐎 Ponytails & Updos (41 variations)", "text": "pony", "desc": "", "cat": "General"},
-  {"label": "🐺 Shags & Mullets (25 variations)", "text": "shag", "desc": "", "cat": "General"},
+  {"label": "✦ All Styles (319 options)", "text": "all", "desc": "", "cat": "General"},
+  {"label": "⚡ Clippers, Fades & Buzz (16 variations)", "text": "fade", "desc": "", "cat": "General"},
+  {"label": "🦋 Layers & Blowouts (61 variations)", "text": "layer", "desc": "", "cat": "General"},
+  {"label": "💇‍♀️ Bobs & Lobs (90 variations)", "text": "bob", "desc": "", "cat": "General"},
+  {"label": "🐎 Ponytails & Updos (42 variations)", "text": "pony", "desc": "", "cat": "General"},
+  {"label": "🐺 Shags & Mullets (30 variations)", "text": "shag", "desc": "", "cat": "General"},
   {"label": "💧 Wet-Look & Aquatic (7 variations)", "text": "wet", "desc": "", "cat": "General"},
-  {"label": "👑 Braids & Buns (17 variations)", "text": "braid", "desc": "", "cat": "General"},
-  {"label": "🌀 Curls, Coils & Afro (15 variations)", "text": "curl", "desc": "", "cat": "General"},
-  {"label": "✂️ Pixies & Crops (15 variations)", "text": "pixie", "desc": "", "cat": "General"},
-  {"label": "🌊 Waves & Lengths (8 variations)", "text": "wave", "desc": "", "cat": "General"}
+  {"label": "👑 Braids & Buns (24 variations)", "text": "braid", "desc": "", "cat": "General"},
+  {"label": "🌀 Curls, Coils & Afro (18 variations)", "text": "curl", "desc": "", "cat": "General"},
+  {"label": "✂️ Pixies & Crops (20 variations)", "text": "pixie", "desc": "", "cat": "General"},
+  {"label": "🌊 Waves & Lengths (11 variations)", "text": "wave", "desc": "", "cat": "General"}
 ];
 
 const hair = [
@@ -220,7 +220,7 @@ const hair = [
   {"label": "Tousled wavy lob", "text": "a tousled wavy long bob with natural wave separation and collarbone ends", "desc": "", "cat": "bob"},
   {"label": "Sculpted finger waves", "text": "sculpted 1920s-inspired finger waves contoured closely to the scalp", "desc": "", "cat": "wet"},
   {"label": "Slicked high ponytail with sleek tail", "text": "a tight slicked-back high ponytail with smooth crown tension and a sleek long tail", "desc": "", "cat": "pony"},
-  {"label": "Cascading mermaid waves with center part", "text": "cascading mermaid waves falling past the chest with defined wave separation and a clean center part", "desc": "", "cat": "wet"},
+  {"label": "Wet-look cascading mermaid waves with center part", "text": "cascading mermaid waves falling past the chest with defined wave separation and a clean center part", "desc": "", "cat": "wet"},
   {"label": "Razor micro bob with sleek fringe", "text": "a razor-sharp micro bob with sleek baby fringe resting softly on the brow", "desc": "", "cat": "bob"},
   {"label": "Textured wolf shag with piecey ends", "text": "a shaggy wolf cut with tousled layers, separated piecey ends and forehead-skimming wisps", "desc": "", "cat": "shag"},
   {"label": "Curtain bangs + low chignon", "text": "delicate curtain bangs parted over the forehead paired with a neat low chignon at the nape", "desc": "", "cat": "braid"},

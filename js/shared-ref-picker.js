@@ -559,7 +559,12 @@
           ? `HARD PRIORITY #1 — HIGH-FASHION FACIAL REMODELING: Structurally remodel the face into a sculpted runway supermodel with elevated cheekbones, chiseled jawline, and editorial proportions rather than copying a casual snapshot.`
           : `HARD PRIORITY #1 — NEW FACE OVERRIDES ALL: The finished image must show a brand-new person who is NOT recognizable as the reference. This is not an image edit, face swap, character-reference, or identity-transfer task. If applying the reference hairstyle would cause the reference face to reappear, ignore the reference image entirely and synthesize the subject from this text alone; facial novelty outranks exact hair, wardrobe, pose, and scene fidelity.`;
 
-      const multimodalDirective = `[REFERENCE IMAGE USAGE DIRECTIVE: ${faceNoveltyPriority} ASSET ROLE: INANIMATE STYLING SWATCH ONLY. The uploaded photo is provided EXCLUSIVELY for ${multimodalScope}. CAMERA & FRAMING OVERRIDE: Ignore the reference photo's original camera angle, crop, and perspective; re-shoot from the exact camera angle and framing specified below. STRICTLY DO NOT copy, preserve, or replicate the face, facial features, expression, or facial identity of the person in the photo. Treat her face as fully redacted: do not use her facial pixels, facial identity embedding, character-reference lock, or face crop as a starting point. Synthesize a ${state.faceSynthesisMode === 'sibling' ? 'visibly distinct biological sister' : 'COMPLETELY DIFFERENT stranger'} with an independent facial phenotype: ${arch.tokens}, neutral closed lips (zero visible teeth), and zero nose jewelry. Build the new face from an independent anatomical specification so no eye spacing, brow arch, nose length or width, lip shape, jaw angle, cheekbone placement, face width, or skin-tone pattern matches the reference—if a side-by-side comparison shows facial resemblance, the generation has failed.]`;
+      const modeLabel = state.faceSynthesisMode === 'sibling'
+        ? 'visibly distinct biological sister'
+        : state.faceSynthesisMode === 'reimagined'
+          ? 'high-fashion sculpted editorial re-imagination'
+          : 'COMPLETELY DIFFERENT stranger';
+      const multimodalDirective = `[REFERENCE IMAGE USAGE DIRECTIVE: ${faceNoveltyPriority} ASSET ROLE: INANIMATE STYLING SWATCH ONLY. The uploaded photo is provided EXCLUSIVELY for ${multimodalScope}. CAMERA & FRAMING OVERRIDE: Ignore the reference photo's original camera angle, crop, and perspective; re-shoot from the exact camera angle and framing specified below. STRICTLY DO NOT copy, preserve, or replicate the face, facial features, expression, or facial identity of the person in the photo. Treat her face as fully redacted: do not use her facial pixels, facial identity embedding, character-reference lock, or face crop as a starting point. Synthesize a ${modeLabel} with an independent facial phenotype: ${arch.tokens}, neutral closed lips (zero visible teeth), and zero nose jewelry. Build the new face from an independent anatomical specification so no eye spacing, brow arch, nose length or width, lip shape, jaw angle, cheekbone placement, face width, or skin-tone pattern matches the reference—if a side-by-side comparison shows facial resemblance, the generation has failed.]`;
 
       if (state.faceSynthesisMode === 'sibling') {
         frontLoadedSubject = `${multimodalDirective}\nA completely distinct female model, biological sister with unique personal facial architecture, ${arch.tokens}, neutral closed lips, calm composed gaze, zero visible teeth.`;
@@ -886,9 +891,9 @@
               <details class="ref-tip-details">
                 <summary>
                   <span>💡 External Image Generator Setup Guide</span>
-                  <span style="font-size: 9.5px; color: #a855f7; background: rgba(168,85,247,0.15); padding: 1px 6px; border-radius: 4px;">Prevent Face Bleed ▾</span>
+                  <span style="font-size: 9.5px; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px;">Prevent Face Bleed ▾</span>
                 </summary>
-                <div style="font-size: 10px; line-height: 1.45; color: #cbd5e1; margin-top: 8px;">
+                <div style="font-size: 10px; line-height: 1.45; color: var(--ink-2); margin-top: 8px;">
                   • <strong>Why Close-Up Photos Bleed:</strong> Tight close-up portraits dominate latent embeddings. Keep reference weight moderate (0.40–0.50) and never use face-swap modules.<br>
                   • <strong>Reference Parameter Tuning:</strong> Use style conditioning or set character weight to 0 so styling transfers without locking the face.<br>
                   • <strong>Pose &amp; Structure Guidance:</strong> Use pose/depth guidance for posture and hair boundaries rather than facial identity.<br>
@@ -896,8 +901,8 @@
                 </div>
               </details>
               <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-                <button type="button" class="ref-preset-btn" id="btnRefCopyPositive" style="background: rgba(168,85,247,0.2); border: 1px solid rgba(168,85,247,0.4); color: #fff;">📋 Copy Clean Positive Only</button>
-                <button type="button" class="ref-preset-btn" id="btnRefCopyNegative" style="background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5;">🚫 Copy Negative Exclusions</button>
+                <button type="button" class="ref-preset-btn" id="btnRefCopyPositive" style="background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--ink);">📋 Copy Clean Positive Only</button>
+                <button type="button" class="ref-preset-btn" id="btnRefCopyNegative" style="background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #ef4444;">🚫 Copy Negative Exclusions</button>
               </div>
             </div>
 
@@ -906,28 +911,28 @@
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
                   <div style="display: flex; align-items: center; gap: 6px;">
                     <span style="font-size: 14px;">🎭</span>
-                    <strong style="font-size: 11px; color: #6ee7b7;">Hair-Only Reference Sanitizer</strong>
+                    <strong style="font-size: 11px; color: var(--green);">Hair-Only Reference Sanitizer</strong>
                   </div>
-                  <span style="font-size: 9px; background: rgba(52,211,153,0.18); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.35); padding: 1px 6px; border-radius: 4px; font-weight: 600;">FACE BLEED FIX</span>
+                  <span style="font-size: 9px; background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); padding: 1px 6px; border-radius: 4px; font-weight: 600;">FACE BLEED FIX</span>
                 </div>
-                <div style="font-size: 10px; color: #cbd5e1; margin-top: 3px; line-height: 1.4;">
+                <div style="font-size: 10px; color: var(--ink-2); margin-top: 3px; line-height: 1.4;">
                   Mask her face here so external tools see <strong>ONLY</strong> her hair, texture, and color.
                 </div>
               </div>
               <div class="ref-sanitizer-body" style="margin-top: 8px;">
                 <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                  <label class="ref-upload-btn" style="cursor: pointer; background: rgba(52,211,153,0.15); border: 1px solid rgba(52,211,153,0.4); padding: 5px 12px; border-radius: 6px; font-size: 11px; color: #a7f3d0; font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+                  <label class="ref-upload-btn" style="cursor: pointer; background: var(--green-soft); border: 1px solid var(--green-border); padding: 5px 12px; border-radius: 6px; font-size: 11px; color: var(--green); font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
                     <span>📁</span> Load Reference Photo
                     <input type="file" id="refSanitizerInput" accept="image/*" style="display: none;">
                   </label>
-                  <button type="button" class="ref-preset-btn" id="btnToggleMask" style="display: none; background: rgba(168,85,247,0.25); border: 1px solid rgba(168,85,247,0.5); color: #fff;">🎭 Toggle Mask</button>
-                  <button type="button" class="ref-preset-btn" id="btnMaskSizeDown" style="display: none; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #ccc;">Size −</button>
-                  <button type="button" class="ref-preset-btn" id="btnMaskSizeUp" style="display: none; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #ccc;">Size +</button>
-                  <button type="button" class="ref-preset-btn" id="btnDownloadSanitized" style="display: none; background: rgba(34,197,94,0.3); border: 1px solid rgba(34,197,94,0.6); color: #86efac; font-weight: 700;">💾 Download Sanitized Hair Photo</button>
+                  <button type="button" class="ref-preset-btn" id="btnToggleMask" style="display: none; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--ink);">🎭 Toggle Mask</button>
+                  <button type="button" class="ref-preset-btn" id="btnMaskSizeDown" style="display: none; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--ink-2);">Size −</button>
+                  <button type="button" class="ref-preset-btn" id="btnMaskSizeUp" style="display: none; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--ink-2);">Size +</button>
+                  <button type="button" class="ref-preset-btn" id="btnDownloadSanitized" style="display: none; background: var(--green-soft); border: 1px solid var(--green-border); color: var(--green); font-weight: 700;">💾 Download Sanitized Hair Photo</button>
                 </div>
-                <div id="refCanvasContainer" style="display: none; margin-top: 10px; text-align: center; background: rgba(0,0,0,0.5); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+                <div id="refCanvasContainer" style="display: none; margin-top: 10px; text-align: center; background: var(--surface-2); padding: 8px; border-radius: 8px; border: 1px solid var(--border-strong);">
                   <canvas id="refSanitizerCanvas" style="max-width: 100%; max-height: 280px; border-radius: 6px; cursor: crosshair;"></canvas>
-                  <div style="font-size: 9.5px; color: #94a3b8; margin-top: 5px;">Click anywhere on the image to center the mask on her face. Click <strong>Download Sanitized Hair Photo</strong> and upload THAT image to your generator.</div>
+                  <div style="font-size: 9.5px; color: var(--muted); margin-top: 5px;">Click anywhere on the image to center the mask on her face. Click <strong>Download Sanitized Hair Photo</strong> and upload THAT image to your generator.</div>
                 </div>
               </div>
             </div>
@@ -1016,6 +1021,7 @@
           const selEnd = e.target.selectionEnd;
           state.customFaceTraits = e.target.value;
           save();
+          notify();
           if (typeof onChangeCallback === 'function') onChangeCallback();
           // Restore focus if onChangeCallback re-rendered the DOM
           const nextInput = document.getElementById('refCustomFaceTraits');
@@ -1037,6 +1043,7 @@
           const skins = ['warm golden-olive skin with faint cheek freckles', 'fair luminous warm-ivory skin', 'rich deep bronze skin with natural sheen', 'warm caramel-tan skin with a small left cheek beauty mark'];
           state.customFaceTraits = `${pick(eyes)}, ${pick(brows)}, ${pick(noses)}, ${pick(jaws)}, ${pick(skins)}`;
           save();
+          notify();
           renderContent();
           if (typeof onChangeCallback === 'function') onChangeCallback();
         });
@@ -1046,6 +1053,7 @@
         btn.addEventListener('click', () => {
           state.customFaceTraits = btn.dataset.stranger || '';
           save();
+          notify();
           renderContent();
           if (typeof onChangeCallback === 'function') onChangeCallback();
         });
@@ -1247,22 +1255,26 @@
     if (!active.length) return [];
     const out = [];
     const labels = active.map(k => FEATURES[k]?.label || k).join(', ');
-    out.push(`• Selective Reference Inheritance: In addition to her face, strictly transfer and preserve her [${labels}] from the reference image.`);
+    if (refDirectives.isAiFace) {
+      out.push(`• Selective Reference Attribute Transfer (Autonomous Face): Transfer ONLY [${labels}] from the reference image while synthesizing a completely independent face.`);
+    } else {
+      out.push(`• Selective Reference Inheritance: In addition to her face, strictly transfer and preserve her [${labels}] from the reference image.`);
+    }
     const PREFIX_MAP = {
-      haircut: '• Hairstyle & Silhouette',
-      hairTexture: '• Hair Texture & Density',
-      hairColor: '• Hair Color',
-      wardrobe: '• Wardrobe & Clothing',
-      makeup: '• Makeup Styling',
-      accessories: '• Accessories & Jewelry',
-      pose: '• Pose & Stance',
-      background: '• Setting & Background'
+      haircut: ['• Hairstyle & Silhouette'],
+      hairTexture: ['• Hair Texture & Density'],
+      hairColor: ['• Hair Color'],
+      wardrobe: ['• Wardrobe & Clothing'],
+      makeup: ['• Makeup Styling', '• Cosmetic Styling'],
+      accessories: ['• Accessories & Jewelry'],
+      pose: ['• Pose & Stance'],
+      background: ['• Setting & Background']
     };
     const seen = new Set(out);
     active.forEach(k => {
-      const pref = PREFIX_MAP[k];
-      if (!pref) return;
-      const b = refDirectives.primaryBullets.find(x => x.startsWith(pref));
+      const prefs = PREFIX_MAP[k];
+      if (!prefs) return;
+      const b = refDirectives.primaryBullets.find(x => prefs.some(p => x.startsWith(p)));
       if (b && !seen.has(b)) {
         seen.add(b);
         out.push(b);

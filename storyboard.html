@@ -1260,6 +1260,11 @@ function save(){
       k: [...lockedFields],
       v: Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v?.label || ''])),
       fr: frames,
+      col: {
+        hb: sbHideBust, lh: sbLockHair, lo: sbLockOutfit,
+        oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses,
+        hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey
+      },
       u: customPresets
     };
     localStorage.setItem(SB_KEY, JSON.stringify(o));
@@ -1288,7 +1293,48 @@ function load(){
         });
       }
       if(Array.isArray(o.fr) && o.fr.length >= 3) frames = o.fr.slice(0, 6);
+      if(o.col){
+        if(o.col.hb !== undefined) sbHideBust = !!o.col.hb;
+        if(o.col.lh !== undefined) sbLockHair = !!o.col.lh;
+        if(o.col.lo !== undefined) sbLockOutfit = !!o.col.lo;
+        if(o.col.oh !== undefined) sbOverlapHair = !!o.col.oh;
+        if(o.col.oo !== undefined) sbOverlapOutfit = !!o.col.oo;
+        if(o.col.og !== undefined) sbOverlapGlasses = !!o.col.og;
+        if(o.col.hk) sbHairKey = o.col.hk;
+        if(o.col.ok) sbOutfitKey = o.col.ok;
+        if(o.col.gk) sbGlassesKey = o.col.gk;
+      }
       if(Array.isArray(o.u)) customPresets = o.u;
+    }
+  } catch(e){}
+  try {
+    const qp = new URLSearchParams(window.location.search);
+    if([...qp.keys()].length){
+      qp.forEach((v, k) => {
+        if(k === 'fc' && [3,4,6].includes(Number(v))) frameCount = Number(v);
+        else if(k === 'om' && (v === 'pack' || v === 'grid')) outputMode = v;
+        else if(k === 'wm' && (v === 'ensemble' || v === 'separates')) wardrobeMode = v;
+        else if(k === 'hm' && ['dry','damp','wet'].includes(v)) globalHairMoisture = v;
+        else if(k === 'd') customDirection = v;
+        else if(k === 'n') extraNegative = v;
+        else if(k === 'col'){
+          try {
+            const c = JSON.parse(v);
+            if(c.hb !== undefined) sbHideBust = !!c.hb;
+            if(c.lh !== undefined) sbLockHair = !!c.lh;
+            if(c.lo !== undefined) sbLockOutfit = !!c.lo;
+            if(c.oh !== undefined) sbOverlapHair = !!c.oh;
+            if(c.oo !== undefined) sbOverlapOutfit = !!c.oo;
+            if(c.og !== undefined) sbOverlapGlasses = !!c.og;
+            if(c.hk) sbHairKey = c.hk;
+            if(c.ok) sbOutfitKey = c.ok;
+            if(c.gk) sbGlassesKey = c.gk;
+          } catch(_){}
+        } else if(fields[k]){
+          const hit = fields[k].opts.find(x => x.label === v || x.text === v);
+          if(hit) values[k] = hit;
+        }
+      });
     }
   } catch(e){}
   try {
@@ -2049,6 +2095,18 @@ function applyStoryPreset(p){
 
   activePreset = p.id;
   if(p.frameCount) frameCount = p.frameCount;
+  if(p.outputMode === 'pack' || p.outputMode === 'grid') outputMode = p.outputMode;
+  if(p.col){
+    if(p.col.hb !== undefined) sbHideBust = !!p.col.hb;
+    if(p.col.lh !== undefined) sbLockHair = !!p.col.lh;
+    if(p.col.lo !== undefined) sbLockOutfit = !!p.col.lo;
+    if(p.col.oh !== undefined) sbOverlapHair = !!p.col.oh;
+    if(p.col.oo !== undefined) sbOverlapOutfit = !!p.col.oo;
+    if(p.col.og !== undefined) sbOverlapGlasses = !!p.col.og;
+    if(p.col.hk) sbHairKey = p.col.hk;
+    if(p.col.ok) sbOutfitKey = p.col.ok;
+    if(p.col.gk) sbGlassesKey = p.col.gk;
+  }
   if(p.global){
     if(p.global.wardrobeMode) wardrobeMode = p.global.wardrobeMode;
     if(p.global.sbHairMoisture) globalHairMoisture = p.global.sbHairMoisture;
@@ -2139,7 +2197,7 @@ function buildShotPrompt(det, globalCtx){
     return s;
   };
   const extraRefBullets = (!isAiFace && refDirectives?.hasAnyFeature && window.AfterglowRefPicker?.getSelectiveRefBullets)
-    ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'makeup', 'accessories', 'pose'])
+    ? window.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'makeup', 'accessories', 'pose'], globalCtx.sbEx || [])
     : [];
 
   const lines = [
@@ -2149,7 +2207,7 @@ function buildShotPrompt(det, globalCtx){
     'LOCKED SUBJECT & WORLD CONTINUITY:',
     subjectLine,
     ...(isAiFace && refDirectives?.primaryBullets?.length ? refDirectives.primaryBullets : extraRefBullets),
-    `• Locked Apparel: ${globalCtx.wardrobeFull}.`,
+    `• Locked Apparel: ${globalCtx.wardrobeFull}.${globalCtx.glassesDesc ? ' Eyewear: ' + globalCtx.glassesDesc + '.' : ''}`,
     `• Setting: ${globalCtx.venue}. Color grade: ${globalCtx.grade}.`,
     '',
     `FRAME 0${det.idx} CHOREOGRAPHY & STATE:`,
@@ -2165,10 +2223,11 @@ function buildShotPrompt(det, globalCtx){
     '',
     'CONTINUITY & REALISM SAFEGUARDS:',
     globalCtx.checks.map(c => '• ' + c).join('\n'),
+    ...(globalCtx.gridClauses || []),
     (isAiFace && refDirectives?.closingMandate) ? `\n${refDirectives.closingMandate}` : '',
     '',
     'AVOID / NEGATIVE GUIDANCE:',
-    dedupeNegatives(globalCtx.getNegatives(det)).map(n => '• ' + n).join('\n')
+    dedupeNegatives([...globalCtx.getNegatives(det), ...(globalCtx.bustNegs || [])]).map(n => '• ' + n).join('\n')
   ].filter(Boolean);
   return lines.join('\n').replace(/\n{3,}/g, '\n\n');
 }
@@ -2306,7 +2365,30 @@ function buildPrompt(){
     ? window.AfterglowRefPicker.getInheritedFieldText('background')
     : venue;
 
-  const globalCtx = { hairText, hairLabel, hairStr: effSbHair, hairCol: effSbHairCol, venue: effSbVenue, grade: effSbGrade, aspect: aspectText, wardrobeFull: effSbWardrobe, checks, customDir: customDirection.trim(), getNegatives };
+  const sbEx = [];
+  if(outputMode === 'grid'){
+    if(sbOverlapHair && sbHairKey !== 'keep') sbEx.push('haircut');
+    if(sbOverlapOutfit && sbOutfitKey !== 'keep') sbEx.push('wardrobe');
+    if(sbOverlapGlasses && sbGlassesKey !== 'keep') sbEx.push('accessories');
+  }
+  const sbGridClauses = [];
+  if(outputMode === 'grid'){
+    if(window.AfterglowCollages?.getOverlapLookClause){
+      const ov = window.AfterglowCollages.getOverlapLookClause({ hair: sbOverlapHair, outfit: sbOverlapOutfit, glasses: sbOverlapGlasses }, sbHairKey, sbOutfitKey, sbGlassesKey);
+      if(ov) sbGridClauses.push(ov);
+    }
+    if(window.AfterglowCollages?.getContinuityLockClause){
+      sbGridClauses.push(window.AfterglowCollages.getContinuityLockClause(sbLockHair, sbLockOutfit));
+    }
+    if(window.AfterglowCollages?.getBustFramingClause){
+      sbGridClauses.push(window.AfterglowCollages.getBustFramingClause(sbHideBust));
+    }
+  }
+  const sbBustNegs = (outputMode === 'grid' && window.AfterglowCollages?.getBustNegatives)
+    ? window.AfterglowCollages.getBustNegatives(sbHideBust)
+    : [];
+
+  const globalCtx = { hairText, hairLabel, hairStr: effSbHair, hairCol: effSbHairCol, venue: effSbVenue, grade: effSbGrade, aspect: aspectText, wardrobeFull: effSbWardrobe, glassesDesc: sbOv.glassesDesc || '', sbEx, gridClauses: sbGridClauses, bustNegs: sbBustNegs, checks, customDir: customDirection.trim(), getNegatives };
   const resolved = [];
   for(let i = 0; i < frameCount; i++) resolved.push(resolveFrameDetails(i));
 
@@ -2450,6 +2532,9 @@ function randomizeAll(){
 function resetAll(){
   Object.keys(fields).forEach(k => { if(!lockedFields.has(k)) values[k] = fields[k].opts[fields[k].def||0]; });
   frameCount = 4; outputMode = 'pack'; activeShotTab = 'all'; wardrobeMode = 'ensemble'; globalHairMoisture = 'dry';
+  sbHideBust = false; sbLockHair = true; sbLockOutfit = true;
+  sbOverlapHair = false; sbOverlapOutfit = false; sbOverlapGlasses = false;
+  sbHairKey = 'butterfly'; sbOutfitKey = 'charcoal_zip'; sbGlassesKey = 'clear_frames';
   customDirection = ''; extraNegative = ''; activePreset = ''; initDefaultFrames();
   save(); renderPresets(); renderFields(); buildPrompt(); toast('↺ Reset storyboarder to defaults.');
 }
@@ -2462,7 +2547,7 @@ function saveCustomStoryPreset(optName){
   if(!name || !name.trim()) return null;
   const gObj = { wardrobeMode, sbHairMoisture: globalHairMoisture };
   Object.keys(fields).forEach(k => { gObj[k] = values[k]?.label || ''; });
-  const p = { id: 'sb_' + Date.now(), title: name.trim(), sub: `${frameCount} Frames · ${values.sbHair?.label || ''}`, icon: '⭐', frameCount, global: gObj, frames: frames.map(f => Object.assign({}, f)) };
+  const p = { id: 'sb_' + Date.now(), title: name.trim(), sub: `${frameCount} Frames · ${values.sbHair?.label || ''}`, icon: '⭐', frameCount, outputMode, col: { hb: sbHideBust, lh: sbLockHair, lo: sbLockOutfit, oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses, hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey }, global: gObj, frames: frames.map(f => Object.assign({}, f)) };
   customPresets.unshift(p); save(); renderPresets(); toast(`Saved “${p.title}”.`); return p;
 }
 function exportStories(optName){
@@ -2723,7 +2808,25 @@ document.querySelectorAll('.ratio-chip').forEach(c => c.addEventListener('click'
   const m = fields.aspect.opts.find(o => o.label.includes(c.dataset.ratio));
   if(m){ values.aspect = m; buildPrompt(); renderFields(); }
 }));
-function generateShareUrl(){ copy(window.location.origin + window.location.pathname); toast('🔗 URL copied!'); }
+function generateShareUrl(){
+  try {
+    const params = new URLSearchParams();
+    Object.keys(values).forEach(k => { if(values[k]) params.set(k, values[k].label); });
+    params.set('fc', String(frameCount));
+    params.set('om', outputMode);
+    params.set('wm', wardrobeMode);
+    params.set('hm', globalHairMoisture);
+    if(customDirection) params.set('d', customDirection);
+    if(extraNegative) params.set('n', extraNegative);
+    params.set('col', JSON.stringify({
+      hb: sbHideBust, lh: sbLockHair, lo: sbLockOutfit,
+      oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses,
+      hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey
+    }));
+    copy(window.location.origin + window.location.pathname + '?' + params.toString());
+    toast('🔗 Shareable storyboard URL copied!');
+  } catch(e){ toast('Could not generate share URL.'); }
+}
 el('shareLookBtn')?.addEventListener('click', generateShareUrl);
 el('shareLookTop')?.addEventListener('click', generateShareUrl);
 

@@ -1576,6 +1576,12 @@ function buildPrompt(){
   if(veilRuleObj?.neg) negs.push(veilRuleObj.neg);
   if(romanceHairMoisture === 'wet') negs.push('dry hair, dry fluffy hair, static flyaways, dry puffy crown');
   else if(romanceHairMoisture === 'dry') negs.push('soaked wet hair, water-drenched hair, dripping clumps');
+  if(romCollageMode && romOverlapGlasses && romGlassesKey === 'none'){
+    negs.push('eyeglasses, sunglasses, glasses, spectacles');
+  }
+  if(romCollageMode && window.AfterglowCollages?.getBustNegatives){
+    negs.push(...window.AfterglowCollages.getBustNegatives(romHideBust));
+  }
   if(extraNegative.trim()) negs.push(extraNegative.trim());
 
   const dedupedNegs = dedupeNegatives(negs);
@@ -1828,6 +1834,8 @@ function renderPresets(){
 
 function randomizeAll(){
   Object.keys(fields).forEach(k => {
+    if(k.endsWith('Category')) return;
+    if(window.AfterglowRefPicker?.isFieldLocked?.(k)) return;
     const opts = fields[k].opts;
     values[k] = opts[Math.floor(Math.random() * opts.length)];
   });
@@ -1848,7 +1856,20 @@ function resetAll(){
   activePreset = '';
   customDirection = '';
   extraNegative = '';
+  romCollageMode = false;
+  romGridLayout = '2x2';
+  romPackKey = 'rom_date_night';
+  romHideBust = false;
+  romLockHair = true;
+  romLockOutfit = true;
+  romOverlapHair = false;
+  romOverlapOutfit = false;
+  romOverlapGlasses = false;
+  romHairKey = 'butterfly';
+  romOutfitKey = 'charcoal_zip';
+  romGlassesKey = 'clear_frames';
   syncReelModeButtons();
+  save();
   document.querySelectorAll('.preset').forEach(x => x.classList.remove('active'));
   renderFields();
   buildPrompt();
@@ -2174,7 +2195,13 @@ function save(){
       activeSection,
       customPresets,
       customDirection,
-      extraNegative
+      extraNegative,
+      col: {
+        cm: romCollageMode, g: romGridLayout, p: romPackKey, hb: romHideBust,
+        lh: romLockHair, lo: romLockOutfit,
+        oh: romOverlapHair, oo: romOverlapOutfit, og: romOverlapGlasses,
+        hk: romHairKey, ok: romOutfitKey, gk: romGlassesKey
+      }
     };
     Object.keys(fields).forEach(k => { data.values[k] = values[k]?.label || ''; });
     localStorage.setItem('afterglow_romance_v1', JSON.stringify(data));
@@ -2202,6 +2229,20 @@ function load(){
       if(Array.isArray(d.customPresets)) customPresets = d.customPresets;
       if(typeof d.customDirection === 'string') customDirection = d.customDirection;
       if(typeof d.extraNegative === 'string') extraNegative = d.extraNegative;
+      if(d.col){
+        if(typeof d.col.cm === 'boolean') romCollageMode = d.col.cm;
+        if(d.col.g) romGridLayout = d.col.g;
+        if(d.col.p) romPackKey = d.col.p;
+        if(d.col.hb !== undefined) romHideBust = !!d.col.hb;
+        if(d.col.lh !== undefined) romLockHair = !!d.col.lh;
+        if(d.col.lo !== undefined) romLockOutfit = !!d.col.lo;
+        if(d.col.oh !== undefined) romOverlapHair = !!d.col.oh;
+        if(d.col.oo !== undefined) romOverlapOutfit = !!d.col.oo;
+        if(d.col.og !== undefined) romOverlapGlasses = !!d.col.og;
+        if(d.col.hk) romHairKey = d.col.hk;
+        if(d.col.ok) romOutfitKey = d.col.ok;
+        if(d.col.gk) romGlassesKey = d.col.gk;
+      }
     }
   } catch(e){}
   try {

@@ -774,6 +774,11 @@ function save(){
       n: extraNegative,
       lk: Array.from(lockedFields),
       v: serializeTattooPresetSet(values),
+      col: {
+        g: tattooGridLayout, p: tattooPackKey, hb: tattooHideBust, lh: tattooLockHair, lo: tattooLockOutfit,
+        oh: tattooOverlapHair, oo: tattooOverlapOutfit, og: tattooOverlapGlasses,
+        hk: tattooHairKey, ok: tattooOutfitKey, gk: tattooGlassesKey
+      },
       u: customPresets.map(p => ({
         id: p.id,
         title: p.title,
@@ -801,6 +806,19 @@ function load(){
       if(typeof o.n === 'string') extraNegative = o.n;
       if(Array.isArray(o.lk)) lockedFields = new Set(o.lk.filter(k => fields[k]));
       if(o.v) Object.assign(values, hydrateTattooPresetSet(o.v));
+      if(o.col){
+        if(o.col.g) tattooGridLayout = o.col.g;
+        if(o.col.p) tattooPackKey = o.col.p;
+        if(o.col.hb !== undefined) tattooHideBust = !!o.col.hb;
+        if(o.col.lh !== undefined) tattooLockHair = !!o.col.lh;
+        if(o.col.lo !== undefined) tattooLockOutfit = !!o.col.lo;
+        if(o.col.oh !== undefined) tattooOverlapHair = !!o.col.oh;
+        if(o.col.oo !== undefined) tattooOverlapOutfit = !!o.col.oo;
+        if(o.col.og !== undefined) tattooOverlapGlasses = !!o.col.og;
+        if(o.col.hk) tattooHairKey = o.col.hk;
+        if(o.col.ok) tattooOutfitKey = o.col.ok;
+        if(o.col.gk) tattooGlassesKey = o.col.gk;
+      }
       if(Array.isArray(o.u)){
         customPresets = o.u.map(p => ({
           id: p.id,
@@ -813,6 +831,34 @@ function load(){
           values: hydrateTattooPresetSet(p.v || p.set)
         }));
       }
+    }
+  } catch(e){}
+  try {
+    const qp = new URLSearchParams(window.location.search);
+    if([...qp.keys()].length){
+      qp.forEach((v, k) => {
+        if(k === 'wm' && (v === 'ensemble' || v === 'separates')) wardrobeMode = v;
+        else if(k === 'hm' && ['dry','damp','wet'].includes(v)) tattooHairMoisture = v;
+        else if(k === 'col'){
+          try {
+            const c = JSON.parse(v);
+            if(c.g) tattooGridLayout = c.g;
+            if(c.p) tattooPackKey = c.p;
+            if(c.hb !== undefined) tattooHideBust = !!c.hb;
+            if(c.lh !== undefined) tattooLockHair = !!c.lh;
+            if(c.lo !== undefined) tattooLockOutfit = !!c.lo;
+            if(c.oh !== undefined) tattooOverlapHair = !!c.oh;
+            if(c.oo !== undefined) tattooOverlapOutfit = !!c.oo;
+            if(c.og !== undefined) tattooOverlapGlasses = !!c.og;
+            if(c.hk) tattooHairKey = c.hk;
+            if(c.ok) tattooOutfitKey = c.ok;
+            if(c.gk) tattooGlassesKey = c.gk;
+          } catch(_){}
+        } else if(fields[k]){
+          const m = fields[k].opts.find(o => o.label === v || o.text === v);
+          if(m) values[k] = m;
+        }
+      });
     }
   } catch(e){}
   try {
@@ -2111,9 +2157,21 @@ function resetAll(){
     if(!lockedFields.has(k)) values[k] = fields[k].opts[fields[k].def || 0];
   });
   tattooHairMoisture = 'dry';
+  if(!lockedFields.has('outfit')) wardrobeMode = 'ensemble';
   activePreset = '';
   customDirection = '';
   extraNegative = '';
+  tattooGridLayout = '2x2';
+  tattooPackKey = 'tattoo_studio_journey';
+  tattooHideBust = false;
+  tattooLockHair = true;
+  tattooLockOutfit = true;
+  tattooOverlapHair = false;
+  tattooOverlapOutfit = false;
+  tattooOverlapGlasses = false;
+  tattooHairKey = 'butterfly';
+  tattooOutfitKey = 'charcoal_zip';
+  tattooGlassesKey = 'clear_frames';
   save();
   renderPresets();
   renderFields();
@@ -2228,6 +2286,12 @@ function generateShareUrl(){
       if(values[k]) params.set(k, values[k].label);
     });
     params.set('wm', wardrobeMode);
+    params.set('hm', tattooHairMoisture);
+    params.set('col', JSON.stringify({
+      g: tattooGridLayout, p: tattooPackKey, hb: tattooHideBust, lh: tattooLockHair, lo: tattooLockOutfit,
+      oh: tattooOverlapHair, oo: tattooOverlapOutfit, og: tattooOverlapGlasses,
+      hk: tattooHairKey, ok: tattooOutfitKey, gk: tattooGlassesKey
+    }));
     const url = window.location.origin + window.location.pathname + '?' + params.toString();
     if(navigator.clipboard && window.isSecureContext){
       navigator.clipboard.writeText(url).then(() => toast('🔗 Shareable look URL copied to clipboard!'));

@@ -1264,7 +1264,7 @@
 
     sel.innerHTML = '';
     const keepOpt = document.createElement('option');
-    keepOpt.value = 'keep_ref';
+    keepOpt.value = 'Keep reference haircut';
     keepOpt.textContent = 'Keep reference haircut';
     sel.appendChild(keepOpt);
 
@@ -1276,7 +1276,8 @@
     });
 
     if (values.haircut && values.haircut.label) {
-      sel.value = values.haircut.label;
+      const hasMatch = filtered.some(h => h.label === values.haircut.label);
+      sel.value = (values.haircut.label === 'Keep reference haircut' || hasMatch) ? values.haircut.label : 'Keep reference haircut';
     }
   }
 
@@ -1402,6 +1403,15 @@
 
     const cats = [...new Set(fld.opts.map(o => o.cat).filter(Boolean))];
     if (cats.length >= 2) {
+      fld.opts.filter(o => !o.cat).forEach(opt => {
+        const optEl = document.createElement('option');
+        optEl.value = opt.label;
+        optEl.textContent = opt.label;
+        if (values[key] && (values[key].label === opt.label || values[key].text === opt.text)) {
+          optEl.selected = true;
+        }
+        select.appendChild(optEl);
+      });
       cats.forEach(c => {
         const groupEl = document.createElement('optgroup');
         groupEl.label = formatCategoryName(c).toUpperCase();

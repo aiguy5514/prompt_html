@@ -526,7 +526,7 @@ function getFilteredOpts(id){
   if(!f.filterBy) return f.opts;
   const fv = values[f.filterBy]?.text || 'all';
   if(fv === 'all') return f.opts;
-  const fl = f.opts.filter(o => o.fam === fv);
+  const fl = f.opts.filter(o => o.cat === fv);
   return fl.length ? fl : f.opts;
 }
 
@@ -867,13 +867,22 @@ function buildPrompt(){
   }
   lines.push('');
 
+  const isTfRefHair = window.AfterglowRefPicker?.isFeatureInherited('haircut');
+  const isTfRefWardrobe = window.AfterglowRefPicker?.isFeatureInherited('wardrobe');
+  const effTfHair = ov.hairDesc
+    ? `${ov.hairLabel} (${ov.hairDesc})`
+    : (isTfRefHair ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : afterHair);
+  const effTfOutfit = ov.outfitDesc
+    ? ov.outfitDesc
+    : (isTfRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : afterOutfitText);
+
   lines.push('MAKEOVER SPECIFICATION:');
   lines.push(`• Transformation Focus: ${domain}.`);
   lines.push(`• Studio Setting (Locked Across Panels): ${venue}.`);
   lines.push(`• Starting "Before" Baseline: ${beforeState}.`);
-  lines.push(`• Finished "After" Haircut: ${ov.hairDesc ? `${ov.hairLabel} (${ov.hairDesc})` : afterHair} (${tfMoisture === 'wet' ? 'sleek wet finish' : tfMoisture === 'damp' ? 'damp misted sheen' : 'dry airy blowout'}).`);
+  lines.push(`• Finished "After" Haircut: ${effTfHair} (${tfMoisture === 'wet' ? 'sleek wet finish' : tfMoisture === 'damp' ? 'damp misted sheen' : 'dry airy blowout'}).`);
   lines.push(`• Finished "After" Glam: ${afterGlam}.`);
-  lines.push(`• Finished "After" Wardrobe: ${ov.outfitDesc ? `Wearing ${ov.outfitDesc}` : `Wearing ${afterOutfitText}`}.`);
+  lines.push(`• Finished "After" Wardrobe: ${isTfRefWardrobe && !ov.outfitDesc ? effTfOutfit : `Wearing ${effTfOutfit}`}.`);
   if(ov.glassesDesc) lines.push(`• Eyewear: ${ov.glassesDesc}.`);
   if(exprText) lines.push(`• Reveal Expression: ${exprText}.`);
   lines.push('');
@@ -967,8 +976,35 @@ el('resetTop')?.addEventListener('click', () => {
   localStorage.removeItem(STORE_KEY);
   Object.keys(fields).forEach(k => { values[k] = fields[k].opts[fields[k].def || 0] || fields[k].opts[0]; });
   tfMoisture = 'dry'; wardrobeMode = 'ensemble'; activePreset = '';
+  customDirection = ''; extraNegative = '';
+  checkState = { identity: true, skin: true, retouch: true, noText: true };
+  tfGridLayout = '2x2'; tfPackKey = 'tf_chop_reveal';
+  tfHideBust = false; tfLockHair = false; tfLockOutfit = true;
+  tfOverlapHair = false; tfOverlapOutfit = false; tfOverlapGlasses = false;
+  tfHairKey = 'butterfly'; tfOutfitKey = 'charcoal_zip'; tfGlassesKey = 'clear_frames';
   renderPresets(); renderFields(); buildPrompt(); toast('↺ Reset to defaults.');
 });
+function generateShareUrl(){
+  const params = new URLSearchParams();
+  Object.keys(values).forEach(k => { if(values[k]) params.set(k, values[k].label); });
+  params.set('wm', wardrobeMode); params.set('hm', tfMoisture);
+  const url = window.location.origin + window.location.pathname + '?' + params.toString();
+  copy(url); toast('🔗 Shareable transformation link copied!');
+}
+el('shareLookTop')?.addEventListener('click', generateShareUrl);
+el('shareLookBtn')?.addEventListener('click', generateShareUrl);
+el('shuffleLooks')?.addEventListener('click', () => { renderPresets(); toast('↻ Refreshed transformation cards.'); });
+function openHistory(){
+  const l = el('historyList');
+  if(l) l.innerHTML = !promptHistory.length ? '<div class="history-empty"><p>No saved history yet.</p></div>' : promptHistory.map((it, i) => `<div class="history-item"><div class="history-item-top"><strong>${it.title}</strong><span>${it.time}</span></div><div class="history-item-sub">${it.sub} · ${it.words} words</div><button class="btn btn-primary btn-small copy-hist" data-i="${i}" type="button">Copy ▣</button></div>`).join('');
+  l?.querySelectorAll('.copy-hist').forEach(b => b.addEventListener('click', () => { const it = promptHistory[+b.dataset.i]; if(it){ copy(it.text); closeHistory(); } }));
+  el('historyModal')?.classList.add('active'); el('historyBackdrop')?.classList.add('active');
+}
+function closeHistory(){ el('historyModal')?.classList.remove('active'); el('historyBackdrop')?.classList.remove('active'); }
+el('openHistoryBtn')?.addEventListener('click', openHistory);
+el('closeHistoryBtn')?.addEventListener('click', closeHistory);
+el('historyBackdrop')?.addEventListener('click', closeHistory);
+el('clearHistoryBtn')?.addEventListener('click', () => { promptHistory = []; save(); openHistory(); toast('History cleared.'); });
 el('saveCustomLook')?.addEventListener('click', () => {
   const name = prompt('Name this transformation look:');
   if(!name || !name.trim()) return;

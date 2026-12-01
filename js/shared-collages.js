@@ -3973,7 +3973,7 @@
     if (!pack) return false;
     if ((pack.cat || '').includes('2-Person')) return true;
     const txt = (pack.label + ' ' + (pack.panels || []).join(' ')).toLowerCase();
-    return /\b(partner|tattoo artist|artist|makeup artist|mua|barber|coach|therapist|couple)\b/.test(txt);
+    return /\b(partner|trainer|tattoo artist|artist|makeup artist|mua|barber|coach|therapist|couple)\b/.test(txt);
   }
 
   function getResolvedPanels(studio, packKey, gridLayout = '2x2') {
@@ -4051,6 +4051,7 @@
   }
 
   const studioCatState = {};
+  const studioSearchState = {};
 
   function renderStudioCollageCard(opts) {
     const {
@@ -4094,7 +4095,27 @@
       studioCatState[studio] = activePackCat;
     }
     const curCat = studioCatState[studio];
+    const curSearch = studioSearchState[studio] || '';
     const filteredKeys = (curCat === '__all__' || !byCat[curCat]) ? packKeys : byCat[curCat];
+    const buildPackSelectHtml = (qRaw) => {
+      const q = (qRaw || '').trim().toLowerCase();
+      if (!q) {
+        return curCat === '__all__'
+          ? cats.map(c => `<optgroup label="${escapeHtml(c)}">${byCat[c].map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}</optgroup>`).join('')
+          : filteredKeys.map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('');
+      }
+      const matched = cats.map(c => ({
+        c,
+        keys: byCat[c].filter(k => packs[k].label.toLowerCase().includes(q) || k.toLowerCase().includes(q) || (packs[k].panels || []).some(p => p.toLowerCase().includes(q)))
+      })).filter(g => g.keys.length > 0);
+      if (!matched.length) {
+        return `<option value="" disabled selected>No packs matching "${escapeHtml(q)}"</option>`;
+      }
+      const hasActive = matched.some(g => g.keys.includes(activePackKey));
+      const total = matched.reduce((acc, g) => acc + g.keys.length, 0);
+      const placeholder = hasActive ? '' : `<option value="" disabled selected>🔍 ${total} matching pack${total === 1 ? '' : 's'} — select one…</option>`;
+      return placeholder + matched.map(g => `<optgroup label="${escapeHtml(g.c)} (${g.keys.length})">${g.keys.map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}</optgroup>`).join('');
+    };
 
     const card = document.createElement('div');
     card.className = 'collage-director-card';
@@ -4121,18 +4142,15 @@
         </div>
         <div class="collage-preset-bar" style="margin-bottom:8px;">
           <label for="studioCollageSearchInp">Search Presets:</label>
-          <div class="select-wrap" style="flex:1 1 240px;">
-            <input type="search" id="studioCollageSearchInp" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search collage packs…" aria-label="Search Collage Packs">
+          <div style="flex:1 1 240px;min-width:0;">
+            <input type="search" id="studioCollageSearchInp" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search collage packs…" value="${escapeHtml(curSearch)}" aria-label="Search Collage Packs">
           </div>
         </div>
         <div class="collage-preset-bar">
           <label for="studioCollagePackSel">Collage Pack:</label>
           <div class="select-wrap">
             <select id="studioCollagePackSel" class="director-preset-select">
-              ${curCat === '__all__'
-                ? cats.map(c => `<optgroup label="${escapeHtml(c)}">${byCat[c].map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}</optgroup>`).join('')
-                : filteredKeys.map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')
-              }
+              ${buildPackSelectHtml(curSearch)}
             </select>
           </div>
         </div>
@@ -4203,7 +4221,7 @@
 
     const emitChange = (patch) => {
       if (typeof onChange === 'function') {
-        onChange(Object.assign({
+        const merged = Object.assign({
           gridLayout,
           packKey: activePackKey,
           hideBust,
@@ -4216,7 +4234,9 @@
           hairKey,
           outfitKey,
           glassesKey
-        }, patch || {}));
+        }, patch || {});
+        merged.overlapLook = !!(merged.overlapHair || merged.overlapOutfit || merged.overlapGlasses);
+        onChange(merged);
       }
     };
 
@@ -4240,20 +4260,8 @@
     const searchInp = card.querySelector('#studioCollageSearchInp');
     if (searchInp && sel) {
       searchInp.addEventListener('input', e => {
-        const q = (e.target.value || '').trim().toLowerCase();
-        if (!q) {
-          sel.innerHTML = curCat === '__all__'
-            ? cats.map(c => `<optgroup label="${escapeHtml(c)}">${byCat[c].map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}</optgroup>`).join('')
-            : filteredKeys.map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('');
-          return;
-        }
-        const matched = cats.map(c => ({
-          c,
-          keys: byCat[c].filter(k => packs[k].label.toLowerCase().includes(q) || k.toLowerCase().includes(q) || (packs[k].panels || []).some(p => p.toLowerCase().includes(q)))
-        })).filter(g => g.keys.length > 0);
-        sel.innerHTML = matched.length
-          ? matched.map(g => `<optgroup label="${escapeHtml(g.c)} (${g.keys.length})">${g.keys.map(k => `<option value="${k}" ${k === activePackKey ? 'selected' : ''}>${escapeHtml(packs[k].label)}</option>`).join('')}</optgroup>`).join('')
-          : `<option value="" disabled>No packs matching "${escapeHtml(q)}"</option>`;
+        studioSearchState[studio] = e.target.value || '';
+        sel.innerHTML = buildPackSelectHtml(studioSearchState[studio]);
       });
     }
     card.querySelector('#studioCollageLockHairChk')?.addEventListener('change', e => emitChange({ lockHair: !!e.target.checked }));
