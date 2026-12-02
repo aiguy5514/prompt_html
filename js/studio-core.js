@@ -723,6 +723,11 @@ const salonStage = makeOpts([
   ["✂️ Precision Cut · Female model (barber) detailing male client's mustache and beard perimeter with shears", "precision styling: the adult female model leans in close with fine barber shears and a pocket comb to detail and sculpt the male client's mustache and sideburn perimeter in the vanity mirror", "", "cutting"],
   ["✂️ Precision Cut · Female model (barber) scissor-over-comb precision top crop on male client", "classic barbering craft: the adult female model holds a crisp white flat-top comb perpendicular through the male client’s damp crown locks, smoothly scissoring even graduated passes across the comb spine", "", "cutting"],
   ["✂️ Precision Cut · Female model (barber) combing & balm-sculpting male client’s beard", "beard craftsmanship: the adult female model works a tortoise-shell beard comb and small precision trimming shears cleanly through the male client’s beard and mustache perimeter with warm finishing balm", "", "cutting"],
+  ["🪒 Straight Razor · Hot-towel steam wrap & straight-razor cheek/jawline shave", "classic straight-razor shave: after unwrapping a steaming hot towel, the barber pulls skin taut with two fingertips and glides a folding straight razor smoothly through warm white lather along the jawline and cheek", "", "shaving"],
+  ["⚡ Foil Shaver · Dual-foil electric shaver zeroing bare nape & hairline", "ultra-clean foil shaver pass: with upper hair clipped high out of the way, the barber pulls neck skin taut and glides a gleaming chrome dual-foil electric shaver smoothly across the bare lower nape", "", "shaving"],
+  ["✂️ T-Blade Trimmer · Crisp zero-gap T-blade trimmer nape & behind-ear lineup", "precision trimmer detailing: with upper hair pinned up cleanly, the barber traces a sharp architectural nape and behind-ear outline using cordless zero-gap T-blade detail trimmers", "", "clipper"],
+  ["⚡ Clipper · Steady #2 guard clipper pass along lower back & temple taper", "smooth clipper craft: gliding cordless chrome clippers with a #2 attachment guard cleanly upward along the lower nape and behind-ear taper", "", "clipper"],
+  ["🪮 Normal Combing · Slow wide-tooth & carbon-comb detangling from ends to roots", "calm salon combing: the barber gently holds a section at the mid-lengths and combs smoothly downward with a black carbon cutting comb, aligning clean damp strands with zero cutting tools", "", "prep"],
   ["✂️ Precision Cut · Female model (barber) scissor point-cutting textured French crop fringe on male client", "active barbering precision: the adult female model stands tightly beside her male client holding damped front fringe taut between fingers while vertically point-cutting textured cropped texture right above his eyebrows", "", "cutting"],
   ["✂️ Precision Cut · Female model (barber) thinning thick crown bulk with Japanese notched thinning shears on male client", "texture refinement: the adult female model lifts damp crown sections through her braced fingers and works notched texturizing shears rhythmically across mid-lengths of her male client's hair", "", "cutting"],
   ["✂️ Precision Cut · Big-chop transformation: snipping long braided ponytail above cape collar", "dramatic big-chop moment: the male barber holds a thick, cleanly rubber-banded damp braid taut behind her shoulders and executes one bold decisive shear cut, lifting the severed braid away as her fresh short silhouette springs free", "", "cutting"],
@@ -8360,6 +8365,11 @@ function buildSalonPrompt(){
       ? window.AfterglowRefPicker.getInheritedFieldText('hairTexture')
       : hairTextureText;
     lines.push(`Haircut: ${effCutText}. Hair texture: ${effTexText}. Moisture state: ${moistureDescriptions[salonHairMoisture] || moistureDescriptions.damp}.`);
+    const isNapeWork = /nape\s*(?:shave|undercut|trim|razor|foil|trimmer|hairline)|foil\s*shaver.*nape|trimmer.*nape/i.test(`${stageLabel} ${stageText} ${(values.salonCollageFrame1?.text || '')} ${(values.salonCollageFrame2?.text || '')} ${(values.salonCollageFrame3?.text || '')} ${(values.salonCollageFrame4?.text || '')}`);
+    const isShortCropCut = /\b(pixie|buzz|fade|cropped|chin-length|micro bob)\b/i.test(effCutText);
+    if(isNapeWork && !isShortCropCut){
+      lines.push('Nape Exposure Physics (Long Hair + Nape Work): All upper long hair is gathered, twisted, and pinned high on the crown with matte salon alligator clips so the lower nape and hairline are 100% bare, unobstructed, and cleanly visible for the shaver/trimmer/razor.');
+    }
     if(moistureEnforceDirective) lines.push(moistureEnforceDirective);
     if(salonFaceCovVal && salonVeilTier !== 'auto'){
       const strictEnforce = salonVeilRuleObj?.strict || '';
