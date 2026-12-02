@@ -4673,32 +4673,6 @@ if (id === 'salonStage' && salonSeatingMode === 'grooming_men') {
 const count=document.createElement('span');
 count.className='option-count';
 count.textContent=visibleOpts.length+' options';
-if (visibleOpts.length >= 25) {
-  const pill = document.createElement('button');
-  pill.type = 'button';
-  pill.className = 'field-browse-pill';
-  pill.textContent = '⤢ Browse';
-  pill.title = `Open full-screen Option Browser (${visibleOpts.length} choices)`;
-  pill.addEventListener('click', (e) => {
-    e.stopPropagation();
-    if (window.AfterglowRefPicker && window.AfterglowRefPicker.isFieldLocked(id)) {
-      toast('Inherited from reference image. Click "Unlock" on the label to choose from menu.');
-      return;
-    }
-    window.AfterglowOptionBrowser?.open({
-      fieldId: id,
-      fieldLabel: f.label,
-      opts: visibleOpts,
-      currentOpt: values[id],
-      formatCat: formatCategoryName,
-      onSelect: (picked) => {
-        const targetBtn = Array.from(list.querySelectorAll('.choice')).find(btn => Number(btn.dataset.index) === fields[id].opts.indexOf(picked));
-        if (targetBtn) targetBtn.click();
-      }
-    });
-  });
-  titleWrap.appendChild(pill);
-}
 lab.append(titleWrap,count);
 
 const custom=document.createElement('div');

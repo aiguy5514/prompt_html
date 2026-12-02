@@ -255,17 +255,20 @@
         const isSel = currentOpt && (currentOpt === o || currentOpt.label === o.label);
         const isFav = favs.has(o.label);
         let title = o.label || '';
-        let sub = '';
+        let kicker = '';
         if (title.includes(' · ')) {
           const parts = title.split(' · ');
-          title = parts[0];
-          sub = parts.slice(1).join(' · ');
+          kicker = parts[0];
+          title = parts.slice(1).join(' · ');
         } else if (title.includes(' — ')) {
           const parts = title.split(' — ');
-          title = parts[0];
-          sub = parts.slice(1).join(' — ');
+          kicker = parts[0];
+          title = parts.slice(1).join(' — ');
         }
-        const preview = (o.text && o.text !== o.label && o.text.length > 8) ? o.text : '';
+        const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const showPreview = o.text && o.text.length > 8 && norm(o.text) !== norm(title) && !norm(o.text).startsWith(norm(title).slice(0, 28));
+        const preview = showPreview ? o.text : '';
+        const catText = (o.cat && o.cat !== 'all' && activeCat === 'all' && !kicker) ? formatCat(o.cat) : '';
 
         const card = document.createElement('div');
         card.className = 'ag-ob-card' + (isSel ? ' selected' : '');
@@ -274,16 +277,18 @@
         card.innerHTML = `
           <div class="ag-ob-card-top">
             <div class="ag-ob-card-titles">
+              ${kicker ? `<div class="ag-ob-card-sub">${escapeHtml(kicker)}</div>` : ''}
               <div class="ag-ob-card-title">${escapeHtml(title)}</div>
-              ${sub ? `<div class="ag-ob-card-sub">${escapeHtml(sub)}</div>` : ''}
             </div>
             <button type="button" class="ag-ob-star ${isFav ? 'fav' : ''}" title="${isFav ? 'Remove from Starred' : 'Add to Starred'}">${isFav ? '★' : '☆'}</button>
           </div>
           ${preview ? `<div class="ag-ob-card-preview">${escapeHtml(preview)}</div>` : ''}
-          <div class="ag-ob-card-meta">
-            ${o.cat && o.cat !== 'all' ? `<span class="ag-ob-card-cat">${escapeHtml(formatCat(o.cat))}</span>` : '<span></span>'}
-            ${isSel ? `<span class="ag-ob-card-sel">✓ Active</span>` : ''}
-          </div>
+          ${(catText || isSel) ? `
+            <div class="ag-ob-card-meta">
+              ${catText ? `<span class="ag-ob-card-cat">${escapeHtml(catText)}</span>` : '<span></span>'}
+              ${isSel ? `<span class="ag-ob-card-sel">✓ Active</span>` : ''}
+            </div>
+          ` : ''}
         `;
 
         card.querySelector('.ag-ob-star').addEventListener('click', (e) => {

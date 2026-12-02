@@ -1874,10 +1874,10 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   color: var(--accent);
 }
 .select-category-bar {
-  flex-wrap: wrap;
-  max-height: 86px;
-  overflow-y: auto;
-  overflow-x: hidden;
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 .choice.kbd-active {
   outline: 2px solid var(--accent);
@@ -2033,12 +2033,12 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
 .ag-ob-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
 }
 .ag-ob-card {
   border: 1px solid var(--border);
   border-radius: 10px;
-  padding: 10px 12px;
+  padding: 12px 14px;
   background: var(--bg);
   cursor: pointer;
   display: flex;
@@ -2060,8 +2060,8 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   justify-content: space-between;
   gap: 8px;
 }
-.ag-ob-card-title { font-size: 13px; font-weight: 750; color: var(--ink); line-height: 1.3; }
-.ag-ob-card-sub { font-size: 11.5px; color: var(--ink-2); margin-top: 2px; line-height: 1.3; }
+.ag-ob-card-title { font-size: 13px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.ag-ob-card-sub { font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 2px; line-height: 1.25; }
 .ag-ob-star {
   background: transparent;
   border: none;
@@ -2077,10 +2077,9 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   font-size: 11.5px;
   color: var(--muted);
   line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+  white-space: nowrap;
   overflow: hidden;
+  text-overflow: ellipsis;
 }
 .ag-ob-card-meta {
   display: flex;
