@@ -61,19 +61,90 @@
   }
 
   const QUICK_PILL_DEFS = [
+    // Tools & Grooming
     { label: 'Razor', q: 'razor' },
     { label: 'Foil Shaver', q: 'foil' },
     { label: 'Trimmer', q: 'trimmer' },
     { label: 'Clipper', q: 'clipper' },
     { label: 'Scissors', q: 'scissor' },
     { label: 'Combing', q: 'comb' },
-    { label: 'Blowout / Dry', q: 'blow' },
-    { label: 'Wash / Wet', q: 'wet' },
+    { label: 'Lather / Foam', q: 'lather' },
+    { label: 'Steam Towel', q: 'towel' },
+    // Anatomy & Zones
     { label: 'Nape', q: 'nape' },
+    { label: 'Cheek / Jaw', q: 'jawline' },
+    { label: 'Behind Ear', q: 'ear' },
+    { label: 'Temples', q: 'temple' },
+    { label: 'Sideburns', q: 'sideburn' },
+    { label: 'Crown', q: 'crown' },
     { label: 'Bangs', q: 'bangs' },
-    { label: 'Side / Profile', q: 'profile' },
-    { label: 'Mirror', q: 'mirror' }
+    { label: 'Layers', q: 'layer' },
+    { label: 'Ends / Tips', q: 'ends' },
+    // Haircuts & Moisture
+    { label: 'Bob', q: 'bob' },
+    { label: 'Pixie', q: 'pixie' },
+    { label: 'Ponytail', q: 'pony' },
+    { label: 'Blowout / Dry', q: 'blow' },
+    { label: 'Wet / Mist', q: 'wet' },
+    // Pose, Camera & Wardrobe
+    { label: 'Mirror', q: 'mirror' },
+    { label: 'Profile', q: 'profile' },
+    { label: 'Over-Shoulder', q: 'shoulder' },
+    { label: 'Seated', q: 'seated' },
+    { label: 'Standing', q: 'standing' },
+    { label: 'Walking', q: 'walking' },
+    { label: 'Close-Up', q: 'close' },
+    { label: 'Wide', q: 'wide' },
+    { label: 'Macro', q: 'macro' },
+    { label: 'Low Angle', q: 'low' },
+    { label: 'Sunset', q: 'sunset' },
+    { label: 'Neon', q: 'neon' },
+    { label: 'Daylight', q: 'daylight' },
+    { label: 'Saree', q: 'saree' },
+    { label: 'Denim', q: 'denim' },
+    { label: 'Bikini', q: 'bikini' },
+    { label: 'Linen', q: 'linen' },
+    { label: 'Leather', q: 'leather' }
   ];
+
+  const STOP_WORDS = new Set(['with', 'from', 'that', 'this', 'into', 'over', 'your', 'just', 'very', 'more', 'some', 'only', 'both', 'each', 'hair', 'model', 'woman', 'female', 'adult', 'look', 'style', 'scene', 'frame', 'panel', 'clean', 'soft', 'warm', 'natural', 'authentic', 'subtle', 'gentle']);
+
+  function computePillsForPool(pool) {
+    if (!pool || pool.length < 6) return [];
+    const blobs = pool.map(o => `${o.label || ''} ${o.text || ''}`.toLowerCase());
+    const scored = [];
+    const usedQ = new Set();
+
+    QUICK_PILL_DEFS.forEach(p => {
+      const cnt = blobs.filter(b => b.includes(p.q)).length;
+      if (cnt >= 2 && cnt < pool.length) {
+        const ratio = cnt / pool.length;
+        const score = 1 - Math.abs(ratio - 0.35);
+        scored.push({ label: p.label, q: p.q, cnt, score });
+        usedQ.add(p.q);
+      }
+    });
+
+    if (scored.length < 5) {
+      const wordCounts = new Map();
+      blobs.forEach(b => {
+        const words = new Set(b.replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length >= 4 && !STOP_WORDS.has(w) && !usedQ.has(w)));
+        words.forEach(w => wordCounts.set(w, (wordCounts.get(w) || 0) + 1));
+      });
+      const auto = [];
+      wordCounts.forEach((cnt, w) => {
+        if (cnt >= 2 && cnt < pool.length) {
+          const ratio = cnt / pool.length;
+          auto.push({ label: w.charAt(0).toUpperCase() + w.slice(1), q: w, cnt, score: 0.7 - Math.abs(ratio - 0.35) });
+        }
+      });
+      auto.sort((a, b) => b.score - a.score);
+      auto.slice(0, 8 - scored.length).forEach(a => scored.push(a));
+    }
+
+    scored.sort((a, b) => b.score - a.score);
+    return scored.slice(0, 8);
+  }
 
   let activeModal = null;
 
@@ -144,11 +215,6 @@
       }
     });
 
-    // Build quick pills for large lists (>= 50 options)
-    const relevantPills = opts.length >= 50
-      ? QUICK_PILL_DEFS.filter(p => opts.filter(o => ((o.label || '') + ' ' + (o.text || '')).toLowerCase().includes(p.q)).length >= 2).slice(0, 8)
-      : [];
-
     const backdrop = document.createElement('div');
     backdrop.className = 'ag-opt-browser-backdrop';
     backdrop.innerHTML = `
@@ -164,12 +230,7 @@
           <div class="ag-ob-search-row">
             <input type="search" class="ag-ob-search" placeholder="Search by name, tool, or prompt keyword (e.g. foil nape, wide-tooth, blowout)…" autocomplete="off">
           </div>
-          ${relevantPills.length ? `
-            <div class="ag-ob-pills">
-              <span class="ag-ob-pills-lbl">Quick filters:</span>
-              ${relevantPills.map(p => `<button type="button" class="ag-ob-pill" data-q="${escapeHtml(p.q)}">${escapeHtml(p.label)}</button>`).join('')}
-            </div>
-          ` : ''}
+          <div class="ag-ob-pills" style="display:none;"></div>
         </div>
         <div class="ag-ob-body">
           <aside class="ag-ob-sidebar"></aside>
@@ -184,6 +245,39 @@
     const grid = backdrop.querySelector('.ag-ob-grid');
     const countEl = backdrop.querySelector('.ag-ob-count');
     const searchEl = backdrop.querySelector('.ag-ob-search');
+    const pillsEl = backdrop.querySelector('.ag-ob-pills');
+
+    function getCategoryPool() {
+      const favs = new Set(getFavorites(fieldId));
+      const recs = new Set(getRecents(fieldId));
+      return opts.filter(o => {
+        if (activeCat === '__fav__') return favs.has(o.label);
+        if (activeCat === '__rec__') return recs.has(o.label);
+        if (activeCat !== 'all' && o.cat !== activeCat) return false;
+        return true;
+      });
+    }
+
+    function renderPills() {
+      const pool = getCategoryPool();
+      const pills = computePillsForPool(pool);
+      if (!pills.length) {
+        pillsEl.style.display = 'none';
+        pillsEl.innerHTML = '';
+        return;
+      }
+      pillsEl.style.display = 'flex';
+      pillsEl.innerHTML = `<span class="ag-ob-pills-lbl">Quick filters:</span>` +
+        pills.map(p => `<button type="button" class="ag-ob-pill ${activePillQ === p.q ? 'active' : ''}" data-q="${escapeHtml(p.q)}">${escapeHtml(p.label)}</button>`).join('');
+      pillsEl.querySelectorAll('.ag-ob-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          const pq = pill.dataset.q || '';
+          activePillQ = (activePillQ === pq) ? '' : pq;
+          renderPills();
+          renderGrid();
+        });
+      });
+    }
 
     function getOptBlob(o) {
       return `${o.label || ''} ${o.text || ''} ${formatCat(o.cat || '')}`.toLowerCase();
@@ -211,7 +305,9 @@
       sidebar.querySelectorAll('.ag-ob-cat-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           activeCat = btn.dataset.cat || 'all';
+          activePillQ = '';
           renderSidebar();
+          renderPills();
           renderGrid();
         });
       });
@@ -244,7 +340,9 @@
         `;
         grid.querySelector('.ag-ob-reset-cat')?.addEventListener('click', () => {
           activeCat = 'all';
+          activePillQ = '';
           renderSidebar();
+          renderPills();
           renderGrid();
         });
         return;
@@ -321,24 +419,11 @@
       query = searchEl.value;
       renderGrid();
     });
-    backdrop.querySelectorAll('.ag-ob-pill').forEach(pill => {
-      pill.addEventListener('click', () => {
-        const pq = pill.dataset.q || '';
-        if (activePillQ === pq) {
-          activePillQ = '';
-          pill.classList.remove('active');
-        } else {
-          backdrop.querySelectorAll('.ag-ob-pill').forEach(p => p.classList.remove('active'));
-          activePillQ = pq;
-          pill.classList.add('active');
-        }
-        renderGrid();
-      });
-    });
 
     document.body.appendChild(backdrop);
     activeModal = backdrop;
     renderSidebar();
+    renderPills();
     renderGrid();
     document.addEventListener('keydown', onModalKeyDown, true);
     setTimeout(() => searchEl.focus(), 10);
