@@ -192,6 +192,7 @@
 
 <script src="js/shared-veil.js"></script>
 <script src="js/shared-realism.js"></script>
+<script src="js/shared-option-browser.js"></script>
 <script src="js/shared-datasets.js"></script>
 <script src="js/shared-ref-picker.js"></script>
 <script>
@@ -763,9 +764,6 @@ function getFilteredOpts(id){
 }
 
 function createFieldElement(id, f){
-  const wrap = document.createElement('div');
-  wrap.className = 'field';
-  wrap.dataset.fieldId = id;
   const opts = getFilteredOpts(id);
   const cur = values[id];
   if(cur && !opts.some(o => o.label === cur.label)){
@@ -773,35 +771,32 @@ function createFieldElement(id, f){
   }
   const activeOpt = values[id] || opts[0];
   const isLocked = lockedFields.has(id);
-
-  const lab = document.createElement('div');
-  lab.className = 'field-label';
-  lab.innerHTML = `<span>${f.label}</span><button type="button" class="lock-btn ${isLocked ? 'locked' : ''}" title="${isLocked ? 'Unlock field' : 'Lock field against presets/randomize'}">${isLocked ? '🔒' : '🔓'}</button>`;
-  lab.querySelector('.lock-btn').addEventListener('click', () => {
-    if(lockedFields.has(id)) lockedFields.delete(id);
-    else lockedFields.add(id);
-    renderFields();
-  });
-
-  const sel = document.createElement('select');
-  sel.id = 'field_' + id;
-  opts.forEach(o => {
-    const optEl = document.createElement('option');
-    optEl.value = o.label;
-    optEl.textContent = o.label;
-    if(activeOpt && o.label === activeOpt.label) optEl.selected = true;
-    sel.appendChild(optEl);
-  });
-  sel.addEventListener('change', () => {
-    const picked = opts.find(o => o.label === sel.value) || opts[0];
-    values[id] = picked;
-    if(id === 'numImages' || f.opts === HAIR_FAMILIES || f.opts === beachVenueCategories || f.opts === beachOutfitCategories || f.opts === TOP_FAMILIES || f.opts === BOTTOM_FAMILIES){
-      renderFields();
-    }
-    buildPrompt();
-    save();
-  });
-  wrap.append(lab, sel);
+  if(window.AfterglowOptionBrowser?.createCustomSelect){
+    return window.AfterglowOptionBrowser.createCustomSelect({
+      id,
+      label: f.label,
+      opts,
+      activeOpt,
+      isLocked,
+      lockTitle: isLocked ? 'Unlock field' : 'Lock field against presets/randomize',
+      onToggleLock: () => {
+        if(lockedFields.has(id)) lockedFields.delete(id);
+        else lockedFields.add(id);
+        renderFields();
+      },
+      onSelect: (picked) => {
+        values[id] = picked;
+        if(id === 'numImages' || f.opts === HAIR_FAMILIES || f.opts === beachVenueCategories || f.opts === beachOutfitCategories || f.opts === TOP_FAMILIES || f.opts === BOTTOM_FAMILIES){
+          renderFields();
+        }
+        buildPrompt();
+        save();
+      }
+    });
+  }
+  const wrap = document.createElement('div');
+  wrap.className = 'field';
+  wrap.dataset.fieldId = id;
   return wrap;
 }
 

@@ -991,36 +991,9 @@ function formatCategoryHeader(cat){
 }
 
 function filterChoices(menu, q, activeCat = 'all'){
-  let shown = 0;
-  const list = menu.querySelector('.option-list');
-  [...list.querySelectorAll('.choice')].forEach(b => {
-    const textOk = !q || b.textContent.toLowerCase().includes(q.toLowerCase());
-    const catOk = (activeCat === 'all') || (b.dataset.cat === activeCat);
-    const ok = textOk && catOk;
-    b.classList.toggle('hidden', !ok);
-    if(ok) shown++;
-  });
-  list.querySelectorAll('.choice-group-header').forEach(header => {
-    let next = header.nextElementSibling;
-    let hasVisible = false;
-    while(next && !next.classList.contains('choice-group-header')){
-      if(next.classList.contains('choice') && !next.classList.contains('hidden')){
-        hasVisible = true;
-        break;
-      }
-      next = next.nextElementSibling;
-    }
-    header.classList.toggle('hidden', !hasVisible);
-  });
-  let no = menu.querySelector('.no-results');
-  if(!shown){
-    if(!no){
-      no = document.createElement('div');
-      no.className = 'no-results';
-      no.textContent = 'No matching options. Try another search.';
-      list.appendChild(no);
-    }
-  } else if(no) no.remove();
+  if(window.AfterglowOptionBrowser?.filterMenu){
+    window.AfterglowOptionBrowser.filterMenu(menu, q, activeCat);
+  }
 }
 
 function updateCustom(custom, id){
@@ -1155,9 +1128,21 @@ function createFieldElement(id, f){
 
   const menu = document.createElement('div');
   menu.className = 'select-menu';
-  menu.innerHTML = `<input class="select-search" type="search" placeholder="Search ${f.label.toLowerCase()}…" aria-label="Search ${f.label}"><div class="option-list"></div>`;
+  menu.innerHTML = `<div class="select-menu-toolbar"><input class="select-search" type="search" placeholder="Search ${f.label.toLowerCase()}…" aria-label="Search ${f.label}"><span class="select-match-count"></span>${visibleOpts.length >= 25 ? `<button type="button" class="select-browse-btn" title="Open Option Browser">⤢ Browse</button>` : ''}</div><div class="option-list"></div>`;
 
   const list = menu.querySelector('.option-list');
+  menu.querySelector('.select-browse-btn')?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    custom.classList.remove('open');
+    trigger.setAttribute('aria-expanded', 'false');
+    window.AfterglowOptionBrowser?.open({
+      fieldId: id, fieldLabel: f.label, opts: visibleOpts, currentOpt: values[id], formatCat: formatCategoryName,
+      onSelect: (picked) => {
+        const btn = Array.from(list.querySelectorAll('.choice')).find(x => Number(x.dataset.index) === f.opts.indexOf(picked));
+        if(btn) btn.click();
+      }
+    });
+  });
 
   // Category chips
   const cats = [];
@@ -1209,6 +1194,7 @@ function createFieldElement(id, f){
     b.className = 'choice' + (values[id] === o ? ' selected' : '');
     b.dataset.index = f.opts.indexOf(o);
     if(o.cat) b.dataset.cat = o.cat;
+    b.dataset.searchBlob = `${o.label || ''} ${o.text || ''} ${formatCategoryName(o.cat || '')}`.toLowerCase();
 
     if(o.label.includes(' · ')){
       const [t, ...sub] = o.label.split(' · ');
@@ -1220,6 +1206,7 @@ function createFieldElement(id, f){
       b.innerHTML = `<span class="choice-title">${o.label}</span>`;
     }
     b.addEventListener('click', () => {
+      window.AfterglowOptionBrowser?.recordRecent?.(id, o.label);
       values[id] = o;
       if(id === 'tattooMotifCategory'){
         const cat = o.text || 'all';
@@ -2740,6 +2727,7 @@ window.AfterglowTattoo = {
 };
 </script>
 <script src="js/shared-collages.js"></script>
+<script src="js/shared-option-browser.js"></script>
 <script src="js/shared-shell.js"></script>
 </body>
 </html>

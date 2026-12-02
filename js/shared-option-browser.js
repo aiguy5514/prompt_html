@@ -1,0 +1,593 @@
+/* ==========================================================================
+   AFTERGLOW SHARED OPTION BROWSER & SMART SEARCH (js/shared-option-browser.js)
+   Provides multi-token full-text search, Starred/Recent persistence, and a
+   spacious two-pane Option Browser modal for 30+ / 100+ option menus.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const FAV_KEY = 'afterglow_fav_opts_v1';
+  const RECENT_KEY = 'afterglow_recent_opts_v1';
+
+  function loadMap(key) {
+    try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveMap(key, map) {
+    try { localStorage.setItem(key, JSON.stringify(map)); } catch (e) {}
+  }
+
+  function getFavorites(fieldId) {
+    const m = loadMap(FAV_KEY);
+    return Array.isArray(m[fieldId]) ? m[fieldId] : [];
+  }
+  function toggleFavorite(fieldId, label) {
+    const m = loadMap(FAV_KEY);
+    const arr = Array.isArray(m[fieldId]) ? m[fieldId] : [];
+    const idx = arr.indexOf(label);
+    if (idx >= 0) arr.splice(idx, 1);
+    else arr.unshift(label);
+    m[fieldId] = arr.slice(0, 30);
+    saveMap(FAV_KEY, m);
+    return idx < 0;
+  }
+
+  function getRecents(fieldId) {
+    const m = loadMap(RECENT_KEY);
+    return Array.isArray(m[fieldId]) ? m[fieldId] : [];
+  }
+  function recordRecent(fieldId, label) {
+    if (!fieldId || !label) return;
+    const m = loadMap(RECENT_KEY);
+    const arr = Array.isArray(m[fieldId]) ? m[fieldId].filter(x => x !== label) : [];
+    arr.unshift(label);
+    m[fieldId] = arr.slice(0, 6);
+    saveMap(RECENT_KEY, m);
+  }
+
+  function matchesTokens(blob, query) {
+    const q = (query || '').trim().toLowerCase();
+    if (!q) return true;
+    const tokens = q.split(/\s+/).filter(Boolean);
+    const hay = (blob || '').toLowerCase();
+    return tokens.every(t => hay.includes(t));
+  }
+
+  function escapeHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  const QUICK_PILL_DEFS = [
+    { label: 'Razor', q: 'razor' },
+    { label: 'Foil Shaver', q: 'foil' },
+    { label: 'Trimmer', q: 'trimmer' },
+    { label: 'Clipper', q: 'clipper' },
+    { label: 'Scissors', q: 'scissor' },
+    { label: 'Combing', q: 'comb' },
+    { label: 'Blowout / Dry', q: 'blow' },
+    { label: 'Wash / Wet', q: 'wet' },
+    { label: 'Nape', q: 'nape' },
+    { label: 'Bangs', q: 'bangs' },
+    { label: 'Side / Profile', q: 'profile' },
+    { label: 'Mirror', q: 'mirror' }
+  ];
+
+  let activeModal = null;
+
+  function closeModal() {
+    if (activeModal) {
+      activeModal.remove();
+      activeModal = null;
+      document.removeEventListener('keydown', onModalKeyDown, true);
+    }
+  }
+
+  function onModalKeyDown(e) {
+    if (!activeModal) return;
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeModal();
+      return;
+    }
+    const cards = Array.from(activeModal.querySelectorAll('.ag-ob-card'));
+    if (!cards.length) return;
+    const curIdx = cards.findIndex(c => c.classList.contains('kbd-active'));
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+      if (document.activeElement?.classList.contains('ag-ob-search') && e.key === 'ArrowRight') return;
+      e.preventDefault();
+      const next = curIdx < 0 ? 0 : Math.min(cards.length - 1, curIdx + (e.key === 'ArrowDown' ? 2 : 1));
+      cards.forEach(c => c.classList.remove('kbd-active'));
+      cards[next].classList.add('kbd-active');
+      cards[next].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+      if (document.activeElement?.classList.contains('ag-ob-search') && e.key === 'ArrowLeft') return;
+      e.preventDefault();
+      const prev = curIdx <= 0 ? 0 : Math.max(0, curIdx - (e.key === 'ArrowUp' ? 2 : 1));
+      cards.forEach(c => c.classList.remove('kbd-active'));
+      cards[prev].classList.add('kbd-active');
+      cards[prev].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'Enter' && document.activeElement?.classList.contains('ag-ob-search')) {
+      e.preventDefault();
+      const target = cards[curIdx >= 0 ? curIdx : 0];
+      if (target) target.click();
+    }
+  }
+
+  function open(cfg) {
+    closeModal();
+    const {
+      fieldId = 'field',
+      fieldLabel = 'Options',
+      opts = [],
+      currentOpt = null,
+      formatCat = (c) => c,
+      onSelect = () => {}
+    } = cfg || {};
+
+    if (!opts.length) return;
+
+    let activeCat = 'all';
+    let query = '';
+    let activePillQ = '';
+
+    // Collect unique categories
+    const cats = [];
+    const seen = new Set();
+    opts.forEach(o => {
+      if (o.cat && o.cat !== 'all' && !seen.has(o.cat)) {
+        seen.add(o.cat);
+        cats.push(o.cat);
+      }
+    });
+
+    // Build quick pills for large lists (>= 50 options)
+    const relevantPills = opts.length >= 50
+      ? QUICK_PILL_DEFS.filter(p => opts.filter(o => ((o.label || '') + ' ' + (o.text || '')).toLowerCase().includes(p.q)).length >= 2).slice(0, 8)
+      : [];
+
+    const backdrop = document.createElement('div');
+    backdrop.className = 'ag-opt-browser-backdrop';
+    backdrop.innerHTML = `
+      <div class="ag-opt-browser" role="dialog" aria-modal="true" aria-label="Browse ${escapeHtml(fieldLabel)}">
+        <div class="ag-ob-header">
+          <div class="ag-ob-title-row">
+            <div>
+              <h3 class="ag-ob-title">${escapeHtml(fieldLabel)}</h3>
+              <span class="ag-ob-count"></span>
+            </div>
+            <button type="button" class="btn btn-quiet btn-small ag-ob-close" title="Close (Esc)">✕</button>
+          </div>
+          <div class="ag-ob-search-row">
+            <input type="search" class="ag-ob-search" placeholder="Search by name, tool, or prompt keyword (e.g. foil nape, wide-tooth, blowout)…" autocomplete="off">
+          </div>
+          ${relevantPills.length ? `
+            <div class="ag-ob-pills">
+              <span class="ag-ob-pills-lbl">Quick filters:</span>
+              ${relevantPills.map(p => `<button type="button" class="ag-ob-pill" data-q="${escapeHtml(p.q)}">${escapeHtml(p.label)}</button>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+        <div class="ag-ob-body">
+          <aside class="ag-ob-sidebar"></aside>
+          <div class="ag-ob-grid-wrap">
+            <div class="ag-ob-grid"></div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const sidebar = backdrop.querySelector('.ag-ob-sidebar');
+    const grid = backdrop.querySelector('.ag-ob-grid');
+    const countEl = backdrop.querySelector('.ag-ob-count');
+    const searchEl = backdrop.querySelector('.ag-ob-search');
+
+    function getOptBlob(o) {
+      return `${o.label || ''} ${o.text || ''} ${formatCat(o.cat || '')}`.toLowerCase();
+    }
+
+    function renderSidebar() {
+      const favs = new Set(getFavorites(fieldId));
+      const recs = new Set(getRecents(fieldId));
+      const items = [
+        { id: 'all', label: '✦ All Options', count: opts.length },
+        { id: '__fav__', label: '★ Starred', count: opts.filter(o => favs.has(o.label)).length },
+        { id: '__rec__', label: '🕒 Recently Used', count: opts.filter(o => recs.has(o.label)).length }
+      ];
+      cats.forEach(c => {
+        items.push({ id: c, label: formatCat(c), count: opts.filter(o => o.cat === c).length });
+      });
+
+      sidebar.innerHTML = items.map(it => `
+        <button type="button" class="ag-ob-cat-btn ${activeCat === it.id ? 'active' : ''}" data-cat="${escapeHtml(it.id)}">
+          <span class="ag-ob-cat-name">${escapeHtml(it.label)}</span>
+          <span class="ag-ob-cat-cnt">${it.count}</span>
+        </button>
+      `).join('');
+
+      sidebar.querySelectorAll('.ag-ob-cat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.dataset.cat || 'all';
+          renderSidebar();
+          renderGrid();
+        });
+      });
+    }
+
+    function renderGrid() {
+      const favs = new Set(getFavorites(fieldId));
+      const recs = getRecents(fieldId);
+      const effectiveQ = [query, activePillQ].filter(Boolean).join(' ').trim();
+
+      let filtered = opts.filter(o => {
+        if (activeCat === '__fav__' && !favs.has(o.label)) return false;
+        if (activeCat === '__rec__' && !recs.includes(o.label)) return false;
+        if (activeCat !== 'all' && activeCat !== '__fav__' && activeCat !== '__rec__' && o.cat !== activeCat) return false;
+        return matchesTokens(getOptBlob(o), effectiveQ);
+      });
+
+      if (activeCat === '__rec__') {
+        filtered.sort((a, b) => recs.indexOf(a.label) - recs.indexOf(b.label));
+      }
+
+      countEl.textContent = `${filtered.length} of ${opts.length} options`;
+
+      if (!filtered.length) {
+        grid.innerHTML = `
+          <div class="ag-ob-empty">
+            <p>No matching options${activeCat !== 'all' ? ' in this category' : ''}.</p>
+            ${activeCat !== 'all' ? `<button type="button" class="btn btn-secondary btn-small ag-ob-reset-cat">Search across All (${opts.length})</button>` : ''}
+          </div>
+        `;
+        grid.querySelector('.ag-ob-reset-cat')?.addEventListener('click', () => {
+          activeCat = 'all';
+          renderSidebar();
+          renderGrid();
+        });
+        return;
+      }
+
+      grid.innerHTML = '';
+      filtered.forEach(o => {
+        const isSel = currentOpt && (currentOpt === o || currentOpt.label === o.label);
+        const isFav = favs.has(o.label);
+        let title = o.label || '';
+        let sub = '';
+        if (title.includes(' · ')) {
+          const parts = title.split(' · ');
+          title = parts[0];
+          sub = parts.slice(1).join(' · ');
+        } else if (title.includes(' — ')) {
+          const parts = title.split(' — ');
+          title = parts[0];
+          sub = parts.slice(1).join(' — ');
+        }
+        const preview = (o.text && o.text !== o.label && o.text.length > 8) ? o.text : '';
+
+        const card = document.createElement('div');
+        card.className = 'ag-ob-card' + (isSel ? ' selected' : '');
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+        card.innerHTML = `
+          <div class="ag-ob-card-top">
+            <div class="ag-ob-card-titles">
+              <div class="ag-ob-card-title">${escapeHtml(title)}</div>
+              ${sub ? `<div class="ag-ob-card-sub">${escapeHtml(sub)}</div>` : ''}
+            </div>
+            <button type="button" class="ag-ob-star ${isFav ? 'fav' : ''}" title="${isFav ? 'Remove from Starred' : 'Add to Starred'}">${isFav ? '★' : '☆'}</button>
+          </div>
+          ${preview ? `<div class="ag-ob-card-preview">${escapeHtml(preview)}</div>` : ''}
+          <div class="ag-ob-card-meta">
+            ${o.cat && o.cat !== 'all' ? `<span class="ag-ob-card-cat">${escapeHtml(formatCat(o.cat))}</span>` : '<span></span>'}
+            ${isSel ? `<span class="ag-ob-card-sel">✓ Active</span>` : ''}
+          </div>
+        `;
+
+        card.querySelector('.ag-ob-star').addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(fieldId, o.label);
+          renderSidebar();
+          renderGrid();
+        });
+
+        card.addEventListener('click', () => {
+          recordRecent(fieldId, o.label);
+          closeModal();
+          onSelect(o);
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            card.click();
+          }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    backdrop.querySelector('.ag-ob-close').addEventListener('click', closeModal);
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+    searchEl.addEventListener('input', () => {
+      query = searchEl.value;
+      renderGrid();
+    });
+    backdrop.querySelectorAll('.ag-ob-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const pq = pill.dataset.q || '';
+        if (activePillQ === pq) {
+          activePillQ = '';
+          pill.classList.remove('active');
+        } else {
+          backdrop.querySelectorAll('.ag-ob-pill').forEach(p => p.classList.remove('active'));
+          activePillQ = pq;
+          pill.classList.add('active');
+        }
+        renderGrid();
+      });
+    });
+
+    document.body.appendChild(backdrop);
+    activeModal = backdrop;
+    renderSidebar();
+    renderGrid();
+    document.addEventListener('keydown', onModalKeyDown, true);
+    setTimeout(() => searchEl.focus(), 10);
+  }
+
+  function filterMenu(menu, q, activeCat = 'all') {
+    let shown = 0;
+    const list = menu.querySelector('.option-list');
+    if (!list) return;
+    const allChoices = Array.from(list.querySelectorAll('.choice'));
+    allChoices.forEach(b => {
+      b.classList.remove('kbd-active');
+      const blob = b.dataset.searchBlob || b.textContent;
+      const textOk = matchesTokens(blob, q);
+      const catOk = (activeCat === 'all') || (b.dataset.cat === activeCat);
+      const ok = textOk && catOk;
+      b.classList.toggle('hidden', !ok);
+      if (ok) shown++;
+    });
+    const cntEl = menu.querySelector('.select-match-count');
+    if (cntEl) cntEl.textContent = `${shown} / ${allChoices.length}`;
+    list.querySelectorAll('.choice-group-header').forEach(header => {
+      let next = header.nextElementSibling;
+      let hasVisible = false;
+      while (next && !next.classList.contains('choice-group-header')) {
+        if (next.classList.contains('choice') && !next.classList.contains('hidden')) {
+          hasVisible = true;
+          break;
+        }
+        next = next.nextElementSibling;
+      }
+      header.classList.toggle('hidden', !hasVisible);
+    });
+    let no = menu.querySelector('.no-results');
+    if (!shown) {
+      if (!no) {
+        no = document.createElement('div');
+        no.className = 'no-results';
+        list.appendChild(no);
+      }
+      no.innerHTML = '<span>No matching options' + (activeCat !== 'all' ? ' in this category' : '') + '.</span>' +
+        (activeCat !== 'all' ? '<button type="button" class="btn btn-secondary btn-small select-reset-cat">Search across All</button>' : '');
+      no.querySelector('.select-reset-cat')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        menu.querySelector('.select-category-chip[data-cat="all"]')?.click();
+      });
+    } else if (no) {
+      no.remove();
+    }
+  }
+
+  function createCustomSelect(cfg) {
+    const {
+      id,
+      label = '',
+      opts = [],
+      activeOpt = null,
+      isLocked = false,
+      lockTitle = '',
+      onToggleLock = () => {},
+      onSelect = () => {},
+      formatCat = (c) => c
+    } = cfg || {};
+
+    const wrap = document.createElement('div');
+    wrap.className = 'field';
+    wrap.dataset.fieldId = id;
+
+    const lab = document.createElement('div');
+    lab.className = 'field-label';
+    lab.innerHTML = `<span>${escapeHtml(label)}</span><div style="display:flex;align-items:center;gap:6px;"><span class="field-count" style="font-size:11px;color:var(--muted);">${opts.length} options</span><button type="button" class="lock-btn ${isLocked ? 'locked' : ''}" title="${escapeHtml(lockTitle)}">${isLocked ? '🔒' : '🔓'}</button></div>`;
+    lab.querySelector('.lock-btn').addEventListener('click', onToggleLock);
+
+    const custom = document.createElement('div');
+    custom.className = 'custom-select';
+    custom.dataset.id = id;
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'select-trigger';
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML = `<span class="current">${escapeHtml(activeOpt?.label || '')}</span><span class="chevron">⌄</span>`;
+
+    const menu = document.createElement('div');
+    menu.className = 'select-menu';
+    menu.innerHTML = `<div class="select-menu-toolbar"><input class="select-search" type="search" placeholder="Search ${escapeHtml(label.toLowerCase())}…"><span class="select-match-count"></span>${opts.length >= 25 ? `<button type="button" class="select-browse-btn" title="Open Option Browser">⤢ Browse</button>` : ''}</div><div class="option-list"></div>`;
+
+    const list = menu.querySelector('.option-list');
+
+    const pickOption = (o) => {
+      recordRecent(id, o.label);
+      custom.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      trigger.querySelector('.current').textContent = o.label;
+      onSelect(o);
+    };
+
+    menu.querySelector('.select-browse-btn')?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      custom.classList.remove('open');
+      trigger.setAttribute('aria-expanded', 'false');
+      open({ fieldId: id, fieldLabel: label, opts, currentOpt: activeOpt, formatCat, onSelect: pickOption });
+    });
+
+    const cats = [];
+    const seen = new Set();
+    opts.forEach(o => {
+      if (o.cat && o.cat !== 'all' && !seen.has(o.cat)) {
+        seen.add(o.cat);
+        cats.push(o.cat);
+      }
+    });
+
+    if (cats.length >= 2) {
+      const catBar = document.createElement('div');
+      catBar.className = 'select-category-bar';
+      const allChip = document.createElement('button');
+      allChip.type = 'button';
+      allChip.className = 'select-category-chip active';
+      allChip.dataset.cat = 'all';
+      allChip.textContent = `✦ All (${opts.length})`;
+      catBar.appendChild(allChip);
+
+      cats.forEach(c => {
+        const cnt = opts.filter(o => o.cat === c).length;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'select-category-chip';
+        chip.dataset.cat = c;
+        chip.textContent = `${formatCat(c)} (${cnt})`;
+        catBar.appendChild(chip);
+      });
+
+      catBar.addEventListener('click', (e) => {
+        const chip = e.target.closest('.select-category-chip');
+        if (!chip) return;
+        catBar.querySelectorAll('.select-category-chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        const inp = menu.querySelector('.select-search');
+        filterMenu(menu, inp ? inp.value : '', chip.dataset.cat || 'all');
+      });
+      menu.insertBefore(catBar, list);
+    }
+
+    const makeBtn = (o) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice' + (activeOpt && activeOpt.label === o.label ? ' selected' : '');
+      if (o.cat) b.dataset.cat = o.cat;
+      b.dataset.searchBlob = `${o.label || ''} ${o.text || ''} ${formatCat(o.cat || '')}`.toLowerCase();
+      if (o.label.includes(' · ')) {
+        const [t, ...sub] = o.label.split(' · ');
+        b.innerHTML = `<span class="choice-title">${escapeHtml(t)}</span><span class="choice-subtitle">${escapeHtml(sub.join(' · '))}</span>`;
+      } else if (o.label.includes(' — ')) {
+        const [t, ...sub] = o.label.split(' — ');
+        b.innerHTML = `<span class="choice-title">${escapeHtml(t)}</span><span class="choice-subtitle">${escapeHtml(sub.join(' — '))}</span>`;
+      } else {
+        b.innerHTML = `<span class="choice-title">${escapeHtml(o.label)}</span>`;
+      }
+      b.addEventListener('click', () => pickOption(o));
+      return b;
+    };
+
+    if (cats.length >= 2) {
+      cats.forEach(c => {
+        const cOpts = opts.filter(o => o.cat === c);
+        if (!cOpts.length) return;
+        const grp = document.createElement('div');
+        grp.className = 'choice-group-header';
+        grp.dataset.cat = c;
+        grp.textContent = formatCat(c);
+        list.appendChild(grp);
+        cOpts.forEach(o => list.appendChild(makeBtn(o)));
+      });
+      opts.filter(o => !o.cat || o.cat === 'all').forEach(o => list.appendChild(makeBtn(o)));
+    } else {
+      opts.forEach(o => list.appendChild(makeBtn(o)));
+    }
+
+    trigger.addEventListener('click', () => {
+      const was = custom.classList.contains('open');
+      document.querySelectorAll('.custom-select.open').forEach(x => {
+        x.classList.remove('open');
+        x.querySelector('.select-trigger')?.setAttribute('aria-expanded', 'false');
+      });
+      if (!was) {
+        custom.classList.add('open');
+        trigger.setAttribute('aria-expanded', 'true');
+        const inp = menu.querySelector('.select-search');
+        if (inp) {
+          inp.value = '';
+          const chip = menu.querySelector('.select-category-chip.active');
+          filterMenu(menu, '', chip ? chip.dataset.cat : 'all');
+          inp.focus({ preventScroll: true });
+        }
+        const sel = menu.querySelector('.choice.selected:not(.hidden)');
+        if (sel) sel.scrollIntoView({ block: 'nearest' });
+      }
+    });
+
+    const inp = menu.querySelector('.select-search');
+    inp.addEventListener('input', () => {
+      const chip = menu.querySelector('.select-category-chip.active');
+      filterMenu(menu, inp.value, chip ? chip.dataset.cat : 'all');
+    });
+    inp.addEventListener('keydown', (e) => {
+      const visible = Array.from(menu.querySelectorAll('.choice:not(.hidden)'));
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!visible.length) return;
+        const cur = visible.findIndex(x => x.classList.contains('kbd-active'));
+        const next = e.key === 'ArrowDown'
+          ? (cur < 0 ? 0 : Math.min(visible.length - 1, cur + 1))
+          : (cur <= 0 ? 0 : cur - 1);
+        visible.forEach(x => x.classList.remove('kbd-active'));
+        visible[next].classList.add('kbd-active');
+        visible[next].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        const target = visible.find(x => x.classList.contains('kbd-active')) || visible[0];
+        if (target) target.click();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        custom.classList.remove('open');
+        trigger.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    if (!window.__agOutsideSelectBound) {
+      window.__agOutsideSelectBound = true;
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.custom-select')) {
+          document.querySelectorAll('.custom-select.open').forEach(c => {
+            c.classList.remove('open');
+            c.querySelector('.select-trigger')?.setAttribute('aria-expanded', 'false');
+          });
+        }
+      });
+    }
+
+    custom.append(trigger, menu);
+    wrap.append(lab, custom);
+    return wrap;
+  }
+
+  window.AfterglowOptionBrowser = {
+    matchesTokens,
+    filterMenu,
+    createCustomSelect,
+    getFavorites,
+    toggleFavorite,
+    getRecents,
+    recordRecent,
+    open,
+    close: closeModal
+  };
+})();
