@@ -501,7 +501,7 @@ let activePreset = '';
 let wardrobeMode = 'ensemble';
 let beachHairMoisture = 'damp';
 let beachGridLayout = '2x2';
-let beachPackKey = 'infinity_pool_emerge';
+let beachPackKey = 'beach_solo_infinity_edge_2x2';
 let beachHideBust = false;
 let beachLockHair = true;
 let beachLockOutfit = true;
@@ -609,7 +609,7 @@ const starterPresets = [
     hairMoisture: 'damp',
     wardrobeMode: 'ensemble',
     numImages: 'collage',
-    packKey: 'couple_cabana_seductive_embrace',
+    packKey: 'beach_2p_sexy_cabana_curtain_2x2',
     values: {
       beachVenue: beachVenues[6].label,
       beachSettingTime: beachSettingTimes[0].label,
@@ -625,7 +625,7 @@ const starterPresets = [
     hairMoisture: 'damp',
     wardrobeMode: 'ensemble',
     numImages: 'collage',
-    packKey: 'couple_sunscreen_shoulder_trace',
+    packKey: 'beach_2p_sunscreen_back_2x2',
     values: {
       beachVenue: beachVenues[1].label,
       beachActivity: beachActivities[9].label,
@@ -738,6 +738,17 @@ function load(){
     const hRaw = localStorage.getItem(HIST_KEY);
     if(hRaw) promptHistory = JSON.parse(hRaw) || [];
     if(el('historyBadge')) el('historyBadge').textContent = String(promptHistory.length);
+    const params = new URLSearchParams(window.location.search);
+    if(params.toString()){
+      if(params.get('wm')) wardrobeMode = params.get('wm');
+      if(params.get('hm')) beachHairMoisture = params.get('hm');
+      Object.keys(fields).forEach(k => {
+        const pv = params.get(k);
+        if(!pv) return;
+        const found = fields[k].opts.find(o => o.label === pv);
+        if(found) values[k] = found;
+      });
+    }
   } catch(e){}
 }
 
@@ -1073,7 +1084,7 @@ function buildPrompt(){
   const numMode = val('numImages');
 
   const isTwoPersonCollage = (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('beach_resort', beachPackKey));
-  const isTwoPersonSingle = (values.beachActivity?.label || '').startsWith('Couple ·');
+  const isTwoPersonSingle = (numMode !== 'collage') && (values.beachActivity?.label || '').startsWith('Couple ·');
   const isTwoPerson = isTwoPersonCollage || isTwoPersonSingle;
 
   if(isAiFace){
@@ -1170,9 +1181,14 @@ function buildPrompt(){
 
   const effLoc = isRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `Location: ${loc}. Time & Light: ${setTime}. Atmosphere: ${atmo}. Water & Backdrop: ${waterBg}.`;
   const effPose = isRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : `${act}; ${pose}. Moment: ${moment}`;
+  const safeHairPhys = (beachHairMoisture === 'dry' && /wet|dripping|ocean-soaked|pool-soaked/i.test(hairPhys))
+    ? 'dry sun-warmed coastal hair lifting naturally in the breeze'
+    : (beachHairMoisture === 'wet' && /\bdry\b|airy|fluffy/i.test(hairPhys))
+      ? 'thoroughly pool-soaked glossy wet hair ribbons clinging to temples and shoulders'
+      : hairPhys;
   const effHair = ov.hairDesc
     ? `${ov.hairLabel} (${ov.hairDesc})`
-    : (isRefHaircut ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : `${hairText}; ${hairPhys}`);
+    : (isRefHaircut ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : `${hairText}; ${safeHairPhys}`);
   const effOutfit = ov.outfitDesc
     ? `Wearing ${ov.outfitDesc}`
     : (isRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `Wearing ${apparelText}`);
@@ -1214,7 +1230,8 @@ function buildPrompt(){
   }
 
   const checks = [];
-  if(hasObfusc) checks.push(`Apply strict face privacy (${values.beachFaceObfuscMode?.label || obfuscMode}).`);
+  const cleanObfuscLbl = (values.beachFaceObfuscMode?.label || obfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+  if(hasObfusc) checks.push(`Apply strict face privacy (${cleanObfuscLbl}).`);
   if(isAiFace) checks.push('Synthesize a fresh, unique face decoupled from reference facial identity.');
   else if(checkState.identity) checks.push('Preserve the exact adult woman from the reference image with recognizable facial identity and warm Indian skin tone.');
   if(checkState.skin) checks.push('Render authentic skin pores, glistening water droplets, and natural sun highlights with zero plastic smoothing.');
@@ -1326,8 +1343,8 @@ el('resetTop')?.addEventListener('click', () => {
   Object.keys(fields).forEach(k => { values[k] = fields[k].opts[fields[k].def || 0] || fields[k].opts[0]; });
   beachHairMoisture = 'damp'; wardrobeMode = 'ensemble'; activePreset = '';
   customDirection = ''; extraNegative = '';
-  checkState = { identity: true, skin: true, retouch: true, body: true, noText: true };
-  beachGridLayout = '2x2'; beachPackKey = 'beach_sunset_editorial';
+  Object.assign(checkState, { identity: true, skin: true, retouch: true, body: true, noText: true });
+  beachGridLayout = '2x2'; beachPackKey = 'beach_solo_infinity_edge_2x2';
   beachHideBust = false; beachLockHair = true; beachLockOutfit = true;
   beachOverlapHair = false; beachOverlapOutfit = false; beachOverlapGlasses = false;
   beachHairKey = 'butterfly'; beachOutfitKey = 'charcoal_zip'; beachGlassesKey = 'clear_frames';
@@ -1347,6 +1364,25 @@ el('exportPresetsBtn')?.addEventListener('click', () => {
   const blob = new Blob([JSON.stringify(customPresets, null, 2)], { type: 'application/json' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'afterglow-beach-presets.json'; a.click();
   toast('⬇ Exported custom beach looks.');
+});
+el('importPresetsBtn')?.addEventListener('click', () => {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => {
+    const file = inp.files?.[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const arr = JSON.parse(String(reader.result || '[]'));
+        if(!Array.isArray(arr)) throw new Error('Invalid');
+        customPresets = [...arr.filter(x => x && x.title && x.values), ...customPresets];
+        save(); renderPresets(); toast(`⬆ Imported ${arr.length} custom beach look(s).`);
+      } catch(e) { toast('⚠ Invalid preset JSON file.'); }
+    };
+    reader.readAsText(file);
+  };
+  inp.click();
 });
 el('saveCustomLook')?.addEventListener('click', () => {
   const name = prompt('Name this Beach & Resort look:');

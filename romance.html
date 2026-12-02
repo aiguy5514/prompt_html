@@ -1457,6 +1457,10 @@ function buildPrompt(){
       }
     }
     lines.push(`• Male Partner: ${partnerText}. Setting: ${effRomSetting} under ${lightingText}.`);
+    if(helmetClause) lines.push(`• ${helmetClause}`);
+    lines.push(`• ${moistClause}`);
+    if(effRomMakeup) lines.push(`• Makeup: ${effRomMakeup}.`);
+    lines.push(`• Camera & Optics: ${lensText}${aspectText ? '. Aspect ratio: ' + aspectText : ''}.`);
     lines.push('• Duo Composition Rule: Exactly one woman and one man in frame across every panel; strictly zero secondary women, female bystanders, or body fusion.');
     const rPanels = window.AfterglowCollages?.getResolvedPanels
       ? window.AfterglowCollages.getResolvedPanels('romance', romPackKey, romGridLayout)
@@ -1544,7 +1548,8 @@ function buildPrompt(){
 
   const checks = [];
   if(hasObfuscation){
-    checks.push(`Strict Face Privacy (${values.romanceFaceObfuscMode?.label || obfuscMode}): Conceal facial identity zone cleanly in accordance with the specified method with zero recognizable frontal portraits.`);
+    const cleanRomObfuscLbl = (values.romanceFaceObfuscMode?.label || obfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+    checks.push(`Strict Face Privacy (${cleanRomObfuscLbl}): Conceal facial identity zone cleanly in accordance with the specified method with zero recognizable frontal portraits.`);
   }
   if(isAiFace){
     checks.push('Synthesize a fresh, photorealistic, unique face autonomously with natural skin texture, visible pores, and authentic facial proportions, completely decoupled from reference facial identity.');
@@ -1862,7 +1867,7 @@ function resetAll(){
   extraNegative = '';
   romCollageMode = false;
   romGridLayout = '2x2';
-  romPackKey = 'rom_date_night';
+  romPackKey = 'romance_pillion_sunset';
   romHideBust = false;
   romLockHair = true;
   romLockOutfit = true;

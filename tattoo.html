@@ -1687,6 +1687,12 @@ function applyPresetObj(p){
   Object.keys(p.values || {}).forEach(k => {
     if(!lockedFields.has(k) && p.values[k]) values[k] = p.values[k];
   });
+  if(p.values?.outfit && !p.values?.outfitCategory && !lockedFields.has('outfitCategory') && fields.outfitCategory?.opts?.[0]){
+    values.outfitCategory = fields.outfitCategory.opts[0];
+  }
+  if(p.values?.tattooLocation && !p.values?.tattooLocationCategory && !lockedFields.has('tattooLocationCategory') && fields.tattooLocationCategory?.opts?.[0]){
+    values.tattooLocationCategory = fields.tattooLocationCategory.opts[0];
+  }
   renderPresets();
   renderFields();
   buildPrompt();
@@ -1983,7 +1989,8 @@ function buildPrompt(){
   // Preservations & Quality Checks
   const checks = [];
   if(hasTattooObfusc){
-    checks.push(`Apply strict face privacy (${values.tattooFaceObfuscMode?.label || tattooObfuscMode}): facial features must remain concealed per chosen obfuscation method with zero clear identity portraits.`);
+    const cleanTatObfuscLbl = (values.tattooFaceObfuscMode?.label || tattooObfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+    checks.push(`Apply strict face privacy (${cleanTatObfuscLbl}): facial features must remain concealed per chosen obfuscation method with zero clear identity portraits.`);
   }
   if(isAiFace){
     checks.push('Synthesize a fresh, photorealistic, unique face autonomously with natural skin texture, visible pores, and authentic facial proportions; completely decoupled from reference facial identity.');
@@ -2172,7 +2179,7 @@ function resetAll(){
   customDirection = '';
   extraNegative = '';
   tattooGridLayout = '2x2';
-  tattooPackKey = 'tattoo_studio_journey';
+  tattooPackKey = 'tattoo_macro_context';
   tattooHideBust = false;
   tattooLockHair = true;
   tattooLockOutfit = true;

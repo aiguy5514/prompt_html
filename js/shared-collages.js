@@ -4409,7 +4409,15 @@
     };
 
     card.querySelectorAll('.atelier-grid-btn').forEach(btn => {
-      btn.addEventListener('click', () => emitChange({ gridLayout: btn.dataset.grid }));
+      btn.addEventListener('click', () => {
+        const nextGrid = btn.dataset.grid;
+        const nextKeys = Object.keys(allPacks).filter(k => {
+          const pLayout = getPackLayout(allPacks[k]);
+          return (nextGrid === '2x3') ? pLayout === '2x3' : (nextGrid === 'triptych') ? pLayout === 'triptych' : (pLayout === '2x2' || pLayout === 'set');
+        });
+        const nextPack = nextKeys.includes(activePackKey) ? activePackKey : (nextKeys[0] || activePackKey);
+        emitChange({ gridLayout: nextGrid, packKey: nextPack });
+      });
     });
     const catSel = card.querySelector('#studioCollageCatSel');
     if (catSel) {

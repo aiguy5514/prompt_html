@@ -8017,11 +8017,23 @@ function buildSalonPrompt(){
   const stoolActVal = stageText;
 
   // Moisture vs Stage / Haircut compatibility awareness
+  const cleanUiLabel = (lbl) => String(lbl || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
   const stageCheckBlob = (stageLabelVal + ' ' + stageText).toLowerCase();
   const hairCheckBlob = (salonHairLower + ' ' + haircutText).toLowerCase();
   const isExplicitWetStage = /spray bottle|water mist|mist soak|spray-soak|water-mist soak|towel blotting damp|towel-squeezing|towel-scrubbing|shampoo basin|shampoo bowl|conditioning mask|comb-down veil/i.test(stageCheckBlob);
-  const isExplicitDryStage = /blowout|hairdryer|flat-iron|c-curve beveling|round-brush|curling wand|dry visual carving|dry freehand|dry sculpting|curl-by-curl dry|loose hair blast/i.test(stageCheckBlob);
+  const isExplicitDryStage = /blowout|blow-dry|hairdryer|flat-iron|c-curve beveling|round-brush|round brush|curling wand|curling iron|hot iron|thermal styling|brushing dry|comb-out dry|dry visual carving|dry freehand|dry sculpting|curl-by-curl dry|loose hair blast/i.test(stageCheckBlob);
   const isExplicitWetCut = /\bwet\b|\bdamp\b|hydro|ocean-soaked|drenched|post-swim/i.test(hairCheckBlob);
+
+  const detectActiveTool = (blob) => {
+    if(/foil\s*shaver|dual-foil|shaver\s*cylinders|electric\s*shaver/i.test(blob)) return 'shaver';
+    if(/straight\s*razor|shavette|feather\s*razor|lather.*razor|razor\s*pass|razor-freehand/i.test(blob)) return 'razor';
+    if(/t-blade|zero-gap|edger|trimmer/i.test(blob)) return 'trimmer';
+    if(/clipper\s*pass|#\d+\s*guard|guard\s*clipper|fade\s*clipper|cordless\s*clipper/i.test(blob)) return 'clipper';
+    if(/wide-tooth|carbon-comb\s*detang|normal\s*combing|zero\s*cutting\s*tools/i.test(blob)) return 'comb';
+    if(/hairdryer|blowout|blow-dry|diffuser|round-brush|flat-iron|curling/i.test(blob)) return 'dryer';
+    return 'shears';
+  };
+  const activeTool = detectActiveTool(stageCheckBlob);
 
   const moistureDescriptions = {
     dry: (isExplicitWetStage || isExplicitWetCut)
@@ -8035,7 +8047,8 @@ function buildSalonPrompt(){
       : 'thoroughly drenched, saturated soaked wet hair dripping heavily with water sheen, hair ribbons clinging flush to the scalp, temples, and nape with zero airy puffiness'
   };
   const salonLotionVal = val('salonLotion') || '';
-  const isHerbalOilTreatment = /mustard oil|sarson tel|champi|coconut oil|chandan|herbal oil/i.test(salonLotionVal);
+  const salonLotionLabel = values.salonLotion?.label || '';
+  const isHerbalOilTreatment = /mustard oil|sarson tel|champi|coconut oil|chandan|herbal oil|head massage|scalp oil|almond oil|warm oil|amla|bhringraj/i.test(salonLotionLabel + ' ' + salonLotionVal);
   const moisturePrimaryBullet = (salonHairMoisture === 'wet' && !isExplicitDryStage)
     ? '• Mandatory Soaked Wet Hair Physics: The female model\'s hair is thoroughly water-soaked and dripping wet—heavy dark wet hair ribbons clinging flush against her scalp, temples, cheeks, and neck with glistening aquatic water sheen and zero dry fluffy flyaways.'
     : (isHerbalOilTreatment)
@@ -8153,10 +8166,10 @@ function buildSalonPrompt(){
   lines.push('');
 
   const rawStylistLabel = values['salonStylist']?.label || 'Male barber';
-  const stylistLabel = S(rawStylistLabel);
+  const stylistLabel = S(cleanUiLabel(rawStylistLabel)) || 'Male barber';
   const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
   const curSalonFlow = values.salonCollageFlow?.text || '';
-  const isActive2pPreset = SALON_PRESET_GROUPS.some(g => (g.id === 'active_2p' || g.id === 'sexy_2p') && g.items.some(([v]) => v === curSalonFlow));
+  const isActive2pPreset = SALON_PRESET_GROUPS.some(g => (g.id === 'active_2p' || g.id === 'sexy_2p' || g.id === 'shaving_barber') && g.items.some(([v]) => v === curSalonFlow));
   const twoPersonSceneRe = /^(flirt_|active_flirt_|stool_|barber_satisfied_finish|spray_misting|carbon_comb_parting|sectioning_clips|scissor_|thinning_shears_bulk|razor_|feathering_razor_ends|blowout_|diffuser_volume|talcum_|cape_|shampoo_basin|scalp_massage_rinse|handheld_mirror_reveal|clip_release_drop|twisted_butterfly_bangs|foil_nape_shave|flat_iron_c_bevel|duckbill_wave_set|steam_towel_nape|paddle_cape_sweep|channel_carving_crown|comb_down_veil_soak|armpit_shave|chest_hair_shave|body_hair_shave|post_shave_balm)/;
   const hasTwoPersonCollageFrame = (outputType === 'collage') && (isActive2pPreset || activeSalonFrames.some(f => twoPersonSceneRe.test(f || '')));
   const isSoloClient = !isFemaleModelBarber && !isStool && !hasTwoPersonCollageFrame && (rawStylistLabel || '').toLowerCase().includes('solo client');
@@ -8277,6 +8290,12 @@ function buildSalonPrompt(){
   const qualityText = S(val('salonQuality'));
   const rawSalonExpr = S(val('salonExpression'));
   let cleanSalonExpr = sanitizeHiddenFaceText(isAiFace ? sanitizeForAiFace(rawSalonExpr) : rawSalonExpr, hideEyes, salonVeilTier, salonObfuscMode);
+  if(checkState.noMirror || /90-degree\s*straight-on\s*(?:left|right)-side\s*profile|strict\s*side\s*profile/i.test(cameraText)){
+    cleanSalonExpr = cleanSalonExpr
+      .replace(/watching her hair transformation in the mirror with quiet satisfaction,?\s*relaxed eyes,?\s*and a subtle self-assured smile/gi, 'facing forward calmly during her hair transformation with relaxed eyes and a subtle self-assured smile')
+      .replace(/watching her hair transformation in the mirror/gi, 'facing forward calmly during her hair transformation')
+      .replace(/\bin the mirror\b/gi, 'during the session');
+  }
 
   if(isFemaleModelBarber){
     lines.push('GROOMING SERVICE & BARBER ARTISAN ACTION');
@@ -8342,7 +8361,11 @@ function buildSalonPrompt(){
     ? ' (rendered right now thoroughly water-soaked: hair hangs heavy, dark, and clumped with water droplets rather than dry airy fluff)'
     : '';
   const clipperGuardVal = val('salonClipperGuard');
-  const clipperGuardNote = clipperGuardVal ? ` (clipper guard & taper: ${clipperGuardVal})` : '';
+  const isAutoGuard = /\b(smart\s*auto|auto\s*\(adapts)\b/i.test(clipperGuardVal);
+  const isNonClipperGuard = /scissor-over-comb|feather-razor|zero clippers/i.test(clipperGuardVal);
+  const clipperGuardNote = (!clipperGuardVal || isAutoGuard)
+    ? ''
+    : (isNonClipperGuard ? ` (technique: ${clipperGuardVal})` : ` (clipper guard & taper: ${clipperGuardVal})`);
   const haircutDisplay = `${haircutText}${clipperGuardNote}${wetHaircutNote}`;
   // Override-aware haircut: use uploaded override when checked, else reference or user-selected
   const effCutText = salonOv.hairDesc
@@ -8385,7 +8408,11 @@ function buildSalonPrompt(){
       ? window.AfterglowRefPicker.getInheritedFieldText('hairTexture')
       : hairTextureText;
     lines.push(`Haircut: ${effCutText}. Hair texture: ${effTexText}. Moisture state: ${moistureDescriptions[salonHairMoisture] || moistureDescriptions.damp}.`);
-    const isNapeWork = /nape\s*(?:shave|undercut|trim|razor|foil|trimmer|hairline)|foil\s*shaver.*nape|trimmer.*nape/i.test(`${values.salonStage?.label || ''} ${val('salonStage') || ''} ${(values.salonCollageFrame1?.text || '')} ${(values.salonCollageFrame2?.text || '')} ${(values.salonCollageFrame3?.text || '')} ${(values.salonCollageFrame4?.text || '')}`);
+    const napeCollageText = (outputType === 'collage')
+      ? `${values.salonCollageFrame1?.text || ''} ${values.salonCollageFrame2?.text || ''} ${values.salonCollageFrame3?.text || ''} ${values.salonCollageFrame4?.text || ''}`
+      : '';
+    const isNapeWork = /nape\s*(?:shave|undercut|trim|razor|foil|trimmer|hairline)|foil\s*shaver.*nape|trimmer.*nape|bare\s+back\s+of\s+the\s+neck|shaver\s+cylinders/i.test(`${values.salonStage?.label || ''} ${val('salonStage') || ''} ${napeCollageText}`)
+      && !/head\s+tilted\s+down\s+for\s+nape\s+trimming/i.test(val('salonChairPose') || '');
     const isShortCropCut = /\b(pixie|buzz|fade|cropped|chin-length|micro bob)\b/i.test(effCutText);
     if(isNapeWork && !isShortCropCut){
       lines.push('Nape Exposure Physics (Long Hair + Nape Work): All upper long hair is gathered, twisted, and pinned high on the crown with matte salon alligator clips so the lower nape and hairline are 100% bare, unobstructed, and cleanly visible for the shaver/trimmer/razor.');
@@ -8405,7 +8432,7 @@ function buildSalonPrompt(){
   }
   lines.push('');
 
-  if(salonLotionVal && !salonLotionVal.toLowerCase().includes('none')){
+  if(salonLotionVal && !/\bnone\b|no lotions|dry cut focus/i.test(salonLotionLabel + ' ' + salonLotionVal)){
     lines.push('BARBER LOTIONS, TONICS & SKIN TREATMENT');
     lines.push(`• Barber treatment: ${salonLotionVal}.`);
     lines.push('');
@@ -8483,23 +8510,23 @@ function buildSalonPrompt(){
   }
   lines.push('');
 
-  const stageLabel = S(values['salonStage']?.label || 'Active haircut moment');
+  const stageLabel = S(cleanUiLabel(values['salonStage']?.label || 'Active haircut moment')) || 'Active haircut moment';
   const moistureText = moistureDescriptions[salonHairMoisture] || moistureDescriptions.damp;
 
   const flowType = (values.salonCollageFlow && values.salonCollageFlow.text) ? values.salonCollageFlow.text : 'journey';
   let rawFlowLabel = (flowType === 'custom') ? 'Custom Storyboard'
-    : (values.salonCollageFlow?.label || 'Chronological Haircut Journey').replace(/\s*\(.*\)$/, '');
-  const flowLabel = S(rawFlowLabel);
+    : cleanUiLabel(values.salonCollageFlow?.label || 'Chronological Haircut Journey').replace(/\s*\(.*\)$/, '');
+  const flowLabel = S(rawFlowLabel) || 'Chronological Haircut Journey';
 
   const f1Val = (values.salonCollageFrame1 && values.salonCollageFrame1.text) ? values.salonCollageFrame1.text : 'consultation_chair';
   const f2Val = (values.salonCollageFrame2 && values.salonCollageFrame2.text) ? values.salonCollageFrame2.text : 'scissor_blunt_perimeter';
   const f3Val = (values.salonCollageFrame3 && values.salonCollageFrame3.text) ? values.salonCollageFrame3.text : 'side_profile_check';
   const f4Val = (values.salonCollageFrame4 && values.salonCollageFrame4.text) ? values.salonCollageFrame4.text : 'front_mirror_admire';
 
-  const f1Label = (values.salonCollageFrame1 && values.salonCollageFrame1.label) ? values.salonCollageFrame1.label : 'In-Chair Consultation';
-  const f2Label = (values.salonCollageFrame2 && values.salonCollageFrame2.label) ? values.salonCollageFrame2.label : 'Precision Scissor Work';
-  const f3Label = (values.salonCollageFrame3 && values.salonCollageFrame3.label) ? values.salonCollageFrame3.label : 'Side Profile Inspection';
-  const f4Label = (values.salonCollageFrame4 && values.salonCollageFrame4.label) ? values.salonCollageFrame4.label : 'Front Mirror Reveal';
+  const f1Label = cleanUiLabel(values.salonCollageFrame1?.label) || 'In-Chair Consultation';
+  const f2Label = cleanUiLabel(values.salonCollageFrame2?.label) || 'Precision Scissor Work';
+  const f3Label = cleanUiLabel(values.salonCollageFrame3?.label) || 'Side Profile Inspection';
+  const f4Label = cleanUiLabel(values.salonCollageFrame4?.label) || 'Front Mirror Reveal';
 
   let collageThemeIntro = 'documenting the haircut progression with complete photographic realism';
   if(flowType === 'multi_angle'){
@@ -8689,7 +8716,19 @@ function buildSalonPrompt(){
     } else if(isStool){
       lines.push(`When haircutting action is depicted on the stool, the male barber performs ${stoolActVal} with attentive physical posture standing directly behind her, chest practically touching her back. His arms and body are fully connected to his hands with zero floating limbs, executing deliberate professional technique with authentic salon tools.`);
     } else {
-      lines.push(`When haircutting action is depicted, the male barber (${stylistLabel}) performs ${stageText} on ${effCutText} using authentic professional Japanese stainless steel cutting shears (thumb and ring finger in rings, pinky on tang) and a black carbon comb, cutting hair held taut between index and middle fingers. The barber's arms and body must be fully connected to his hands with zero floating limbs.`);
+      const toolErgonomicsMap = {
+        shaver: 'holding a dual-foil electric shaver with a controlled ergonomic grip, gliding the oscillating foil head cleanly against taut skin',
+        razor: 'holding an authentic open-blade straight razor / feather shavette with thumb and index-middle pinch on the shank, resting ring finger on tang while stretching skin taut with the opposite hand',
+        trimmer: 'holding a cordless T-blade detail trimmer with precision fingertip control, outlining crisp hairline/nape edges cleanly',
+        clipper: 'holding a professional corded/cordless hair clipper with a secure palm grip and guard comb flush against the taper angle',
+        comb: 'using only a wide-tooth or black carbon styling comb with zero cutting tools in hand, gently parting and detangling hair smoothly',
+        dryer: 'operating a professional salon hairdryer and round ceramic brush / flat-iron with natural two-handed thermal styling posture'
+      };
+      if(activeTool === 'shears'){
+        lines.push(`When haircutting action is depicted, the male barber (${stylistLabel}) performs ${stageText} on ${effCutText} using authentic professional Japanese stainless steel cutting shears (thumb and ring finger in rings, pinky on tang) and a black carbon comb, cutting hair held taut between index and middle fingers. The barber's arms and body must be fully connected to his hands with zero floating limbs.`);
+      } else {
+        lines.push(`When grooming/styling action is depicted, the male barber (${stylistLabel}) performs ${stageText} on ${effCutText}, ${toolErgonomicsMap[activeTool]}. The barber's arms and body must be fully connected to his hands with zero floating limbs.`);
+      }
     }
     if(!isSoloClient){
       if(salonHairMoisture === 'wet' && !isExplicitDryStage){
@@ -8792,19 +8831,35 @@ function buildSalonPrompt(){
     } else if(isSoloClient){
       salonChecks.push("• Solo Client Anatomy: Natural relaxed hand posture tucked neatly beneath or resting calmly beside the cape with zero third-party hands in frame.");
     } else if(isStool){
-      salonChecks.push("• Professional Barber Tool Ergonomics & Anatomy: The male barber's hands must always connect naturally to visible wrists, forearms, arms, and torso (zero floating hands, zero disembodied limbs). Professional haircutting shears held with precision, cutting hair held taut between fingers with natural body proximity and authentic posture.");
+      salonChecks.push("• Professional Barber Tool Ergonomics & Anatomy: The male barber's hands must always connect naturally to visible wrists, forearms, arms, and torso (zero floating hands, zero disembodied limbs). Authentic salon tools held with precision, with natural body proximity and authentic posture.");
     } else {
-      salonChecks.push("• Professional Barber Tool Ergonomics & Anatomy: The male barber's hands must always connect naturally to visible wrists, forearms, arms, and torso (zero floating hands, zero disembodied limbs). Professional haircutting scissors held strictly with traditional barber grip (thumb in moving ring, ring finger in still ring, pinky resting on tang), shears cutting hair held taut between index and middle fingers.");
+      const toolCheckLine = activeTool === 'shears'
+        ? "Professional haircutting scissors held strictly with traditional barber grip (thumb in moving ring, ring finger in still ring, pinky resting on tang), shears cutting hair held taut between index and middle fingers."
+        : activeTool === 'shaver'
+          ? "Dual-foil electric shaver gripped naturally against taut skin with zero cutting shears in hand."
+          : activeTool === 'razor'
+            ? "Straight razor / feather shavette held with authentic barber shank grip while stretching skin taut."
+            : activeTool === 'trimmer'
+              ? "Zero-gap T-blade detail trimmer gripped cleanly along the hairline with zero cutting shears."
+              : activeTool === 'clipper'
+                ? "Professional clipper with guard comb held flush against the taper contour."
+                : activeTool === 'comb'
+                  ? "Wide-tooth or carbon styling comb only, with zero cutting tools, shears, or clippers in hand."
+                  : "Professional blow-dryer and styling brush held with natural two-handed thermal ergonomics.";
+      salonChecks.push(`• Professional Barber Tool Ergonomics & Anatomy: The male barber's hands must always connect naturally to visible wrists, forearms, arms, and torso (zero floating hands, zero disembodied limbs). ${toolCheckLine}`);
     }
   }
 
   if(checkState.lightingReal) {
     const bulbSource = checkState.noMirror ? 'overhead studio troffers and vanity bulb strips' : 'overhead studio troffers and vanity mirror bulb strips';
+    const toolSurfaceSpec = activeTool === 'shears' ? 'brushed chrome scissor blades' : activeTool === 'comb' ? 'polished carbon comb teeth' : 'brushed metallic grooming tool surfaces';
     const hairLightSpec = (salonHairMoisture === 'wet' && !isExplicitDryStage)
       ? 'crisp liquid specular highlights on drenched hair ribbons and wet skin'
-      : (salonHairMoisture === 'dry' && !isExplicitWetStage && !isExplicitWetCut)
-        ? 'soft diffused luster across dry blown-out hair strands and brushed chrome scissor blades'
-        : 'realistic specular highlights on damp hair strands and scissor blades';
+      : isHerbalOilTreatment
+        ? 'warm rich specular gloss across herbal-oiled hair strands and healthy scalp skin'
+        : (salonHairMoisture === 'dry' && !isExplicitWetStage && !isExplicitWetCut)
+          ? `soft diffused luster across dry blown-out hair strands and ${toolSurfaceSpec}`
+          : `realistic specular highlights on damp hair strands and ${toolSurfaceSpec}`;
     salonChecks.push(`• Believable Salon Lighting Physics: Coherent illumination from ${bulbSource}, ${hairLightSpec}, soft authentic shadow falloff under chin and cape.`);
   }
   if(checkState.backgroundReal || checkState.livedIn) {
@@ -8844,6 +8899,8 @@ function buildSalonPrompt(){
   if(salonHairMoisture === 'dry') {
     if(hasWashOrSprayPanel || isExplicitWetStage || isExplicitWetCut) {
       salonChecks.push('• Transitional Moisture Physics: Crisp dry styling and natural strand movement on finished dry sections alongside localized damp prep / misting droplets where depicted.');
+    } else if(isHerbalOilTreatment) {
+      salonChecks.push('• Oiled Scalp & Herbal Gloss Physics: Warm nourishing herbal oil luster along parted roots and supple hair strands with authentic organic gloss and zero bone-dry frizz.');
     } else {
       salonChecks.push('• Dry Hair Physics: Lightweight individual hair strand movement, airy crown volume, soft natural flyaways, and zero moisture clumping.');
     }
@@ -8881,12 +8938,14 @@ function buildSalonPrompt(){
     ? 'male barber cutting female hair, female client seated in chair, woman in salon cape, female customer in cutting chair, secondary woman in shop, female customers in neighboring chairs, other women, multiple women in frame'
     : 'female barber, woman hairdresser, female stylist, female assistant, secondary woman in shop, female customers in neighboring chairs, other women, multiple women in frame';
 
-  const needsClippers = /(clipper|trimmer|undercut|shaved-nape|buzz)/i.test(stageCheckBlob + ' ' + hairCheckBlob);
+  const needsClippers = activeTool === 'clipper' || activeTool === 'trimmer' || activeTool === 'shaver' || /(clipper|trimmer|undercut|shaved-nape|buzz|shaver|foil|t-blade|razor.*nape)/i.test(stageCheckBlob + ' ' + hairCheckBlob);
   const salonNegatives = [
     primaryExclusion,
     'cartoon, anime, 3d render, CGI plastic skin, doll-like hair',
     'floating hands, disembodied hands, hands without body, hands detached from arms, phantom limbs, third hand',
-    'deformed scissors, melted shears, backwards scissors, giant shears, fused scissors and comb, hybrid grooming tools, mutant styling gadgets, scissors with extra blades, missing scissor finger rings, crooked blades',
+    activeTool === 'shears'
+      ? 'deformed scissors, melted shears, backwards scissors, giant shears, fused scissors and comb, hybrid grooming tools, mutant styling gadgets, scissors with extra blades, missing scissor finger rings, crooked blades'
+      : 'deformed grooming tools, melted shaver, backwards razor, mutant styling gadgets, fused tools, hybrid tools',
     isFemaleModelBarber
       ? 'female client getting hair cut, woman draped in cape in chair, messy cut, razor cuts or bleeding'
       : (needsClippers
@@ -8923,7 +8982,7 @@ function buildSalonPrompt(){
   if(checkState.noMirror) salonNegatives.push('mirrors, mirror reflections, duplicated faces, reflective glass distortion');
   if(checkState.retouch) salonNegatives.push('airbrushed skin, waxy skin, heavy beauty filters, CGI plastic sheen');
   if(checkState.hairTexturePreserve || preserveHairTexture) salonNegatives.push('altered ethnic hair texture, synthetic straightener sheen, doll-like artificial hair, wig-like hairline, painted-on scalp part, plastic mannequin hair, uniform CGI hair sheen, fused solid hair helmet');
-  if(checkState.hands) salonNegatives.push('extra fingers, malformed hands, floating scissors, distorted barber grip, disembodied hands');
+  if(checkState.hands) salonNegatives.push(activeTool === 'shears' ? 'extra fingers, malformed hands, floating scissors, distorted barber grip, disembodied hands' : 'extra fingers, malformed hands, floating grooming tool, distorted grip, disembodied hands');
   if(salonHairMoisture === 'dry') {
     if(hasWashOrSprayPanel || isExplicitWetStage || isExplicitWetCut) {
       salonNegatives.push('greasy hair, artificial oily sheen, completely soaked waterlogged blowout');
@@ -8945,7 +9004,7 @@ function buildSalonPrompt(){
   if(isAiFace && refDirectives?.negativeAdditions?.length){
     salonNegatives.push(...refDirectives.negativeAdditions);
   }
-  if(/straight-on|frontal|centered/i.test(cameraText)){
+  if(/straight-on|frontal|centered/i.test(cameraText) && !/90-degree\s*straight-on\s*(?:left|right)-side\s*profile|strict\s*side\s*profile/i.test(cameraText)){
     salonNegatives.push('copying reference photo camera angle, sideways body orientation from reference photo, 3/4 side profile crop from reference');
   }
 
@@ -9163,7 +9222,7 @@ const rawHairBlueprint = (styleRef && transferToggles && transferToggles.hair)
 const hairBlueprint = sanitizeHairForVeil(rawHairBlueprint, psTier);
 const psMakeupSafe = sanitizeMakeupForVeil(val('makeup'), psTier);
 
-let moisturePhysicsLine = 'Completely dry, freshly blown-out airy hair with natural bounce, lightweight separation, and zero water dampness or wet clumping.';
+let moisturePhysicsLine = 'Transitional Hair Physics: Balanced natural strand separation and authentic texture matching the selected wet/dry styling cues.';
 if(photoHairMoisture === 'wet'){
   moisturePhysicsLine = "Mandatory Soaked Wet Hair Physics: The female model's hair is thoroughly water-soaked and dripping wet—heavy dark wet hair ribbons clinging flush against her scalp, temples, cheeks, and neck with glistening aquatic water sheen and zero dry fluffy flyaways.";
 } else if(photoHairMoisture === 'damp'){
@@ -9541,7 +9600,8 @@ if(isPsAiFace){
 if(hasMalePresence){
   negatives.push('any secondary woman, female co-model, female stylist, female makeup artist, female assistant, or other women in background (strictly solitary female model)');
 } else if(checkState.soloSubject || (styleRef && transferToggles && transferToggles.hair) || styleRef){
-  negatives.push('hairdresser, hair stylist, barber, salon staff, man working on hair, secondary person, extra person, man in background, stylist hands, hands touching hair, hands holding hair, hands styling hair, scissors, comb in hair, salon cape, two people, multiple people, male figure, companion, bystander, photobomb');
+  const modelHasComb = /\bcomb\b/i.test(`${val('gesture') || ''} ${val('makeover') || ''}`);
+  negatives.push(`hairdresser, hair stylist, barber, salon staff, man working on hair, secondary person, extra person, man in background, stylist hands, hands touching hair, hands holding hair, hands styling hair, scissors, ${modelHasComb ? '' : 'comb in hair, '}salon cape, two people, multiple people, male figure, companion, bystander, photobomb`);
 }
 if(styleRef && transferToggles && transferToggles.hair && !overlapHairObj){
   negatives.push(hasActiveHeavyVeil
@@ -9575,7 +9635,7 @@ if(outputType !== 'single' && psCollageHideBust && window.AfterglowCollages?.get
   negatives.push(...window.AfterglowCollages.getBustNegatives(true));
 }
 if(extraNegative.trim())negatives.push(extraNegative.trim());
-if(/straight-on|frontal|centered/i.test(val('angle') || '')){
+if(/straight-on|frontal|centered/i.test(val('angle') || '') && !/90-degree\s*straight-on\s*(?:left|right)-side\s*profile|strict\s*side\s*profile/i.test(val('angle') || '')){
   negatives.push('copying reference photo camera angle, sideways body orientation from reference photo, 3/4 side profile crop from reference');
 }
 const dedupedNegs = dedupeNegatives(negatives);

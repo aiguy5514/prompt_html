@@ -336,7 +336,7 @@ let activePreset = '';
 let wardrobeMode = 'ensemble';
 let tfMoisture = 'dry';
 let tfGridLayout = '2x2';
-let tfPackKey = 'bob_chop_reveal';
+let tfPackKey = 'trans_solo_long_to_bob_2x2';
 let tfHideBust = false;
 let tfLockHair = false; // in transformation, haircut changes from Before -> After unless locked
 let tfLockOutfit = false;
@@ -367,7 +367,7 @@ const starterPresets = [
     sub: '2×2 Salon Makeover · Precision Jawline Bob',
     icon: '✂️',
     numImages: 'collage',
-    packKey: 'bob_chop_reveal',
+    packKey: 'trans_solo_long_to_bob_2x2',
     values: {
       tfVenue: tfVenues[0].label,
       tfBeforeState: tfBeforeStates[0].label,
@@ -381,7 +381,7 @@ const starterPresets = [
     sub: '2×2 Vanity Makeover · Smoky Eyes & Gloss',
     icon: '💄',
     numImages: 'collage',
-    packKey: 'bare_to_red_carpet_glam',
+    packKey: 'trans_solo_bare_to_glam_2x2',
     values: {
       tfVenue: tfVenues[1].label,
       tfBeforeState: tfBeforeStates[1].label,
@@ -408,7 +408,7 @@ const starterPresets = [
     sub: '2-Person Seductive · Mirror & Collar Touch',
     icon: '🔥',
     numImages: 'collage',
-    packKey: 'stylist_whisper_mirror_reveal',
+    packKey: 'trans_2p_barber_chop_2x2',
     values: {
       tfVenue: tfVenues[0].label,
       tfDomain: tfDomains[4].label,
@@ -421,7 +421,7 @@ const starterPresets = [
     sub: '2-Person Seductive · Penthouse Evening',
     icon: '💕',
     numImages: 'collage',
-    packKey: 'partner_dress_zip_reveal',
+    packKey: 'trans_2p_sexy_1',
     values: {
       tfVenue: tfVenues[3].label,
       tfDomain: tfDomains[4].label,
@@ -434,7 +434,7 @@ const starterPresets = [
     sub: '2×2 Wardrobe Reveal · Fitting Room',
     icon: '👗',
     numImages: 'collage',
-    packKey: 'loungewear_to_couture',
+    packKey: 'trans_solo_casual_to_evening_2x2',
     values: {
       tfVenue: tfVenues[4].label,
       tfBeforeState: tfBeforeStates[2].label,
@@ -518,6 +518,17 @@ function load(){
     const hRaw = localStorage.getItem(HIST_KEY);
     if(hRaw) promptHistory = JSON.parse(hRaw) || [];
     if(el('historyBadge')) el('historyBadge').textContent = String(promptHistory.length);
+    const params = new URLSearchParams(window.location.search);
+    if(params.toString()){
+      if(params.get('wm')) wardrobeMode = params.get('wm');
+      if(params.get('hm')) tfMoisture = params.get('hm');
+      Object.keys(fields).forEach(k => {
+        const pv = params.get(k);
+        if(!pv) return;
+        const found = fields[k].opts.find(o => o.label === pv);
+        if(found) values[k] = found;
+      });
+    }
   } catch(e){}
 }
 
@@ -981,8 +992,8 @@ el('resetTop')?.addEventListener('click', () => {
   Object.keys(fields).forEach(k => { values[k] = fields[k].opts[fields[k].def || 0] || fields[k].opts[0]; });
   tfMoisture = 'dry'; wardrobeMode = 'ensemble'; activePreset = '';
   customDirection = ''; extraNegative = '';
-  checkState = { identity: true, skin: true, retouch: true, noText: true };
-  tfGridLayout = '2x2'; tfPackKey = 'tf_chop_reveal';
+  Object.assign(checkState, { identity: true, skin: true, retouch: true, roomLock: true, noText: true });
+  tfGridLayout = '2x2'; tfPackKey = 'trans_solo_long_to_bob_2x2';
   tfHideBust = false; tfLockHair = false; tfLockOutfit = true;
   tfOverlapHair = false; tfOverlapOutfit = false; tfOverlapGlasses = false;
   tfHairKey = 'butterfly'; tfOutfitKey = 'charcoal_zip'; tfGlassesKey = 'clear_frames';

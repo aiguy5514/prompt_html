@@ -235,6 +235,8 @@ const gymVenueCategories = [
   O('🏋️ Boutique Gyms & Weight Rooms (4 locations)', 'weight'),
   O('🧘 Reformer Pilates & Movement Lofts (3 locations)', 'pilates'),
   O('🥊 Boxing & Functional Boxes (3 locations)', 'boxing'),
+  O('🚴 Indoor Cycling Studios (1 location)', 'cardio'),
+  O('🏊 Olympic Pool Decks (1 location)', 'aquatics'),
   O('☀️ Rooftop, Track & Beach Pavilions (3 locations)', 'outdoor'),
   O('🧖 Thermal Saunas & Recovery Suites (2 locations)', 'recovery')
 ];
@@ -876,7 +878,7 @@ function resetAll(){
   extraNegative = '';
   activePreset = '';
   gymGridLayout = '2x2';
-  gymPackKey = 'workout_circuits';
+  gymPackKey = 'gym_reformer_pilates';
   gymHideBust = false;
   gymLockHair = true;
   gymLockOutfit = true;
@@ -2223,7 +2225,8 @@ function buildPrompt(){
   // Preservations & Quality Checks
   const checks = [];
   if(hasObfusc){
-    checks.push(`Apply strict face privacy (${values.gymFaceObfuscMode?.label || obfuscMode}): facial features must remain concealed per chosen obfuscation method with zero clear identity portraits.`);
+    const cleanGymObfuscLbl = (values.gymFaceObfuscMode?.label || obfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+    checks.push(`Apply strict face privacy (${cleanGymObfuscLbl}): facial features must remain concealed per chosen obfuscation method with zero clear identity portraits.`);
   }
   if(isAiFace){
     checks.push('Synthesize a fresh, photorealistic, unique face autonomously with natural skin texture, visible pores, and authentic facial proportions; completely decoupled from reference facial identity.');
@@ -2452,6 +2455,7 @@ el('prevStep')?.addEventListener('click', () => {
 el('nextStep')?.addEventListener('click', () => {
   const curIdx = sections.findIndex(s => s.id === activeSection);
   if(curIdx < sections.length - 1) goSection(sections[curIdx + 1].id);
+  else goSection(sections[0].id);
 });
 el('finishJump')?.addEventListener('click', () => goSection('finish'));
 el('randomTop')?.addEventListener('click', randomizeAll);
@@ -2476,7 +2480,7 @@ el('selectPrompt')?.addEventListener('click', () => {
 
 el('saveCustomLook')?.addEventListener('click', () => saveCustomGymPreset());
 el('shuffleLooks')?.addEventListener('click', () => {
-  STARTER_PRESETS.sort(() => Math.random() - 0.5);
+  starterPresets.sort(() => Math.random() - 0.5);
   renderPresets();
   toast('Shuffled workout preset cards.');
 });

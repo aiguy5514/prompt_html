@@ -1604,7 +1604,10 @@ function buildPrompt(){
     }
     lines.push('');
     lines.push('TEMPORAL STABILITY & ARTIFACT SAFEGUARDS:');
-    if(hasVidObfusc) lines.push(`• Face Privacy Safeguard: Conceal facial features strictly per chosen obfuscation method (${values.vidFaceObfuscMode?.label || vidObfuscMode}) across all motion frames without revealing clear identity portraits.`);
+    if(hasVidObfusc){
+      const cleanVidObfuscLbl = (values.vidFaceObfuscMode?.label || vidObfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+      lines.push(`• Face Privacy Safeguard: Conceal facial features strictly per chosen obfuscation method (${cleanVidObfuscLbl}) across all motion frames without revealing clear identity portraits.`);
+    }
     if(isAiFace){
       lines.push('• AI-Generated Face & Dermal Coherence: Synthesize a fresh, photorealistic, unique face autonomously with natural skin texture, visible pores, and coherent temporal geometry across all frames, completely decoupled from reference facial identity.');
     } else if(checkState.noMorph){

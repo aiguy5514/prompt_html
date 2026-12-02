@@ -2185,9 +2185,10 @@ function resolveFrameDetails(idx){
 function buildShotPrompt(det, globalCtx){
   const refDirectives = window.AfterglowRefPicker?.getPromptDirectives({ studio: 'storyboard', veilTier: det.veilTier, hideEyes: det.isConcealed, obfuscMode: values.sbFaceObfuscMode?.text || 'none' });
   const isAiFace = refDirectives?.isAiFace;
+  const cleanActLbl = (det.action.label || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
   const shotHeader = isAiFace
-    ? `${refDirectives?.headerPrefix || 'AI-GENERATED FACE WITH SELECTIVE REFERENCE TRANSFER'} — STORYBOARD SHOT 0${det.idx}: ${det.action.label.toUpperCase()}`
-    : `REFERENCE-IMAGE EDIT — STORYBOARD SHOT 0${det.idx}: ${det.action.label.toUpperCase()}`;
+    ? `${refDirectives?.headerPrefix || 'AI-GENERATED FACE WITH SELECTIVE REFERENCE TRANSFER'} — STORYBOARD SHOT 0${det.idx}: ${cleanActLbl.toUpperCase()}`
+    : `REFERENCE-IMAGE EDIT — STORYBOARD SHOT 0${det.idx}: ${cleanActLbl.toUpperCase()}`;
   const subjectLine = isAiFace
     ? `• AI-Generated Protagonist: Fresh autonomous face with selective transfer: ${refDirectives.summaryText} (${globalCtx.hairCol}, haircut: ${globalCtx.hairStr}).`
     : `• Reference Subject: Preserve identical adult Indian woman from reference (${globalCtx.hairCol}, haircut: ${globalCtx.hairStr}).`;
@@ -2318,7 +2319,10 @@ function buildPrompt(){
     : {};
   const isTwoPersonSb = /flirt|afterhours|candlelight-tease|morning-after|date-night/i.test(activePreset || '') || frames.slice(0, frameCount).some(f => /\b(barber|partner|artist|mua|coach)\b/i.test(f?.note || ''));
   const checks = [];
-  if(hasSbGlobalObfusc) checks.push(`Apply strict face privacy (${values.sbFaceObfuscMode?.label || sbGlobalObfuscMode}): facial features must remain concealed per chosen obfuscation method across all panels.`);
+  if(hasSbGlobalObfusc){
+    const cleanSbObfuscLbl = (values.sbFaceObfuscMode?.label || sbGlobalObfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+    checks.push(`Apply strict face privacy (${cleanSbObfuscLbl}): facial features must remain concealed per chosen obfuscation method across all panels.`);
+  }
   if(isAiFace){
     checks.push('Synthesize a fresh, photorealistic, unique face autonomously with natural skin texture, visible pores, and authentic facial proportions across all panels, completely decoupled from reference facial identity.');
   } else if(checkState.strictIdentity){
@@ -2436,7 +2440,8 @@ function buildPrompt(){
       const pAngle = d.isConcealed && typeof sanitizeHiddenFaceText === 'function' ? sanitizeHiddenFaceText(d.angle.text, true, d.veilTier, sbGlobalObfuscMode) : d.angle.text;
       const pLight = d.isConcealed && typeof sanitizeHiddenFaceText === 'function' ? sanitizeHiddenFaceText(d.lightText, true, d.veilTier, sbGlobalObfuscMode) : d.lightText;
       const pNote = d.note ? (isAiFace && typeof sanitizeForAiFace === 'function' ? sanitizeForAiFace(d.note) : d.note) : '';
-      gLines.push(`• PANEL 0${d.idx} (${d.action.label.split(':')[0]}): ${pCrop}, ${pAngle}, ${d.lensText}. ${pAct}. Moisture: ${d.moistStr}.${d.veilRuleObj?.strict ? ' VEIL LOCK: ' + d.veilRuleObj.strict : ''} Lighting: ${pLight}.${pNote ? ' Note: ' + pNote : ''}`);
+      const cleanPanelAct = (d.action.label.split(':')[0] || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+      gLines.push(`• PANEL 0${d.idx} (${cleanPanelAct}): ${pCrop}, ${pAngle}, ${d.lensText}. ${pAct}. Moisture: ${d.moistStr}.${d.veilRuleObj?.strict ? ' VEIL LOCK: ' + d.veilRuleObj.strict : ''} Lighting: ${pLight}.${pNote ? ' Note: ' + pNote : ''}`);
     });
     gLines.push('', 'CONTINUITY & REALISM SAFEGUARDS:', checks.map(c => '• ' + c).join('\n'));
     if(window.AfterglowCollages?.getOverlapLookClause){
