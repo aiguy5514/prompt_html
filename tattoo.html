@@ -1914,11 +1914,15 @@ function buildPrompt(){
   lines.push('');
 
   // Core scene prose
-  lines.push(`Photorealistic high-fashion fine-line tattoo portrait focusing on an intricate tattoo placed ${p}.`);
-  if(secP && secP !== 'none' && !secP.startsWith('none')){
+  const packOv = (numMode === 'collage' && window.AfterglowCollages?.getPackOverrides)
+    ? window.AfterglowCollages.getPackOverrides('tattoo', tattooPackKey)
+    : { hasPlacement: false };
+  const effPlacementText = packOv.hasPlacement ? 'as specified in the collage panels below' : p;
+  lines.push(`Photorealistic high-fashion fine-line tattoo portrait focusing on an intricate tattoo placed ${effPlacementText}.`);
+  if(!packOv.hasPlacement && secP && secP !== 'none' && !secP.startsWith('none')){
     lines.push(`Dual-placement accent: ${secP}.`);
   }
-  lines.push(`Anatomical alignment: ${contour}. Skin canvas: ${skinSensory}.`);
+  lines.push(`${packOv.hasPlacement ? 'Skin canvas' : `Anatomical alignment: ${contour}. Skin canvas`}: ${skinSensory}.`);
   lines.push(`The body art features ${m}, executed with ${s}. Scale: ${scale}.`);
   lines.push(`Tattoo condition & skin state: ${f}.`);
   const tattooMoistClause = (tattooHairMoisture === 'wet')

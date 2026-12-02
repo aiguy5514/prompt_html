@@ -1179,7 +1179,7 @@ function buildPrompt(){
 
   lines.push('COASTAL ENVIRONMENT & STYLING:');
   lines.push(`• ${effLoc}`);
-  lines.push(`• Action & Pose: ${effPose}.`);
+  lines.push(`• Action & Pose: ${numMode === 'collage' ? 'multi-panel coastal sequence as depicted in the collage panels below' : effPose}.`);
   if(exprText) lines.push(`• Expression & Allure: ${exprText}.`);
   lines.push(`• Hairstyle & Coastal Physics: ${effHair}.`);
   lines.push(`• Swimwear / Resortwear: ${effOutfit}.`);

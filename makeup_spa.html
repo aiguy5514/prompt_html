@@ -1894,9 +1894,11 @@ function buildPrompt(){
   const effPrepPose = isPrepRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : safePoseText;
 
   lines.push(isPrepRefBg ? `Environment: ${effPrepLoc}` : `Environment: ${loc}. Atmosphere: ${atmo}. Room humidity: ${steamDensityText}.`);
-  const safePrepAction = (isTwoPersonPrep && /seated comfortably alone|solo skincare/i.test(effActionText))
-    ? 'intimate two-person vanity and spa preparation session as depicted in the collage panels'
-    : effActionText;
+  const safePrepAction = (numMode === 'collage')
+    ? 'multi-panel beauty and spa preparation sequence as depicted in the collage panels below'
+    : ((isTwoPersonPrep && /seated comfortably alone|solo skincare/i.test(effActionText))
+        ? 'intimate two-person vanity and spa preparation session as depicted in the collage panels'
+        : effActionText);
   lines.push(`Treatment Phase: ${phaseText}. Active Prep Moment: ${safePrepAction}.`);
   lines.push('');
 

@@ -966,7 +966,7 @@ ok('beach_separates_updates_prompt', document.getElementById('prompt').value.inc
 
 document.getElementById('btnLookbookMode').click();
 ok('beach_collage_rendered', document.getElementById('prompt').value.includes('2×2 EDITORIAL RESORT & BEACH COLLAGE'));
-ok('beach_collage_pack_count', Object.keys(window.AfterglowCollages.STUDIO_COLLAGE_PACKS.beach_resort).length === 60);
+ok('beach_collage_pack_count', Object.keys(window.AfterglowCollages.STUDIO_COLLAGE_PACKS.beach_resort).length === 62);
 ok('beach_copy_positive_strips_neg', !api.getExtractedPositive().includes('AVOID / NEGATIVE GUIDANCE:'));
 ok('beach_copy_negative_live', api.getExtractedNegative().startsWith('AVOID / NEGATIVE GUIDANCE:'));
 '''
@@ -977,7 +977,7 @@ ok('tf_api_exposed', !!api);
 const flds = api.getFields();
 ok('tf_options_loaded', flds.tfVenue.opts.length >= 6 && flds.tfAfterHair.opts.length >= 319);
 ok('tf_tabs_count', document.querySelectorAll('.tab').length === 6);
-ok('tf_collage_pack_count', Object.keys(window.AfterglowCollages.STUDIO_COLLAGE_PACKS.transformation).length === 60);
+ok('tf_collage_pack_count', Object.keys(window.AfterglowCollages.STUDIO_COLLAGE_PACKS.transformation).length === 62);
 ok('tf_collage_default_renders', document.getElementById('prompt').value.includes('2×2 EDITORIAL BEFORE / AFTER TRANSFORMATION COLLAGE'));
 
 document.getElementById('btnSingleMode').click();

@@ -3808,6 +3808,160 @@
     }
   };
 
+  const TRIPTYCH_PACKS_BY_STUDIO = {
+    tattoo: {
+      tat_trip_stencil_ink_reveal: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '🖋️ Stencil → Fine-Line Needle → Fresh Ink Reveal (1×3)',
+        panels: [
+          'Panel 1 (Left): Thermal stencil transfer aligned cleanly onto prepped skin with calm anticipation.',
+          'Panel 2 (Center): Macro close-up of single-needle fine-line tattooing in progress with taut skin stretch.',
+          'Panel 3 (Right): Freshly wiped finished fine-line tattoo gleaming softly with soothing balm.'
+        ]
+      },
+      tat_trip_duo_session: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '🔥 2-Person: Artist Prep → Close Needle → Eye Contact (1×3)',
+        panels: [
+          'Panel 1 (Left): Male tattoo artist leaning in to align the stencil while holding her wrist gently.',
+          'Panel 2 (Center): Intimate close-up of gloved hands tattooing fine-line ink as she bites her lip softly.',
+          'Panel 3 (Right): Finished ink wipe-down with warm eye contact between artist and model.'
+        ]
+      }
+    },
+    gym: {
+      gym_trip_lift_progression: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '🏋️‍♀️ Setup Grip → Peak Lift → Post-Set Breath (1×3)',
+        panels: [
+          'Panel 1 (Left): Chalking hands and setting a focused athletic grip before the lift.',
+          'Panel 2 (Center): Peak isometric exertion mid-rep with authentic posture and gym lighting.',
+          'Panel 3 (Right): Post-set recovery pause catching breath with natural perspiration sheen.'
+        ]
+      },
+      gym_trip_trainer_duo: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '🔥 2-Person: Coach Cue → Assisted Rep → Fist Bump (1×3)',
+        panels: [
+          'Panel 1 (Left): Male coach standing beside her adjusting posture before the working set.',
+          'Panel 2 (Center): Active spotted rep with coach guiding form closely.',
+          'Panel 3 (Right): Post-set smile and celebratory fist bump between athlete and coach.'
+        ]
+      }
+    },
+    makeup_spa: {
+      prep_trip_vanity_glow: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '💄 Hair Clip Prep → Serum Stroke → Finished Glam (1×3)',
+        panels: [
+          'Panel 1 (Left): Pinning front hair back with matte alligator clips at the vanity.',
+          'Panel 2 (Center): Applying hydrating serum and soft brush blend under warm vanity light.',
+          'Panel 3 (Right): Finished natural glam portrait with luminous skin micro-pores.'
+        ]
+      },
+      prep_trip_mua_duo: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '🔥 2-Person: Chin Tilt → Lip Brush → Mirror Check (1×3)',
+        panels: [
+          'Panel 1 (Left): Male MUA gently tilting her chin toward the vanity light.',
+          'Panel 2 (Center): Precision lip/cheek brush stroke with close, focused proximity.',
+          'Panel 3 (Right): Finished vanity reveal with a confident half-smile.'
+        ]
+      }
+    },
+    romance: {
+      rom_trip_golden_date: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '💕 Forehead Rest → Whispered Laugh → Slow Embrace (1×3)',
+        panels: [
+          'Panel 1 (Left): Quiet forehead-to-forehead pause in warm golden-hour light.',
+          'Panel 2 (Center): Mid-laugh candid moment as he brushes hair from her cheek.',
+          'Panel 3 (Right): Close warm embrace with natural eye contact.'
+        ]
+      },
+      rom_trip_bike_ride: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '🏍️ Helmet Off → Wind-Swept Ride → Sunset Stop (1×3)',
+        panels: [
+          'Panel 1 (Left): Leaning against the parked motorcycle as sunset light hits both riders.',
+          'Panel 2 (Center): Tracking shot of her holding his waist with wind-swept hair.',
+          'Panel 3 (Right): Intimate roadside stop overlooking the horizon.'
+        ]
+      }
+    },
+    beach_resort: {
+      beach_trip_pool_to_lounger: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '🏖️ Pool Edge Dip → Wet Hair Sweep → Lounger Sun (1×3)',
+        panels: [
+          'Panel 1 (Left): Stepping down into clear turquoise infinity pool water.',
+          'Panel 2 (Center): Sweeping wet hair back over one shoulder with glistening water droplets.',
+          'Panel 3 (Right): Relaxing on a teak sun lounger in warm coastal light.'
+        ]
+      },
+      beach_trip_couple_sunset: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '🔥 2-Person: Shoreline Walk → Waist Hold → Sunset Kiss (1×3)',
+        panels: [
+          'Panel 1 (Left): Walking hand-in-hand along wet sunset shoreline.',
+          'Panel 2 (Center): Him holding her waist in shallow surf as waves lap their ankles.',
+          'Panel 3 (Right): Close golden-hour forehead-to-forehead embrace.'
+        ]
+      }
+    },
+    transformation: {
+      tf_trip_before_cut_after: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '✨ Before Unstyled → Active Styling → After Reveal (1×3)',
+        panels: [
+          'Panel 1 (Left · BEFORE): Unstyled natural baseline look in the same room and lighting.',
+          'Panel 2 (Center · PROCESS): Active scissor/brush transformation mid-session.',
+          'Panel 3 (Right · AFTER): Finished transformed haircut, glam, and wardrobe reveal.'
+        ]
+      },
+      tf_trip_duo_makeover: {
+        layout: 'triptych',
+        cat: '🎞️ 1×3 Triptych (3 Panels)',
+        label: '🔥 2-Person: Consult → Stylist Detailing → Final Reveal (1×3)',
+        panels: [
+          'Panel 1 (Left · BEFORE): Stylist consulting with her on the unstyled baseline.',
+          'Panel 2 (Center · PROCESS): Stylist detailing fresh layers with comb and shears.',
+          'Panel 3 (Right · AFTER): Finished transformation reveal with confident pose.'
+        ]
+      }
+    }
+  };
+  Object.keys(TRIPTYCH_PACKS_BY_STUDIO).forEach(st => {
+    if (STUDIO_COLLAGE_PACKS[st]) Object.assign(STUDIO_COLLAGE_PACKS[st], TRIPTYCH_PACKS_BY_STUDIO[st]);
+  });
+
+  function getPackLayout(pack) {
+    if (!pack) return '2x2';
+    if (pack.layout) return pack.layout;
+    if (Array.isArray(pack.panels) && pack.panels.length === 6) return '2x3';
+    if (Array.isArray(pack.panels) && pack.panels.length === 3) return 'triptych';
+    return '2x2';
+  }
+
+  function getPackOverrides(studio, packKey) {
+    const pack = STUDIO_COLLAGE_PACKS[studio]?.[packKey];
+    if (!pack) return { hasPlacement: false };
+    const txt = (pack.label + ' ' + (pack.panels || []).join(' ')).toLowerCase();
+    const hasPlacement = studio === 'tattoo' && /\b(behind-the-ear|behind the ear|jawline|nape|collarbone|clavicle|wrist|forearm|ribcage|ribs|ankle|spine|shoulder blade|hip)\b/.test(txt);
+    return { hasPlacement };
+  }
+
   function getBustFramingClause(hideBust) {
     if (hideBust) {
       return 'MODEST / ABOVE-COLLARBONE CROP: Frame every panel conservatively above the collarbones or keep the upper chest modestly covered with high-coverage neckline styling, avoiding cleavage or lower-bust exposure.';
@@ -4074,7 +4228,17 @@
     const useOverlapOutfit = overlapOutfit !== undefined ? !!overlapOutfit : !!overlapLook;
     const useOverlapGlasses = overlapGlasses !== undefined ? !!overlapGlasses : !!overlapLook;
     const anyOverlap = useOverlapHair || useOverlapOutfit || useOverlapGlasses;
-    const packs = STUDIO_COLLAGE_PACKS[studio] || {};
+    const allPacks = STUDIO_COLLAGE_PACKS[studio] || {};
+    const packs = {};
+    Object.keys(allPacks).forEach(k => {
+      const pLayout = getPackLayout(allPacks[k]);
+      const matches = (gridLayout === '2x3')
+        ? pLayout === '2x3'
+        : (gridLayout === 'triptych')
+          ? pLayout === 'triptych'
+          : (pLayout === '2x2' || pLayout === 'set');
+      if (matches) packs[k] = allPacks[k];
+    });
     const packKeys = Object.keys(packs);
     const activePackKey = (packKey && packs[packKey]) ? packKey : (packKeys[0] || '');
     const activePack = packs[activePackKey];
@@ -4140,18 +4304,22 @@
             </select>
           </div>
         </div>
-        <div class="collage-preset-bar" style="margin-bottom:8px;">
-          <label for="studioCollageSearchInp">Search Presets:</label>
-          <div style="flex:1 1 240px;min-width:0;">
-            <input type="search" id="studioCollageSearchInp" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search collage packs…" value="${escapeHtml(curSearch)}" aria-label="Search Collage Packs">
-          </div>
-        </div>
         <div class="collage-preset-bar">
-          <label for="studioCollagePackSel">Collage Pack:</label>
-          <div class="select-wrap">
-            <select id="studioCollagePackSel" class="director-preset-select">
-              ${buildPackSelectHtml(curSearch)}
-            </select>
+          <label>Collage Pack:</label>
+          <div class="custom-select" id="studioCollageCustomSel" style="flex:1 1 260px;min-width:0;">
+            <button type="button" class="select-trigger" aria-expanded="false">
+              <span class="current">${escapeHtml(activePack?.label || 'Choose collage pack…')}</span>
+              <span class="chevron">⌄</span>
+            </button>
+            <div class="select-menu">
+              <input class="select-search" type="search" placeholder="Search ${packKeys.length} collage packs…" aria-label="Search Collage Packs">
+              <div class="option-list">
+                ${(curCat === '__all__' ? cats : [curCat]).filter(c => byCat[c]?.length).map(c => `
+                  <div class="option-group">${escapeHtml(c)}</div>
+                  ${byCat[c].map(k => `<button type="button" class="option ${k === activePackKey ? 'selected' : ''}" data-pack="${k}"><span class="choice-title">${escapeHtml(packs[k].label)}</span></button>`).join('')}
+                `).join('')}
+              </div>
+            </div>
           </div>
         </div>
       ` : ''}
@@ -4253,15 +4421,48 @@
         emitChange({ packKey: nextPack });
       });
     }
-    const sel = card.querySelector('#studioCollagePackSel');
-    if (sel) {
-      sel.addEventListener('change', e => emitChange({ packKey: e.target.value }));
-    }
-    const searchInp = card.querySelector('#studioCollageSearchInp');
-    if (searchInp && sel) {
-      searchInp.addEventListener('input', e => {
-        studioSearchState[studio] = e.target.value || '';
-        sel.innerHTML = buildPackSelectHtml(studioSearchState[studio]);
+    const customSel = card.querySelector('#studioCollageCustomSel');
+    if (customSel) {
+      const trig = customSel.querySelector('.select-trigger');
+      const sInp = customSel.querySelector('.select-search');
+      const optBtns = Array.from(customSel.querySelectorAll('.option[data-pack]'));
+      const grpEls = Array.from(customSel.querySelectorAll('.option-group'));
+      trig?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !customSel.classList.contains('open');
+        document.querySelectorAll('.custom-select.open').forEach(c => { c.classList.remove('open'); c.querySelector('.select-trigger')?.setAttribute('aria-expanded', 'false'); });
+        if (willOpen) {
+          customSel.classList.add('open');
+          trig.setAttribute('aria-expanded', 'true');
+          if (sInp) { sInp.value = ''; optBtns.forEach(b => b.style.display = ''); grpEls.forEach(g => g.style.display = ''); setTimeout(() => sInp.focus(), 20); }
+        }
+      });
+      sInp?.addEventListener('click', e => e.stopPropagation());
+      sInp?.addEventListener('input', () => {
+        const q = (sInp.value || '').trim().toLowerCase();
+        optBtns.forEach(b => {
+          const k = b.dataset.pack;
+          const p = packs[k];
+          const hit = !q || (p?.label || '').toLowerCase().includes(q) || k.toLowerCase().includes(q) || (p?.panels || []).some(x => x.toLowerCase().includes(q));
+          b.style.display = hit ? '' : 'none';
+        });
+        grpEls.forEach(g => {
+          let el = g.nextElementSibling;
+          let anyVis = false;
+          while (el && !el.classList.contains('option-group')) {
+            if (el.style.display !== 'none') anyVis = true;
+            el = el.nextElementSibling;
+          }
+          g.style.display = anyVis ? '' : 'none';
+        });
+      });
+      optBtns.forEach(b => {
+        b.addEventListener('click', (e) => {
+          e.stopPropagation();
+          customSel.classList.remove('open');
+          trig?.setAttribute('aria-expanded', 'false');
+          emitChange({ packKey: b.dataset.pack });
+        });
       });
     }
     card.querySelector('#studioCollageLockHairChk')?.addEventListener('change', e => emitChange({ lockHair: !!e.target.checked }));
@@ -4288,6 +4489,8 @@
     getOverlapLookClause,
     getOverlapOverrides,
     isTwoPersonPack,
+    getPackLayout,
+    getPackOverrides,
     getResolvedPanels,
     renderStudioCollageCard
   };

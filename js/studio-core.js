@@ -1941,7 +1941,15 @@ const COLLAGE_PRESETS = {
   solo_damp_towel_glow: ['postcut_towel_slip', 'towel_turban_dry', 'postcut_collarbone_sweep', 'postcut_playful_wink'],
   solo_stool_postcut_glam: ['postcut_stool_lean', 'postcut_mirror_lipbite', 'postcut_arm_lift', 'postcut_playful_wink'],
   solo_dual_angle_postcut: ['side_profile_check', 'postcut_leaning_smirk', 'postcut_arm_lift', 'postcut_coy_turn'],
-  solo_blowout_bounce: ['blowout_curved_ends', 'front_mirror_admire', 'postcut_collarbone_sweep', 'postcut_playful_wink']
+  solo_blowout_bounce: ['blowout_curved_ends', 'front_mirror_admire', 'postcut_collarbone_sweep', 'postcut_playful_wink'],
+  shave_classic_hottowel_2p: ['steam_towel_nape', 'chest_hair_shave', 'razor_perimeter_nape', 'post_shave_balm'],
+  shave_straight_razor_cheek_2p: ['active_flirt_steam_unwrap', 'active_flirt_razor_collarbone', 'foil_nape_shave', 'post_shave_balm'],
+  shave_underarm_body_2p: ['steam_towel_nape', 'armpit_shave', 'body_hair_shave', 'post_shave_balm'],
+  shave_nape_foil_clean_2p: ['active_flirt_cape_lean', 'active_flirt_undercut_buzz', 'active_flirt_foil_jaw', 'active_flirt_duster_shoulder'],
+  female_barber_shave_2p: ['active_flirt_steam_unwrap', 'active_flirt_razor_collarbone', 'foil_nape_shave', 'post_shave_balm'],
+  female_barber_fade_2p: ['active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'active_flirt_trimmer_ear', 'active_flirt_clipper_brushoff'],
+  female_barber_hottowel_2p: ['steam_towel_nape', 'active_flirt_mist_gaze', 'active_flirt_clipper_comb', 'barber_satisfied_finish'],
+  female_barber_scissor_2p: ['consultation_chair', 'active_flirt_wet_cut_cape', 'scissor_point_cutting', 'barber_satisfied_finish']
 };
 
 const STAGE_SCENE_MAP = {
@@ -5604,12 +5612,6 @@ const renderDirector = () => {
           </select>
         </div>
       </div>
-      <div class="collage-preset-bar" style="margin-bottom:8px;">
-        <label for="psCollagePresetSearch">Search Packs:</label>
-        <div class="select-wrap" style="flex:1 1 240px;">
-          <input type="search" id="psCollagePresetSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search pose packs (mirror, wink, bedroom, 6-panel…)" value="${escapeHtml(window._psPresetSearch || '')}" aria-label="Search Photoshoot Pose Packs">
-        </div>
-      </div>
       <div class="collage-preset-bar">
         <label for="psCollagePackSelect">Pose Pack:</label>
         <div class="select-wrap">
@@ -6433,6 +6435,16 @@ const SALON_PRESET_GROUPS = [
     ['solo_stool_postcut_glam', '🪑 Solo Low Stool Post-Cut Glamour 2×2 (Stool Lean → Mirror Lip-Bite → Arm Lift → Wink)'],
     ['solo_dual_angle_postcut', '📸 Solo Dual-Angle Post-Cut Portrait 2×2 (Side Profile → Leaning Smirk → Arm Lift → Coy Turn)'],
     ['solo_blowout_bounce', '💫 Solo Freshly Blown-Out Bounce 2×2 (Blowout Ends → Mirror Admire → Collarbone Sweep → Wink)']
+  ]},
+  { id: 'shaving_barber', label: '💈 Shaving & Female Model as Barber', items: [
+    ['shave_classic_hottowel_2p', '🧖‍♂️ Classic Hot-Towel & Straight-Razor Shave 2×2 (Steam → Lather → Razor → Balm)'],
+    ['shave_straight_razor_cheek_2p', '🪒 Straight-Razor Cheek & Foil Jawline Shave 2×2 (Steam → Razor → Foil → Balm)'],
+    ['shave_underarm_body_2p', '🫧 Warm Lather Underarm & Body Shave 2×2 (Hot Towel → Underarm → Body → Balm)'],
+    ['shave_nape_foil_clean_2p', '⚡ Nape Undercut & Foil Shaver Clean-Up 2×2 (Cape → Buzz → Foil → Duster)'],
+    ['female_barber_shave_2p', '👩🏻‍🔧 Female Barber: Straight-Razor Shave & Balm 2×2 (Steam → Razor → Foil → Balm)'],
+    ['female_barber_fade_2p', '👩🏻‍🔧 Female Barber: Clipper Fade & Ear Trim 2×2 (Guard → Nape → Ear Trim → Brush-Off)'],
+    ['female_barber_hottowel_2p', '👩🏻‍🔧 Female Barber: Hot Towel, Mist & Clipper-Over-Comb 2×2'],
+    ['female_barber_scissor_2p', '👩🏻‍🔧 Female Barber: Wet Scissor Cut & Point-Cutting 2×2']
   ]},
   { id: 'custom', label: '⚙️ Custom', items: [
     ['custom', '✦ Custom 4-Panel Selection (Individually Chosen Below)']

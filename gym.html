@@ -2173,7 +2173,7 @@ function buildPrompt(){
     : (isGymRefWardrobe ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `Wearing ${apparelText}`);
 
   lines.push(`• ${effGymLoc}`);
-  lines.push(`• Athletic Discipline & Movement: ${effGymMove}.`);
+  lines.push(`• Athletic Discipline & Movement: ${numMode === 'collage' ? `${disc} — multi-panel workout sequence as depicted in the collage panels below` : effGymMove}.`);
   if(exprText) lines.push(`• Facial Focus & Attitude: ${exprText}.`);
   lines.push(`• Hairstyle & Restraint: ${effGymHair}.`);
   lines.push(`• Apparel: ${effGymWardrobe}.`);
