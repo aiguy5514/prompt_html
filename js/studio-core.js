@@ -8385,7 +8385,7 @@ function buildSalonPrompt(){
       ? window.AfterglowRefPicker.getInheritedFieldText('hairTexture')
       : hairTextureText;
     lines.push(`Haircut: ${effCutText}. Hair texture: ${effTexText}. Moisture state: ${moistureDescriptions[salonHairMoisture] || moistureDescriptions.damp}.`);
-    const isNapeWork = /nape\s*(?:shave|undercut|trim|razor|foil|trimmer|hairline)|foil\s*shaver.*nape|trimmer.*nape/i.test(`${stageLabel} ${stageText} ${(values.salonCollageFrame1?.text || '')} ${(values.salonCollageFrame2?.text || '')} ${(values.salonCollageFrame3?.text || '')} ${(values.salonCollageFrame4?.text || '')}`);
+    const isNapeWork = /nape\s*(?:shave|undercut|trim|razor|foil|trimmer|hairline)|foil\s*shaver.*nape|trimmer.*nape/i.test(`${values.salonStage?.label || ''} ${val('salonStage') || ''} ${(values.salonCollageFrame1?.text || '')} ${(values.salonCollageFrame2?.text || '')} ${(values.salonCollageFrame3?.text || '')} ${(values.salonCollageFrame4?.text || '')}`);
     const isShortCropCut = /\b(pixie|buzz|fade|cropped|chin-length|micro bob)\b/i.test(effCutText);
     if(isNapeWork && !isShortCropCut){
       lines.push('Nape Exposure Physics (Long Hair + Nape Work): All upper long hair is gathered, twisted, and pinned high on the crown with matte salon alligator clips so the lower nape and hairline are 100% bare, unobstructed, and cleanly visible for the shaver/trimmer/razor.');
