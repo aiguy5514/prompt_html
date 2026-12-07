@@ -167,23 +167,99 @@
     return findings;
   }
 
+  function flashAndScroll(el) {
+    if (!el) return false;
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el.classList.add('atelier-flash');
+    setTimeout(() => el.classList.remove('atelier-flash'), 1600);
+    return true;
+  }
+
+  function closeMobilePreviewIfOpen() {
+    const preview = document.querySelector('.preview.drawer-open');
+    if (preview) {
+      document.getElementById('closeDrawer')?.click();
+      document.querySelector('.atelier-mobile-tab[data-mtab="build"]')?.click();
+    }
+  }
+
   function jumpToHint(hints) {
     if (!hints || !hints.length) return false;
-    const fields = Array.from(document.querySelectorAll('#fields .field, .step-card .field'));
+    closeMobilePreviewIfOpen();
+
+    // 1. Special UI controls (Ref Transfer button, Finish/Detail controls)
+    for (const hint of hints) {
+      const h = hint.toLowerCase();
+      if (h === 'reference' || h === 'identity') {
+        const refCard = document.querySelector('.ref-picker-card');
+        if (refCard && refCard.offsetParent !== null) return flashAndScroll(refCard);
+        const refBtn = document.getElementById('btnToggleRefPicker');
+        if (refBtn) {
+          refBtn.click();
+          setTimeout(() => flashAndScroll(document.querySelector('.ref-picker-card') || refBtn), 80);
+          return true;
+        }
+      }
+      if (h === 'detail' || h === 'compact') {
+        const detailEl = document.getElementById('detailLevel');
+        if (detailEl && detailEl.offsetParent !== null) {
+          return flashAndScroll(detailEl.closest('.field') || detailEl);
+        }
+        const finishBtn = document.getElementById('finishJump');
+        if (finishBtn) {
+          finishBtn.click();
+          setTimeout(() => {
+            const d = document.getElementById('detailLevel');
+            flashAndScroll(d ? (d.closest('.field') || d) : document.getElementById('stepCard'));
+          }, 80);
+          return true;
+        }
+      }
+    }
+
+    // 2. Visible .field elements in current view
+    const fields = Array.from(document.querySelectorAll('#fields .field, .step-card .field, #fineTuneArea .field, #specialContent .field, #specialContent .card'));
     for (const hint of hints) {
       const h = hint.toLowerCase();
       const target = fields.find(f => {
-        const lbl = f.querySelector('.label-row label, > label');
-        return lbl && lbl.textContent.toLowerCase().includes(h);
+        const lbl = f.querySelector('.label-row label, > label, strong, h3, h4');
+        const txt = (lbl ? lbl.textContent : f.textContent || '').toLowerCase();
+        return txt.includes(h);
       });
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        target.classList.add('atelier-flash');
-        setTimeout(() => target.classList.remove('atelier-flash'), 1500);
-        return true;
+      if (target) return flashAndScroll(target);
+    }
+
+    // 3. Cross-section jump in studio-core.js (Photoshoot & Salon)
+    if (window.AfterglowStudio && typeof window.AfterglowStudio.getSections === 'function') {
+      const secs = window.AfterglowStudio.getSections() || [];
+      const fieldDefs = typeof window.AfterglowStudio.getFields === 'function' ? window.AfterglowStudio.getFields() : {};
+      for (const hint of hints) {
+        const h = hint.toLowerCase();
+        for (const sec of secs) {
+          const matchedFid = (sec.fields || []).find(fid => {
+            const def = fieldDefs[fid];
+            const lbl = (def && def.label ? def.label : fid).toLowerCase();
+            return lbl.includes(h);
+          });
+          if (matchedFid) {
+            window.AfterglowStudio.goSection(sec.id);
+            setTimeout(() => {
+              const el = document.querySelector(`[data-field-id="${matchedFid}"], #field-${matchedFid}`)?.closest('.field')
+                || document.getElementById('stepCard');
+              flashAndScroll(el);
+            }, 80);
+            return true;
+          }
+          if ((sec.name || '').toLowerCase().includes(h) || (sec.id || '').toLowerCase().includes(h)) {
+            window.AfterglowStudio.goSection(sec.id);
+            setTimeout(() => flashAndScroll(document.getElementById('stepCard')), 80);
+            return true;
+          }
+        }
       }
     }
-    // Fallback: open ⌘K search with the first hint if studio-core sections hide it
+
+    // 4. Fallback: cycle #tabs .tab or open ⌘K search
     const searchTrigger = document.getElementById('atelierSearchTrigger');
     const searchInput = document.getElementById('atelierSearchInput');
     if (searchTrigger && searchInput) {
@@ -191,7 +267,7 @@
       setTimeout(() => {
         searchInput.value = hints[0];
         searchInput.dispatchEvent(new Event('input', { bubbles: true }));
-      }, 40);
+      }, 60);
       return true;
     }
     return false;
