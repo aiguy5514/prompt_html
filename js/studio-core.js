@@ -952,7 +952,16 @@ const salonStage = makeOpts([
   ["💆 Champi · Thumbs-only occipital & bare-nape acupressure release", "occipital nape acupressure: the stylist cups the back of her head and kneads slow circular thumb pressure along the occipital ridge and bare nape", "", "champi"],
   ["🪞 Mirror & Reveal · Double-mirror rear inspection of fresh nape taper", "double-mirror nape reveal: holding a brass hand mirror behind her head while she tilts forward to inspect her crisp new nape taper in the main mirror", "", "cleanup"],
   ["✨ Intimate Touch · Fingertips gently tracing freshly buzzed velvet nape", "tactile nape check: running warm fingertips lightly upward across the velvety freshly buzzed nape hairline as she smiles over her shoulder", "", "cleanup"],
-  ["👩🏻‍🔧 Female Barber · Female model (barber) carving crisp square nape on male client", "female barber nape craft: the adult female model tilts the male client's chin down and uses a T-blade trimmer and straight razor to sculpt a crisp square nape edge", "", "clipper"]
+  ["👩🏻‍🔧 Female Barber · Female model (barber) carving crisp square nape on male client", "female barber nape craft: the adult female model tilts the male client's chin down and uses a T-blade trimmer and straight razor to sculpt a crisp square nape edge", "", "clipper"],
+  ["🪒 Male Barber Nape Shave · Male barber swirling warm badger-brush lather across bare nape", "nape lather prep: with upper hair clipped high, the male barber swirls warm creamy shaving lather from a badger brush across her bare lower nape", "", "razor"],
+  ["🪒 Male Barber Nape Shave · Male barber pulling straight razor downward along foamed nape", "downward nape straight-razor shave: the male barber braces her crown gently forward and glides a folding straight razor smoothly downward through warm lather along her bare nape", "", "razor"],
+  ["🪒 Male Barber Nape Shave · Male barber executing close upward straight-razor nape pass", "upward nape straight-razor pass: tilting her chin softly down, the male barber stretches neck skin taut and pulls a straight razor cleanly upward to the crisp nape hairline", "", "razor"],
+  ["🪒 Male Barber Nape Shave · Male barber shaving behind-ear & mastoid nape curve with straight razor", "behind-ear nape razor work: the male barber folds her ear gently forward and sweeps a gleaming straight razor cleanly along the curved behind-ear nape hollow", "", "razor"],
+  ["🪒 Male Barber Nape Shave · Male barber sculpting sharp V-point nape corners with straight razor", "V-nape razor sculpting: the male barber carves crisp symmetrical V-point nape corners with a traditional straight razor while steadying her shoulder", "", "razor"],
+  ["⚡ Male Barber Nape Shave · Male barber zeroing bare nape with chrome dual-foil shaver", "dual-foil nape shave: the male barber pulls downward neck skin tension with his thumb and glides a chrome dual-foil electric shaver across her bare lower nape", "", "razor"],
+  ["⚡ Male Barber Nape Shave · Male barber finishing stray nape stubble with single-foil shaver & jaw hold", "single-foil nape finish: steadying her jawline lightly with one hand, the male barber runs a cordless foil shaver cleanly over her freshly tapered bare nape", "", "razor"],
+  ["🧖 Male Barber Nape Shave · Male barber pressing hot eucalyptus towel to nape before shaving", "pre-shave nape steam: the male barber wraps a steaming hot eucalyptus barber towel snugly around her bare nape to soften hairs before straight-razor shaving", "", "steam"],
+  ["🧴 Male Barber Nape Shave · Male barber soothing freshly shaved bare nape with cold towel & balm", "post-shave nape soothe: the male barber presses a cool damp towel and smooths calming aftershave balm across her freshly shaved bare nape", "", "razor"]
 ]);
 
 const salonStylist = makeOpts([
@@ -1740,7 +1749,11 @@ const salonCollageScenes = makeOpts([
   ["Nape Craft · Clipping Upper Hair High & Carving Triangle Undercut", "nape_triangle_carve", "upper hair clamped high with alligator clips as barber carves a crisp geometric triangle undercut into the bare lower nape with T-blade detailer", "Intimate Stool & Close Barber Work"],
   ["Nape Spa · Pressing Steaming Eucalyptus Towel Against Bare Nape", "nape_hot_towel_press", "barber pressing a warm steaming white eucalyptus towel snugly against her freshly buzzed bare nape as she relaxes with eyes half-closed", "Intimate Stool & Close Barber Work"],
   ["Nape Reveal · Fingertips Tracing Freshly Buzzed Velvet Nape", "nape_finger_velvet_trace", "delicate fingertips brushing lightly upward across the velvety freshly buzzed nape undercut as she glances back over her bare shoulder", "Mirror Reveal & Inspection"],
-  ["Nape Reveal · Double-Mirror Rear Inspection of Crisp Nape Taper", "nape_double_mirror_reveal", "holding a handheld mirror behind her head to admire her freshly tapered V-cut nape and bare neck silhouette in the main vanity mirror", "Mirror Reveal & Inspection"]
+  ["Nape Reveal · Double-Mirror Rear Inspection of Crisp Nape Taper", "nape_double_mirror_reveal", "holding a handheld mirror behind her head to admire her freshly tapered V-cut nape and bare neck silhouette in the main vanity mirror", "Mirror Reveal & Inspection"],
+  ["Male Barber Nape Shave · Swirling Warm Badger-Brush Lather on Bare Nape", "barber_nape_lather_brush", "with upper hair clipped high, the male barber swirls warm white shaving lather from a badger brush across her bare lower nape", "Intimate Stool & Close Barber Work"],
+  ["Male Barber Nape Shave · Straight-Razor Glide Down Foamed Bare Nape", "barber_nape_razor_glide", "male barber bracing her crown gently forward and gliding a folded straight razor cleanly through warm lather along her bare nape", "Intimate Stool & Close Barber Work"],
+  ["Male Barber Nape Shave · Behind-Ear & V-Nape Straight-Razor Sculpt", "barber_nape_behind_ear_razor", "male barber folding her ear lightly forward and sculpting a crisp behind-ear and V-nape hairline with a gleaming straight razor", "Intimate Stool & Close Barber Work"],
+  ["Male Barber Nape Shave · Soothing Balm & Cool Towel on Freshly Shaved Nape", "barber_nape_shave_balm", "male barber smoothing calming post-shave balm across her freshly shaved, glass-smooth bare nape while she glances sideways coyly", "Intimate Stool & Close Barber Work"]
 ]);
 
 const salonCollageFlow = makeOpts([
@@ -1873,6 +1886,10 @@ const salonCollageFlow = makeOpts([
   ['🪒 Straight-Razor Nape & Hot Towel 2×2 (Clipper Nape → Razor Line → Hot Towel → Duster)', 'nape_razor_hottowel_2p'],
   ['🪞 Solo High-Clipped Nape & Over-Shoulder Reveal 2×2 (Pin High → Double Mirror → Velvet Trace → Wink)', 'solo_nape_reveal_2x2'],
   ['👩🏻‍🔧 Female Barber: Crisp Nape Fade & Razor Line 2×2 (Guard → T-Blade → Straight Razor → Duster)', 'female_barber_nape_2p'],
+  ['🪒 Male Barber: Badger Lather & Straight-Razor Nape Shave 2×2 (Pin Up → Lather → Razor → Balm)', 'barber_nape_shave_lather_2p'],
+  ['🪒 Male Barber: Hot Towel, Upward Nape Razor & Duster 2×2 (Hot Towel → Lather → Razor → Duster)', 'barber_nape_upward_razor_2p'],
+  ['⚡ Male Barber: T-Blade Edge, Dual-Foil Nape Shave & Balm 2×2 (Pin Up → T-Blade → Foil → Balm)', 'barber_nape_foil_shaver_2p'],
+  ['🪒 Male Barber: Behind-Ear & V-Nape Straight-Razor Sculpt 2×2 (Behind-Ear → V-Nape → Foil → Reveal)', 'barber_nape_behind_ear_razor_2p'],
   ['✦ Custom 4-Panel Selection (Individually Chosen Below)', 'custom']
 ]);
 
@@ -2010,6 +2027,10 @@ const COLLAGE_PRESETS = {
   nape_razor_hottowel_2p: ['active_flirt_clipper_nape', 'razor_perimeter_nape', 'nape_hot_towel_press', 'active_flirt_duster_shoulder'],
   solo_nape_reveal_2x2: ['flirt_cape_clip_adjust', 'nape_double_mirror_reveal', 'nape_finger_velvet_trace', 'postcut_playful_wink'],
   female_barber_nape_2p: ['female_barber_clipper_guard', 'female_barber_ear_trim', 'female_barber_cheek_razor', 'female_barber_brush_off'],
+  barber_nape_shave_lather_2p: ['flirt_cape_clip_adjust', 'barber_nape_lather_brush', 'barber_nape_razor_glide', 'barber_nape_shave_balm'],
+  barber_nape_upward_razor_2p: ['nape_hot_towel_press', 'barber_nape_lather_brush', 'barber_nape_razor_glide', 'active_flirt_duster_shoulder'],
+  barber_nape_foil_shaver_2p: ['flirt_cape_clip_adjust', 'active_flirt_trimmer_ear', 'active_flirt_foil_jaw', 'barber_nape_shave_balm'],
+  barber_nape_behind_ear_razor_2p: ['barber_nape_behind_ear_razor', 'barber_nape_razor_glide', 'flirt_nape_shaver_close', 'active_flirt_rear_mirror_smirk'],
   shave_classic_hottowel_2p: ['steam_towel_nape', 'chest_hair_shave', 'razor_perimeter_nape', 'post_shave_balm'],
   shave_straight_razor_cheek_2p: ['active_flirt_steam_unwrap', 'active_flirt_razor_collarbone', 'foil_nape_shave', 'post_shave_balm'],
   shave_underarm_body_2p: ['steam_towel_nape', 'armpit_shave', 'body_hair_shave', 'post_shave_balm'],
@@ -6572,7 +6593,11 @@ const SALON_PRESET_GROUPS = [
     ['nape_triangle_undercut_2p', '🔺 Geometric Triangle Nape Undercut 2×2 (Pin Up → Buzz Undercut → Triangle Carve → Velvet Trace)'],
     ['nape_razor_hottowel_2p', '🪒 Straight-Razor Nape & Hot Towel 2×2 (Clipper Nape → Razor Line → Hot Towel → Duster)'],
     ['solo_nape_reveal_2x2', '🪞 Solo High-Clipped Nape & Over-Shoulder Reveal 2×2 (Pin High → Double Mirror → Velvet Trace → Wink)'],
-    ['female_barber_nape_2p', '👩🏻‍🔧 Female Barber: Crisp Nape Fade & Razor Line 2×2 (Guard → T-Blade → Straight Razor → Duster)']
+    ['female_barber_nape_2p', '👩🏻‍🔧 Female Barber: Crisp Nape Fade & Razor Line 2×2 (Guard → T-Blade → Straight Razor → Duster)'],
+    ['barber_nape_shave_lather_2p', '🪒 Male Barber: Badger Lather & Straight-Razor Nape Shave 2×2 (Pin Up → Lather → Razor → Balm)'],
+    ['barber_nape_upward_razor_2p', '🪒 Male Barber: Hot Towel, Upward Nape Razor & Duster 2×2 (Hot Towel → Lather → Razor → Duster)'],
+    ['barber_nape_foil_shaver_2p', '⚡ Male Barber: T-Blade Edge, Dual-Foil Nape Shave & Balm 2×2 (Pin Up → T-Blade → Foil → Balm)'],
+    ['barber_nape_behind_ear_razor_2p', '🪒 Male Barber: Behind-Ear & V-Nape Straight-Razor Sculpt 2×2 (Behind-Ear → V-Nape → Foil → Reveal)']
   ]},
   { id: 'custom', label: '⚙️ Custom', items: [
     ['custom', '✦ Custom 4-Panel Selection (Individually Chosen Below)']
