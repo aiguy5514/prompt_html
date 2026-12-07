@@ -690,6 +690,29 @@
   }
 
   const NATIVE_BROWSE_THRESHOLD = 25;
+  const ALWAYS_BROWSE_SELECT_IDS = new Set([
+    'collagePresetSelect',
+    'psCollagePackSelect',
+    'studioCollagePresetSel',
+    'selectCollageFrame1',
+    'selectCollageFrame2',
+    'selectCollageFrame3',
+    'selectCollageFrame4',
+    'salonCollageUploadedHairSel',
+    'salonCollageUploadedOutfitSel',
+    'psCollageUploadedHairSelect',
+    'psCollageUploadedOutfitSelect',
+    'studioCollageUploadedHairSel',
+    'studioCollageUploadedOutfitSel'
+  ]);
+
+  function shouldBrowseNativeSelect(sel) {
+    if (!sel || !sel.options || sel.dataset?.noBrowser) return false;
+    if (sel.options.length >= NATIVE_BROWSE_THRESHOLD) return true;
+    if (ALWAYS_BROWSE_SELECT_IDS.has(sel.id)) return sel.options.length >= 2;
+    if (sel.classList && sel.classList.contains('quadrant-select') && sel.options.length >= 8) return true;
+    return false;
+  }
 
   function openForNativeSelect(selectEl) {
     if (!selectEl || !selectEl.options) return false;
@@ -758,14 +781,14 @@
     window.__agBrowseInterceptorBound = true;
     document.addEventListener('mousedown', (e) => {
       const sel = e.target.closest ? e.target.closest('select') : null;
-      if (sel && sel.options && sel.options.length >= NATIVE_BROWSE_THRESHOLD && !sel.dataset.noBrowser) {
+      if (shouldBrowseNativeSelect(sel)) {
         e.preventDefault();
         openForNativeSelect(sel);
       }
     }, true);
     document.addEventListener('keydown', (e) => {
       const sel = e.target.closest ? e.target.closest('select') : null;
-      if (sel && sel.options && sel.options.length >= NATIVE_BROWSE_THRESHOLD && !sel.dataset.noBrowser) {
+      if (shouldBrowseNativeSelect(sel)) {
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
           e.preventDefault();
           openForNativeSelect(sel);
@@ -787,6 +810,7 @@
 
   window.AfterglowOptionBrowser = {
     NATIVE_BROWSE_THRESHOLD,
+    shouldBrowseNativeSelect,
     matchesTokens,
     filterMenu,
     createCustomSelect,

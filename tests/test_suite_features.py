@@ -151,11 +151,13 @@ assert.strictEqual(V.getAll().length, 2);
 V.removeEntry(e1.id);
 assert.strictEqual(V.getAll().length, 1);
 
-// 4. Option Browser 25+ threshold API check
+// 4. Option Browser 25+ threshold & Preset/Panel API check
 const OB = global.AfterglowOptionBrowser;
 assert.strictEqual(OB.NATIVE_BROWSE_THRESHOLD, 25, 'Should use 25-option threshold for Option Browser');
 assert.strictEqual(typeof OB.openForNativeSelect, 'function', 'Should expose openForNativeSelect');
 assert.strictEqual(typeof OB.openForDomCustomSelect, 'function', 'Should expose openForDomCustomSelect');
+assert.strictEqual(OB.shouldBrowseNativeSelect({ id: 'collagePresetSelect', options: { length: 20 } }), true, 'Quick Storyboard Preset with 20 options should open Option Browser');
+assert.strictEqual(OB.shouldBrowseNativeSelect({ id: 'collagePresetCatSelect', options: { length: 5 } }), false, 'Short category filter should remain native');
 
 console.log('[PASS] JS unit tests: Linter, Handoff, Vault, OptionBrowser');
 """
