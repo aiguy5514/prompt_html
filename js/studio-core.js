@@ -3254,6 +3254,7 @@ let activePreset='';
 let customDirection='';
 let extraNegative='';
 let outputType='single';
+let freeSeriesCount=4;
 let psCollagePack='auto';
 let psCollageLockHair=true;
 let psCollageLockOutfit=true;
@@ -3995,8 +3996,9 @@ function switchStudioMode(mode){
   
   activeSection = sections[0].id;
   const numImagesEl = el('numImages');
-  if(numImagesEl && numImagesEl.options && numImagesEl.options.length > 1){
-    numImagesEl.options[1].text = (mode === 'salon') ? 'One 2×2 collage · 4 haircut stages' : 'One 2×2 collage · 4 poses';
+  const collageOpt = numImagesEl?.querySelector('option[value="collage"]');
+  if(collageOpt){
+    collageOpt.text = (mode === 'salon') ? 'One 2×2 collage · 4 haircut stages' : 'One 2×2 collage · 4 poses';
   }
 
   renderTabs();
@@ -4600,7 +4602,7 @@ label.textContent=f.label;
 label.htmlFor='field-'+id;
 
 const isRefLocked = !!(window.AfterglowRefPicker && window.AfterglowRefPicker.isFieldLocked(id));
-const isCollagePoseLocked = (currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto' && (id === 'pose' || id === 'expression'));
+const isCollagePoseLocked = (currentStudioMode === 'photoshoot' && outputType === 'collage' && psCollagePack !== 'auto' && (id === 'pose' || id === 'expression'));
 if(isRefLocked || isCollagePoseLocked){
   wrap.classList.add('ref-locked');
 }
@@ -5540,8 +5542,8 @@ const visibleChecks=finishChecks.filter(c => {
   if (currentStudioMode !== 'photoshoot' && c.id === 'soloSubject') return false;
   return true;
 });
-const showCollageDirector = (currentStudioMode === 'salon' && outputType === 'collage') || (currentStudioMode === 'photoshoot' && outputType !== 'single');
-return `<div class="field-grid" style="margin-top:22px"><div class="field full"><div class="label-row"><label for="customDirection">Your own creative direction</label><span class="option-count">Optional</span></div><textarea id="customDirection" placeholder="Add details: hairstyle length, jewelry to retain, room details, exact outfit color, pose adjustments…"></textarea><p class="help">This text is added to the generated prompt as your custom instructions.</p></div><div class="field full"><div class="label-row"><label for="negative">Extra exclusions / negative prompt</label><span class="option-count">Optional</span></div><textarea id="negative" placeholder="e.g. no mirror, no blurry face, no extra fingers, no artificial hair…"></textarea><p class="help">Additional things the image model should avoid.</p></div><div class="field full"><label>Realism and output safeguards</label><div class="checks" id="finishChecks">${visibleChecks.map(c=>`<label class="check"><input type="checkbox" data-check="${c.id}" ${checkState[c.id]?'checked':''}><span>${c.label}<small>${c.detail}</small></span></label>`).join('')}</div></div><div class="field"><div class="label-row"><label for="numImages">Output format</label></div><div class="select-wrap"><select id="numImages"><option value="single">One final image</option><option value="collage">${currentStudioMode === 'salon' ? 'Collage / Multi-Panel Grid (Haircut Stages)' : 'Collage / Multi-Panel Grid'}</option></select></div></div><div class="field"><div class="label-row"><label for="detailLevel">Prompt detail</label></div><div class="select-wrap"><select id="detailLevel"><option value="full">Highly detailed</option><option value="balanced">Balanced detail</option><option value="compact">Compact prompt</option></select></div></div><div class="collage-director-wrap full" id="finishCollageDirectorWrap" style="${showCollageDirector?'':'display:none;'}"></div></div>`;
+const showCollageDirector = (outputType === 'collage');
+return `<div class="field-grid" style="margin-top:22px"><div class="field full"><div class="label-row"><label for="customDirection">Your own creative direction</label><span class="option-count">Optional</span></div><textarea id="customDirection" placeholder="Add details: hairstyle length, jewelry to retain, room details, exact outfit color, pose adjustments…"></textarea><p class="help">This text is added to the generated prompt as your custom instructions.</p></div><div class="field full"><div class="label-row"><label for="negative">Extra exclusions / negative prompt</label><span class="option-count">Optional</span></div><textarea id="negative" placeholder="e.g. no mirror, no blurry face, no extra fingers, no artificial hair…"></textarea><p class="help">Additional things the image model should avoid.</p></div><div class="field full"><label>Realism and output safeguards</label><div class="checks" id="finishChecks">${visibleChecks.map(c=>`<label class="check"><input type="checkbox" data-check="${c.id}" ${checkState[c.id]?'checked':''}><span>${c.label}<small>${c.detail}</small></span></label>`).join('')}</div></div><div class="field"><div class="label-row"><label for="numImages">Output format</label></div><div class="select-wrap"><select id="numImages"><option value="single">One final image</option><option value="free_series">Multi-Image Series (2–6 images · Model decides)</option><option value="collage">${currentStudioMode === 'salon' ? 'Collage / Multi-Panel Grid (Haircut Stages)' : 'Collage / Multi-Panel Grid'}</option></select></div><div id="freeSeriesCountWrap" style="margin-top:8px;${outputType === 'free_series' ? 'display:flex;' : 'display:none;'}align-items:center;gap:6px;flex-wrap:wrap;"><span style="font-size:11.5px;color:var(--muted);font-weight:600;">Images:</span>${[2,3,4,5,6].map(n=>`<button type="button" class="btn btn-small ${freeSeriesCount===n?'btn-primary':'btn-secondary'} free-series-cnt-btn" data-count="${n}">${n} images</button>`).join('')}</div></div><div class="field"><div class="label-row"><label for="detailLevel">Prompt detail</label></div><div class="select-wrap"><select id="detailLevel"><option value="full">Highly detailed</option><option value="balanced">Balanced detail</option><option value="compact">Compact prompt</option></select></div></div><div class="collage-director-wrap full" id="finishCollageDirectorWrap" style="${showCollageDirector?'':'display:none;'}"></div></div>`;
 }
 
 function bindFinish(){
@@ -5560,7 +5562,7 @@ const renderDirector = () => {
   const wrap = el('finishCollageDirectorWrap');
   if(!wrap) return;
   const isSalonCollage = (currentStudioMode === 'salon' && outputType === 'collage');
-  const isPsCollage = (currentStudioMode === 'photoshoot' && outputType !== 'single');
+  const isPsCollage = (currentStudioMode === 'photoshoot' && outputType === 'collage');
   wrap.style.display = (isSalonCollage || isPsCollage) ? '' : 'none';
   wrap.innerHTML = '';
   if(isSalonCollage){
@@ -6099,12 +6101,25 @@ renderDirector();
 
 el('numImages').addEventListener('change',e=>{
   outputType=e.target.value;
-  if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack === 'auto'){
+  const fscWrap = el('freeSeriesCountWrap');
+  if(fscWrap) fscWrap.style.display = (outputType === 'free_series') ? 'flex' : 'none';
+  if(currentStudioMode === 'photoshoot' && outputType === 'collage' && psCollagePack === 'auto'){
     psCollagePack = (psCollageGridLayout === '2x3') ? 'six_panel_flirty_mix' : 'casual_seductive';
     syncPsCustomPanelsFromPack(psCollagePack);
   }
   renderDirector();
   buildPrompt();
+});
+document.querySelectorAll('.free-series-cnt-btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    freeSeriesCount = Number(btn.dataset.count) || 4;
+    document.querySelectorAll('.free-series-cnt-btn').forEach(b=>{
+      const active = Number(b.dataset.count) === freeSeriesCount;
+      b.classList.toggle('btn-primary', active);
+      b.classList.toggle('btn-secondary', !active);
+    });
+    buildPrompt();
+  });
 });
 el('detailLevel').addEventListener('change',e=>{detailLevel=e.target.value;buildPrompt()});
 el('finishChecks').querySelectorAll('input').forEach(i=>i.addEventListener('change',()=>{
@@ -8199,7 +8214,7 @@ function buildSalonPrompt(){
   } else {
     lines.push(mode.startsWith('Edit') ? 'REFERENCE-IMAGE EDIT · AUTHENTIC SALON & BARBERSHOP SCENE' : 'REFERENCE-GUIDED PORTRAIT · AUTHENTIC SALON & BARBERSHOP SCENE');
   }
-  const salonOv = (outputType !== 'single' && window.AfterglowCollages?.getOverlapOverrides)
+  const salonOv = (outputType === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
     ? window.AfterglowCollages.getOverlapOverrides({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey)
     : {};
   const salonCamPreview = sanitizeHiddenFaceText(S(val('salonCamera')), hideEyes, salonVeilTier, salonObfuscMode);
@@ -8340,6 +8355,7 @@ function buildSalonPrompt(){
 
   const outputText = {
     single: 'Create one finished photorealistic image.',
+    free_series: `Generate ${freeSeriesCount} separate, distinct individual photorealistic photographs (NOT a single collage grid or split-panel sheet) of the salon scene. Keep the exact same subject, haircut, outfit, and salon continuity across all ${freeSeriesCount} images, while letting the model freely compose ${freeSeriesCount} natural variations across camera angles, framing, and candid moments.`,
     collage: 'Generate one single high-resolution 2×2 editorial collage with four distinct, non-identical frames of the salon scene.',
     set: 'Generate a curated set of four distinct individual photographs of the salon scene from different angles.',
     triptych: 'Generate a continuous three-panel editorial triptych depicting the salon haircut progression.',
@@ -9088,6 +9104,9 @@ function buildSalonPrompt(){
   if(!isFemaleModelBarber && !isCapeRevealing && !salonOv.outfitDesc){
     salonNegatives.push('exposed shirt under closed cape, visible crop top or denim shorts under closed cape, outfit peeking out beneath fastened cape');
   }
+  if(outputType === 'free_series'){
+    salonNegatives.push('collage grid, 2x2 grid, split-screen panels, white grid borders, contact sheet');
+  }
   if(outputType === 'collage' && salonCollageOverlapGlasses && salonCollageGlassesKey === 'none'){
     salonNegatives.push('eyeglasses, sunglasses, glasses, spectacles');
   }
@@ -9300,6 +9319,7 @@ const outputText={
     : (isPsAiFace
         ? `Create one 2×2 collage with four clearly distinct poses and expressions. Keep the newly synthesized female model, haircut, outfit, color grade and overall scene consistent across all four panels${(checkState.soloSubject || styleRef) ? ' (strictly solo female subject in all frames, no secondary person or stylist)' : ''}.`
         : `Create one 2×2 collage with four clearly distinct poses and expressions. Keep the same single woman, haircut, outfit, color grade and overall scene consistent across all four panels${(checkState.soloSubject || styleRef) ? ' (strictly solo female subject in all frames, no secondary person or stylist)' : ''}.`),
+  free_series: `Generate ${freeSeriesCount} separate, distinct individual photorealistic images (NOT a single collage grid or split-panel sheet). Keep the same subject, haircut, outfit, and scene continuity across all ${freeSeriesCount} images, while letting the model freely compose ${freeSeriesCount} natural variations across camera angles, framing, poses, and candid expressions.`,
   set: hasMalePresence
     ? (isPsAiFace
         ? 'Create four separate photorealistic images with different poses and interaction angles. Keep the newly synthesized female model, haircut, outfit and male co-star / crew styling consistent across the set (solitary female model rule: zero secondary women).'
@@ -9324,7 +9344,7 @@ const outputText={
 }[effectiveOutputFormat];
 
 let finalOutputText = outputText;
-if(currentStudioMode === 'photoshoot' && outputType !== 'single'){
+if(currentStudioMode === 'photoshoot' && outputType === 'collage'){
   if(!psCollageLockHair) finalOutputText = finalOutputText.replace(/,?\s*(?:her )?(?:haircut|hairstyle)/gi, '');
   if(!psCollageLockOutfit) finalOutputText = finalOutputText.replace(/,?\s*outfit/gi, '');
 }
@@ -9373,7 +9393,7 @@ if(isPsAiFace && psRefDirectives?.frontLoadedSubject){
   lines.push(psRefDirectives.frontLoadedSubject);
 }
 lines.push(dynamicHeader);
-const isOverlapBase = (currentStudioMode === 'photoshoot' && outputType !== 'single');
+const isOverlapBase = (currentStudioMode === 'photoshoot' && outputType === 'collage');
 const overlapHairObj = (isOverlapBase && psCollageOverlapHair && psCollagePresetHairKey !== 'keep') ? (COLLAGE_UPLOADED_HAIRS[psCollagePresetHairKey] || null) : null;
 const overlapOutfitObj = (isOverlapBase && psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') ? (COLLAGE_UPLOADED_OUTFITS[psCollagePresetOutfitKey] || null) : null;
 const overlapGlassesObj = (isOverlapBase && psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') ? (COLLAGE_UPLOADED_GLASSES[psCollagePresetGlassesKey] || null) : null;
@@ -9441,7 +9461,7 @@ if(isPsAiFace){
 
   if(psRefDirectives?.hasAnyFeature){
     const psEx = [];
-    if(outputType !== 'single'){
+    if(outputType === 'collage'){
       if(psCollageOverlapHair && psCollagePresetHairKey !== 'keep') psEx.push('haircut');
       if(psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') psEx.push('wardrobe');
       if(psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') psEx.push('accessories');
@@ -9601,7 +9621,7 @@ let exprCleaned = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(exprRawP
 const poseRawPs = S(val('pose'));
 const poseCleaned = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(poseRawPs) : poseRawPs, hideEyes, psTier, psObfuscMode);
 const maleInterSafe = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(S(val('maleInteraction'))) : S(val('maleInteraction')), hideEyes, psTier, psObfuscMode);
-if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto'){
+if(currentStudioMode === 'photoshoot' && outputType === 'collage' && psCollagePack !== 'auto'){
   lines.push('POSE AND EXPRESSION');
   lines.push('Pose & Expression: Controlled individually per panel in COLLAGE PANEL CHOREOGRAPHY below (varies naturally across panels while preserving shared continuity).');
 } else if(isRefPose){
@@ -9759,7 +9779,10 @@ if(photoHairMoisture === 'wet'){
 if(checkState.hairTexturePreserve || preserveHairTexture)negatives.push('altered hair texture, artificial curls, synthetic perm, heat-damaged hair texture, unnatural straightener sheen or mismatched ethnic hair texture');
 if(checkState.noMirror)negatives.push('mirrors and incorrect reflections');
 if(checkState.noText)negatives.push('text overlays, logos and watermarks');
-if(outputType !== 'single' && psCollageHideBust && window.AfterglowCollages?.getBustNegatives){
+if(outputType === 'free_series'){
+  negatives.push('collage grid, 2x2 grid, split-screen panels, white grid borders, contact sheet');
+}
+if(outputType === 'collage' && psCollageHideBust && window.AfterglowCollages?.getBustNegatives){
   negatives.push(...window.AfterglowCollages.getBustNegatives(true));
 }
 if(extraNegative.trim())negatives.push(extraNegative.trim());
@@ -9790,7 +9813,7 @@ if(detail==='full'){
     : `${finalOutputText} Preserve identity, keep the bold styling and pose, and prioritize natural photorealism.`);
 }
 
-if(currentStudioMode === 'photoshoot' && outputType !== 'single' && psCollagePack !== 'auto'){
+if(currentStudioMode === 'photoshoot' && outputType === 'collage' && psCollagePack !== 'auto'){
   const pack = COLLAGE_POSE_PACKS[psCollagePack];
   const panelCount = psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4);
   const panelPositions = psCollageGridLayout === '2x3'
@@ -10551,6 +10574,7 @@ try{
     d:customDirection,
     n:extraNegative,
     o:outputType,
+    fsc:freeSeriesCount,
     l:detailLevel,
     m:salonHairMoisture,
     pm:photoHairMoisture,
@@ -10603,6 +10627,7 @@ try{
   customDirection=o.d||'';
   extraNegative=o.n||'';
   outputType=o.o||'single';
+  if(o.fsc >= 2 && o.fsc <= 6) freeSeriesCount = Number(o.fsc);
   detailLevel=o.l||'full';
   if(o.m) salonHairMoisture=o.m;
   if(o.pm) photoHairMoisture=o.pm;
