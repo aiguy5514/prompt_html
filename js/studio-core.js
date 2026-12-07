@@ -8862,7 +8862,7 @@ function buildSalonPrompt(){
     } else if(isSoloClient){
       lines.push(`Solo client composition: the female client sits calmly alone in the styling chair draped in ${capeText}, with zero hairstylists or barber hands touching her hair.`);
     } else if(isStool){
-      lines.push(`When haircutting action is depicted on the stool, the male barber performs ${stoolActVal} with attentive physical posture standing directly behind her, chest practically touching her back. His arms and body are fully connected to his hands with zero floating limbs, executing deliberate professional technique with authentic salon tools.`);
+      lines.push(isOverComb ? `When haircutting action is depicted on the stool, the male barber stands directly behind her with his chest practically touching her back, arms and hands fully connected (strictly ONE comb in left hand and ONE separate ${overCombToolName} in right hand—never two combs).` : `When haircutting action is depicted on the stool, the male barber performs ${stoolActVal} with attentive physical posture standing directly behind her, chest practically touching her back. His arms and body are fully connected to his hands with zero floating limbs, executing deliberate professional technique with authentic salon tools.`);
     } else {
       const toolErgonomicsMap = {
         shaver: 'holding a dual-foil electric shaver with a controlled ergonomic grip, gliding the oscillating foil head cleanly against taut skin',
@@ -8883,15 +8883,14 @@ function buildSalonPrompt(){
         lines.push(`When grooming/styling action is depicted, the male barber (${stylistLabel}) performs ${stageText} on ${effCutText}, ${toolErgonomicsMap[activeTool]}. The barber's arms and body must be fully connected to his hands with zero floating limbs.`);
       }
     }
-    if(!isSoloClient && isOverComb && (isFemaleModelBarber || isStool)){
-      lines.push(`Over-Comb Two-Hand Geometry & Visibility: Frame the cutting zone clearly so BOTH hands, the bright ivory-white flat-top barber comb, and the separate ${overCombToolName} are 100% unobstructed in front of the camera. Left hand holds ONLY the bright white comb completely uncovered on the outside of the hair section lifting a 1 cm row of hair tips outward past its straight edge; right hand holds ONLY the separate ${overCombToolName} aligned parallel to the white comb's straight outer edge (if scissors, blades open at a 30-degree V-angle, NEVER pointing into or through comb teeth) trimming only the protruding tips (never fused).`);
+    if(!isSoloClient && isOverComb && isFemaleModelBarber){
+      lines.push(`Over-Comb Two-Hand Geometry & Visibility: Frame the cutting zone clearly so BOTH hands, strictly ONE bright ivory-white comb, and ONE separate ${overCombToolName} are 100% unobstructed in front of the camera (never two combs, never fused).`);
     }
     if(!isSoloClient){
       if(salonHairMoisture === 'wet' && !isExplicitDryStage){
         lines.push(isOverComb ? 'Water droplets bead on the metal blades and comb teeth as heavy soaked hair ribbons lift cleanly through the comb teeth.' : 'Water droplets bead on the steel blades and comb teeth as heavy soaked hair ribbons cling cleanly between the fingers during cutting tension.');
       } else if(salonHairMoisture === 'damp' && !isExplicitDryStage){
-        const dampToolDesc = isOverComb ? `bright ivory-white comb and ${overCombToolName}` : (activeTool === 'shears' ? 'metal comb and scissor blades' : `brushed-silver ${activeTool} surface`);
-        lines.push(`Fine spray-misted droplets catch light on the ${dampToolDesc} while damp strands hold clean cutting tension.`);
+        lines.push(isOverComb ? 'Fine spray-misted droplets catch light on the damp hair strands and grooming tools.' : `Fine spray-misted droplets catch light on the ${activeTool === 'shears' ? 'metal comb and scissor blades' : `brushed-silver ${activeTool} surface`} while damp strands hold clean cutting tension.`);
       } else if(salonHairMoisture === 'dry' && !isExplicitWetStage && !isExplicitWetCut){
         lines.push('Crisp dry strand tension releases loose dry feathery tips cleanly off the steel blades with zero clumping or moisture residue.');
       }
@@ -8988,11 +8987,11 @@ function buildSalonPrompt(){
     } else if(isSoloClient){
       salonChecks.push("• Solo Client Anatomy: Natural relaxed hand posture tucked neatly beneath or resting calmly beside the cape with zero third-party hands in frame.");
     } else if(isStool){
-      const stoolToolExtra = isOverComb ? ` Strict one-tool-per-hand over-comb geometry: left hand holds ONLY the bright ivory-white barber comb lifting hair tips outward, right hand holds ONLY the separate ${overCombToolName} resting lightly flat against the outer white comb surface (never fused, never clipping into comb teeth).` : " Authentic salon tools held with precision, with natural body proximity and authentic posture.";
+      const stoolToolExtra = isOverComb ? " Strictly one tool per hand (one comb in left hand, one separate cutting tool in right hand—zero duplicate combs)." : " Authentic salon tools held with precision, with natural body proximity and authentic posture.";
       salonChecks.push(`• Professional Barber Tool Ergonomics & Anatomy: The male barber's hands must always connect naturally to visible wrists, forearms, arms, and torso (zero floating hands, zero disembodied limbs).${stoolToolExtra}`);
     } else {
       const toolCheckLine = isOverComb
-        ? `Natural 3-layer over-comb geometry: non-dominant hand holds ONLY the flat barber comb with teeth lifting hair tips outward, dominant hand holds ONLY the separate ${overCombToolName} resting lightly flat against the outer comb surface trimming only the protruding tips (never fused or clipping into comb teeth).`
+        ? "Strictly one tool per hand (one comb in left hand, one separate cutting tool in right hand—zero duplicate combs, zero fused tools)."
         : activeTool === 'shears'
           ? "Professional haircutting scissors held strictly with traditional barber grip (thumb in moving ring, ring finger in still ring, pinky resting on tang), shears cutting hair held taut between index and middle fingers."
         : activeTool === 'shaver'
