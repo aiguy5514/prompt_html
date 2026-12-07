@@ -9118,7 +9118,7 @@ function buildSalonPrompt(){
   ];
 
   if(isOverComb){
-    salonNegatives.push('clipper fused with comb, scissors fused with comb, blades cutting into plastic comb, intersecting comb and clipper, two tools in one hand, comb attached to clipper, melted comb teeth, bent scissor blades, backwards scissors, reversed scissor finger rings, floating scissors, comb teeth facing away from head, scissor tips poking through comb teeth, closed scissors, comb hidden behind loose hair');
+    salonNegatives.push('clipper fused with comb, scissors fused with comb, blades cutting into plastic comb, intersecting comb and clipper, two tools in one hand, comb attached to clipper, melted comb teeth, bent scissor blades, backwards scissors, reversed scissor finger rings, floating scissors, comb teeth facing away from head, scissor tips poking through comb teeth, closed scissors, comb hidden behind loose hair, two combs, duplicate comb');
   }
   if(!isFemaleModelBarber && !isCapeRevealing && !salonOv.outfitDesc){
     salonNegatives.push('exposed shirt under closed cape, visible crop top or denim shorts under closed cape, outfit peeking out beneath fastened cape');
