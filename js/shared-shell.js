@@ -390,7 +390,7 @@
       }
 
       document.querySelectorAll('#fields .field').forEach(field => {
-        const lbl = field.querySelector('.label-row label, > label');
+        const lbl = field.querySelector('.label-row label, :scope > label');
         const label = lbl ? lbl.textContent.trim() : '';
         if (!label) return;
         const forAttr = lbl.getAttribute('for') || '';

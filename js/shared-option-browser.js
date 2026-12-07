@@ -750,13 +750,18 @@
     const choices = Array.from(customEl.querySelectorAll('.choice'));
     if (choices.length < NATIVE_BROWSE_THRESHOLD) return false;
     const fieldEl = customEl.closest('.field');
-    const labelEl = fieldEl?.querySelector('.label-row label, .field-label > span, > label');
+    const labelEl = fieldEl?.querySelector('.label-row label, .field-label > span, :scope > label');
     const fieldLabel = labelEl ? labelEl.textContent.trim() : 'Options';
     const fieldId = customEl.dataset.id || fieldEl?.dataset?.fieldId || 'field';
     let currentOpt = null;
     const opts = choices.map((btn, idx) => {
+      const titleEl = btn.querySelector('.choice-title');
+      const subEl = btn.querySelector('.choice-subtitle');
+      const reconstructedLabel = titleEl
+        ? (subEl ? `${titleEl.textContent.trim()} · ${subEl.textContent.trim()}` : titleEl.textContent.trim())
+        : (btn.textContent || '').trim();
       const o = {
-        label: (btn.dataset.label || btn.textContent || '').trim(),
+        label: (btn.dataset.label || reconstructedLabel).trim(),
         text: btn.dataset.text || '',
         cat: btn.dataset.cat || 'all',
         index: idx,

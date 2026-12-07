@@ -35,7 +35,7 @@
   function readVisibleFields() {
     const out = {};
     document.querySelectorAll('#fields .field, .step-card .field').forEach(field => {
-      const lbl = field.querySelector('.label-row label, > label');
+      const lbl = field.querySelector('.label-row label, :scope > label');
       const label = lbl ? lbl.textContent.trim() : '';
       if (!label) return;
 
@@ -233,7 +233,7 @@
       if (!val || typeof val !== 'string') return;
       const kLow = k.toLowerCase();
       const targetField = fieldEls.find(f => {
-        const lbl = f.querySelector('.label-row label, > label')?.textContent?.toLowerCase() || '';
+        const lbl = f.querySelector('.label-row label, :scope > label')?.textContent?.toLowerCase() || '';
         return lbl && (lbl === kLow || lbl.includes(kLow) || kLow.includes(lbl));
       });
       if (targetField && fuzzyMatchOption(targetField, val)) {

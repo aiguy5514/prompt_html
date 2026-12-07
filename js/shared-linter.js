@@ -431,7 +431,7 @@
     for (const hint of hints) {
       const h = hint.toLowerCase();
       const target = fields.find(f => {
-        const lbl = f.querySelector('.label-row label, > label, strong, h3, h4');
+        const lbl = f.querySelector('.label-row label, :scope > label, strong, h3, h4');
         const txt = (lbl ? lbl.textContent : f.textContent || '').toLowerCase();
         return txt.includes(h);
       });
