@@ -2462,3 +2462,45 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   max-height: 110px;
   overflow-y: auto;
 }
+
+
+/* Proactive Option Conflict Guard (Blocked Choices & Option Browser Cards) */
+.choice.ag-opt-blocked,
+.ag-opt-blocked {
+  opacity: 0.48 !important;
+  cursor: not-allowed !important;
+  background: var(--bg) !important;
+  border-color: rgba(239, 68, 68, 0.25) !important;
+}
+.choice.ag-opt-blocked:hover {
+  transform: none !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+.ag-opt-block-badge,
+.ag-ob-block-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-left: auto;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-ob-card.ag-ob-card-blocked {
+  opacity: 0.48;
+  cursor: not-allowed;
+  border-color: rgba(239, 68, 68, 0.25);
+}
+.ag-ob-card.ag-ob-card-blocked:hover {
+  transform: none;
+  border-color: rgba(239, 68, 68, 0.4);
+  box-shadow: none;
+}

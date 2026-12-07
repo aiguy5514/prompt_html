@@ -349,9 +349,13 @@
       }
 
       grid.innerHTML = '';
+      const currentFieldText = currentOpt ? `${currentOpt.label || ''} ${currentOpt.text || ''}`.trim() : '';
       filtered.forEach(o => {
         const isSel = currentOpt && (currentOpt === o || currentOpt.label === o.label);
         const isFav = favs.has(o.label);
+        const conflict = (!isSel && window.AfterglowLinter && typeof window.AfterglowLinter.getOptionConflict === 'function')
+          ? window.AfterglowLinter.getOptionConflict(`${o.label || ''} ${o.text || ''}`, currentFieldText)
+          : null;
         let title = o.label || '';
         let kicker = '';
         if (title.includes(' · ')) {
@@ -369,9 +373,13 @@
         const catText = (o.cat && o.cat !== 'all' && activeCat === 'all' && !kicker) ? formatCat(o.cat) : '';
 
         const card = document.createElement('div');
-        card.className = 'ag-ob-card' + (isSel ? ' selected' : '');
+        card.className = 'ag-ob-card' + (isSel ? ' selected' : '') + (conflict ? ' ag-ob-card-blocked' : '');
         card.setAttribute('role', 'button');
-        card.setAttribute('tabindex', '0');
+        card.setAttribute('tabindex', conflict ? '-1' : '0');
+        if (conflict) {
+          card.setAttribute('aria-disabled', 'true');
+          card.title = `${conflict.title} (conflicts with: ${conflict.conflictingPhrase})`;
+        }
         card.innerHTML = `
           <div class="ag-ob-card-top">
             <div class="ag-ob-card-titles">
@@ -381,10 +389,10 @@
             <button type="button" class="ag-ob-star ${isFav ? 'fav' : ''}" title="${isFav ? 'Remove from Starred' : 'Add to Starred'}">${isFav ? '★' : '☆'}</button>
           </div>
           ${preview ? `<div class="ag-ob-card-preview">${escapeHtml(preview)}</div>` : ''}
-          ${(catText || isSel) ? `
+          ${(catText || isSel || conflict) ? `
             <div class="ag-ob-card-meta">
               ${catText ? `<span class="ag-ob-card-cat">${escapeHtml(catText)}</span>` : '<span></span>'}
-              ${isSel ? `<span class="ag-ob-card-sel">✓ Active</span>` : ''}
+              ${conflict ? `<span class="ag-ob-block-badge">🚫 ${escapeHtml(conflict.conflictingPhrase)}</span>` : (isSel ? `<span class="ag-ob-card-sel">✓ Active</span>` : '')}
             </div>
           ` : ''}
         `;
@@ -396,7 +404,12 @@
           renderGrid();
         });
 
-        card.addEventListener('click', () => {
+        card.addEventListener('click', (e) => {
+          if (conflict) {
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
           recordRecent(fieldId, o.label);
           closeModal();
           onSelect(o);

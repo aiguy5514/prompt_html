@@ -116,6 +116,20 @@ assert(cov.some(f => f.id === 'outfit-vs-coverage'), 'Should detect outfit-vs-co
 const helmet = L.analyzePrompt('Wearing a full-face motorcycle helmet with a voluminous salon blowout.');
 assert(helmet.some(f => f.id === 'helmet-vs-hair-styling'), 'Should detect helmet-vs-hair-styling');
 
+// 1b. Proactive Option Conflict Guard tests
+const activeChairPrompt = 'She is seated in the barber chair with soaked hair strand physics.\nAvoid: dry fluffy hair.';
+const blockStanding = L.getOptionConflict('Standing upright beside the counter', 'Neutral posture', activeChairPrompt);
+assert(blockStanding && blockStanding.ruleId === 'seating-conflict', 'Should block standing when seated in barber chair is active');
+
+const allowSeated = L.getOptionConflict('Seated relaxed in chair', 'Neutral posture', activeChairPrompt);
+assert.strictEqual(allowSeated, null, 'Should allow compatible seated option');
+
+const blockDry = L.getOptionConflict('Fresh salon blow-dry finish', 'Natural damp', activeChairPrompt);
+assert(blockDry && blockDry.ruleId === 'moisture-vs-dry', 'Should block dry blow-dry when soaked hair is active');
+
+const sameFieldSwitch = L.getOptionConflict('Standing upright', 'seated in the barber chair', activeChairPrompt);
+assert.strictEqual(sameFieldSwitch, null, 'Should allow switching away from seated in the same field');
+
 // 2. Handoff tests
 const H = global.AfterglowHandoff;
 assert.strictEqual(H.STUDIO_LIST.length, 11, 'Should list all 11 studios');
