@@ -6708,7 +6708,7 @@ function createCollageDirectorCard(){
     </div>
     <div class="collage-preset-bar" style="margin-bottom:8px;">
       <label for="collagePresetSearch">Search Presets:</label>
-      <div class="select-wrap" style="flex:1 1 240px;">
+      <div style="flex:1 1 240px;">
         <input type="search" id="collagePresetSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search presets (clipper, mist, seductive, blowdry…)" value="${escapeHtml(window._salonPresetSearch || '')}" aria-label="Search Storyboard Presets">
       </div>
     </div>

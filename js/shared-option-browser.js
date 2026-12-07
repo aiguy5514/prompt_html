@@ -526,7 +526,9 @@
 
     const list = menu.querySelector('.option-list');
 
+    let currentActiveOpt = activeOpt;
     const pickOption = (o) => {
+      currentActiveOpt = o;
       recordRecent(id, o.label);
       custom.classList.remove('open');
       trigger.setAttribute('aria-expanded', 'false');
@@ -538,7 +540,7 @@
       e.stopPropagation();
       custom.classList.remove('open');
       trigger.setAttribute('aria-expanded', 'false');
-      open({ fieldId: id, fieldLabel: label, opts, currentOpt: activeOpt, formatCat, onSelect: pickOption });
+      open({ fieldId: id, fieldLabel: label, opts, currentOpt: currentActiveOpt, formatCat, onSelect: pickOption });
     });
 
     const cats = [];
@@ -616,7 +618,12 @@
       opts.forEach(o => list.appendChild(makeBtn(o)));
     }
 
-    trigger.addEventListener('click', () => {
+    trigger.addEventListener('click', (e) => {
+      if (opts.length >= NATIVE_BROWSE_THRESHOLD) {
+        e.stopPropagation();
+        open({ fieldId: id, fieldLabel: label, opts, currentOpt: currentActiveOpt, formatCat, onSelect: pickOption });
+        return;
+      }
       const was = custom.classList.contains('open');
       document.querySelectorAll('.custom-select.open').forEach(x => {
         x.classList.remove('open');
@@ -682,10 +689,109 @@
     return wrap;
   }
 
+  const NATIVE_BROWSE_THRESHOLD = 25;
+
+  function openForNativeSelect(selectEl) {
+    if (!selectEl || !selectEl.options) return false;
+    const opts = Array.from(selectEl.options).map((opt, idx) => {
+      const grp = opt.parentElement && opt.parentElement.tagName === 'OPTGROUP' ? opt.parentElement.label : 'all';
+      return {
+        label: opt.textContent.trim(),
+        value: opt.value,
+        index: idx,
+        cat: grp || 'all',
+        text: opt.title || ''
+      };
+    });
+    const labelEl = selectEl.id ? document.querySelector(`label[for="${selectEl.id}"]`) : null;
+    const fieldLabel = selectEl.getAttribute('aria-label')
+      || (labelEl ? labelEl.textContent.replace(/:\s*$/, '').trim() : 'Select Option');
+    const currentOpt = opts[selectEl.selectedIndex] || null;
+    open({
+      fieldId: selectEl.id || 'native-select',
+      fieldLabel,
+      opts,
+      currentOpt,
+      onSelect: (picked) => {
+        if (typeof picked.index === 'number') {
+          selectEl.selectedIndex = picked.index;
+          selectEl.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    });
+    return true;
+  }
+
+  function openForDomCustomSelect(customEl) {
+    if (!customEl) return false;
+    const choices = Array.from(customEl.querySelectorAll('.choice'));
+    if (choices.length < NATIVE_BROWSE_THRESHOLD) return false;
+    const fieldEl = customEl.closest('.field');
+    const labelEl = fieldEl?.querySelector('.label-row label, .field-label > span, > label');
+    const fieldLabel = labelEl ? labelEl.textContent.trim() : 'Options';
+    const fieldId = customEl.dataset.id || fieldEl?.dataset?.fieldId || 'field';
+    let currentOpt = null;
+    const opts = choices.map((btn, idx) => {
+      const o = {
+        label: (btn.dataset.label || btn.textContent || '').trim(),
+        text: btn.dataset.text || '',
+        cat: btn.dataset.cat || 'all',
+        index: idx,
+        _btn: btn
+      };
+      if (btn.classList.contains('selected')) currentOpt = o;
+      return o;
+    });
+    open({
+      fieldId,
+      fieldLabel,
+      opts,
+      currentOpt,
+      onSelect: (picked) => {
+        if (picked && picked._btn) picked._btn.click();
+      }
+    });
+    return true;
+  }
+
+  if (typeof document !== 'undefined' && typeof document.addEventListener === 'function' && !window.__agBrowseInterceptorBound) {
+    window.__agBrowseInterceptorBound = true;
+    document.addEventListener('mousedown', (e) => {
+      const sel = e.target.closest ? e.target.closest('select') : null;
+      if (sel && sel.options && sel.options.length >= NATIVE_BROWSE_THRESHOLD && !sel.dataset.noBrowser) {
+        e.preventDefault();
+        openForNativeSelect(sel);
+      }
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      const sel = e.target.closest ? e.target.closest('select') : null;
+      if (sel && sel.options && sel.options.length >= NATIVE_BROWSE_THRESHOLD && !sel.dataset.noBrowser) {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          openForNativeSelect(sel);
+        }
+      }
+    }, true);
+    document.addEventListener('click', (e) => {
+      const trig = e.target.closest ? e.target.closest('.custom-select-trigger, .select-trigger') : null;
+      if (!trig) return;
+      const customEl = trig.closest('.custom-select');
+      if (customEl && customEl.querySelectorAll('.choice').length >= NATIVE_BROWSE_THRESHOLD) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        openForDomCustomSelect(customEl);
+      }
+    }, true);
+  }
+
   window.AfterglowOptionBrowser = {
+    NATIVE_BROWSE_THRESHOLD,
     matchesTokens,
     filterMenu,
     createCustomSelect,
+    openForNativeSelect,
+    openForDomCustomSelect,
     getFavorites,
     toggleFavorite,
     getRecents,

@@ -71,6 +71,7 @@ global.window = global;
 eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-linter.js'), 'utf8'));
 eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-handoff.js'), 'utf8'));
 eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-vault.js'), 'utf8'));
+eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-option-browser.js'), 'utf8'));
 
 // 1. Linter tests
 const L = global.AfterglowLinter;
@@ -150,7 +151,13 @@ assert.strictEqual(V.getAll().length, 2);
 V.removeEntry(e1.id);
 assert.strictEqual(V.getAll().length, 1);
 
-console.log('[PASS] JS unit tests: Linter (6 rules + negative isolation), Handoff, Vault');
+// 4. Option Browser 25+ threshold API check
+const OB = global.AfterglowOptionBrowser;
+assert.strictEqual(OB.NATIVE_BROWSE_THRESHOLD, 25, 'Should use 25-option threshold for Option Browser');
+assert.strictEqual(typeof OB.openForNativeSelect, 'function', 'Should expose openForNativeSelect');
+assert.strictEqual(typeof OB.openForDomCustomSelect, 'function', 'Should expose openForDomCustomSelect');
+
+console.log('[PASS] JS unit tests: Linter, Handoff, Vault, OptionBrowser');
 """
     res = subprocess.run(['node', '-e', node_script, ROOT], capture_output=True, text=True)
     if res.returncode != 0:
