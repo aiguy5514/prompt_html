@@ -346,7 +346,35 @@ const hair = [
   {"label": "Jellyfish cut with disconnected bob crown and wispy long tail", "text": "a sculptural jellyfish haircut pairing a rounded cheek-grazing bob crown with wispy, textured long lower layers", "desc": "", "cat": "shag"},
   {"label": "90s blowout claw-clip half-up with loose face-framing tendrils", "text": "a bouncy 1990s blowout gathered half-up in a matte tortoiseshell claw clip with loose cheek-skimming tendrils", "desc": "", "cat": "braid"},
   {"label": "Messy French twist with soft wispy nape and temple tendrils", "text": "an effortless undone French twist updo with soft wispy nape strands and delicate face-framing temple tendrils", "desc": "", "cat": "braid"},
-  {"label": "Sleek micro-bangs chin-length French bob", "text": "a sharp chin-length French bob paired with wispy high micro-bangs and natural inward-curved ends", "desc": "", "cat": "bob"}
+  {"label": "Sleek micro-bangs chin-length French bob", "text": "a sharp chin-length French bob paired with wispy high micro-bangs and natural inward-curved ends", "desc": "", "cat": "bob"},
+  {"label": "Italian bob with airy flipped-under ends and deep side part", "text": "a plush jaw-to-neck Italian bob with a deep off-center part, airy root volume, and softly beveled flipped-under ends", "desc": "", "cat": "bob"},
+  {"label": "Bixie cut (bob-pixie hybrid) with feathery ear-tuck tendrils", "text": "a textured bixie bob-pixie hybrid with choppy crown layers, soft nape tapering, and feathery ear-tuck tendrils", "desc": "", "cat": "pixie"},
+  {"label": "Edgy mixie mullet-pixie with choppy baby bangs", "text": "a modern mixie haircut pairing a cropped textured pixie top with wispy nape length and choppy micro-bangs", "desc": "", "cat": "pixie"},
+  {"label": "Audrey-style gamine pixie with brow-grazing piecey fringe", "text": "a classic gamine pixie with close-tapered sides, sculpted crown texture, and a delicate piecey brow-grazing fringe", "desc": "", "cat": "pixie"},
+  {"label": "Undercut asymmetrical pixie with long sweeping side lock", "text": "an asymmetrical undercut pixie with one closely clippered temple and a long sweeping diagonal side lock across the brow", "desc": "", "cat": "fade"},
+  {"label": "Kitty cut — collarbone-grazing cat-eye layers with Birkin bangs", "text": "a sleek collarbone-length kitty cut with soft U-shaped face-framing layers and wispy lash-grazing Birkin bangs", "desc": "", "cat": "layer"},
+  {"label": "Octopus cut with rounded crown volume and wispy long tendrils", "text": "a layered octopus cut featuring full rounded crown volume transitioning into long, airy, piecey lower tendrils", "desc": "", "cat": "shag"},
+  {"label": "Korean C-curl lob with airy see-through fringe", "text": "a glossy collarbone lob styled with soft inward C-curls at the tips and an airy Korean see-through forehead fringe", "desc": "", "cat": "bob"},
+  {"label": "Wet-look slicked-back glass bob with tucked ears", "text": "a high-fashion wet-look slicked-back chin-length bob tucked cleanly behind both ears with sharp architectural lines", "desc": "", "cat": "bob"},
+  {"label": "Blunt razor-cut jaw bob with zero layering", "text": "a razor-sharp blunt jaw-length bob with a crisp center part, glass-smooth straightness, and zero graduation", "desc": "", "cat": "bob"},
+  {"label": "70s Farrah-inspired feathered long layers with center split", "text": "long bouncy 1970s feathered layers sweeping away from a center part with airy cheekbone wings", "desc": "", "cat": "layer"},
+  {"label": "90s supermodel blowout with flipped-out shoulder ends", "text": "a plush 1990s supermodel blowout with big lifted roots, bouncy round-brush bend, and softly flipped-out ends", "desc": "", "cat": "wave"},
+  {"label": "S-wave Hollywood brushed-out glam waves", "text": "sculpted deep side-parted S-wave curls brushed into glossy, cohesive waterfall ripples over one shoulder", "desc": "", "cat": "wave"},
+  {"label": "Tight corkscrew afro-textured halo curls with sculpted shape", "text": "defined natural tight corkscrew curls shaped into a balanced rounded halo with crisp edge baby hairs", "desc": "", "cat": "curl"},
+  {"label": "Curly shag with bottleneck ringlets fringe", "text": "a medium curly shag with springy spiral ringlets cascading over the forehead as soft bottleneck curl bangs", "desc": "", "cat": "curl"},
+  {"label": "High snatched Ariana-style sleek wrap ponytail", "text": "an ultra-high snatched sleek ponytail positioned at the crown with a hair-wrapped base and fluid swing", "desc": "", "cat": "pony"},
+  {"label": "Playful bubble ponytail with clear elastics & face wisps", "text": "a long playful bubble ponytail segmented with minimalist elastics and soft loose cheekbone tendrils", "desc": "", "cat": "pony"},
+  {"label": "Low sleek middle-part ballet bun with glossy finish", "text": "a sculpted low ballet bun pinned tight at the nape with a razor-straight center part and mirror-gloss finish", "desc": "", "cat": "braid"},
+  {"label": "Romantic fishtail crown braid with loose wispy tendrils", "text": "an intricate side-swept fishtail braid halo with soft pulled-out texture and romantic temple tendrils", "desc": "", "cat": "braid"},
+  {"label": "Twin Dutch boxer braids cleanly parted down the center", "text": "crisp twin Dutch boxer braids woven tightly along the scalp from hairline to nape with clean center parting", "desc": "", "cat": "braid"},
+  {"label": "Half-up ribbon bow ponytail with soft cascading waves", "text": "a romantic half-up ponytail tied with a thin satin ribbon cascading into loose natural shoulder waves", "desc": "", "cat": "pony"},
+  {"label": "Tapered high-skin fade with curly textured top", "text": "a sharp high skin fade along the temples and nape paired with natural defined curls on top", "desc": "", "cat": "fade"},
+  {"label": "Burst-fade modern mullet with textured crop top", "text": "a clean semicircular burst fade around the ears flowing into a textured crop top and tapered back tail", "desc": "", "cat": "fade"},
+  {"label": "Classic French crop with blunt textured fringe & drop fade", "text": "a crisp French crop with choppy forward-textured fringe and a clean drop fade around the ear and nape", "desc": "", "cat": "fade"},
+  {"label": "Buzz cut (No. 2 guard) with razor-sharp hairline", "text": "an even No. 2 guard buzz cut with a crisp natural temple lineup and clean tapered neck edge", "desc": "", "cat": "fade"},
+  {"label": "Curtain-parted medium flow pushed back casually", "text": "medium-length swept-back curtain flow parting naturally at the center with airy movement behind the ears", "desc": "", "cat": "layer"},
+  {"label": "Waist-length sleek waterfall hair with subtle face-framing bevel", "text": "ultra-long waist-length sleek hair with a soft collarbone bevel framing the front and glass-like strand flow", "desc": "", "cat": "long"},
+  {"label": "Long romantic mermaid waves with sun-kissed movement", "text": "long waist-grazing mermaid waves with deep organic S-ripples and effortless wind-tousled texture", "desc": "", "cat": "wave"}
 ];
 
 const hairFaceCoverageOpts = [
@@ -893,7 +921,24 @@ const outfit = [
   {"label": "Single-shoulder slash cutout mini dress", "text": "a modernist structured mini dress with a single long sleeve on one side and a bare shoulder, collarbone, and deep waist slash cutout on the other", "desc": "", "cat": "tattoo"},
   {"label": "Sleeveless high-neck bodysuit with dropped back drape", "text": "a minimalist high-neck sleeveless black jersey bodysuit with a daring cowl drape in back dropping below the natural waist to reveal the spine and ribs", "desc": "", "cat": "tattoo"},
   {"label": "Sheer mesh long-sleeve crop + low-waist briefs", "text": "a translucent skin-toned fine mesh long-sleeve crop top revealing fine-line shoulder and arm details, paired with high-cut minimalist briefs", "desc": "", "cat": "tattoo"},
-  {"label": "Slouchy off-shoulder knit sweater + micro-shorts", "text": "an oversized slouchy loose-gauge knit sweater falling off one shoulder to fully expose the collarbone and upper shoulder, paired with frayed denim micro-shorts", "desc": "", "cat": "tattoo"}
+  {"label": "Slouchy off-shoulder knit sweater + micro-shorts", "text": "an oversized slouchy loose-gauge knit sweater falling off one shoulder to fully expose the collarbone and upper shoulder, paired with frayed denim micro-shorts", "desc": "", "cat": "tattoo"},
+  {"label": "Oversized charcoal blazer dress + sheer tights", "text": "a sharp tailored oversized charcoal wool blazer worn as a structured mini dress with subtle satin lapels and sheer black tights", "desc": "", "cat": "editorial"},
+  {"label": "Cream ribbed knit loungewear cardigan + matching knit shorts", "text": "a soft cream cable-knit cropped cardigan left slightly unbuttoned at the collarbone paired with high-waisted matching ribbed knit lounge shorts", "desc": "", "cat": "lounge"},
+  {"label": "Vintage leather moto jacket + white baby tee + straight jeans", "text": "a worn-in distressed black leather moto jacket draped over a fitted white cotton baby tee and classic high-rise straight-leg vintage denim", "desc": "", "cat": "street"},
+  {"label": "Liquid gold bias-cut silk slip dress", "text": "a fluid champagne-gold bias-cut satin slip dress with delicate spaghetti straps, soft cowl neckline, and natural silk drape", "desc": "", "cat": "evening"},
+  {"label": "Tailored pinstripe vest + wide-leg pleated trousers", "text": "a fitted sleeveless charcoal pinstripe suiting vest buttoned cleanly over bare shoulders, paired with fluid wide-leg pleated matching trousers", "desc": "", "cat": "editorial"},
+  {"label": "Cropped white poplin shirt + low-rise parachute cargo pants", "text": "a crisp cropped white cotton poplin button-down paired with relaxed olive-stone low-rise parachute cargo pants and drawstring cuffs", "desc": "", "cat": "street"},
+  {"label": "Espresso brown faux-leather trench coat + turtleneck", "text": "a sleek espresso-brown belted faux-leather trench coat layered over a fine-gauge cream turtleneck and dark tailored trousers", "desc": "", "cat": "editorial"},
+  {"label": "Sheer black polka-dot mesh top + high-waisted satin midi skirt", "text": "a delicate sheer black micro-dot mesh long-sleeve top layered over a tonal bralette, paired with a fluid bias-cut black satin midi skirt", "desc": "", "cat": "evening"},
+  {"label": "Oversized varsity bomber jacket + pleated mini skirt", "text": "a vintage cream-and-forest wool varsity bomber jacket worn open over a ribbed tank and crisp pleated mini skirt", "desc": "", "cat": "street"},
+  {"label": "Crisp linen button-down + matching relaxed drawstring pants", "text": "an effortless sand-beige washed-linen button-down shirt worn half-tucked into matching wide-leg drawstring linen trousers", "desc": "", "cat": "casual"},
+  {"label": "Sculptural one-shoulder draped jersey maxi dress", "text": "a sleek espresso jersey maxi dress with an asymmetric one-shoulder drape, subtle waist ruching, and a clean side slit", "desc": "", "cat": "evening"},
+  {"label": "Cropped denim trucker jacket + ribbed midi tank dress", "text": "a vintage washed-indigo cropped denim jacket layered over a body-skimming heather-grey ribbed cotton midi tank dress", "desc": "", "cat": "casual"},
+  {"label": "Silk kimono-sleeve wrap robe + satin camisole lounge set", "text": "an airy dusty-rose silk wrap robe tied loosely at the waist over a matching lace-trimmed satin camisole and lounge shorts", "desc": "", "cat": "lounge"},
+  {"label": "Velvet sweetheart corset mini dress", "text": "a deep burgundy velvet corset-bodice mini dress with structured boning, delicate straps, and a clean A-line skirt", "desc": "", "cat": "evening"},
+  {"label": "Oversized boyfriend Oxford shirt + cycling shorts", "text": "an effortless crisp white oversized Oxford shirt with rolled cuffs worn loose over matte black high-rise cycling shorts", "desc": "", "cat": "casual"},
+  {"label": "Metallic silver chainmail halter top + black tailored trousers", "text": "a luminous liquid-metal silver halter top catching ambient highlights, paired with sharp high-waisted black wool trousers", "desc": "", "cat": "evening"},
+  {"label": "Soft cashmere wrap sweater + relaxed ecru wide-leg jeans", "text": "a cozy oatmeal cashmere ballet wrap sweater tied neatly at the waist with relaxed ecru wide-leg carpenter denim", "desc": "", "cat": "casual"}
 ];
 
 const TOP_FAMILIES = [
@@ -971,7 +1016,16 @@ const topPieces = [
   // Hoodies, Sweatshirts & Casual Layering (sweatshirt)
   {"label": "Classic cotton fleece pullover hoodie in heather grey", "text": "a comfortable heavy cotton fleece hoodie in heather grey with a roomy hood, front kangaroo pocket, and relaxed full torso coverage", "desc": "", "cat": "sweatshirt"},
   {"label": "Relaxed crewneck collegiate sweatshirt in washed forest green", "text": "a soft vintage-washed forest green crewneck sweatshirt with ribbed collar, dropped shoulders, and loose hip-length fit", "desc": "", "cat": "sweatshirt"},
-  {"label": "Zip-up fleece track jacket in navy with white piping", "text": "a sporty navy blue cotton-blend zip-up jacket zipped fully up to a stand-up collar with modest long sleeves and side welt pockets", "desc": "", "cat": "sweatshirt"}
+  {"label": "Zip-up fleece track jacket in navy with white piping", "text": "a sporty navy blue cotton-blend zip-up jacket zipped fully up to a stand-up collar with modest long sleeves and side welt pockets", "desc": "", "cat": "sweatshirt"},
+  {"label": "Square-neck ribbed long-sleeve bodysuit in espresso", "text": "a fitted espresso-brown ribbed modal long-sleeve bodysuit with a clean architectural square neckline", "desc": "", "cat": "tee"},
+  {"label": "Off-the-shoulder fold-over knit top in ivory", "text": "a soft ivory fine-ribbed fold-over off-the-shoulder top baring the collarbones with fitted full-length sleeves", "desc": "", "cat": "knit"},
+  {"label": "Satin cowl-neck bias camisole in champagne", "text": "a lustrous champagne-silk cowl-neck camisole with ultra-thin rouleau straps and fluid bias drape", "desc": "", "cat": "halter"},
+  {"label": "Boned denim bustier crop top in vintage indigo", "text": "a structured medium-wash denim bustier crop top with contrast topstitching and a sweetheart neckline", "desc": "", "cat": "corset"},
+  {"label": "Asymmetric one-shoulder draped jersey crop in black", "text": "a sleek matte-black one-shoulder jersey crop top leaving one collarbone and shoulder completely bare", "desc": "", "cat": "bandeau"},
+  {"label": "Cropped tailored wool blazer jacket in charcoal", "text": "a sharp cropped charcoal wool blazer with structured shoulders and clean open-front lapels", "desc": "", "cat": "jacket"},
+  {"label": "Sheer lace-trimmed mesh long-sleeve top in burgundy", "text": "a delicate semi-sheer burgundy mesh long-sleeve top with subtle lettuce-edge cuffs and neckline", "desc": "", "cat": "tee"},
+  {"label": "Tie-front linen cropped waistcoat vest in oat", "text": "a breathable oat-linen cropped vest secured down the front with three delicate fabric ties", "desc": "", "cat": "corset"},
+  {"label": "Oversized boxy graphic vintage concert tee", "text": "a faded charcoal vintage boxy cotton t-shirt with soft worn-in drape and subtle distressed collar", "desc": "", "cat": "tee"}
 ];
 
 const BOTTOM_FAMILIES = [
@@ -1035,7 +1089,15 @@ const bottomPieces = [
   {"label": "Tailored suiting pencil skirt falling below the knee", "text": "a smart black tailored pencil skirt with a high waistband, structured fit falling below the knee, and a modest back kick pleat", "desc": "", "cat": "skirt"},
 
   // Tailored & Bermuda Shorts (shorts)
-  {"label": "Pleated tailored Bermuda walking shorts in beige", "text": "knee-length tailored Bermuda shorts in warm beige linen-cotton with crisp center pleats, slant pockets, and a neat cuffed hem", "desc": "", "cat": "shorts"}
+  {"label": "Pleated tailored Bermuda walking shorts in beige", "text": "knee-length tailored Bermuda shorts in warm beige linen-cotton with crisp center pleats, slant pockets, and a neat cuffed hem", "desc": "", "cat": "shorts"},
+  {"label": "High-waisted wide-leg puddle trousers in ivory", "text": "fluid high-waisted ivory crepe wide-leg trousers with deep front pleats draping cleanly to the floor", "desc": "", "cat": "pants"},
+  {"label": "Low-rise baggy carpenter jeans in faded blue", "text": "relaxed low-rise faded-blue carpenter denim with utility side loops and straight wide legs", "desc": "", "cat": "jeans"},
+  {"label": "Bias-cut liquid satin midi skirt in champagne", "text": "a luminous champagne-silk bias-cut midi skirt skimming the hips with fluid natural movement", "desc": "", "cat": "skirt"},
+  {"label": "Micro-pleated tennis mini skirt in crisp white", "text": "a crisp high-waisted white micro-pleated mini skirt with clean sporty knife pleats", "desc": "", "cat": "skirt"},
+  {"label": "Faux-leather straight-leg trousers in espresso", "text": "supple espresso-brown faux-leather straight-leg pants with a clean high waist and subtle sheen", "desc": "", "cat": "pants"},
+  {"label": "Raw-hem black wash denim mini skirt", "text": "a fitted faded-black denim mini skirt with classic five-pocket hardware and a subtly frayed raw hem", "desc": "", "cat": "skirt"},
+  {"label": "Relaxed drawstring linen beach trousers in sand", "text": "breezy wide-leg sand-linen trousers with a soft knotted drawstring waist and effortless drape", "desc": "", "cat": "pants"},
+  {"label": "Tailored satin-stripe tuxedo shorts in black", "text": "high-waisted black tailored shorts featuring crisp satin side-seam stripes and neat front pleats", "desc": "", "cat": "shorts"}
 ];
 
 const midriffStylings = [
@@ -1073,7 +1135,9 @@ const bikeScenes = [
   {"label": "Exhilarated open-road ride — catching the highway wind", "text": "dynamic moving road portrait at speed: seated pillion with one hand holding his hip and the other catching her hair, joyful parted lips and radiant energy as highway lines streak past", "desc": "", "cat": "Bike"},
   {"label": "Dusk ridge overlook — couple astride vintage motorcycle", "text": "panoramic dusk overlook: the couple astride a vintage scrambler motorcycle at the crest of a ridge, framed against a rich gradient sunset sky of burnt orange and indigo with warm rim light", "desc": "", "cat": "Bike"},
   {"label": "Nocturnal tunnel cruise — neon & amber reflections", "text": "night urban motorcycle cruise through an illuminated tunnel: warm amber sodium lights and neon streaks reflecting across bike chrome and dark leather, she rests her chin near his shoulder enjoying the city glow", "desc": "", "cat": "Bike"},
-  {"label": "Roadside retro diner stop — seated on curb beside bike", "text": "roadside vintage neon diner stop: motorcycle parked at an angle near the curb, both sitting casually on the curb step sipping cold glass-bottle sodas, laughing with relaxed travel ease", "desc": "", "cat": "Bike"}
+  {"label": "Roadside retro diner stop — seated on curb beside bike", "text": "roadside vintage neon diner stop: motorcycle parked at an angle near the curb, both sitting casually on the curb step sipping cold glass-bottle sodas, laughing with relaxed travel ease", "desc": "", "cat": "Bike"},
+  {"label": "Coastal cliffside turnoff — helmet resting on tank at sunset", "text": "coastal cliffside motorcycle pull-off at sunset: leaning together against the parked bike overlooking crashing ocean surf far below, sharing quiet awe in warm golden wind", "desc": "", "cat": "Bike"},
+  {"label": "Late-night city bridge ride — jacket collar turned up", "text": "late-night crossing over an illuminated suspension bridge: city skyline lights reflecting in his visor and chrome, she presses close behind him with hands tucked into his jacket pockets", "desc": "", "cat": "Bike"}
 ];
 
 const dateVenues = [
@@ -1084,7 +1148,11 @@ const dateVenues = [
   {"label": "Cozy vintage vinyl record shop — browsing crates together", "text": "warm-wood vintage record shop: browsing side-by-side through wooden vinyl crates, she holds up a retro album sleeve with an amused smile while he leans over her shoulder reading the liner notes in dusty afternoon sunbeams", "desc": "", "cat": "Date"},
   {"label": "Golden hour coastal promenade — sunset seaside walk", "text": "golden-hour beach promenade: strolling along a seaside boardwalk at sunset, shoes dangling from one hand, coastal breeze gently lifting her hair, warm amber sidelight sculpting their laughing profiles against rolling ocean waves", "desc": "", "cat": "Date"},
   {"label": "Rain-streaked yellow taxi backseat — cozy city transit", "text": "backseat of a vintage yellow taxi cab in evening rain: water droplets streaking across the window blurring neon city lights, heads leaning together in comfortable closeness, shared private warmth inside the moving vehicle", "desc": "", "cat": "Date"},
-  {"label": "Fairy-lit rooftop terrace stargazing — cozy knit blanket", "text": "rooftop terrace stargazing under night sky: wrapped together in a heavy textured knit blanket on low floor cushions, warm fairy lights woven along the pergola, holding steaming mugs with fingers lightly intertwined under the stars", "desc": "", "cat": "Date"}
+  {"label": "Fairy-lit rooftop terrace stargazing — cozy knit blanket", "text": "rooftop terrace stargazing under night sky: wrapped together in a heavy textured knit blanket on low floor cushions, warm fairy lights woven along the pergola, holding steaming mugs with fingers lightly intertwined under the stars", "desc": "", "cat": "Date"},
+  {"label": "Late-night art gallery opening — whispered comment", "text": "quiet corner of an evening contemporary art gallery: standing shoulder-to-shoulder beneath soft track spotlights, leaning in to whisper a private joke while holding sparkling glasses", "desc": "", "cat": "Date"},
+  {"label": "Sunday morning farmers market — carrying fresh flowers", "text": "sunlit Sunday morning farmers market stroll: she cradles a brown-paper bouquet of fresh wildflowers while he carries a canvas tote, sharing warm espresso and easy laughter", "desc": "", "cat": "Date"},
+  {"label": "Rainy bookstore aisle — leaning against wooden shelves", "text": "cozy independent bookstore on a rainy afternoon: tucked between tall oak bookshelves, sharing a single open art book with shoulders touching and soft window rain behind them", "desc": "", "cat": "Date"},
+  {"label": "Private midnight kitchen cook-off — wine & warm stove light", "text": "intimate midnight kitchen moment: barefoot on warm tiles under soft under-cabinet glow, tasting sauce off a wooden spoon together with playful eye contact", "desc": "", "cat": "Date"}
 ];
 
 const coupleInteractions = [
@@ -1097,7 +1165,14 @@ const coupleInteractions = [
   {"label": "He tucks a windblown hair strand behind her ear", "text": "he reaches up with gentle fingers to tuck a stray windblown lock of hair behind her ear, grazing her cheekbone lightly while she holds his gaze with a tender, fond expression", "desc": "", "cat": "Intimate"},
   {"label": "Impromptu slow dance — kitchen or terrace evening light", "text": "impromptu gentle slow dance in warm low light: her hand resting flat over his heart and his hand resting at her lower waist, barefoot on hardwood floor, turning slowly with genuine affectionate contentment", "desc": "", "cat": "Intimate"},
   {"label": "Playful shared dessert / drink with two straws", "text": "playful cafe scene sharing a vintage dessert or milkshake with two striped straws, laughing eye-to-eye over the table, catching a lively moment of lighthearted romance and flirtatious warmth", "desc": "", "cat": "Casual"},
-  {"label": "Seated back-to-back in relaxed companionable stillness", "text": "seated back-to-back on a wooden bench or motorcycle seat, shoulders leaning into each other with relaxed mutual support, looking out in opposite directions at the scenery in comfortable, effortless silence", "desc": "", "cat": "Casual"}
+  {"label": "Seated back-to-back in relaxed companionable stillness", "text": "seated back-to-back on a wooden bench or motorcycle seat, shoulders leaning into each other with relaxed mutual support, looking out in opposite directions at the scenery in comfortable, effortless silence", "desc": "", "cat": "Casual"},
+  {"label": "Thumb gently brushing stray eyelash or cheek", "text": "he cups her jaw lightly with one warm hand and brushes a stray hair or eyelash from her cheek with his thumb as she leans subtly into his palm", "desc": "", "cat": "Intimate"},
+  {"label": "Chin resting softly on his shoulder from behind", "text": "standing behind him with her arms looped loosely around his chest and her chin resting softly over his shoulder, smiling quietly into the camera or distance", "desc": "", "cat": "Intimate"},
+  {"label": "Sharing a single warm scarf in brisk evening air", "text": "standing chest-to-chest in crisp evening air wrapped inside one oversized wool scarf, breath faintly visible, laughing close together with rosy cheeks", "desc": "", "cat": "Intimate"},
+  {"label": "Fingers tracing the collar or lapel of his jacket", "text": "she steps in close, fingers lightly straightening the lapel or collar of his jacket while looking up through her lashes with a knowing half-smile", "desc": "", "cat": "Intimate"},
+  {"label": "Forearm resting across his lap on a rooftop ledge", "text": "seated side-by-side on a low stone terrace wall, her legs draped lightly across his lap while his arm rests around her waist under dusk string lights", "desc": "", "cat": "Intimate"},
+  {"label": "Candid Polaroid-style cheek-to-cheek selfie pose", "text": "spontaneous cheek-to-cheek close embrace, noses crinkled in genuine mid-laugh, caught like a candid disposable-camera keepsake", "desc": "", "cat": "Casual"},
+  {"label": "Gentle kiss pressed to her temple while holding her close", "text": "he turns his head to press a soft unhurried kiss to her temple while his hand rests steadily at the small of her back, her eyes softly closed", "desc": "", "cat": "Intimate"}
 ];
 
 global.AfterglowDatasets = {

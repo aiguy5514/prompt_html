@@ -332,7 +332,9 @@
     O("⚡ Undercut · Hidden nape undercut buzz beneath existing hair", "buzz a crisp, clean triangular undercut at the lower nape beneath the existing upper hair canopy", '', "clipper"),
     O("🪒 Razor Feather · Airy razor-feathered ends & piecey texture", "carve airy, piecey razor-feathered texture through the ends and face-framing perimeter without losing overall length", '', "razor"),
     O("💧 Wet Slick · Glossy wet-look slicked-back restyling", "restyle the hair into a sleek, glossy wet-look finish", '', "styling"),
-    O("✂️ Big Chop · Dramatic long-to-short transformation", "perform a dramatic big-chop transformation converting long hair into the selected shorter silhouette", '', "haircut")
+    O("✂️ Big Chop · Dramatic long-to-short transformation", "perform a dramatic big-chop transformation converting long hair into the selected shorter silhouette", '', "haircut"),
+    O("💨 Volume Lift · Fix flat crown & add airy root bounce", "lift flat, lifeless crown roots into natural airy salon bounce with realistic individual strand separation", '', "styling"),
+    O("✨ Flyaway Cleanup · Tame harsh static frizz while keeping baby hairs", "smooth harsh static flyaways while preserving organic temple baby hairs and realistic scalp emergence", '', "styling")
   ];
 
       const hairColorOpts = [

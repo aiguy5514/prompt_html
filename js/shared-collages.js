@@ -694,6 +694,26 @@
           'Panel 5: Shoulder turn.',
           'Panel 6: Soft smile.'
         ]
+      },
+      tattoo_sternum_rib_2x2: {
+        cat: '💋 Solo Ink & Studio',
+        label: '🖋️ Ribcage & Sternum Fine-Line Ink Session (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Purple thermal stencil alignment along the ribs and collarbone in soft studio light.',
+          'Panel 2 (Top-Right): Artist gloved hand steadying skin while tracing fine-line botanical detail.',
+          'Panel 3 (Bottom-Left): Close-up wiping fresh ink sheen with damp cotton pad and calm eye contact.',
+          'Panel 4 (Bottom-Right): Finished crisp ink reveal with relaxed arm-lift pose and soft studio smile.'
+        ]
+      },
+      tattoo_nape_spine_2x2: {
+        cat: '💋 Solo Ink & Studio',
+        label: '🦋 Nape & Spine Micro-Tattoo Reveal (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Hair swept up in a messy claw clip exposing bare nape and upper spine for placement.',
+          'Panel 2 (Top-Right): Over-the-shoulder close-up of delicate needle linework along the cervical spine.',
+          'Panel 3 (Bottom-Left): Hand-held vanity mirror check turning head toward shoulder with pleased expression.',
+          'Panel 4 (Bottom-Right): Editorial back-turned portrait with loose tendrils framing the finished spine tattoo.'
+        ]
       }
     },
     makeup_spa: {
@@ -1366,6 +1386,26 @@
           'Panel 5: 3/4 profile.',
           'Panel 6: Closing portrait.'
         ]
+      },
+      prep_steam_facial_2x2: {
+        cat: '💆‍♀️ Facial & Spa Ritual',
+        label: '🌫️ Warm Steam Facial & Gua Sha Ritual (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Reclined in plush spa wrap as fine warm facial mist drifts across dewy skin.',
+          'Panel 2 (Top-Right): Practitioner fingertips applying botanical oil with gentle jawline massage.',
+          'Panel 3 (Bottom-Left): Jade gua sha glide along cheekbones and neck with serene closed eyes.',
+          'Panel 4 (Bottom-Right): Fresh post-facial glass-skin glow wrapped in a warm towel turban.'
+        ]
+      },
+      prep_red_lip_editorial_2x2: {
+        cat: '💄 Vanity & Glam',
+        label: '💋 Satin Robe & Classic Red Lip Prep (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Seated at Hollywood bulb vanity mirror blending luminous foundation with soft brush.',
+          'Panel 2 (Top-Right): Artist steadying chin lightly while sweeping crisp winged eyeliner.',
+          'Panel 3 (Bottom-Left): Close-up classic crimson lipstick application with parted lips and mirror reflection.',
+          'Panel 4 (Bottom-Right): Finished glam look tilting chin toward camera with effortless confidence.'
+        ]
       }
     },
     romance: {
@@ -1877,6 +1917,26 @@
           'Panel 4: Slow dance.',
           'Panel 5: Neck whisper.',
           'Panel 6: Warm bokeh portrait.'
+        ]
+      },
+      romance_rainy_umbrella_2x2: {
+        cat: '🛠️ 2-Person: Active Moments & Dates',
+        label: '☔ Rainy Cobblestone Umbrella Stroll (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Huddled close beneath a shared black umbrella on glistening wet cobblestones.',
+          'Panel 2 (Top-Right): He drapes his wool coat over her shoulders while pulling her closer from the drizzle.',
+          'Panel 3 (Bottom-Left): Warm shopfront bokeh behind her laughing profile as he tucks a damp strand behind her ear.',
+          'Panel 4 (Bottom-Right): Foreheads resting together under the umbrella rim in soft golden streetlight.'
+        ]
+      },
+      romance_midnight_kitchen_2x2: {
+        cat: '🔥 2-Person: Intimate & Candid',
+        label: '🍷 Midnight Kitchen Slow Dance & Wine (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Barefoot on warm kitchen tiles pouring red wine under soft under-cabinet glow.',
+          'Panel 2 (Top-Right): Leaning back against the counter as he steps close, hands resting lightly at her waist.',
+          'Panel 3 (Bottom-Left): Impromptu slow dance in low amber light with her cheek resting near his collarbone.',
+          'Panel 4 (Bottom-Right): Candid close-up laughter eye-to-eye over the counter.'
         ]
       }
     },
@@ -2540,6 +2600,26 @@
           'Panel 5: Over-shoulder.',
           'Panel 6: Closing portrait.'
         ]
+      },
+      gym_pilates_stretch_2x2: {
+        cat: '💋 Solo Training & Seductive',
+        label: '🩰 Sunlit Mat Pilates & Cooldown Stretch (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Seated cross-legged on studio mat tying hair into a high sleek ponytail before flow.',
+          'Panel 2 (Top-Right): Controlled swan-dive back extension bathed in morning window light.',
+          'Panel 3 (Bottom-Left): Deep seated hamstring stretch catching subtle post-workout dewy skin sheen.',
+          'Panel 4 (Bottom-Right): Relaxed cooldown towel-dab portrait against sunlit hardwood studio wall.'
+        ]
+      },
+      gym_boxing_wrap_2x2: {
+        cat: '🥊 Strength & Conditioning',
+        label: '🥊 Heavy Bag & Hand-Wrap Focus (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Wrapping matte-black cotton hand wraps tightly around wrists in moody loft light.',
+          'Panel 2 (Top-Right): Sharp mid-jab impact against leather heavy bag with flying sweat mist.',
+          'Panel 3 (Bottom-Left): Leaning forearm against bag catching breath with intense focused gaze.',
+          'Panel 4 (Bottom-Right): Gloves slung over one shoulder in candid post-round portrait.'
+        ]
       }
     },
     beach_resort: {
@@ -3171,6 +3251,26 @@
           'Panel 4 (Bottom-Left): Waist hug.',
           'Panel 5 (Bottom-Center): Forehead rest.',
           'Panel 6 (Bottom-Right): Soft smile.'
+        ]
+      },
+      beach_golden_surf_2x2: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🌅 Golden Hour Surf & Wet-Hair Toss (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Ankle-deep in foaming golden-hour surf looking back over bare shoulder.',
+          'Panel 2 (Top-Right): Dramatic wet-hair toss sending sunlit sea droplets arcing through warm backlight.',
+          'Panel 3 (Bottom-Left): Walking along wet sand shoreline with linen cover-up slipping off one shoulder.',
+          'Panel 4 (Bottom-Right): Sun-kissed close-up portrait with salt-textured strands and warm ocean horizon.'
+        ]
+      },
+      beach_cabana_lounge_2x2: {
+        cat: '💋 Solo Beach & Poolside',
+        label: '🥥 Private Cabana Linen & Espresso (2×2)',
+        panels: [
+          'Panel 1 (Top-Left): Lounging on crisp white cabana cushions beneath billowing sheer linen drapes.',
+          'Panel 2 (Top-Right): Adjusting tortoiseshell sunglasses with one hand while holding iced espresso.',
+          'Panel 3 (Bottom-Left): Barefoot legs stretched across daybed with sun-dappled palm shadows.',
+          'Panel 4 (Bottom-Right): Warm relaxed candid smile framing sunlit coastal resort backdrop.'
         ]
       }
     },
@@ -3804,6 +3904,26 @@
           'Panel 5 (Bottom-Center · AFTER): Front reveal.',
           'Panel 6 (Bottom-Right · AFTER): Side reveal.'
         ]
+      },
+      trans_solo_long_to_pixie_2x2: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '✂️ Waist-Length Hair to Gamine Pixie Cut (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Long waist-length hair parted naturally before the transformation begins.',
+          'Panel 2 (Top-Right · MID): Wet sectioned hair draped in a crisp salon cape as scissors take off the bulk length.',
+          'Panel 3 (Bottom-Left · MID): Delicate razor feathering around the ears and nape with bare neck exposed.',
+          'Panel 4 (Bottom-Right · AFTER): Confident final reveal sporting a feathery gamine pixie and glowing smile.'
+        ]
+      },
+      trans_solo_long_to_kitty_2x2: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '🐱 Flat Long Hair to Feathered Kitty Cut & Bangs (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Heavy unlayered one-length long hair framing the face without bangs.',
+          'Panel 2 (Top-Right · MID): Barber/stylist combing front section forward and snipping lash-grazing Birkin bangs.',
+          'Panel 3 (Bottom-Left · MID): Round-brush blowout lifting airy U-shaped collarbone layers.',
+          'Panel 4 (Bottom-Right · AFTER): Radiant finished kitty cut bouncing effortlessly around the collarbones.'
+        ]
       }
     }
   };
@@ -4027,6 +4147,36 @@
       label: '🌙 Medium V-Layered Cut with Cheek Curtain',
       hairLabel: 'Medium-length V-layered cut with soft parted cheek curtain',
       hairDesc: 'medium-length V-layered cut with soft parted cheek-grazing curtain layers and silky feathered tips'
+    },
+    italian_bob: {
+      label: '🇮🇹 Plush Italian Bob with Deep Side Part',
+      hairLabel: 'Italian bob with airy flipped-under ends and deep side part',
+      hairDesc: 'plush jaw-to-neck Italian bob with a deep off-center part, airy root volume, and softly beveled flipped-under ends'
+    },
+    bixie_cut: {
+      label: '✂️ Feathery Bixie (Bob-Pixie Hybrid)',
+      hairLabel: 'Bixie cut (bob-pixie hybrid) with feathery ear-tuck tendrils',
+      hairDesc: 'textured bixie bob-pixie hybrid with choppy crown layers, soft nape tapering, and feathery ear-tuck tendrils'
+    },
+    kitty_cut: {
+      label: '🐱 Collarbone Kitty Cut with Birkin Bangs',
+      hairLabel: 'Kitty cut — collarbone-grazing cat-eye layers with Birkin bangs',
+      hairDesc: 'sleek collarbone-length kitty cut with soft U-shaped face-framing layers and wispy lash-grazing Birkin bangs'
+    },
+    glass_bob: {
+      label: '💎 Wet-Look Slicked-Back Glass Bob',
+      hairLabel: 'Wet-look slicked-back glass bob with tucked ears',
+      hairDesc: 'high-fashion wet-look slicked-back chin-length bob tucked cleanly behind both ears with sharp architectural lines'
+    },
+    snatched_pony: {
+      label: '🎀 High Snatched Sleek Wrap Ponytail',
+      hairLabel: 'High snatched Ariana-style sleek wrap ponytail',
+      hairDesc: 'ultra-high snatched sleek ponytail positioned at the crown with a hair-wrapped base and fluid swing'
+    },
+    dutch_braids: {
+      label: '🖤 Twin Dutch Boxer Braids',
+      hairLabel: 'Twin Dutch boxer braids cleanly parted down the center',
+      hairDesc: 'crisp twin Dutch boxer braids woven tightly along the scalp from hairline to nape with clean center parting'
     }
   };
 
@@ -4071,6 +4221,30 @@
     espresso_bodysuit: {
       label: '🔥 Espresso Scoop-Neck Bodysuit',
       outfitDesc: 'sleek espresso-brown scoop-neck sleeveless bodysuit'
+    },
+    charcoal_blazer: {
+      label: '🖤 Oversized Charcoal Blazer Dress',
+      outfitDesc: 'sharp tailored oversized charcoal wool blazer worn as a structured mini dress with satin lapels'
+    },
+    moto_babytee: {
+      label: '🏍️ Vintage Moto Jacket & White Baby Tee',
+      outfitDesc: 'worn-in distressed black leather moto jacket draped over a fitted white cotton baby tee'
+    },
+    champagne_slip: {
+      label: '✨ Liquid Gold Bias-Cut Satin Slip',
+      outfitDesc: 'fluid champagne-gold bias-cut satin slip dress with delicate spaghetti straps and soft cowl neckline'
+    },
+    pinstripe_vest: {
+      label: '👔 Tailored Charcoal Pinstripe Suiting Vest',
+      outfitDesc: 'fitted sleeveless charcoal pinstripe suiting vest buttoned cleanly over bare shoulders'
+    },
+    sand_linen: {
+      label: '🏖️ Sand-Beige Washed Linen Button-Down',
+      outfitDesc: 'effortless sand-beige washed-linen button-down shirt worn half-tucked with rolled cuffs'
+    },
+    velvet_corset: {
+      label: '🍷 Deep Burgundy Velvet Corset Bodice',
+      outfitDesc: 'deep burgundy velvet corset-bodice top with structured boning and delicate shoulder straps'
     }
   };
 
