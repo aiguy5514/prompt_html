@@ -374,7 +374,15 @@ const hair = [
   {"label": "Buzz cut (No. 2 guard) with razor-sharp hairline", "text": "an even No. 2 guard buzz cut with a crisp natural temple lineup and clean tapered neck edge", "desc": "", "cat": "fade"},
   {"label": "Curtain-parted medium flow pushed back casually", "text": "medium-length swept-back curtain flow parting naturally at the center with airy movement behind the ears", "desc": "", "cat": "layer"},
   {"label": "Waist-length sleek waterfall hair with subtle face-framing bevel", "text": "ultra-long waist-length sleek hair with a soft collarbone bevel framing the front and glass-like strand flow", "desc": "", "cat": "long"},
-  {"label": "Long romantic mermaid waves with sun-kissed movement", "text": "long waist-grazing mermaid waves with deep organic S-ripples and effortless wind-tousled texture", "desc": "", "cat": "wave"}
+  {"label": "Long romantic mermaid waves with sun-kissed movement", "text": "long waist-grazing mermaid waves with deep organic S-ripples and effortless wind-tousled texture", "desc": "", "cat": "wave"},
+  {"label": "Inverted stacked A-line bob with tapered nape undercut", "text": "a sharp inverted stacked A-line bob with graduated crown layers curving down into a close-tapered buzzed nape undercut", "desc": "", "cat": "fade"},
+  {"label": "Geometric triangle nape undercut beneath sleek long hair", "text": "sleek shoulder-length hair concealing a crisp shaved triangle geometric undercut carved cleanly at the lower nape", "desc": "", "cat": "fade"},
+  {"label": "Lotus-carved ornamental nape undercut beneath bob", "text": "a clean chin-length bob featuring an intricate lotus-petal etched nape undercut exposed when upper hair is lifted", "desc": "", "cat": "fade"},
+  {"label": "Crisp square-cut French nape bob with baby wisps", "text": "a tailored French bob with a sharp horizontal square-cut nape hairline and delicate natural neck wisps", "desc": "", "cat": "bob"},
+  {"label": "V-tapered nape pixie-bob hugging the neck", "text": "a sculpted pixie-bob with longer cheek-framing front pieces and a sleek V-tapered nape hugging the cervical neckline", "desc": "", "cat": "pixie"},
+  {"label": "High-clipped skin-fade nape beneath layered collarbone cut", "text": "layered collarbone hair paired with a high skin-fade nape cleanly zeroed up to the occipital bone", "desc": "", "cat": "fade"},
+  {"label": "Curly nape crop with clean tapered neck edge", "text": "bouncy natural curls cropped close around the ears with a clean scissor-tapered nape edge", "desc": "", "cat": "curl"},
+  {"label": "Disconnected asymmetrical bob with buzzed nape", "text": "a bold asymmetrical bob with one jaw-grazing side and a closely buzzed 0.5-guard tapered nape", "desc": "", "cat": "fade"}
 ];
 
 const hairFaceCoverageOpts = [

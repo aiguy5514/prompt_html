@@ -3924,6 +3924,26 @@
           'Panel 3 (Bottom-Left · MID): Round-brush blowout lifting airy U-shaped collarbone layers.',
           'Panel 4 (Bottom-Right · AFTER): Radiant finished kitty cut bouncing effortlessly around the collarbones.'
         ]
+      },
+      trans_nape_taper_bob_2x2: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '⚡ Overgrown Back Hair to Crisp Tapered Nape Bob (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Overgrown unshaped back hair covering the entire neck and upper shoulders.',
+          'Panel 2 (Top-Right · MID): Upper hair pinned high with alligator clamps while clippers buzz a clean tapered nape.',
+          'Panel 3 (Bottom-Left · MID): Straight-razor precision cleanup along the bare nape hairline with warm lather.',
+          'Panel 4 (Bottom-Right · AFTER): Crisp stacked nape-hugging bob revealed with bare neck and soft over-shoulder smile.'
+        ]
+      },
+      trans_hidden_triangle_nape_2x2: {
+        cat: '💋 Solo Before → After Makeover',
+        label: '🔺 Long Hair to Hidden Triangle Nape Undercut (2×2)',
+        panels: [
+          'Panel 1 (Top-Left · BEFORE): Smooth unclipped long back hair resting naturally past the shoulder blades.',
+          'Panel 2 (Top-Right · MID): Hair gathered high into a topknot clip exposing the bare lower nape for sectioning.',
+          'Panel 3 (Bottom-Left · MID): Detail trimmers carving a sharp geometric triangle undercut into the lower nape.',
+          'Panel 4 (Bottom-Right · AFTER): Clean handheld mirror check admiring the crisp triangle nape undercut.'
+        ]
       }
     }
   };
@@ -4177,6 +4197,16 @@
       label: '🖤 Twin Dutch Boxer Braids',
       hairLabel: 'Twin Dutch boxer braids cleanly parted down the center',
       hairDesc: 'crisp twin Dutch boxer braids woven tightly along the scalp from hairline to nape with clean center parting'
+    },
+    stacked_nape_bob: {
+      label: '✂️ Inverted Stacked Bob with Tapered Nape',
+      hairLabel: 'Inverted stacked A-line bob with tapered nape undercut',
+      hairDesc: 'sharp inverted stacked A-line bob with graduated crown layers curving down into a close-tapered buzzed nape undercut'
+    },
+    triangle_nape_undercut: {
+      label: '🔺 Geometric Triangle Nape Undercut',
+      hairLabel: 'Geometric triangle nape undercut beneath sleek long hair',
+      hairDesc: 'sleek hair concealing a crisp shaved triangle geometric undercut carved cleanly at the lower nape'
     }
   };
 
