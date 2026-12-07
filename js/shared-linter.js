@@ -28,10 +28,20 @@
     };
   }
 
+  function isNegatedAt(text, index) {
+    const prefix = text.slice(Math.max(0, index - 28), index);
+    return /\b(?:zero|no|not|without|avoid|never|free\s+of|prevent)\s+(?:any\s+|or\s+)?$/i.test(prefix);
+  }
+
   function findMatch(text, patterns) {
     for (const p of patterns) {
-      const m = p.exec(text);
-      if (m) return m[0];
+      const re = new RegExp(p.source, p.flags.includes('g') ? p.flags : p.flags + 'g');
+      let m;
+      while ((m = re.exec(text)) !== null) {
+        if (!isNegatedAt(text, m.index)) {
+          return m[0];
+        }
+      }
     }
     return null;
   }
@@ -217,8 +227,9 @@
       }
     }
 
-    // 2. Visible .field elements in current view
-    const fields = Array.from(document.querySelectorAll('#fields .field, .step-card .field, #fineTuneArea .field, #specialContent .field, #specialContent .card'));
+    // 2. Visible .field elements in current view (skip hidden display:none elements)
+    const fields = Array.from(document.querySelectorAll('#fields .field, .step-card .field, #fineTuneArea .field, #specialContent .field, #specialContent .card'))
+      .filter(f => f.offsetParent !== null);
     for (const hint of hints) {
       const h = hint.toLowerCase();
       const target = fields.find(f => {
@@ -235,6 +246,18 @@
       const fieldDefs = typeof window.AfterglowStudio.getFields === 'function' ? window.AfterglowStudio.getFields() : {};
       for (const hint of hints) {
         const h = hint.toLowerCase();
+        if (h === 'moisture') {
+          const hairSec = secs.find(s => s.id === 'hair' || (s.name || '').toLowerCase().includes('hair'));
+          if (hairSec) {
+            window.AfterglowStudio.goSection(hairSec.id);
+            setTimeout(() => {
+              const el = document.querySelector('#specialContent .card, #field-hairFinish')?.closest('.field, .card')
+                || document.getElementById('stepCard');
+              flashAndScroll(el);
+            }, 80);
+            return true;
+          }
+        }
         for (const sec of secs) {
           const matchedFid = (sec.fields || []).find(fid => {
             const def = fieldDefs[fid];

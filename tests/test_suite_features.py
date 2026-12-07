@@ -75,6 +75,7 @@ eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-vault.js'), 'utf8'));
 // 1. Linter tests
 const L = global.AfterglowLinter;
 assert.strictEqual(L.analyzePrompt('Create a candid portrait with freshly blown-out salon finish.\nAvoid: soaked wet dripping hair, wig-like hairline.').length, 0, 'Negative section should not trigger wet-vs-dry conflict');
+assert.strictEqual(L.analyzePrompt('Soaked hair strand physics with realistic wet weight and zero dry fluffy flyaways.').length, 0, 'Negated phrase (zero dry fluffy) should not trigger moisture-vs-dry');
 
 const wetDry = L.analyzePrompt('Soaked wet strand physics with dripping wet hair and a fresh salon blow-dry finish.');
 assert(wetDry.some(f => f.id === 'moisture-vs-dry'), 'Should detect moisture-vs-dry');
