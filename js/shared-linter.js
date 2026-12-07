@@ -60,9 +60,41 @@
         const dry = findMatch(pos, [
           /\b(?:fresh(?:ly)?\s+(?:salon\s+)?blow-?dry|blown-?out\s+salon\s+finish|flat[- ]ironed\s+sleek|dry\s+fluffy|bone-?dry)\b/i
         ]);
-        if (wet && dry) {
-          return { foundA: wet, foundB: dry };
-        }
+        if (wet && dry) return { foundA: wet, foundB: dry };
+        return null;
+      }
+    },
+    {
+      id: 'hair-length-vs-style',
+      severity: 'warn',
+      title: 'Ultra-short cut vs. long-hair styling',
+      detail: 'A buzz/pixie cut conflicts with long cascading hair, waist-length waves, or long ponytail directives.',
+      fieldHints: ['haircut', 'hairstyle', 'hair', 'ponytail', 'fringe'],
+      check(pos) {
+        const ultraShort = findMatch(pos, [
+          /\b(?:buzz\s*cut|closely\s+cropped\s+pixie|micro\s+pixie|shaved\s+head|0\.5\s*guard\s+buzz)\b/i
+        ]);
+        const longStyle = findMatch(pos, [
+          /\b(?:waist[- ]length|mid[- ]back\s+length|long\s+cascading|flowing\s+down\s+her\s+back|high\s+ponytail|long\s+sleek\s+ponytail|long\s+braided\s+tail)\b/i
+        ]);
+        if (ultraShort && longStyle) return { foundA: ultraShort, foundB: longStyle };
+        return null;
+      }
+    },
+    {
+      id: 'veil-vs-direct-gaze',
+      severity: 'warn',
+      title: 'Heavy face veil/concealment vs. clear gaze or lip detail',
+      detail: 'Heavy hair veil or face concealment may hide the eyes or lips targeted by expression/makeup cues.',
+      fieldHints: ['veil', 'concealment', 'obfuscation', 'eye-line', 'gaze', 'lip', 'expression'],
+      check(pos) {
+        const heavyVeil = findMatch(pos, [
+          /\b(?:(?:75%|80%|90%|100%)\s+of\s+(?:her\s+)?face\s+(?:hidden|covered|veiled)|completely\s+obscur(?:ed|ing)\s+(?:her\s+)?face|full\s+face\s+concealment|opaque\s+face\s+mask)\b/i
+        ]);
+        const clearFace = findMatch(pos, [
+          /\b(?:direct\s+eye\s+contact\s+with\s+the\s+lens|unobstructed\s+clear\s+eyes|classic\s+red\s+lip|glossy\s+lip\s+macro|playful\s+smirk\s+and\s+confident\s+eyes)\b/i
+        ]);
+        if (heavyVeil && clearFace) return { foundA: heavyVeil, foundB: clearFace };
         return null;
       }
     },
@@ -79,9 +111,20 @@
         const lower = findMatch(pos, [
           /\b(?:full[- ]body|head-to-toe|pointed-toe\s+pumps|strappy\s+(?:evening\s+)?heels|sneakers|barefoot\s+on\s+the\s+floor|ankles\s+and\s+feet)\b/i
         ]);
-        if (tight && lower) {
-          return { foundA: tight, foundB: lower };
-        }
+        if (tight && lower) return { foundA: tight, foundB: lower };
+        return null;
+      }
+    },
+    {
+      id: 'camera-angle-conflict',
+      severity: 'warn',
+      title: 'Conflicting camera angles',
+      detail: 'Two opposing camera elevations (e.g. overhead top-down vs. low-angle upward) are combined.',
+      fieldHints: ['angle', 'camera', 'framing'],
+      check(pos) {
+        const high = findMatch(pos, [/\b(?:overhead\s+bird'?s[- ]eye|top[- ]down\s+flat[- ]lay|directly\s+from\s+above)\b/i]);
+        const low = findMatch(pos, [/\b(?:low[- ]angle\s+looking\s+up|worm'?s[- ]eye\s+angle|shot\s+from\s+floor\s+level\s+upward)\b/i]);
+        if (high && low) return { foundA: high, foundB: low };
         return null;
       }
     },
@@ -89,16 +132,46 @@
       id: 'seating-conflict',
       severity: 'error',
       title: 'Conflicting seating or posture',
-      detail: 'Two incompatible chairs or postures appear in the same scene.',
-      fieldHints: ['chair', 'seating', 'stool', 'pose', 'stance'],
+      detail: 'Two incompatible chairs, equipment, or postures appear in the same scene.',
+      fieldHints: ['chair', 'seating', 'stool', 'pose', 'stance', 'movement'],
       check(pos) {
         const stool = findMatch(pos, [/\b(?:backless\s+cutting\s+stool|low\s+cutting\s+stool)\b/i]);
         const belmont = findMatch(pos, [/\b(?:reclined\s+belmont|classic\s+belmont\s+chair|hydraulic\s+barber\s+chair)\b/i]);
         if (stool && belmont) return { foundA: stool, foundB: belmont };
 
         const standing = findMatch(pos, [/\b(?:standing\s+upright|full\s+standing\s+stance|standing\s+beside)\b/i]);
-        const seated = findMatch(pos, [/\b(?:seated\s+in\s+(?:the\s+)?(?:salon|barber)\s+chair|sitting\s+on\s+(?:a|the)\s+stool)\b/i]);
+        const seated = findMatch(pos, [/\b(?:seated\s+in\s+(?:the\s+)?(?:salon|barber)\s+chair|sitting\s+on\s+(?:a|the)\s+stool|lying\s+supine\s+on)\b/i]);
         if (standing && seated) return { foundA: standing, foundB: seated };
+        return null;
+      }
+    },
+    {
+      id: 'environment-conflict',
+      severity: 'warn',
+      title: 'Indoor vs. outdoor / water setting clash',
+      detail: 'An enclosed indoor room or salon is combined with open outdoor beach, ocean, or sky cues.',
+      fieldHints: ['background', 'setting', 'location', 'venue', 'weather'],
+      check(pos) {
+        const indoor = findMatch(pos, [
+          /\b(?:pure-white\s+studio|charcoal\s+editorial\s+studio|enclosed\s+salon\s+interior|indoor\s+barbershop|windowless\s+gym\s+interior)\b/i
+        ]);
+        const outdoor = findMatch(pos, [
+          /\b(?:open\s+sandy\s+beach|ocean\s+waves\s+crashing|submerged\s+underwater|infinite\s+coastal\s+horizon|sunny\s+outdoor\s+turf)\b/i
+        ]);
+        if (indoor && outdoor) return { foundA: indoor, foundB: outdoor };
+        return null;
+      }
+    },
+    {
+      id: 'mirror-vs-no-mirror',
+      severity: 'warn',
+      title: 'Mirror reflection vs. mirror-free scene',
+      detail: 'The prompt asks for a mirror reflection while also excluding mirrors.',
+      fieldHints: ['mirror', 'setting', 'background', 'camera'],
+      check(pos) {
+        const hasMirror = findMatch(pos, [/\b(?:reflection\s+in\s+(?:the\s+)?(?:salon|vanity|gym)\s+mirror|mirror\s+selfie|facing\s+(?:the\s+)?vanity\s+mirror)\b/i]);
+        const noMirror = findMatch(pos, [/\b(?:mirror[- ]free\s+room|completely\s+free\s+of\s+mirrors)\b/i]);
+        if (hasMirror && noMirror) return { foundA: hasMirror, foundB: noMirror };
         return null;
       }
     },
@@ -116,6 +189,49 @@
         const flash = findMatch(pos, [/\b(?:bold\s+direct-?flash|direct\s+camera\s+flash)\b/i]);
         const candle = findMatch(pos, [/\b(?:pure\s+candlelight|soft\s+amber\s+candlelight\s+only)\b/i]);
         if (flash && candle) return { foundA: flash, foundB: candle };
+        return null;
+      }
+    },
+    {
+      id: 'solo-vs-multiperson',
+      severity: 'error',
+      title: 'Solo-only frame vs. second person / crew',
+      detail: 'The prompt specifies a solo-only frame while also describing a barber, stylist, or partner in frame.',
+      fieldHints: ['barber', 'partner', 'crew', 'practitioner', 'interaction'],
+      check(pos) {
+        const solo = findMatch(pos, [/\b(?:solo\s+subject\s+alone\s+in\s+frame|strictly\s+one\s+person\s+only|completely\s+alone\s+with\s+no\s+other\s+people)\b/i]);
+        const multi = findMatch(pos, [/\b(?:barber\s+standing\s+beside|stylist'?s\s+hands\s+snipping|male\s+partner\s+embracing|practitioner\s+applying)\b/i]);
+        if (solo && multi) return { foundA: solo, foundB: multi };
+        return null;
+      }
+    },
+    {
+      id: 'outfit-vs-coverage',
+      severity: 'warn',
+      title: 'Exposed skin / tattoo placement vs. heavy cover or cape',
+      detail: 'A bare-skin placement (bikini, backless, shoulder/back tattoo) may be hidden by a full-coverage cape or heavy coat.',
+      fieldHints: ['cape', 'layer', 'outfit', 'placement', 'robe', 'wardrobe'],
+      check(pos) {
+        const exposed = findMatch(pos, [
+          /\b(?:tattoo\s+inked\s+across\s+(?:her\s+)?(?:upper\s+)?back|bare\s+shoulder\s+and\s+collarbone\s+tattoo|string\s+bikini|strapless\s+backless)\b/i
+        ]);
+        const covered = findMatch(pos, [
+          /\b(?:full[- ]length\s+opaque\s+salon\s+cape\s+covering\s+shoulders|heavy\s+buttoned\s+winter\s+trench\s*coat|oversized\s+puffer\s+jacket\s+zipped)\b/i
+        ]);
+        if (exposed && covered) return { foundA: exposed, foundB: covered };
+        return null;
+      }
+    },
+    {
+      id: 'helmet-vs-hair-styling',
+      severity: 'warn',
+      title: 'Full-face helmet vs. intricate hair styling',
+      detail: 'Wearing a closed motorcycle helmet covers and flattens delicate hair styling or clips.',
+      fieldHints: ['helmet', 'haircut', 'hair clips', 'accessories'],
+      check(pos) {
+        const helmet = findMatch(pos, [/\b(?:wearing\s+(?:a\s+)?full[- ]face\s+motorcycle\s+helmet|visor[- ]down\s+helmet\s+on\s+(?:her\s+)?head)\b/i]);
+        const delicateHair = findMatch(pos, [/\b(?:voluminous\s+salon\s+blowout|intricate\s+pearl\s+hair\s+clips|high\s+sculpted\s+chignon)\b/i]);
+        if (helmet && delicateHair) return { foundA: helmet, foundB: delicateHair };
         return null;
       }
     },

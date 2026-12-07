@@ -92,6 +92,30 @@ assert(lighting.some(f => f.id === 'lighting-conflict'), 'Should detect lighting
 const identity = L.analyzePrompt('Generate a fresh AI-generated face and preserve exact face from the reference.');
 assert(identity.some(f => f.id === 'identity-mode-conflict'), 'Should detect identity-mode-conflict');
 
+const hairLen = L.analyzePrompt('A closely cropped pixie cut styled into a long sleek ponytail.');
+assert(hairLen.some(f => f.id === 'hair-length-vs-style'), 'Should detect hair-length-vs-style');
+
+const veil = L.analyzePrompt('90% of her face veiled with direct eye contact with the lens.');
+assert(veil.some(f => f.id === 'veil-vs-direct-gaze'), 'Should detect veil-vs-direct-gaze');
+
+const angle = L.analyzePrompt("Overhead bird's-eye view with a low-angle looking up.");
+assert(angle.some(f => f.id === 'camera-angle-conflict'), 'Should detect camera-angle-conflict');
+
+const env = L.analyzePrompt('Inside a pure-white studio with ocean waves crashing.');
+assert(env.some(f => f.id === 'environment-conflict'), 'Should detect environment-conflict');
+
+const mirror = L.analyzePrompt('Facing the vanity mirror in a mirror-free room.');
+assert(mirror.some(f => f.id === 'mirror-vs-no-mirror'), 'Should detect mirror-vs-no-mirror');
+
+const solo = L.analyzePrompt('Solo subject alone in frame while the barber standing beside her.');
+assert(solo.some(f => f.id === 'solo-vs-multiperson'), 'Should detect solo-vs-multiperson');
+
+const cov = L.analyzePrompt('Tattoo inked across her upper back wearing a full-length opaque salon cape covering shoulders.');
+assert(cov.some(f => f.id === 'outfit-vs-coverage'), 'Should detect outfit-vs-coverage');
+
+const helmet = L.analyzePrompt('Wearing a full-face motorcycle helmet with a voluminous salon blowout.');
+assert(helmet.some(f => f.id === 'helmet-vs-hair-styling'), 'Should detect helmet-vs-hair-styling');
+
 // 2. Handoff tests
 const H = global.AfterglowHandoff;
 assert.strictEqual(H.STUDIO_LIST.length, 11, 'Should list all 11 studios');
