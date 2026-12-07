@@ -89,6 +89,18 @@
       </button>
 
       <div class="atelier-cmd-right">
+        ${window.AfterglowHandoff ? `
+          <div class="ag-handoff-wrap">
+            <button type="button" class="btn btn-secondary btn-small" id="atelierHandoffBtn" title="Send current look to another studio" aria-expanded="false">↗ <span class="btn-label-hide-mobile">Send Look</span></button>
+            <div class="ag-handoff-popover" id="atelierHandoffPopover" role="menu">
+              <div class="ag-handoff-pop-head">Carry hair, color, ratio &amp; notes to:</div>
+              ${window.AfterglowHandoff.STUDIO_LIST.filter(s => s.file !== pageName).map(s => `
+                <button type="button" class="ag-handoff-item" data-target="${escapeHtml(s.file)}">${escapeHtml(s.label)}</button>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+        ${window.AfterglowVault ? `<button type="button" class="btn btn-secondary btn-small" id="atelierVaultBtn" title="Open Cross-Studio Prompt Vault">⭐ <span class="btn-label-hide-mobile">Vault</span> <span class="ag-vault-count"></span></button>` : ''}
         ${hasPresets ? `<button type="button" class="btn btn-secondary btn-small" id="atelierPresetsBtn" title="Browse starter presets &amp; saved looks">🎨 <span class="btn-label-hide-mobile">Presets</span></button>` : ''}
         ${hasRandom ? `<button type="button" class="btn btn-secondary btn-small" id="atelierSurpriseBtn" title="Randomize look">✦ <span class="btn-label-hide-mobile">Surprise</span></button>` : ''}
         ${hasReset ? `<button type="button" class="btn btn-quiet btn-small" id="atelierResetBtn" title="Reset to defaults">↺</button>` : ''}
@@ -276,6 +288,36 @@
       });
     }
 
+    // Wire Cross-Studio Look Handoff popover
+    const handoffBtn = document.getElementById('atelierHandoffBtn');
+    const handoffPop = document.getElementById('atelierHandoffPopover');
+    if (handoffBtn && handoffPop && window.AfterglowHandoff) {
+      handoffBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = handoffPop.classList.toggle('open');
+        handoffBtn.setAttribute('aria-expanded', String(open));
+      });
+      handoffPop.querySelectorAll('.ag-handoff-item').forEach(item => {
+        item.addEventListener('click', () => {
+          handoffPop.classList.remove('open');
+          window.AfterglowHandoff.sendToStudio(item.dataset.target);
+        });
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.ag-handoff-wrap')) {
+          handoffPop.classList.remove('open');
+          handoffBtn.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    // Wire Unified Prompt Vault button
+    const vaultBtn = document.getElementById('atelierVaultBtn');
+    if (vaultBtn && window.AfterglowVault) {
+      vaultBtn.addEventListener('click', () => window.AfterglowVault.openVaultModal(false));
+      window.AfterglowVault.updateVaultBadge();
+    }
+
     // Batch Series Exporter button inside .preview-buttons
     const previewBtns = shell.querySelector('.preview-buttons');
     if (previewBtns && !document.getElementById('atelierExportSeriesBtn')) {
@@ -376,6 +418,17 @@
         }
       });
 
+      // Vault saved prompts
+      hits.vault = [];
+      if (window.AfterglowVault && typeof window.AfterglowVault.getAll === 'function') {
+        window.AfterglowVault.getAll().forEach(v => {
+          const hay = `${v.title} ${v.studioLabel} ${(v.tags || []).join(' ')} ${v.prompt}`.toLowerCase();
+          if (!q || hay.includes(q)) {
+            hits.vault.push(v);
+          }
+        });
+      }
+
       return hits;
     }
 
@@ -400,6 +453,12 @@
         parts.push(`<div class="atelier-search-group">Presets (${hits.presets.length})</div>`);
         hits.presets.slice(0, 8).forEach((h, i) => {
           parts.push(`<button type="button" class="atelier-search-hit" data-kind="preset" data-idx="${i}"><span><strong>${escapeHtml(h.label)}</strong>${h.sub ? `<small>${escapeHtml(h.sub)}</small>` : ''}</span><span class="atelier-search-hit-tag">Preset</span></button>`);
+        });
+      }
+      if (hits.vault && hits.vault.length) {
+        parts.push(`<div class="atelier-search-group">Prompt Vault (${hits.vault.length})</div>`);
+        hits.vault.slice(0, 6).forEach((v, i) => {
+          parts.push(`<button type="button" class="atelier-search-hit" data-kind="vault" data-idx="${i}"><span><strong>${escapeHtml(v.title)}</strong><small>${escapeHtml(v.studioLabel)}${v.ratio ? ' · ' + escapeHtml(v.ratio) : ''}</small></span><span class="atelier-search-hit-tag">Vault</span></button>`);
         });
       }
 
@@ -428,6 +487,8 @@
             }
           } else if (kind === 'preset' && hits.presets[idx]) {
             hits.presets[idx].el.click();
+          } else if (kind === 'vault' && hits.vault && hits.vault[idx] && window.AfterglowVault) {
+            window.AfterglowVault.openVaultModal(false);
           }
         });
       });

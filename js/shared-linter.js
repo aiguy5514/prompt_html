@@ -1,0 +1,311 @@
+/* ==========================================================================
+   AFTERGLOW LIVE PROMPT CONFLICT LINTER (js/shared-linter.js)
+   Detects contradictory directives in the assembled prompt (excluding
+   negatives/avoid clauses) and surfaces a compact status pill + drawer.
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  function splitPositiveNegative(raw) {
+    const text = String(raw || '');
+    const negMarkers = [
+      /\n\s*(?:Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:/i,
+      /\b(?:Avoid|Negative\s+prompt)\s*:/i
+    ];
+    let splitIdx = -1;
+    for (const re of negMarkers) {
+      const m = re.exec(text);
+      if (m && (splitIdx === -1 || m.index < splitIdx)) {
+        splitIdx = m.index;
+      }
+    }
+    if (splitIdx === -1) {
+      return { positive: text, negative: '' };
+    }
+    return {
+      positive: text.slice(0, splitIdx),
+      negative: text.slice(splitIdx)
+    };
+  }
+
+  function findMatch(text, patterns) {
+    for (const p of patterns) {
+      const m = p.exec(text);
+      if (m) return m[0];
+    }
+    return null;
+  }
+
+  const LINT_RULES = [
+    {
+      id: 'moisture-vs-dry',
+      severity: 'warn',
+      title: 'Wet hair vs. dry blow-dry finish',
+      detail: 'The prompt describes soaked/wet hair alongside a dry blow-dry or heat-styled finish.',
+      fieldHints: ['moisture', 'hair finish', 'styling', 'haircut', 'hair'],
+      check(pos) {
+        const wet = findMatch(pos, [
+          /\b(?:soaked|dripping\s+wet|water-clumped|wet\s+strand\s+physics|drenched\s+hair)\b/i
+        ]);
+        const dry = findMatch(pos, [
+          /\b(?:fresh(?:ly)?\s+(?:salon\s+)?blow-?dry|blown-?out\s+salon\s+finish|flat[- ]ironed\s+sleek|dry\s+fluffy|bone-?dry)\b/i
+        ]);
+        if (wet && dry) {
+          return { foundA: wet, foundB: dry };
+        }
+        return null;
+      }
+    },
+    {
+      id: 'framing-vs-fullbody',
+      severity: 'warn',
+      title: 'Close-up framing vs. full-body / footwear',
+      detail: 'Tight close-up or macro framing may crop out footwear or full-body pose details.',
+      fieldHints: ['framing', 'shot', 'camera', 'pose', 'footwear'],
+      check(pos) {
+        const tight = findMatch(pos, [
+          /\b(?:close-up\s+beauty\s+portrait|extreme\s+close-up|tight\s+headshot|macro\s+detail\s+shot|framed\s+tightly\s+around\s+the\s+face)\b/i
+        ]);
+        const lower = findMatch(pos, [
+          /\b(?:full[- ]body|head-to-toe|pointed-toe\s+pumps|strappy\s+(?:evening\s+)?heels|sneakers|barefoot\s+on\s+the\s+floor|ankles\s+and\s+feet)\b/i
+        ]);
+        if (tight && lower) {
+          return { foundA: tight, foundB: lower };
+        }
+        return null;
+      }
+    },
+    {
+      id: 'seating-conflict',
+      severity: 'error',
+      title: 'Conflicting seating or posture',
+      detail: 'Two incompatible chairs or postures appear in the same scene.',
+      fieldHints: ['chair', 'seating', 'stool', 'pose', 'stance'],
+      check(pos) {
+        const stool = findMatch(pos, [/\b(?:backless\s+cutting\s+stool|low\s+cutting\s+stool)\b/i]);
+        const belmont = findMatch(pos, [/\b(?:reclined\s+belmont|classic\s+belmont\s+chair|hydraulic\s+barber\s+chair)\b/i]);
+        if (stool && belmont) return { foundA: stool, foundB: belmont };
+
+        const standing = findMatch(pos, [/\b(?:standing\s+upright|full\s+standing\s+stance|standing\s+beside)\b/i]);
+        const seated = findMatch(pos, [/\b(?:seated\s+in\s+(?:the\s+)?(?:salon|barber)\s+chair|sitting\s+on\s+(?:a|the)\s+stool)\b/i]);
+        if (standing && seated) return { foundA: standing, foundB: seated };
+        return null;
+      }
+    },
+    {
+      id: 'lighting-conflict',
+      severity: 'warn',
+      title: 'Competing lighting / time-of-day cues',
+      detail: 'Opposing light sources or times of day can cause muddy or surreal lighting.',
+      fieldHints: ['lighting', 'time of day', 'ambience', 'mood'],
+      check(pos) {
+        const brightDay = findMatch(pos, [/\b(?:bright\s+noon\s+daylight|midday\s+sunlight|harsh\s+overhead\s+sun)\b/i]);
+        const nightOnly = findMatch(pos, [/\b(?:pitch[- ]black\s+studio|midnight\s+darkness|pure\s+candlelight\s+only|neon[- ]lit\s+night)\b/i]);
+        if (brightDay && nightOnly) return { foundA: brightDay, foundB: nightOnly };
+
+        const flash = findMatch(pos, [/\b(?:bold\s+direct-?flash|direct\s+camera\s+flash)\b/i]);
+        const candle = findMatch(pos, [/\b(?:pure\s+candlelight|soft\s+amber\s+candlelight\s+only)\b/i]);
+        if (flash && candle) return { foundA: flash, foundB: candle };
+        return null;
+      }
+    },
+    {
+      id: 'identity-mode-conflict',
+      severity: 'error',
+      title: 'Fresh AI Face vs. Reference Identity Lock',
+      detail: 'Both fresh-face generation and reference-face preservation are active.',
+      fieldHints: ['reference', 'face', 'identity'],
+      check(pos) {
+        const fresh = findMatch(pos, [/\b(?:fresh\s+ai-generated\s+face|generate\s+a\s+completely\s+new\s+face)\b/i]);
+        const refLock = findMatch(pos, [/\b(?:preserve\s+(?:her\s+)?exact\s+face\s+from\s+(?:the\s+)?reference|identical\s+facial\s+features\s+from\s+the\s+reference)\b/i]);
+        if (fresh && refLock) return { foundA: fresh, foundB: refLock };
+        return null;
+      }
+    },
+    {
+      id: 'prompt-bloat',
+      severity: 'info',
+      title: 'Long prompt / repeated clauses',
+      detail: 'Very long prompts can dilute key subject details in some image models.',
+      fieldHints: ['detail', 'compact'],
+      check(pos) {
+        const words = pos.trim().split(/\s+/).filter(Boolean);
+        if (words.length > 650) {
+          return { foundA: `${words.length} words`, foundB: 'Consider "Balanced" or "Compact" detail' };
+        }
+        const sentences = pos.split(/[.!?\n]+/).map(s => s.trim().toLowerCase()).filter(s => s.split(/\s+/).length >= 6);
+        const seen = new Set();
+        for (const s of sentences) {
+          if (seen.has(s)) {
+            return { foundA: 'Duplicate sentence', foundB: s.slice(0, 60) + (s.length > 60 ? '…' : '') };
+          }
+          seen.add(s);
+        }
+        return null;
+      }
+    }
+  ];
+
+  function analyzePrompt(rawText) {
+    const { positive, negative } = splitPositiveNegative(rawText);
+    if (!positive.trim()) return [];
+    const findings = [];
+    for (const rule of LINT_RULES) {
+      const match = rule.check(positive, negative);
+      if (match) {
+        findings.push({
+          id: rule.id,
+          severity: rule.severity,
+          title: rule.title,
+          detail: rule.detail,
+          fieldHints: rule.fieldHints,
+          foundA: match.foundA,
+          foundB: match.foundB
+        });
+      }
+    }
+    return findings;
+  }
+
+  function jumpToHint(hints) {
+    if (!hints || !hints.length) return false;
+    const fields = Array.from(document.querySelectorAll('#fields .field, .step-card .field'));
+    for (const hint of hints) {
+      const h = hint.toLowerCase();
+      const target = fields.find(f => {
+        const lbl = f.querySelector('.label-row label, > label');
+        return lbl && lbl.textContent.toLowerCase().includes(h);
+      });
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        target.classList.add('atelier-flash');
+        setTimeout(() => target.classList.remove('atelier-flash'), 1500);
+        return true;
+      }
+    }
+    // Fallback: open ⌘K search with the first hint if studio-core sections hide it
+    const searchTrigger = document.getElementById('atelierSearchTrigger');
+    const searchInput = document.getElementById('atelierSearchInput');
+    if (searchTrigger && searchInput) {
+      searchTrigger.click();
+      setTimeout(() => {
+        searchInput.value = hints[0];
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      }, 40);
+      return true;
+    }
+    return false;
+  }
+
+  function escapeHtml(s) {
+    return String(s || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function initLinter() {
+    const promptEl = document.getElementById('prompt');
+    const previewHead = document.querySelector('.preview-head');
+    if (!promptEl || !previewHead || document.getElementById('agLinterWrap')) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ag-linter-wrap';
+    wrap.id = 'agLinterWrap';
+    wrap.innerHTML = `
+      <div class="ag-linter-bar">
+        <button type="button" class="ag-linter-pill is-clean" id="agLinterPill" aria-expanded="false" title="Check prompt for contradictions or bloat">
+          <span class="ag-linter-dot"></span>
+          <span id="agLinterLabel">✓ Prompt clean</span>
+          <span class="ag-linter-chev">▾</span>
+        </button>
+      </div>
+      <div class="ag-linter-panel" id="agLinterPanel" hidden></div>
+    `;
+    previewHead.appendChild(wrap);
+
+    const pill = document.getElementById('agLinterPill');
+    const labelEl = document.getElementById('agLinterLabel');
+    const panel = document.getElementById('agLinterPanel');
+    let isOpen = false;
+    let lastText = null;
+
+    function render() {
+      const text = promptEl.value || '';
+      if (text === lastText) return;
+      lastText = text;
+      const findings = analyzePrompt(text);
+
+      pill.classList.remove('is-clean', 'is-warn', 'is-error');
+      if (!findings.length) {
+        pill.classList.add('is-clean');
+        labelEl.textContent = '✓ No conflicts';
+        panel.innerHTML = `<div class="ag-linter-empty">No contradictory lighting, framing, moisture, or posture cues detected.</div>`;
+        return;
+      }
+
+      const hasError = findings.some(f => f.severity === 'error');
+      pill.classList.add(hasError ? 'is-error' : 'is-warn');
+      labelEl.textContent = `⚠ ${findings.length} ${findings.length === 1 ? 'conflict' : 'conflicts'}`;
+
+      panel.innerHTML = findings.map((f, idx) => `
+        <div class="ag-linter-item sev-${escapeHtml(f.severity)}">
+          <div class="ag-linter-item-head">
+            <strong>${escapeHtml(f.title)}</strong>
+            <button type="button" class="btn btn-quiet btn-small ag-linter-jump" data-idx="${idx}">Locate ↗</button>
+          </div>
+          <p class="ag-linter-item-desc">${escapeHtml(f.detail)}</p>
+          <div class="ag-linter-evidence">
+            <code>${escapeHtml(f.foundA)}</code>
+            <span>vs</span>
+            <code>${escapeHtml(f.foundB)}</code>
+          </div>
+        </div>
+      `).join('');
+
+      panel.querySelectorAll('.ag-linter-jump').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = findings[Number(btn.dataset.idx)];
+          if (item) jumpToHint(item.fieldHints);
+        });
+      });
+    }
+
+    pill.addEventListener('click', () => {
+      isOpen = !isOpen;
+      panel.hidden = !isOpen;
+      pill.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    let timer = null;
+    const scheduleLint = () => {
+      clearTimeout(timer);
+      timer = setTimeout(render, 80);
+    };
+
+    const wordCountEl = document.getElementById('wordCount');
+    if (wordCountEl) {
+      new MutationObserver(scheduleLint).observe(wordCountEl, { childList: true, characterData: true, subtree: true });
+    }
+    document.addEventListener('change', scheduleLint);
+    document.addEventListener('input', scheduleLint);
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('.choice, .preset, .ratio-chip, .seg-btn, #randomTop, #resetTop, #shuffleLooks')) {
+        scheduleLint();
+      }
+    });
+
+    // Initial check + lightweight fallback for async studio initialization
+    render();
+    setTimeout(render, 350);
+  }
+
+  root.AfterglowLinter = { analyzePrompt, splitPositiveNegative };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLinter);
+  } else {
+    initLinter();
+  }
+})(window);

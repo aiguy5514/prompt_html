@@ -1,0 +1,127 @@
+#!/usr/bin/env python3
+"""
+Verification suite for Live Prompt Conflict Linter, Cross-Studio Look Handoff,
+and Unified Cross-Studio Prompt Vault.
+"""
+
+import json
+import os
+import subprocess
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+STUDIOS = [
+    'photoshoot.html', 'salon.html', 'beach_resort.html', 'gym.html',
+    'image_doctor.html', 'makeup_spa.html', 'romance.html', 'storyboard.html',
+    'tattoo.html', 'transformation.html', 'video.html'
+]
+
+def check_static():
+    failures = []
+    for s in STUDIOS:
+        path = os.path.join(ROOT, s)
+        with open(path, 'r', encoding='utf-8') as f:
+            html = f.read()
+        for mod in ('js/shared-linter.js', 'js/shared-handoff.js', 'js/shared-vault.js', 'js/shared-shell.js'):
+            if f'src="{mod}"' not in html:
+                failures.append(f'{s}: missing {mod}')
+
+    with open(os.path.join(ROOT, 'index.html'), 'r', encoding='utf-8') as f:
+        hub = f.read()
+    if 'src="js/shared-vault.js"' not in hub or 'id="hubVaultBtn"' not in hub:
+        failures.append('index.html: missing shared-vault.js or #hubVaultBtn')
+
+    with open(os.path.join(ROOT, 'css', 'shared.css'), 'r', encoding='utf-8') as f:
+        css = f.read()
+    for cls in ('.ag-linter-pill', '.ag-linter-panel', '.ag-handoff-popover', '.ag-vault-modal', '.ag-vault-card'):
+        if cls not in css:
+            failures.append(f'css/shared.css: missing {cls}')
+
+    assert not failures, 'Static audit failures:\n' + '\n'.join(failures)
+    print(f'[PASS] Static markup & CSS audit ({len(STUDIOS)} studios + index.html + shared.css)')
+
+
+def check_js_logic():
+    node_script = r"""
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+
+// Minimal browser shim
+const store = {};
+global.localStorage = {
+  getItem: k => (k in store ? store[k] : null),
+  setItem: (k, v) => { store[k] = String(v); },
+  removeItem: k => { delete store[k]; },
+  get length() { return Object.keys(store).length; },
+  key: i => Object.keys(store)[i] || null
+};
+global.location = { pathname: '/photoshoot.html', search: '', hash: '', href: '' };
+global.document = {
+  readyState: 'complete',
+  addEventListener: () => {},
+  querySelector: () => null,
+  querySelectorAll: () => [],
+  getElementById: () => null
+};
+global.window = global;
+
+// Load modules
+eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-linter.js'), 'utf8'));
+eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-handoff.js'), 'utf8'));
+eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-vault.js'), 'utf8'));
+
+// 1. Linter tests
+const L = global.AfterglowLinter;
+assert.strictEqual(L.analyzePrompt('Create a candid portrait with freshly blown-out salon finish.\nAvoid: soaked wet dripping hair, wig-like hairline.').length, 0, 'Negative section should not trigger wet-vs-dry conflict');
+
+const wetDry = L.analyzePrompt('Soaked wet strand physics with dripping wet hair and a fresh salon blow-dry finish.');
+assert(wetDry.some(f => f.id === 'moisture-vs-dry'), 'Should detect moisture-vs-dry');
+
+const framing = L.analyzePrompt('Close-up beauty portrait framed tightly around the face wearing pointed-toe pumps and full-body pose.');
+assert(framing.some(f => f.id === 'framing-vs-fullbody'), 'Should detect framing-vs-fullbody');
+
+const seating = L.analyzePrompt('Seated on a backless cutting stool inside a reclined Belmont chair.');
+assert(seating.some(f => f.id === 'seating-conflict'), 'Should detect seating-conflict');
+
+const lighting = L.analyzePrompt('Bold direct-flash photography with pure candlelight only.');
+assert(lighting.some(f => f.id === 'lighting-conflict'), 'Should detect lighting-conflict');
+
+const identity = L.analyzePrompt('Generate a fresh AI-generated face and preserve exact face from the reference.');
+assert(identity.some(f => f.id === 'identity-mode-conflict'), 'Should detect identity-mode-conflict');
+
+// 2. Handoff tests
+const H = global.AfterglowHandoff;
+assert.strictEqual(H.STUDIO_LIST.length, 11, 'Should list all 11 studios');
+const payload = H.captureLook();
+assert.strictEqual(payload.sourceFile, 'photoshoot.html');
+assert(store['afterglow_handoff_v1'], 'Should persist handoff payload');
+
+// 3. Vault tests
+const V = global.AfterglowVault;
+const e1 = V.addEntry({ title: 'Neon Bob', tags: 'bob, neon', promptText: 'Photorealistic neon bob prompt' });
+assert(e1 && e1.id, 'Should add vault entry');
+assert.strictEqual(V.getAll().length, 1);
+V.toggleStar(e1.id);
+assert.strictEqual(V.getAll()[0].starred, true, 'Should star entry');
+const dupAdded = V.importJsonData({ items: [{ title: 'Neon Bob', prompt: 'Photorealistic neon bob prompt' }, { title: 'Second', prompt: 'Another prompt' }] });
+assert.strictEqual(dupAdded, 1, 'Should deduplicate identical prompt on import');
+assert.strictEqual(V.getAll().length, 2);
+V.removeEntry(e1.id);
+assert.strictEqual(V.getAll().length, 1);
+
+console.log('[PASS] JS unit tests: Linter (6 rules + negative isolation), Handoff, Vault');
+"""
+    res = subprocess.run(['node', '-e', node_script, ROOT], capture_output=True, text=True)
+    if res.returncode != 0:
+        print(res.stdout)
+        print(res.stderr, file=sys.stderr)
+        sys.exit(res.returncode)
+    print(res.stdout.strip())
+
+
+if __name__ == '__main__':
+    check_static()
+    check_js_logic()
+    print('ALL SUITE FEATURE CHECKS PASSED!')

@@ -349,6 +349,7 @@
       <input type="checkbox" id="hubAutoResumeChk"> Auto-open last studio
     </label>
     <a href="#" class="btn btn-primary btn-small hidden" id="hubResumeBtn">Resume Last Studio →</a>
+    <button type="button" class="btn btn-secondary btn-small" id="hubVaultBtn" title="Open Cross-Studio Prompt Vault">⭐ Vault <span class="ag-vault-count"></span></button>
     <button type="button" class="btn btn-quiet btn-small" id="hubThemeBtn" title="Toggle Daylight / Dark theme">☾</button>
   </div>
   <nav class="suite-nav" aria-label="Studio Switcher">
@@ -699,6 +700,12 @@
     }
   } catch (e) {}
 })();
+</script>
+<script src="js/shared-vault.js"></script>
+<script>
+  document.getElementById('hubVaultBtn')?.addEventListener('click', () => {
+    window.AfterglowVault?.openVaultModal(false);
+  });
 </script>
 </body>
 </html>
