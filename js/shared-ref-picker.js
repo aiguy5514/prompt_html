@@ -59,6 +59,51 @@
     }
   };
 
+  const EXPRESSION_OVERRIDES = {
+    override_studio: {
+      id: 'override_studio',
+      label: '✦ Studio Choice (Override Ref)',
+      directive: 'Preserve her facial bone structure and recognizable identity ONLY—strictly DO NOT copy the reference photo\'s facial expression, eye direction, or head tilt; render the studio\'s requested expression and gaze naturally.',
+      negs: 'copied reference expression, locked selfie gaze, identical facial expression to reference'
+    },
+    direct_gaze: {
+      id: 'direct_gaze',
+      label: '👁️ Direct Confident Gaze',
+      directive: 'Override the reference photo\'s expression completely: render her looking directly into the camera lens with confident, relaxed eyes and natural composed lips.',
+      negs: 'copied reference expression, looking down at phone, averted selfie gaze'
+    },
+    candid_laugh: {
+      id: 'candid_laugh',
+      label: '😊 Genuine Candid Laugh',
+      directive: 'Override the reference photo\'s expression completely: render a warm, genuine mid-laugh expression with natural eye crinkles, soft cheek lift, and relaxed unforced joy.',
+      negs: 'copied reference expression, stiff closed-mouth selfie smirk'
+    },
+    soft_smile: {
+      id: 'soft_smile',
+      label: '😌 Soft Closed-Lip Smile',
+      directive: 'Override the reference photo\'s expression completely: render a calm, subtle closed-lip smile with relaxed brow and warm natural eyes.',
+      negs: 'copied reference expression, exaggerated grin'
+    },
+    editorial_poise: {
+      id: 'editorial_poise',
+      label: '😐 Serious Editorial Poise',
+      directive: 'Override the reference photo\'s expression completely: render a calm, composed high-fashion editorial expression with relaxed jaw, neutral softly closed lips, and steady gaze.',
+      negs: 'copied reference expression, casual selfie smirk'
+    },
+    playful_smirk: {
+      id: 'playful_smirk',
+      label: '😏 Playful Smirk',
+      directive: 'Override the reference photo\'s expression completely: render a playful, self-assured smirk with a slight knowing raise of one eyebrow.',
+      negs: 'copied reference expression, flat neutral face'
+    },
+    keep_ref: {
+      id: 'keep_ref',
+      label: '📷 Keep Reference Expression',
+      directive: 'Faithfully preserve the natural facial expression and gaze from the reference photo.',
+      negs: ''
+    }
+  };
+
   // Fresh AI Face Archetypes for breaking reference face latent pull
   const FACE_ARCHETYPES = {
     auto: {
@@ -154,6 +199,7 @@
   // Global state
   const state = {
     faceMode: 'reference', // 'reference' | 'ai_generated'
+    expressionOverride: 'override_studio',
     faceSynthesisMode: 'unrelated', // 'unrelated' | 'sibling' | 'reimagined'
     faceArchetype: 'auto', // 'auto' | 'chiseled' | 'soft_oval' | 'heart' | 'square' | 'round' | 'diamond'
     divergenceIntensity: 'distinct', // 'distinct' | 'dramatic'
@@ -218,6 +264,18 @@
 
   function getFaceMode() {
     return state.faceMode;
+  }
+
+  function getExpressionOverride() {
+    return state.expressionOverride || 'override_studio';
+  }
+
+  function setExpressionOverride(val) {
+    if (val in EXPRESSION_OVERRIDES) {
+      state.expressionOverride = val;
+      save();
+      notify();
+    }
   }
 
   function setFaceMode(mode) {
@@ -324,6 +382,7 @@
 
   function resetAll() {
     state.faceMode = 'reference';
+    state.expressionOverride = 'override_studio';
     state.faceSynthesisMode = 'unrelated';
     state.faceArchetype = 'auto';
     state.divergenceIntensity = 'distinct';
@@ -412,6 +471,9 @@
         if (d && typeof d === 'object') {
           if (d.faceMode === 'ai_generated' || d.faceMode === 'reference') {
             state.faceMode = d.faceMode;
+          }
+          if (d.expressionOverride && d.expressionOverride in EXPRESSION_OVERRIDES) {
+            state.expressionOverride = d.expressionOverride;
           }
           if (d.faceArchetype && d.faceArchetype in FACE_ARCHETYPES) {
             state.faceArchetype = d.faceArchetype;
@@ -686,6 +748,15 @@
         primaryBullets.push(
           '• Primary Face & Identity: Strictly preserve the facial identity, features, bone structure, and authentic Indian heritage characteristics of the adult woman in the reference photo.'
         );
+        primaryBullets.push(
+          '• Real-Camera Identity Re-Synthesis (Anti-Upscale): Re-render her recognizable facial bone structure and identity natively on a 35mm DSLR optical sensor under the target scene\'s true ambient lighting—strictly DO NOT copy-paste, AI-upscale, oversharpen, or beauty-smooth low-resolution selfie pixels, compression blur, or warm indoor color casts from the reference photo. Render authentic unretouched skin micro-pores, natural fine vellus hair, natural under-eye texture, and organic film grain matching the rest of the body.'
+        );
+        const expObj = EXPRESSION_OVERRIDES[state.expressionOverride || 'override_studio'] || EXPRESSION_OVERRIDES.override_studio;
+        primaryBullets.push(`• Expression Direction: ${expObj.directive}`);
+        negativeAdditions.push(
+          'AI-upscaled face, copy-pasted selfie face, over-sharpened facial features, beauty-filter skin smoothing, waxy skin, plastic poreless face, mismatched face lighting, yellow selfie color cast on face, uncanny face paste'
+        );
+        if (expObj.negs) negativeAdditions.push(expObj.negs);
       }
 
       if (hasAnyFeature) {
@@ -835,6 +906,21 @@
               <button type="button" class="seg-btn ${isAi ? 'active' : ''}" data-face="ai_generated">✨ AI Generate Fresh Face</button>
             </div>
           </div>
+
+          ${!isAi ? `
+          <div class="ref-archetype-box">
+            <div class="ref-archetype-head">
+              <strong>Expression Direction &amp; Native 35mm Skin Re-Rendering</strong>
+              <small>Keeps her facial bone structure while discarding low-res selfie smoothing and reference expression</small>
+            </div>
+            <div class="ref-archetype-grid">
+              ${Object.values(EXPRESSION_OVERRIDES).map(ex => {
+                const active = ((state.expressionOverride || 'override_studio') === ex.id);
+                return `<button type="button" class="ref-archetype-btn ${active ? 'active' : ''}" data-expoverride="${ex.id}">${ex.label}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          ` : ''}
 
           ${isAi ? `
           <div class="ref-archetype-box">
@@ -986,6 +1072,14 @@
       card.querySelectorAll('[data-face]').forEach(btn => {
         btn.addEventListener('click', () => {
           setFaceMode(btn.dataset.face);
+          renderContent();
+          if (typeof onChangeCallback === 'function') onChangeCallback();
+        });
+      });
+
+      card.querySelectorAll('[data-expoverride]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          setExpressionOverride(btn.dataset.expoverride);
           renderContent();
           if (typeof onChangeCallback === 'function') onChangeCallback();
         });
@@ -1288,10 +1382,13 @@
   root.AfterglowRefPicker = {
     FEATURES,
     FACE_ARCHETYPES,
+    EXPRESSION_OVERRIDES,
     FIELD_FEATURE_MAP,
     getState: () => ({ ...state, features: { ...state.features } }),
     getFaceMode,
     setFaceMode,
+    getExpressionOverride,
+    setExpressionOverride,
     getFaceSynthesisMode,
     setFaceSynthesisMode,
     getFaceArchetype,

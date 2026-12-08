@@ -26,7 +26,7 @@
   }
 
   function getSkinRealismBullet() {
-    return 'Authentic natural skin texture with visible micro-pores, natural skin creases, subtle tonal variation, fine vellus hair, and realistic facial asymmetry; strictly zero plastic airbrushing, zero digital doll smoothing, and zero artificial studio glamour glow.';
+    return 'Authentic natural skin texture with visible micro-pores, natural skin creases, subtle tonal variation, fine vellus hair, and realistic facial asymmetry; strictly zero plastic airbrushing, zero digital doll smoothing, zero AI-upscaled selfie sheen, and zero artificial studio glamour glow.';
   }
 
   function getHairRealismBullet(opts) {
@@ -52,7 +52,7 @@
     const { isAiFace = false, isTwoPerson = false, moisture = 'dry' } = opts || {};
     const negs = [
       'unrequested facial feature changes, body reshaping, unrequested slimming, waist pinching, exaggerated hourglass anatomy, elongated limbs',
-      'cartoon, anime, 3d render, CGI rendering, CGI plastic skin, over-smoothed waxy skin, digital doll skin, heavy beauty filters, fake studio glamour glow',
+      'cartoon, anime, 3d render, CGI rendering, CGI plastic skin, over-smoothed waxy skin, digital doll skin, heavy beauty filters, fake studio glamour glow, AI-upscaled face, copy-pasted selfie face, over-sharpened facial features',
       'synthetic hair clumps, wig-like hairline, painted-on scalp part, plastic mannequin hair, uniform CGI hair sheen, fused solid hair helmet',
       'distorted hands, extra fingers, missing fingers, malformed limbs, floating hands, disembodied limbs',
       'stiff stock-photo posing, vacant expression, excessive saturation, oversharpening, fake-looking AI lighting'
