@@ -62,88 +62,101 @@
 
   const QUICK_PILL_DEFS = [
     // Tools & Grooming
-    { label: 'Razor', q: 'razor' },
-    { label: 'Foil Shaver', q: 'foil' },
-    { label: 'Trimmer', q: 'trimmer' },
-    { label: 'Clipper', q: 'clipper' },
-    { label: 'Scissors', q: 'scissor' },
-    { label: 'Combing', q: 'comb' },
-    { label: 'Lather / Foam', q: 'lather' },
-    { label: 'Steam Towel', q: 'towel' },
+    { label: 'Razor', q: 'razor', re: /\brazors?\b/ },
+    { label: 'Foil Shaver', q: 'foil', re: /\b(?:foil|shaver)\b/ },
+    { label: 'Trimmer', q: 'trimmer', re: /\btrimmers?\b/ },
+    { label: 'Clipper', q: 'clipper', re: /\bclippers?\b/ },
+    { label: 'Scissors', q: 'scissor', re: /\b(?:scissors?|shears?)\b/ },
+    { label: 'Combing', q: 'comb', re: /\bcomb(?:ing|s)?\b/ },
+    { label: 'Lather / Foam', q: 'lather', re: /\b(?:lather|foam)\b/ },
+    { label: 'Steam Towel', q: 'towel', re: /\btowels?\b/ },
     // Anatomy & Zones
-    { label: 'Nape', q: 'nape' },
-    { label: 'Cheek / Jaw', q: 'jawline' },
-    { label: 'Behind Ear', q: 'ear' },
-    { label: 'Temples', q: 'temple' },
-    { label: 'Sideburns', q: 'sideburn' },
-    { label: 'Crown', q: 'crown' },
-    { label: 'Bangs', q: 'bangs' },
-    { label: 'Layers', q: 'layer' },
-    { label: 'Ends / Tips', q: 'ends' },
+    { label: 'Nape', q: 'nape', re: /\bnape\b/ },
+    { label: 'Cheek / Jaw', q: 'jawline', re: /\b(?:jawline|jaw|cheekbone|cheek)\b/ },
+    { label: 'Behind Ear', q: 'ear', re: /\bbehind[- ]the[- ]ear|\bbehind[- ]ear|\bearlobe\b/ },
+    { label: 'Temples', q: 'temple', re: /\btemples?\b/ },
+    { label: 'Sideburns', q: 'sideburn', re: /\bsideburns?\b/ },
+    { label: 'Crown', q: 'crown', re: /\bcrown\b/ },
+    { label: 'Bangs', q: 'bangs', re: /\b(?:bangs|fringe)\b/ },
+    { label: 'Layers', q: 'layer', re: /\blayers?|layered\b/ },
+    { label: 'Ends / Tips', q: 'ends', re: /\b(?:ends|tips)\b/ },
     // Haircuts & Moisture
-    { label: 'Bob', q: 'bob' },
-    { label: 'Pixie', q: 'pixie' },
-    { label: 'Ponytail', q: 'pony' },
-    { label: 'Blowout / Dry', q: 'blow' },
-    { label: 'Wet / Mist', q: 'wet' },
+    { label: 'Bob', q: 'bob', re: /\bbobs?\b/ },
+    { label: 'Pixie', q: 'pixie', re: /\bpixie\b/ },
+    { label: 'Ponytail', q: 'pony', re: /\bponytail\b/ },
+    { label: 'Blowout / Dry', q: 'blow', re: /\b(?:blowout|blow-?dry|blown-?out)\b/ },
+    { label: 'Wet / Mist', q: 'wet', re: /\b(?:wet|mist|soaked|damp)\b/ },
     // Pose, Camera & Wardrobe
-    { label: 'Mirror', q: 'mirror' },
-    { label: 'Profile', q: 'profile' },
-    { label: 'Over-Shoulder', q: 'shoulder' },
-    { label: 'Seated', q: 'seated' },
-    { label: 'Standing', q: 'standing' },
-    { label: 'Walking', q: 'walking' },
-    { label: 'Close-Up', q: 'close' },
-    { label: 'Wide', q: 'wide' },
-    { label: 'Macro', q: 'macro' },
-    { label: 'Low Angle', q: 'low' },
-    { label: 'Sunset', q: 'sunset' },
-    { label: 'Neon', q: 'neon' },
-    { label: 'Daylight', q: 'daylight' },
-    { label: 'Saree', q: 'saree' },
-    { label: 'Denim', q: 'denim' },
-    { label: 'Bikini', q: 'bikini' },
-    { label: 'Linen', q: 'linen' },
-    { label: 'Leather', q: 'leather' }
+    { label: 'Mirror', q: 'mirror', re: /\bmirrors?\b/ },
+    { label: 'Profile', q: 'profile', re: /\bprofile\b/ },
+    { label: 'Over-Shoulder', q: 'over-the-shoulder', re: /\bover[- ](?:the[- ])?shoulder\b/ },
+    { label: 'Seated', q: 'seated', re: /\b(?:seated|sitting|stool|chair)\b/ },
+    { label: 'Standing', q: 'standing', re: /\bstanding\b/ },
+    { label: 'Walking', q: 'walking', re: /\b(?:walking|stride|stroll)\b/ },
+    { label: 'Close-Up', q: 'close-up', re: /\bclose[- ]up\b/ },
+    { label: 'Wide Shot', q: 'wide', re: /\bwide[- ](?:shot|angle|leg)\b/ },
+    { label: 'Macro', q: 'macro', re: /\bmacro\b/ },
+    { label: 'Low Angle', q: 'low-angle', re: /\blow[- ]angle\b/ },
+    { label: 'Sunset', q: 'sunset', re: /\b(?:sunset|golden[- ]hour|dusk)\b/ },
+    { label: 'Neon', q: 'neon', re: /\bneon\b/ },
+    { label: 'Daylight', q: 'daylight', re: /\bdaylight\b/ },
+    { label: 'Saree', q: 'saree', re: /\bsaree\b/ },
+    { label: 'Denim', q: 'denim', re: /\b(?:denim|jeans)\b/ },
+    { label: 'Bikini', q: 'bikini', re: /\bbikini\b/ },
+    { label: 'Linen', q: 'linen', re: /\blinen\b/ },
+    { label: 'Leather', q: 'leather', re: /\bleather\b/ }
   ];
 
-  const STOP_WORDS = new Set(['with', 'from', 'that', 'this', 'into', 'over', 'your', 'just', 'very', 'more', 'some', 'only', 'both', 'each', 'hair', 'model', 'woman', 'female', 'adult', 'look', 'style', 'scene', 'frame', 'panel', 'clean', 'soft', 'warm', 'natural', 'authentic', 'subtle', 'gentle']);
+  const STOP_WORDS = new Set([
+    'with', 'from', 'that', 'this', 'into', 'over', 'your', 'just', 'very', 'more',
+    'some', 'only', 'both', 'each', 'hair', 'model', 'woman', 'female', 'adult',
+    'look', 'style', 'scene', 'frame', 'panel', 'clean', 'soft', 'warm', 'natural',
+    'authentic', 'subtle', 'gentle', 'client', 'male', 'barber', 'active', 'length',
+    'finish', 'sheen', 'light', 'texture', 'front', 'back', 'side', 'wearing'
+  ]);
 
   function computePillsForPool(pool) {
     if (!pool || pool.length < 6) return [];
     const blobs = pool.map(o => `${o.label || ''} ${o.text || ''}`.toLowerCase());
-    const scored = [];
+    const curated = [];
     const usedQ = new Set();
 
     QUICK_PILL_DEFS.forEach(p => {
-      const cnt = blobs.filter(b => b.includes(p.q)).length;
+      const cnt = blobs.filter(b => p.re.test(b)).length;
       if (cnt >= 2 && cnt < pool.length) {
         const ratio = cnt / pool.length;
-        const score = 1 - Math.abs(ratio - 0.35);
-        scored.push({ label: p.label, q: p.q, cnt, score });
+        const score = 1 - Math.abs(ratio - 0.3);
+        curated.push({ label: p.label, q: p.q, cnt, score });
         usedQ.add(p.q);
       }
     });
+    curated.sort((a, b) => b.score - a.score);
 
-    if (scored.length < 5) {
-      const wordCounts = new Map();
-      blobs.forEach(b => {
-        const words = new Set(b.replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length >= 4 && !STOP_WORDS.has(w) && !usedQ.has(w)));
-        words.forEach(w => wordCounts.set(w, (wordCounts.get(w) || 0) + 1));
-      });
-      const auto = [];
-      wordCounts.forEach((cnt, w) => {
-        if (cnt >= 2 && cnt < pool.length) {
-          const ratio = cnt / pool.length;
-          auto.push({ label: w.charAt(0).toUpperCase() + w.slice(1), q: w, cnt, score: 0.7 - Math.abs(ratio - 0.35) });
-        }
-      });
-      auto.sort((a, b) => b.score - a.score);
-      auto.slice(0, 8 - scored.length).forEach(a => scored.push(a));
+    // Always extract dynamic frequent words from the active pool so filters adapt to any menu/category
+    const wordCounts = new Map();
+    blobs.forEach(b => {
+      const words = new Set(b.replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length >= 4 && !STOP_WORDS.has(w) && !usedQ.has(w)));
+      words.forEach(w => wordCounts.set(w, (wordCounts.get(w) || 0) + 1));
+    });
+    const dynamic = [];
+    wordCounts.forEach((cnt, w) => {
+      if (cnt >= 2 && cnt < pool.length) {
+        const ratio = cnt / pool.length;
+        dynamic.push({ label: w.charAt(0).toUpperCase() + w.slice(1), q: w, cnt, score: 0.85 - Math.abs(ratio - 0.28) });
+      }
+    });
+    dynamic.sort((a, b) => b.score - a.score);
+
+    // Blend top 5 curated + top 3 dynamic (or fill up to 8)
+    const merged = [];
+    const seenLabels = new Set();
+    for (const item of [...curated.slice(0, 5), ...dynamic.slice(0, 4), ...curated.slice(5), ...dynamic.slice(4)]) {
+      if (seenLabels.has(item.label.toLowerCase()) || usedQ.has(item.label.toLowerCase()) && !curated.includes(item)) continue;
+      seenLabels.add(item.label.toLowerCase());
+      merged.push(item);
+      if (merged.length >= 8) break;
     }
-
-    scored.sort((a, b) => b.score - a.score);
-    return scored.slice(0, 8);
+    return merged;
   }
 
   let activeModal = null;
