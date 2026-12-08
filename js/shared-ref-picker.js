@@ -63,42 +63,49 @@
     override_studio: {
       id: 'override_studio',
       label: '✦ Studio Choice (Override Ref)',
-      directive: 'Preserve her facial bone structure and recognizable identity ONLY—strictly DO NOT copy the reference photo\'s facial expression, eye direction, or head tilt; render the studio\'s requested expression and gaze naturally.',
-      negs: 'copied reference expression, locked selfie gaze, identical facial expression to reference'
+      posePhrase: '',
+      directive: 'Preserve her facial bone structure and recognizable identity ONLY—strictly DO NOT copy the reference photo\'s facial expression, eye direction, downward gaze, or head tilt; re-pose her head and eyes to match the studio\'s requested expression and gaze naturally.',
+      negs: 'copied reference expression, locked selfie gaze, looking down at phone, identical facial expression to reference, identical head tilt from reference'
     },
     direct_gaze: {
       id: 'direct_gaze',
       label: '👁️ Direct Confident Gaze',
-      directive: 'Override the reference photo\'s expression completely: render her looking directly into the camera lens with confident, relaxed eyes and natural composed lips.',
-      negs: 'copied reference expression, looking down at phone, averted selfie gaze'
+      posePhrase: 'looking directly into the camera lens with confident, relaxed eyes and natural composed lips',
+      directive: 'Override the reference photo\'s expression, head tilt, and downward gaze completely: render her looking directly into the camera lens with confident, relaxed eyes and natural composed lips.',
+      negs: 'copied reference expression, looking down at phone, averted selfie gaze, identical facial expression to reference'
     },
     candid_laugh: {
       id: 'candid_laugh',
       label: '😊 Genuine Candid Laugh',
-      directive: 'Override the reference photo\'s expression completely: render a warm, genuine mid-laugh expression with natural eye crinkles, soft cheek lift, and relaxed unforced joy.',
-      negs: 'copied reference expression, stiff closed-mouth selfie smirk'
+      posePhrase: 'a warm, genuine mid-laugh expression with natural eye crinkles, soft cheek lift, and relaxed unforced joy',
+      directive: 'Override the reference photo\'s expression, head tilt, and downward gaze completely: render a warm, genuine mid-laugh expression with natural eye crinkles, soft cheek lift, and relaxed unforced joy.',
+      negs: 'copied reference expression, stiff closed-mouth selfie smirk, looking down at phone, averted selfie gaze'
     },
     soft_smile: {
       id: 'soft_smile',
       label: '😌 Soft Closed-Lip Smile',
-      directive: 'Override the reference photo\'s expression completely: render a calm, subtle closed-lip smile with relaxed brow and warm natural eyes.',
-      negs: 'copied reference expression, exaggerated grin'
+      posePhrase: 'a calm, subtle closed-lip smile with relaxed brow and warm natural eyes looking toward the camera',
+      directive: 'Override the reference photo\'s expression, head tilt, and downward gaze completely: render her looking toward the camera with a calm, subtle closed-lip smile, relaxed brow, and warm natural eyes.',
+      negs: 'copied reference expression, exaggerated grin, looking down at phone, averted selfie gaze'
     },
     editorial_poise: {
       id: 'editorial_poise',
       label: '😐 Serious Editorial Poise',
-      directive: 'Override the reference photo\'s expression completely: render a calm, composed high-fashion editorial expression with relaxed jaw, neutral softly closed lips, and steady gaze.',
-      negs: 'copied reference expression, casual selfie smirk'
+      posePhrase: 'a calm, composed high-fashion editorial expression with relaxed jaw, neutral softly closed lips, and steady direct gaze',
+      directive: 'Override the reference photo\'s expression, head tilt, and downward gaze completely: render a calm, composed high-fashion editorial expression with relaxed jaw, neutral softly closed lips, and a steady gaze toward the lens.',
+      negs: 'copied reference expression, casual selfie smirk, looking down at phone, averted selfie gaze'
     },
     playful_smirk: {
       id: 'playful_smirk',
       label: '😏 Playful Smirk',
-      directive: 'Override the reference photo\'s expression completely: render a playful, self-assured smirk with a slight knowing raise of one eyebrow.',
-      negs: 'copied reference expression, flat neutral face'
+      posePhrase: 'a playful, self-assured smirk looking toward the camera with a slight knowing raise of one eyebrow',
+      directive: 'Override the reference photo\'s expression, head tilt, and downward gaze completely: render her looking toward the camera with a playful, self-assured smirk and a slight knowing raise of one eyebrow (not looking down like the selfie).',
+      negs: 'copied reference expression, flat neutral face, looking down at phone, averted selfie gaze, identical facial expression to reference'
     },
     keep_ref: {
       id: 'keep_ref',
       label: '📷 Keep Reference Expression',
+      posePhrase: '',
       directive: 'Faithfully preserve the natural facial expression and gaze from the reference photo.',
       negs: ''
     }
@@ -1378,6 +1385,30 @@
     return out;
   }
 
+  function getRetainFaceBullets(refDirectives) {
+    if (!refDirectives || refDirectives.isAiFace || !Array.isArray(refDirectives.primaryBullets)) return [];
+    return refDirectives.primaryBullets.filter(b =>
+      b.startsWith('• Real-Camera Identity Re-Synthesis') ||
+      b.startsWith('• Expression Direction:')
+    );
+  }
+
+  function resolveEffectiveExpression(studioExprText) {
+    if (getFaceMode() === 'ai_generated') return studioExprText;
+    const key = state.expressionOverride || 'override_studio';
+    const expObj = EXPRESSION_OVERRIDES[key];
+    if (!expObj) return studioExprText;
+    if (key === 'keep_ref') {
+      return 'faithfully preserve her natural facial expression and gaze from the reference photo';
+    }
+    if (expObj.posePhrase) {
+      return expObj.posePhrase;
+    }
+    return studioExprText
+      ? `${studioExprText} (completely replacing the reference photo's original expression, downward gaze, and head tilt)`
+      : studioExprText;
+  }
+
   // Export public API
   root.AfterglowRefPicker = {
     FEATURES,
@@ -1389,6 +1420,8 @@
     setFaceMode,
     getExpressionOverride,
     setExpressionOverride,
+    getRetainFaceBullets,
+    resolveEffectiveExpression,
     getFaceSynthesisMode,
     setFaceSynthesisMode,
     getFaceArchetype,

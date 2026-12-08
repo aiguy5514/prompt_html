@@ -7355,7 +7355,12 @@ function buildLookbookSeries(checks = [], negatives = [], extraLines = [], opts 
   // same face-decoupling mandate that the single-image prompt gets. Without this,
   // multi-shot prompts only carried an "AI-GENERATED FACE" header and the reference
   // face could bleed back in.
-  if (lbFaceBullet) checks = [lbFaceBullet, ...checks];
+  if (lbFaceBullet) {
+    checks = [lbFaceBullet, ...checks];
+  } else if (!isAiFace && !hideEyes && window.AfterglowRefPicker?.getRetainFaceBullets) {
+    const lbRetainBullets = window.AfterglowRefPicker.getRetainFaceBullets(lbRefDirectives).map(b => b.replace(/^•\s*/, ''));
+    if (lbRetainBullets.length) checks = [...lbRetainBullets, ...checks];
+  }
   const isLbRefHaircut = window.AfterglowRefPicker?.isFeatureInherited('haircut');
   const isLbRefWardrobe = window.AfterglowRefPicker?.isFeatureInherited('wardrobe');
   const isLbRefBg = window.AfterglowRefPicker?.isFeatureInherited('background');
@@ -7401,7 +7406,9 @@ function buildLookbookSeries(checks = [], negatives = [], extraLines = [], opts 
     ? window.AfterglowRefPicker.getInheritedFieldText('pose')
     : S(val('pose'));
   const poseDesc = sanitizeHiddenFaceText(isAiFace ? sanitizeForAiFace(poseRaw) : poseRaw, hideEyes, veilTier, obfuscMode);
-  const exprRaw = S(val('expression'));
+  const exprRaw = window.AfterglowRefPicker?.resolveEffectiveExpression
+    ? window.AfterglowRefPicker.resolveEffectiveExpression(S(val('expression')))
+    : S(val('expression'));
   let exprDesc = isAiFace
     ? sanitizeForAiFace(exprRaw)
     : exprRaw;
@@ -8274,6 +8281,9 @@ function buildSalonPrompt(){
     const cleanStoolDesc = stoolTypeVal.replace(/^(?:a|an|the)\s+/i, '');
     lines.push(`• Strictly preserve the adult woman from the reference image as the client seated on a ${cleanStoolDesc}.`);
     lines.push(buildSalonSubjectIdentityBullet(false));
+    if(!isFaceHidden && !isSalon95_100 && window.AfterglowRefPicker?.getRetainFaceBullets){
+      window.AfterglowRefPicker.getRetainFaceBullets(refDirectives).forEach(b => lines.push(b));
+    }
     if(salonVeilPrimaryBullet) lines.push(salonVeilPrimaryBullet);
     if(salonOv.hairDesc){
       lines.push(`• Selected Haircut (Collage Overlap Override): Transform her hair into ${salonOv.hairLabel} (${salonOv.hairDesc})—while maintaining her authentic natural Indian hair strand density and texture.`);
@@ -8287,6 +8297,9 @@ function buildSalonPrompt(){
   } else {
     lines.push('• Strictly preserve the adult woman from the reference image as the client in the barber chair.');
     lines.push(buildSalonSubjectIdentityBullet(false));
+    if(!isFaceHidden && !isSalon95_100 && window.AfterglowRefPicker?.getRetainFaceBullets){
+      window.AfterglowRefPicker.getRetainFaceBullets(refDirectives).forEach(b => lines.push(b));
+    }
     if(salonVeilPrimaryBullet) lines.push(salonVeilPrimaryBullet);
     if(salonOv.hairDesc){
       lines.push(`• Selected Haircut (Collage Overlap Override): Transform her hair into ${salonOv.hairLabel} (${salonOv.hairDesc})—while maintaining her authentic natural Indian hair strand density and texture.`);
@@ -8436,7 +8449,9 @@ function buildSalonPrompt(){
   const stylistText = S(val('salonStylist'));
   const lightingText = S(val('salonLighting'));
   const qualityText = S(val('salonQuality'));
-  const rawSalonExpr = S(val('salonExpression'));
+  const rawSalonExpr = (!isFemaleModelBarber && window.AfterglowRefPicker?.resolveEffectiveExpression)
+    ? window.AfterglowRefPicker.resolveEffectiveExpression(S(val('salonExpression')))
+    : S(val('salonExpression'));
   let cleanSalonExpr = sanitizeHiddenFaceText(isAiFace ? sanitizeForAiFace(rawSalonExpr) : rawSalonExpr, hideEyes, salonVeilTier, salonObfuscMode);
   if(checkState.noMirror || /90-degree\s*straight-on\s*(?:left|right)-side\s*profile|strict\s*side\s*profile/i.test(cameraText)){
     cleanSalonExpr = cleanSalonExpr
@@ -9163,7 +9178,7 @@ function buildSalonPrompt(){
   if(checkState.waterReal) salonNegatives.push('artificial plastic gloss, greasy shine, floating water blobs');
   if(checkState.noText) salonNegatives.push('text overlays, salon logos, graphic watermarks, typography');
   if(extraNegative.trim()) salonNegatives.push(extraNegative.trim());
-  if(isAiFace && refDirectives?.negativeAdditions?.length){
+  if(refDirectives?.negativeAdditions?.length){
     salonNegatives.push(...refDirectives.negativeAdditions);
   }
   if(/straight-on|frontal|centered/i.test(cameraText) && !/90-degree\s*straight-on\s*(?:left|right)-side\s*profile|strict\s*side\s*profile/i.test(cameraText)){
@@ -9470,6 +9485,10 @@ if(isPsAiFace){
     lines.push('• Identity Rule: Retain her recognizable facial identity, Indian heritage facial structure, natural eye shape, and realistic skin texture with visible pores.');
   }
 
+  if(!isFaceHidden && !isFullVeil && window.AfterglowRefPicker?.getRetainFaceBullets){
+    window.AfterglowRefPicker.getRetainFaceBullets(psRefDirectives).forEach(b => lines.push(b));
+  }
+
   if(psVeilRuleObj?.primary){
     lines.push(psVeilRuleObj.primary);
   }
@@ -9631,7 +9650,9 @@ if(overlapOutfitObj && overlapOutfitObj.outfitDesc){
   lines.push(`Outfit: ${outfitSummary}. Garment fit: ${val('outfitFit')}. Accessories: ${accWithGlasses}. Let the wardrobe feel bold, fashion-forward, sophisticated and adult without looking costume-like. Preserve realistic garment construction and fabric behavior.`);
 }
 lines.push('');
-const exprRawPs = S(val('expression'));
+const exprRawPs = window.AfterglowRefPicker?.resolveEffectiveExpression
+  ? window.AfterglowRefPicker.resolveEffectiveExpression(S(val('expression')))
+  : S(val('expression'));
 let exprCleaned = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(exprRawPs) : exprRawPs, hideEyes, psTier, psObfuscMode);
 const poseRawPs = S(val('pose'));
 const poseCleaned = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(poseRawPs) : poseRawPs, hideEyes, psTier, psObfuscMode);
@@ -9756,9 +9777,9 @@ lines.push('AVOID / NEGATIVE GUIDANCE');
 let negatives=['identity drift or a different face','unrequested facial feature changes or body reshaping','over-smoothed, waxy or plastic skin','synthetic hair clumps, wig-like hairline, painted-on scalp part, plastic mannequin hair, uniform CGI hair sheen, or helmet-like hair','distorted hands, fingers or anatomy','unrealistic fabric, impossible folds or wardrobe artifacts','stiff posing, vacant expressions or generic AI-stock-photo styling','excessive saturation, oversharpening or fake-looking lighting','duplicate accessories, visual glitches or obvious AI artifacts'];
 if(isPsAiFace){
   negatives = negatives.filter(n => !n.includes('identity drift') && !n.includes('unrequested facial feature'));
-  if(psRefDirectives?.negativeAdditions?.length){
-    negatives.push(...psRefDirectives.negativeAdditions);
-  }
+}
+if(psRefDirectives?.negativeAdditions?.length){
+  negatives.push(...psRefDirectives.negativeAdditions);
 }
 if(hasMalePresence){
   negatives.push('any secondary woman, female co-model, female stylist, female makeup artist, female assistant, or other women in background (strictly solitary female model)');
