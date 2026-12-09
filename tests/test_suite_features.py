@@ -89,6 +89,7 @@ assert(framing.some(f => f.id === 'framing-vs-fullbody'), 'Should detect framing
 
 const seating = L.analyzePrompt('Seated on a backless cutting stool inside a reclined Belmont chair.');
 assert(seating.some(f => f.id === 'seating-conflict'), 'Should detect seating-conflict');
+assert.strictEqual(L.analyzePrompt('Female barber standing beside the hydraulic chair while the male client is seated in the barber chair.').length, 0, 'Two-person barber standing beside seated client should not trigger seating-conflict');
 
 const lighting = L.analyzePrompt('Bold direct-flash photography with pure candlelight only.');
 assert(lighting.some(f => f.id === 'lighting-conflict'), 'Should detect lighting-conflict');

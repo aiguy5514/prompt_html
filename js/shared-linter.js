@@ -136,7 +136,7 @@
           sideB: [/\b(?:reclined\s+belmont|classic\s+belmont\s+chair|hydraulic\s+barber\s+chair)\b/i]
         },
         {
-          sideA: [/\b(?:standing\s+upright|full\s+standing\s+stance|standing\s+beside)\b/i],
+          sideA: [/\b(?:standing\s+upright|full\s+standing\s+stance)\b/i],
           sideB: [/\b(?:seated\s+in\s+(?:the\s+)?(?:salon|barber)\s+chair|sitting\s+on\s+(?:a|the)\s+stool|lying\s+supine\s+on)\b/i]
         }
       ]
