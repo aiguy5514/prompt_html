@@ -659,7 +659,7 @@ const salonStage = makeOpts([
   ["🪒 Razor Craft · Turkish flame singeing technique for temple and ear peach fuzz", "traditional flame technique: the barber quickly glides a burning alcohol-soaked cotton wand around the perimeter of the ear and temples, safely singeing away fine micro-fuzz with theatrical artisan mastery", "", "razor"],
   ["🪒 Razor Craft · Precision shavette lineup along forehead arch and sideburns", "close razor edge-up: the barber pulls forehead and temple skin taut with dry fingertips, gliding a disposable-blade stainless steel shavette with millimeter precision to carve a crisp architectural hairline perimeter", "", "razor"],
   ["🪒 Razor Craft · Straight-razor feathering along parted hair tips over damp fingers", "razor texturizing pass: the barber clamps damp hair ends flat over his index finger and sweeps an exposed straight-razor blade in downward feathering strokes, softening weight with piecey ends", "", "razor"],
-  ["🪒 Razor Craft · Female model (barber) straight-razor shaving male client's beard with warm lather", "barber action: the adult female model acts as the skilled barber standing beside the hydraulic chair, right hand holding an open folding straight razor at the shank/tang with solid blade angled 25–30° to shave rich warm lather cleanly off the male client's jawline while left hand rests two flat fingertips softly along his upper cheekbone or lower jaw edge well clear of his nose and lips as he reclines calmly under a draped cape", "", "razor"],
+  ["🪒 Razor Craft · Female model (barber) straight-razor shaving male client's beard with warm lather", "barber action: the adult female model acts as the skilled barber standing beside the hydraulic chair, right hand holding an open folding straight razor by its shank with the solid metal blade angled flat along the lathered jawline/neck while left fingertips rest gently on his lower chin or neck edge below the mouth to pull light skin tension as he reclines calmly under a draped cape", "", "razor"],
   ["🪒 Razor Craft · Female model (barber) shaving male client's underarm hair clean with razor", "grooming service: the adult female model's right hand carefully holds an open folding razor/shavette at the shank, gliding the flat blade down the male client's raised underarm coated in warm foamy lather while her left fingertips brace skin gently away from the stroke as he relaxes in the chair", "", "razor"],
   ["🪒 Razor Craft · Female model (barber) straight-razor hairline & beard cheek edge-up on male client", "crisp lineup craft: the adult female model leans intently beside the male client’s profile, left hand resting two flat fingertips on dry upper cheek skin for tension while her right hand grips a black-handle straight razor at the shank tracing razor-sharp geometric beard lines", "", "razor"],
   ["🪒 Razor Craft · Female model (barber) straight-razor cleaning male client's nape taper & behind-ear edge", "nape razor craft: the adult female model leans closely over the tilted headrest, left hand gently bracing clean skull/ear edge with flat fingertips while her right hand grips an open folding straight razor at the shank gliding smoothly down the male client's foamed nape hairline", "", "razor"],
@@ -9061,21 +9061,9 @@ function buildSalonPrompt(){
     if(isSoloClient){
       salonChecks.push("• Solo Client Anatomy: Natural relaxed hand posture tucked neatly beneath or resting calmly beside the cape with zero third-party hands in frame.");
     } else {
-      const toolCheckSummaries = activeToolList.map(t => {
-        if(t === 'over_comb_scissor') return 'Left hand: bright ivory flat-top comb ONLY; Right hand: separate open stainless shears aligned flat along outer comb edge';
-        if(t === 'over_comb_clipper') return 'Left hand: bright ivory flat-top comb ONLY; Right hand: separate cordless clipper/trimmer flat along outer comb edge';
-        if(t === 'razor') return 'Right hand grips opened straight razor at shank/tang (~150° blade tilted 25°–30° on lather); left fingertips rest softly on cheek/jaw clear of nose and mouth';
-        if(t === 'trimmer') return 'Right hand wraps trimmer barrel cleanly with rear cap toward wrist; left hand relaxes or gently folds ear tip';
-        if(t === 'clipper') return 'Right hand cradles clipper barrel with guard flush on contour; left hand steadies posture gently';
-        if(t === 'shaver') return 'Right hand wraps chrome foil shaver flat on skin; left fingertips pull mild tension';
-        if(t === 'dryer') return 'Left hand rotates ceramic round brush (or chase comb); right hand aims dryer downward along hair shaft';
-        if(t === 'comb') return 'Right hand glides ONE styling comb cleanly; left hand anchors mid-lengths';
-        if(t === 'spray') return 'Right hand sprays aluminum water bottle cleanly; left hand combs hair';
-        if(t === 'duster') return 'Right hand sweeps wooden horsehair neck duster; left hand holds cape edge';
-        return 'Right hand holds ONLY cutting shears (rings grip); left hand clamps flat hair ribbon between extended index & middle fingers (never combining comb and shears in one hand)';
-      }).join(' | ');
       const practitionerRoleLabel = isFemaleModelBarber ? "Female Barber Tool Ergonomics & Anatomy: The female model's hands" : "Professional Barber Tool Ergonomics & Anatomy: The male barber's hands";
-      salonChecks.push(`• ${practitionerRoleLabel} connect cleanly to visible wrists, forearms, and torso. ${toolCheckSummaries}.`);
+      const overCombNote = isOverComb ? ' Left hand holds ONLY the flat-top comb; right hand holds ONLY the separate cutting tool (zero fusion).' : '';
+      salonChecks.push(`• ${practitionerRoleLabel} connect cleanly to visible wrists, forearms, and torso without mixing multiple tools in the same hand.${overCombNote}`);
       if(isFemaleModelBarber){
         salonChecks.push('• Receptive Male Client Posture: Natural seated or reclining posture of the male client in the hydraulic chair, relaxed neck, and calm receptive composure.');
       }
@@ -9096,12 +9084,12 @@ function buildSalonPrompt(){
   }
   if(checkState.backgroundReal || checkState.livedIn) {
     const surfaceDebrisNote = isBladeShaveOnly
-      ? 'Clean localized warm shaving lather on skin, real worn salon vinyl floor, electrical cords, damp shop towels, and slightly lived-in shelves'
-      : 'Fine cut hair clippings scattered across the draped cape and real worn vinyl floor around the pedestal';
+      ? 'Clean warm shaving lather on shaved skin and natural lived-in shop floor'
+      : 'Fine cut hair clippings scattered across the draped cape and vinyl floor around the pedestal';
     if(isFemaleModelBarber){
-      salonChecks.push(`• Authentic Lived-in Barbershop Atmosphere: ${surfaceDebrisNote}, Barbicide jars, and authentic architectural background depth.`);
+      salonChecks.push(`• Authentic Lived-in Barbershop Atmosphere: ${surfaceDebrisNote}, Barbicide jars, and authentic background depth.`);
     } else {
-      salonChecks.push(`• Authentic Lived-in Salon Atmosphere: ${surfaceDebrisNote}, Barbicide jars, and authentic architectural background depth.`);
+      salonChecks.push(`• Authentic Lived-in Salon Atmosphere: ${surfaceDebrisNote}, Barbicide jars, and authentic background depth.`);
     }
   }
   if(checkState.noMirror) {
@@ -9193,7 +9181,6 @@ function buildSalonPrompt(){
   if(window.AfterglowRealism?.getToolNegatives){
     salonNegatives.push(...window.AfterglowRealism.getToolNegatives(activeToolList));
   }
-  salonNegatives.push('smeared portrait-mode background blur, fake background bokeh, sterile showroom lighting, cloned identical black-shirt barbers, flat commercial stock lighting');
   if(outputType !== 'single' && window.AfterglowRealism?.getMultiFrameNegatives){
     salonNegatives.push(...window.AfterglowRealism.getMultiFrameNegatives({
       isSalon: true,

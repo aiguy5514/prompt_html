@@ -166,20 +166,20 @@ assert.strictEqual(OB.shouldBrowseNativeSelect({ id: 'collagePresetCatSelect', o
 // 5. AfterglowRealism multi-frame & bimanual tool ergonomics checks
 const R = global.AfterglowRealism;
 const mf = R.getMultiFrameRealismBullet({ frameCount: 4, isSalon: true, sameToolLock: true, toolLabel: 'Straight Razor Beard Shave', surfaceMode: 'lather_shave' });
-assert(mf.includes('4 Candid Frames') && mf.includes('Straight Razor Beard Shave') && mf.includes('free of scattered hair clippings'), 'Multi-frame realism should lock tool and separate lather vs clippings cleanly');
-assert(!/\b(?:bokeh|dark-shirted|HDR)\b/i.test(mf), 'Multi-frame positive realism should not leak bokeh, dark-shirted, or HDR tokens');
+assert(mf.includes('4 Candid Frames') && mf.includes('Straight Razor Beard Shave') && mf.includes('clean cape collar'), 'Multi-frame realism should lock tool and keep cape collar clean');
+assert(!/\b(?:bokeh|dark-shirted|HDR|black-shirt)\b/i.test(mf), 'Multi-frame positive realism should not leak bokeh, dark-shirted, or HDR tokens');
 const mfNeg = R.getMultiFrameNegatives({ isSalon: true, sameToolLock: true, surfaceMode: 'lather_shave' }).join(' ');
-assert(mfNeg.includes('identical cloned black-shirt barbers') && mfNeg.includes('switching tools between panels'), 'Multi-frame negatives should forbid cloned barbers and cross-frame tool switching');
+assert(mfNeg.includes('duplicated background people') && mfNeg.includes('switching tools between frames') && !/\bblack-shirt|bokeh\b/i.test(mfNeg), 'Multi-frame negatives should stay clean without black-shirt/bokeh token leakage');
 ['razor', 'trimmer', 'clipper', 'shaver', 'shears', 'over_comb_scissor', 'over_comb_clipper', 'comb', 'spray', 'dryer', 'duster', 'makeup_brush', 'tattoo_machine'].forEach(t => {
   const sHis = R.getBimanualToolSpec(t, { pronoun: 'his' });
   const sHer = R.getBimanualToolSpec(t, { pronoun: 'her' });
-  assert(sHis.includes('right hand') && sHis.includes('left'), `Bimanual spec for ${t} must assign both right and left hand`);
+  assert(sHis.includes('right') && sHis.includes('left'), `Bimanual spec for ${t} must assign both right and left hand`);
   assert(!/\bhis\b/i.test(sHer), `Female practitioner spec for ${t} must not leak male pronoun his`);
 });
 const shearsSpec = R.getBimanualToolSpec('shears', { pronoun: 'his' });
-assert(shearsSpec.includes('NO active comb in the scissor hand'), 'Shears spec must prevent scissor+comb fusion');
+assert(shearsSpec.includes('zero comb in the scissor hand'), 'Shears spec must prevent scissor+comb fusion');
 const razorSpec = R.getBimanualToolSpec('razor', { pronoun: 'her' });
-assert(razorSpec.includes('clear of the nose, lips, and eyes'), 'Razor spec must keep support hand off nose and mouth');
+assert(razorSpec.includes('below the mouth'), 'Razor spec must keep support hand below mouth and off nose');
 const tNeg = R.getToolNegatives(['razor', 'shears']).join(' ');
 assert(tNeg.includes('floating wire loop') && tNeg.includes('scissors and comb in same hand'), 'Tool negatives should forbid wire loops and scissor-comb fusion');
 
