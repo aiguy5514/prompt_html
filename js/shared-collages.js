@@ -4123,7 +4123,7 @@
     const varyParts = ['pose', 'framing', 'expression'];
     if (!lockHair) varyParts.push('subtle hair styling');
     if (!lockOutfit) varyParts.push('outfit/wardrobe variations');
-    return `CONTINUITY LOCK: Maintain ${lockParts.join(', ')}—only ${varyParts.join(', ')} change per panel (zero slimming or physique drift between frames). Render every panel as an authentic unretouched 35mm documentary photograph with shallow depth-of-field bokeh, non-cloned varied background details across panels, thin clean dark divider borders, natural micro-pore skin texture, and strict per-panel single-tool hand clarity (never glossy HDR quadrant sheen or copy-pasted backgrounds).`;
+    return `CONTINUITY LOCK: Maintain ${lockParts.join(', ')}—only ${varyParts.join(', ')} change per panel (zero slimming or physique drift between frames). Render every panel as an unretouched candid 35mm documentary photograph with grounded real-world background depth, varied natural background details, thin dark frame dividers, natural micro-pore skin texture, and clean one-tool-per-panel hand placement.`;
   }
 
   const COLLAGE_UPLOADED_HAIRS = {

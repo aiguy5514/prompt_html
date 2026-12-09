@@ -80,17 +80,17 @@
       surfaceMode = ''
     } = opts || {};
     const parts = [
-      `Multi-Frame 35mm Optical & Anti-CGI Realism (${frameCount} Candid Documentary Frames): Render each panel as an independent candid 35mm DSLR photograph rather than glossy HDR quad-art—maintain shallow optical depth-of-field softly blurring background stations into bokeh, non-cloned varied background patrons/staff (strictly NEVER copy-paste identical dark-shirted background extras or symmetrical mirrored layouts across panels), natural micro-pore skin texture, realistic ambient lighting falloff per frame, and thin clean dark divider gutters.`
+      `Multi-Frame 35mm Documentary Continuity (${frameCount} Candid Frames): Render every frame like a raw candid 35mm photograph inside the same real lived-in room—natural f/4–f/5.6 architectural depth keeping walls, shelves, cords, and furniture grounded (never smeared portrait-mode blur), varied casual background people in ordinary everyday clothing colors, natural ambient light falloff, real micro-pore skin texture, and thin dark panel dividers.`
     ];
     if (isSalon && sameToolLock && toolLabel) {
-      parts.push(`Strict Cross-Frame Single-Tool Lock: Every single frame must depict ONLY ${toolLabel} in active or prep hand position—varying camera angle, crop distance, and stroke stage ONLY without switching to clippers, trimmers, shears, or unrelated tools between frames.`);
+      parts.push(`Cross-Frame Single-Tool Consistency: Keep ONLY ${toolLabel} across every frame—varying camera angle, crop, and stroke position while maintaining the exact same tool.`);
     } else if (isSalon) {
-      parts.push('Strict Per-Panel Single-Tool Purity: Each panel depicts at most ONE clean tool action (or pure consultation/reveal with empty relaxed hands) so tools, blades, combs, and debris from adjacent panels never bleed across frames.');
+      parts.push('Per-Panel Tool Purity: Each frame depicts one clear tool action (or relaxed hands in consultation/reveal) cleanly separated across panels.');
     }
     if (surfaceMode === 'lather_shave') {
-      parts.push('Surface Debris Separation: Keep warm shaving cream/lather cleanly localized along shaved skin with freshly wiped razor residue only—strictly zero scattered long haircut clippings across the cape during a razor shave.');
+      parts.push('Cape Cleanliness: Keep white shaving lather cleanly on shaved skin while keeping the white cape collar free of scattered hair clippings.');
     } else if (surfaceMode === 'dry_haircut') {
-      parts.push('Surface Debris Separation: Show realistic freshly snipped hair fragments on the cape/floor—strictly zero stray shaving lather blobs during a dry/damp scissor or clipper cut.');
+      parts.push('Haircut Debris Consistency: Realistic snipped hair fragments on cape and shop floor.');
     }
     return parts.join(' ');
   }
@@ -98,16 +98,19 @@
   function getMultiFrameNegatives(opts) {
     const { isSalon = false, sameToolLock = false, surfaceMode = '' } = opts || {};
     const negs = [
-      'cloned background barbers, identical background extras pasted in every panel, copy-pasted room geometry across quadrants',
-      'HDR quadrant plastic sheen, over-smoothed multi-panel skin, synthetic AI studio gloss across grid, melted frame borders'
+      'fake portrait-mode background blur, smeared gaussian background bokeh, sterile showroom lighting, flat commercial stock lighting',
+      'HDR quadrant plastic sheen, over-smoothed skin across panels, synthetic CGI gloss, melted frame borders'
     ];
+    if (isSalon) {
+      negs.push('identical cloned black-shirt barbers');
+    }
     if (isSalon && sameToolLock) {
-      negs.push('cross-frame tool switching, unexpected clippers or trimmers during razor session, mixed tools across frames');
+      negs.push('switching tools between panels, unexpected clippers or trimmers during razor shave');
     } else if (isSalon) {
-      negs.push('mixed tools bleeding across panels, leftover shears in blowout panel');
+      negs.push('mixed tools bleeding between panels');
     }
     if (surfaceMode === 'lather_shave') {
-      negs.push('scattered long hair clippings on cape during razor beard shave, mixed haircutting debris with shaving foam');
+      negs.push('long haircut clippings scattered over shaving cape collar');
     }
     return negs;
   }
@@ -115,21 +118,22 @@
   function getBimanualToolSpec(toolId, opts) {
     const { pronoun = 'his' } = opts || {};
     const p = pronoun === 'her' ? 'her' : 'his';
+    const clearCheek = "the client's upper cheekbone or outer jawline well clear of the nose, lips, and eyes";
     const specs = {
-      razor: `Straight Razor / Shavette Bimanual Grip: ${p} right (dominant) hand grips ONLY the opened straight razor at the steel shank/pivot (thumb pressed to inner shank, index and middle fingertips flat along top metal spine, ring finger braced lightly under curved tang) with the solid opaque straight steel blade swung open 140°–160° away from the rigid handle behind ${p} knuckles and laid flat at a shallow 25°–30° shaving angle flush against lathered skin (solid steel blade and rigid handle ONLY—zero floating wire loops, zero detached metal rings, zero backwards blade); ${p} left (support) hand rests ONLY two relaxed flat fingertip pads 2–3 cm behind/above the stroke on clean dry skin to pull gentle tension (soft natural wrist—never clawing the ear or hovering stiffly over eyes/forehead).`,
-      trimmer: `Cordless T-Blade Trimmer Bimanual Grip: ${p} right hand wraps naturally around the middle cylindrical barrel (four fingers curved cleanly around barrel, thumb resting on top power ridge) with the flat exposed toothed steel T-blade resting flush against the hairline and the rear cord/charging cap extending cleanly behind ${p} wrist (NEVER held upside-down, sideways-jammed, or pinched from the tail end); ${p} left hand either rests calmly or uses two flat relaxed fingertips to gently fold the ear tip forward or brace skin 3 cm clear of the blade (never a hovering claw hand).`,
-      clipper: `Cordless Fade Clipper Bimanual Grip: ${p} right hand cradles the clipper barrel firmly around its midsection (thumb braced forward near the upper taper lever/switch, fingers wrapped cleanly underneath) with the toothed blade plate and guard tracking flush up the taper contour and the rear barrel pointing naturally toward ${p} forearm (zero scissors in either hand); ${p} left hand steadies head posture cleanly or gently folds ear tip forward with relaxed flat fingertips.`,
-      shaver: `Dual-Foil Electric Shaver Bimanual Grip: ${p} right hand wraps cleanly around the wider chrome foil-shaver housing palm-down with thumb along the front ridge and the oscillating dual-foil mesh head pressed completely flat against bare skin (strictly zero trimmers, clippers, or shears visible in hand); ${p} left hand presses two flat fingertips cleanly downward 3 cm below the foil head to pull skin taut.`,
-      shears: `Cutting Shears Bimanual Grip: ${p} right (dominant) hand holds ONLY stainless steel barber shears using authentic Japanese ring grip (thumb tip in top moving finger ring, ring finger in lower stationary ring, pinky curved on tang, index/middle along shank) with pointed steel blades extending cleanly forward; ${p} left (guide) hand clamps ONLY the flat damp/dry hair ribbon taut between extended index and middle fingers with straight soft wrist—strictly NO active comb inside the scissor hand and NO comb obstructing blades.`,
-      over_comb_scissor: `Scissor-Over-Comb 3-Layer Bimanual Separation: ${p} left hand holds ONLY one bright ivory-white flat-top barber comb by its handle with teeth lifting a neat 1 cm horizontal shelf of hair tips outward; ${p} right hand holds ONLY one separate pair of gleaming brushed-silver barber shears (thumb and ring finger in rings, blades open in a 30° V aligned parallel along the comb's straight outer spine) snipping ONLY the protruding hair tips—never fused together, zero duplicate combs.`,
-      over_comb_clipper: `Clipper-Over-Comb 3-Layer Bimanual Separation: ${p} left hand holds ONLY one bright ivory-white flat-top barber comb by its handle with teeth lifting a crisp horizontal hair shelf outward; ${p} right hand holds ONLY one separate brushed-silver cordless clipper or T-blade trimmer around its barrel with the flat metal blade plate gliding parallel flush along the comb's straight outer spine—never cutting into comb teeth, zero duplicate combs.`,
-      comb: `Styling Comb Bimanual Grip: ${p} right hand holds ONLY ONE slim carbon, ivory, or wooden styling comb cleanly by its handle spine gliding teeth smoothly along hair grain, while ${p} left palm/fingertips softly steady the section mid-length without pulling; strictly zero scissors, clippers, or razors in either hand.`,
-      spray: `Spray Bottle Prep Bimanual Grip: ${p} right hand holds ONE brushed-aluminum trigger spray bottle upright aimed 15–20 cm from hair with index finger naturally on trigger, while ${p} left hand holds ONLY a single sleek comb or steadies hair lock cleanly—zero cutting tools in either hand.`,
-      dryer: `Two-Handed Blowout / Thermal Bimanual Grip: ${p} left hand grips ONLY the round ceramic brush handle (or chase comb) rotating smoothly under a tensioned hair ribbon, while ${p} right hand grips ONLY the pistol-grip hairdryer handle aiming the narrow nozzle downward 5–8 cm above the brush along the hair shaft (or flat-iron tongs cleanly clamping below the comb)—never aimed backward into face, zero scissors or clippers.`,
-      duster: `Neck Duster Bimanual Grip: ${p} right hand holds ONLY the ergonomic wooden handle of a wide horsehair neck duster sweeping talc/clippings smoothly down off neck and collar, while ${p} left hand holds the unclipped cape edge neatly—zero blades in hand.`,
-      mirror_reveal: `Handheld Reveal Bimanual Grip: ${p} hands hold ONE oval/rectangular framed handheld mirror cleanly by its lower handle or outer frame rim angled behind the client without fingers blocking the mirror face, with zero cutting tools in hand.`,
-      makeup_brush: `Makeup Artist Bimanual Grip: ${p} dominant right hand holds ONLY ONE slender brush ferrule like a fine pen at a natural 30°–45° angle with the pinky heel anchored gently against dry upper/outer cheek skin for stability; ${p} left hand rests softly near jawline or holds at most one palette/puff—never two brushes in one hand, never a hovered claw.`,
-      tattoo_machine: `Tattoo Machine Bimanual Grip: Gloved right hand grips ONLY one cylindrical rotary tattoo pen cleanly around its sterile grip collar at a steady 45° needle angle into skin with the ulnar palm heel resting lightly on dry un-inked skin; gloved left hand presses flat index/thumb pads 3 cm apart on surrounding skin for uniform stretch—never two machines, reversed grip, or hovering claw.`
+      razor: `Straight Razor Bimanual Position: ${p} right hand grips ONLY the opened straight razor at the steel shank/tang with the flat metal blade swung ~150° open from the dark handle and angled 25°–30° against lathered skin; ${p} left hand rests two flat relaxed fingertips gently along ${clearCheek} (never crossing over nose or mouth).`,
+      trimmer: `T-Blade Trimmer Bimanual Position: ${p} right hand wraps around the middle barrel with thumb on top ridge and flat steel T-blade flush on hairline (rear cap angled back toward wrist); ${p} left hand gently folds ear tip or braces skin 3 cm away.`,
+      clipper: `Fade Clipper Bimanual Position: ${p} right hand cradles the clipper barrel mid-body with guard flush against the taper contour and rear body toward forearm; ${p} left hand lightly steadies posture cleanly.`,
+      shaver: `Dual-Foil Shaver Bimanual Position: ${p} right hand palm-wraps the chrome foil shaver flat against skin (no trimmers or shears); ${p} left hand presses two flat fingertips cleanly downward 3 cm away.`,
+      shears: `Cutting Shears Bimanual Position: ${p} right hand holds ONLY stainless cutting shears (thumb in moving ring, ring finger in lower ring, pinky on tang); ${p} left hand clamps ONLY the flat hair ribbon between extended index and middle fingers (NO active comb in the scissor hand).`,
+      over_comb_scissor: `Scissor-Over-Comb Bimanual Separation: ${p} left hand holds ONLY one ivory-white flat-top comb lifting a 1 cm hair shelf outward; ${p} right hand holds ONLY separate open brushed-silver barber shears aligned parallel along the comb's outer edge snipping protruding tips.`,
+      over_comb_clipper: `Clipper-Over-Comb Bimanual Separation: ${p} left hand holds ONLY one ivory-white flat-top comb lifting a horizontal hair shelf outward; ${p} right hand holds ONLY a separate cordless clipper/trimmer flat along the comb's outer edge.`,
+      comb: `Styling Comb Bimanual Position: ${p} right hand glides ONLY one slim styling comb smoothly down hair grain while ${p} left palm softly anchors mid-lengths.`,
+      spray: `Spray Bottle Bimanual Position: ${p} right hand aims one aluminum trigger spray bottle 15–20 cm from hair while ${p} left hand holds a slim cutting comb cleanly.`,
+      dryer: `Blowout Thermal Bimanual Position: ${p} left hand rotates ONLY the round ceramic brush (or chase comb) under a taut section while ${p} right hand aims the dryer nozzle downward 5–8 cm along the hair shaft.`,
+      duster: `Neck Duster Bimanual Position: ${p} right hand sweeps one wooden-handled horsehair neck duster down neck and collar while ${p} left hand holds the cape edge.`,
+      mirror_reveal: `Handheld Reveal Position: ${p} hands hold ONE framed handheld mirror by its handle or outer rim cleanly behind client without covering glass.`,
+      makeup_brush: `Makeup Brush Bimanual Position: ${p} right hand holds ONLY one fine ferrule like a pen with pinky resting gently on dry outer cheekbone; ${p} left hand rests calmly clear of mouth and nose.`,
+      tattoo_machine: `Tattoo Machine Bimanual Position: Gloved right hand grips ONE rotary pen cleanly around its sterile grip collar at 45° with palm heel braced on dry skin; gloved left index/thumb stretch surrounding skin flat.`
     };
     return specs[toolId] || specs.shears;
   }
@@ -137,22 +141,22 @@
   function getToolNegatives(toolIds) {
     const ids = Array.isArray(toolIds) ? toolIds : [toolIds];
     const map = {
-      razor: 'floating wire loop, detached thin metal loop on cheek, backwards straight razor handle, closed folded razor touching skin, gripping razor by blade edge, rigid hovering claw hand on forehead',
-      trimmer: 'upside-down trimmer, backwards trimmer held from tail end, trimmer jammed awkwardly sideways under ear, fused comb and trimmer, two clippers in one hand, hovering claw hand',
-      clipper: 'upside-down clipper, backwards clipper held from cord end, fused clipper and comb, floating guards, hovering claw hand',
-      shaver: 'fused shaver-trimmer, scissors held alongside foil shaver, backwards foil shaver',
-      shears: 'scissors and comb gripped in same hand, fused scissor-comb hybrid, extra scissor finger rings, closed blades pinching fingers, backwards shears, deformed scissor handles',
-      over_comb_scissor: 'scissors fused with comb, blades poking through comb teeth, two combs in hand, duplicate comb, backwards scissor rings',
-      over_comb_clipper: 'clipper fused into comb teeth, two combs in hand, duplicate comb, blades chewing comb',
-      comb: 'scissors sneaking into comb frame, duplicate combs, razor blade on comb',
-      spray: 'scissors or clipper sneaking into misting frame, backwards spray bottle',
-      dryer: 'hairdryer aimed backward, melted nozzle fused to round brush, scissors held alongside blowdryer',
-      duster: 'scissors or razor held alongside neck duster',
-      mirror_reveal: 'shears or clippers held alongside handheld mirror, fingers over mirror center',
-      makeup_brush: 'two brushes held in same hand, backwards brush ferrule, hovered open claw hand on cheek',
-      tattoo_machine: 'two tattoo machines in hand, ungloved needle hand, backwards rotary pen, rigid hovering claw'
+      razor: 'floating wire loop, backwards razor handle, hand covering nose or mouth, hovering claw fingers',
+      trimmer: 'upside-down trimmer, backwards trimmer held from cord end, fused comb and trimmer',
+      clipper: 'upside-down clipper, backwards clipper held from cord end, fused clipper and comb',
+      shaver: 'fused shaver-trimmer, scissors with foil shaver, backwards foil shaver',
+      shears: 'scissors and comb in same hand, fused scissor-comb hybrid, deformed scissor handles, backwards shears',
+      over_comb_scissor: 'scissors fused with comb, blades poking through comb teeth, duplicate combs',
+      over_comb_clipper: 'clipper fused into comb teeth, duplicate combs',
+      comb: 'scissors sneaking into comb frame, duplicate combs',
+      spray: 'scissors in spray-mist frame, backwards spray bottle',
+      dryer: 'hairdryer aimed backward, nozzle fused to brush, scissors held with blowdryer',
+      duster: 'scissors held alongside neck duster',
+      mirror_reveal: 'shears held with handheld mirror',
+      makeup_brush: 'two brushes in same hand, hovered claw fingers on cheek',
+      tattoo_machine: 'two tattoo machines, ungloved needle hand, backwards rotary pen'
     };
-    const out = ['swapped left and right wrists, twisted 180-degree forearm, rigid hovering claw fingers, floating limbs'];
+    const out = ['swapped wrists, hovering claw fingers, floating limbs'];
     ids.forEach(id => {
       if (map[id]) out.push(map[id]);
     });

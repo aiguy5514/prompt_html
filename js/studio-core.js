@@ -659,7 +659,7 @@ const salonStage = makeOpts([
   ["🪒 Razor Craft · Turkish flame singeing technique for temple and ear peach fuzz", "traditional flame technique: the barber quickly glides a burning alcohol-soaked cotton wand around the perimeter of the ear and temples, safely singeing away fine micro-fuzz with theatrical artisan mastery", "", "razor"],
   ["🪒 Razor Craft · Precision shavette lineup along forehead arch and sideburns", "close razor edge-up: the barber pulls forehead and temple skin taut with dry fingertips, gliding a disposable-blade stainless steel shavette with millimeter precision to carve a crisp architectural hairline perimeter", "", "razor"],
   ["🪒 Razor Craft · Straight-razor feathering along parted hair tips over damp fingers", "razor texturizing pass: the barber clamps damp hair ends flat over his index finger and sweeps an exposed straight-razor blade in downward feathering strokes, softening weight with piecey ends", "", "razor"],
-  ["🪒 Razor Craft · Female model (barber) straight-razor shaving male client's beard with warm lather", "barber action: the adult female model acts as the skilled barber standing beside the hydraulic chair, right hand holding an open folding straight razor at the shank/tang with solid blade angled flat at 25–30° to shave rich warm lather cleanly off the male client's jawline while left hand rests two flat relaxed fingertips 2 cm above on dry cheek skin as he reclines comfortably with a draped cape", "", "razor"],
+  ["🪒 Razor Craft · Female model (barber) straight-razor shaving male client's beard with warm lather", "barber action: the adult female model acts as the skilled barber standing beside the hydraulic chair, right hand holding an open folding straight razor at the shank/tang with solid blade angled 25–30° to shave rich warm lather cleanly off the male client's jawline while left hand rests two flat fingertips softly along his upper cheekbone or lower jaw edge well clear of his nose and lips as he reclines calmly under a draped cape", "", "razor"],
   ["🪒 Razor Craft · Female model (barber) shaving male client's underarm hair clean with razor", "grooming service: the adult female model's right hand carefully holds an open folding razor/shavette at the shank, gliding the flat blade down the male client's raised underarm coated in warm foamy lather while her left fingertips brace skin gently away from the stroke as he relaxes in the chair", "", "razor"],
   ["🪒 Razor Craft · Female model (barber) straight-razor hairline & beard cheek edge-up on male client", "crisp lineup craft: the adult female model leans intently beside the male client’s profile, left hand resting two flat fingertips on dry upper cheek skin for tension while her right hand grips a black-handle straight razor at the shank tracing razor-sharp geometric beard lines", "", "razor"],
   ["🪒 Razor Craft · Female model (barber) straight-razor cleaning male client's nape taper & behind-ear edge", "nape razor craft: the adult female model leans closely over the tilted headrest, left hand gently bracing clean skull/ear edge with flat fingertips while her right hand grips an open folding straight razor at the shank gliding smoothly down the male client's foamed nape hairline", "", "razor"],
@@ -3190,7 +3190,7 @@ const finishChecks=[
 {id:'waterReal',label:'Aquatic & wet physics',detail:'Authentic water droplets, wet hair physics and damp fabric weight; no plastic textures.',checked:true},
 {id:'retouch',label:'No excessive beauty retouching',detail:'Avoid airbrushed, waxy, plastic or filtered skin.',checked:true},
 {id:'accessoryKeep',label:'Retain signature reference accessories',detail:'Keep visible nose ring, glasses or jewelry when requested.',checked:true},
-{id:'backgroundReal',label:'Natural environmental details',detail:'Lived-in details instead of a generic artificial set.',checked:false},
+{id:'backgroundReal',label:'Natural environmental details',detail:'Lived-in details instead of a generic artificial set.',checked:true},
 {id:'noMirror',label:'Avoid mirrors and reflections',detail:'Reduce incorrect reflections and duplicated subjects.',checked:false},
 {id:'noText',label:'No text, logo or watermark',detail:'Keep the photo clean of graphic overlays.',checked:true},
 {id:'candid',label:'Candid, not overly staged',detail:'Natural posture, unforced expression and imperfect timing.',checked:true}
@@ -8071,7 +8071,10 @@ function buildSalonPrompt(){
     if(!isFemaleModelBarber || !text) return text;
     return text
       .replace(/to the female client in the chair/gi, 'to the male client in the chair')
-      .replace(/female model is the sole client/gi, 'female model is the sole barber attending to her male client')
+      .replace(/where the female model is the sole client in the room/gi, 'serene quiet shop with zero waiting crowd')
+      .replace(/female model is the sole client/gi, 'female model is the practitioner attending to her male client')
+      .replace(/Indian male barber shop/gi, 'Indian barbershop')
+      .replace(/male barber shop/gi, 'barbershop')
       .replace(/the female client rests her hands/gi, 'the seated male client rests his hands')
       .replace(/the female client sits/gi, 'the seated male client sits')
       .replace(/adjusting the client's seating height/gi, "adjusting the male client's seating height")
@@ -8082,9 +8085,9 @@ function buildSalonPrompt(){
       .replace(/the female client(?:'s)?/gi, m => m.endsWith('s') || m.endsWith('S') ? "the seated male client's" : 'the seated male client')
       .replace(/female client/gi, 'male client')
       .replace(/female customer/gi, 'male customer')
-      .replace(/two male barbers actively working in the shop: one male barber cutting our female client, and a second male barber cutting another male patron's hair at the neighboring station/gi, 'our female model (barber) actively attending to her male client at her station, while a male barber cuts another male patron\'s hair at the neighboring station (our female model is strictly the only woman in the shop)')
-      .replace(/three male barbers working simultaneously along the mirrored counter: the lead male barber detailing our female client's haircut, while two other male barbers attend to male clients in adjacent chairs/gi, 'our female model (barber) detailing her male client\'s grooming at the central station, while two male barbers attend to other male clients in adjacent chairs (she is strictly the solitary female in the shop)')
-      .replace(/two male barbers present: an experienced lead male barber actively cutting the female client's hair, while a junior male apprentice stands nearby/gi, 'our female model (barber) actively grooming the male client, while a junior male apprentice stands nearby observing attentively')
+      .replace(/two male barbers actively working in the shop: one male barber cutting our female client, and a second male barber cutting another male patron's hair at the neighboring station/gi, 'our female model (barber) attending to her male client at her station, while a second barber in a casual rolled-sleeve cotton shirt works naturally with a male patron at a neighboring station')
+      .replace(/three male barbers working simultaneously along the mirrored counter: the lead male barber detailing our female client's haircut, while two other male barbers attend to male clients in adjacent chairs/gi, 'our female model (barber) detailing her male client\'s grooming at her station, while other barbers in casual varied shirts work naturally at distant stations')
+      .replace(/two male barbers present: an experienced lead male barber actively cutting the female client's hair, while a junior male apprentice stands nearby/gi, 'our female model (barber) grooming the male client at her station, with an apprentice in a casual tee tidying nearby')
       .replace(/a second male barber/gi, 'a male assistant barber')
       .replace(/two other male barbers/gi, 'two male barbers')
       .replace(/\bThe male barber\b/g, 'Our female model (barber)')
@@ -8415,8 +8418,8 @@ function buildSalonPrompt(){
   const freeSeriesToolLabel = cleanUiLabel(values.salonStage?.label || activeTool) || activeTool;
   const outputText = {
     single: 'Create one finished photorealistic image.',
-    free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical 35mm documentary frames of the salon scene separated by thin clean dark divider borders. Keep the exact same subject(s), outfit, and strict single-tool continuity (${freeSeriesToolLabel}) across all ${freeSeriesCount} frames while varying ONLY camera angle (side-profile, rear-three-quarter, close-up), focal depth, and stroke stage—strictly DO NOT switch tools between panels or clone identical background barbers across panels.`,
-    collage: 'Generate one single high-resolution 2×2 editorial collage with four distinct, non-identical 35mm documentary frames of the salon scene separated by thin clean dark divider borders.',
+    free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical candid 35mm documentary frames of the salon scene separated by thin clean dark divider borders. Keep the same subject(s), outfit, grounded authentic room architecture, and ${freeSeriesToolLabel} across all ${freeSeriesCount} frames while varying camera angle, crop distance, and stroke moment.`,
+    collage: 'Generate one single high-resolution 2×2 editorial collage with four distinct, non-identical candid 35mm documentary frames of the salon scene separated by thin clean dark divider borders.',
     set: 'Generate a curated set of four distinct individual photographs of the salon scene from different angles.',
     triptych: 'Generate a continuous three-panel editorial triptych depicting the salon haircut progression.',
     contact: 'Generate a classic contact sheet layout featuring six contiguous film frames of the salon scene.'
@@ -8454,7 +8457,7 @@ function buildSalonPrompt(){
   const staffText = isSoloClient
     ? 'Solo client seated comfortably alone at her styling station while her stylist has stepped away'
     : sanitizeGrooming(sanitizeStool(S(val('salonBarberStaff'))));
-  const bustleText = S(val('salonBustle'));
+  const bustleText = sanitizeGrooming(S(val('salonBustle')));
   const bustleLabel = values['salonBustle']?.label || '';
   const timeText = S(val('salonTime'));
   const rawStationProps = val('salonStationProps') ? sanitizeStool(S(val('salonStationProps'))) : '';
@@ -8946,13 +8949,13 @@ function buildSalonPrompt(){
       .map(t => window.AfterglowRealism?.getBimanualToolSpec ? window.AfterglowRealism.getBimanualToolSpec(t, { pronoun: practitionerPronoun }) : '')
       .filter(Boolean);
     if(isFemaleModelBarber){
-      lines.push(`Active Practitioner Role (${practitionerLabelDesc}): The adult female model performs ${stageText} around the seated/reclined male client with balanced posture and fully connected shoulders, arms, wrists, and fingers (zero floating limbs).`);
+      lines.push(`Active Practitioner Posture (${practitionerLabelDesc}): Standing naturally beside her male client with connected shoulders, elbows, wrists, and hands cleanly handling the active tool.`);
     } else if(isStool){
-      lines.push(`Stool Practitioner Role (${practitionerLabelDesc}): Standing directly behind the female client seated on a low backless stool (chest near her upper back), executing ${stoolActVal} on ${effCutText} with fully connected arms, wrists, and hands.`);
+      lines.push(`Stool Practitioner Posture (${practitionerLabelDesc}): Standing closely behind the female client seated on the low backless stool with connected arms, wrists, and hands.`);
     } else if(outputType === 'collage' || outputType === 'triptych' || outputType === 'set' || outputType === 'contact'){
-      lines.push(`Practitioner Bimanual Mechanics (${practitionerLabelDesc}): In every panel depicting hair/grooming work, keep arms, wrists, and hands fully connected to torso with strict one-tool-per-panel Left/Right hand separation.`);
+      lines.push(`Practitioner Bimanual Mechanics (${practitionerLabelDesc}): Keep arms, wrists, and hands naturally connected to torso with clear per-panel Left/Right tool placement.`);
     } else {
-      lines.push(`Practitioner Bimanual Mechanics (${practitionerLabelDesc}): Performing ${stageText} on ${effCutText} with natural wrist alignment and fully connected shoulders, arms, and hands (zero floating limbs).`);
+      lines.push(`Practitioner Bimanual Mechanics (${practitionerLabelDesc}): Natural connected wrist and forearm posture performing the selected salon work on ${effCutText}.`);
     }
     if(isOverComb){
       lines.push(`Mandatory 3-Layer Over-Comb Visibility: Frame the cutting zone cleanly from a side or rear-3/4 angle where BOTH hands, strictly ONE bright ivory-white flat-top comb (${practitionerPronoun} left hand), and ONE separate ${overCombToolName} (${practitionerPronoun} right hand) are 100% unobstructed—never buried under hair, never fused.`);
@@ -9059,20 +9062,20 @@ function buildSalonPrompt(){
       salonChecks.push("• Solo Client Anatomy: Natural relaxed hand posture tucked neatly beneath or resting calmly beside the cape with zero third-party hands in frame.");
     } else {
       const toolCheckSummaries = activeToolList.map(t => {
-        if(t === 'over_comb_scissor') return 'Left hand holds ONLY one ivory-white flat-top comb lifting a 1 cm shelf; right hand holds ONLY separate open stainless barber shears aligned along the outer comb spine (zero fusion)';
-        if(t === 'over_comb_clipper') return 'Left hand holds ONLY one ivory-white flat-top comb lifting a 1 cm shelf; right hand holds ONLY separate cordless clipper/trimmer flat along outer comb spine (zero fusion)';
-        if(t === 'razor') return 'Right hand holds ONLY an opened straight razor/shavette at shank/tang (150° solid blade tilted 25°–30° flat against lathered skin—no wire loops); left fingertips rest softly flat 2–3 cm away';
-        if(t === 'trimmer') return 'Right hand wraps mid-barrel of cordless T-blade trimmer (rear cap angled toward wrist, flat blade flush on hairline); left fingertips relax or gently fold ear tip';
-        if(t === 'clipper') return 'Right hand cradles cordless fade clipper barrel with guard flush on contour and cord-end toward forearm; left hand steadies posture gently';
-        if(t === 'shaver') return 'Right hand wraps chrome dual-foil shaver flat against skin (no trimmers/shears); left fingertips pull mild tension 3 cm away';
-        if(t === 'dryer') return 'Left hand rotates ceramic round brush (or chase comb) under section while right hand aims dryer nozzle downward 6 cm along hair shaft (zero cutting tools)';
-        if(t === 'comb') return 'Right hand glides ONE styling comb cleanly by its handle while left palm steadies mid-lengths (zero cutting tools)';
-        if(t === 'spray') return 'Right hand sprays aluminum water bottle 15–20 cm out while left hand combs hair cleanly (zero cutting tools)';
-        if(t === 'duster') return 'Right hand sweeps wooden-handled horsehair neck duster cleanly while left hand steadies unclipped cape (zero cutting tools)';
-        return 'Right hand holds ONLY stainless cutting shears (thumb in moving ring, ring finger in still ring, pinky on tang); left hand clamps ONLY flat hair between extended index & middle fingers (never combining comb and shears in the same hand)';
+        if(t === 'over_comb_scissor') return 'Left hand: bright ivory flat-top comb ONLY; Right hand: separate open stainless shears aligned flat along outer comb edge';
+        if(t === 'over_comb_clipper') return 'Left hand: bright ivory flat-top comb ONLY; Right hand: separate cordless clipper/trimmer flat along outer comb edge';
+        if(t === 'razor') return 'Right hand grips opened straight razor at shank/tang (~150° blade tilted 25°–30° on lather); left fingertips rest softly on cheek/jaw clear of nose and mouth';
+        if(t === 'trimmer') return 'Right hand wraps trimmer barrel cleanly with rear cap toward wrist; left hand relaxes or gently folds ear tip';
+        if(t === 'clipper') return 'Right hand cradles clipper barrel with guard flush on contour; left hand steadies posture gently';
+        if(t === 'shaver') return 'Right hand wraps chrome foil shaver flat on skin; left fingertips pull mild tension';
+        if(t === 'dryer') return 'Left hand rotates ceramic round brush (or chase comb); right hand aims dryer downward along hair shaft';
+        if(t === 'comb') return 'Right hand glides ONE styling comb cleanly; left hand anchors mid-lengths';
+        if(t === 'spray') return 'Right hand sprays aluminum water bottle cleanly; left hand combs hair';
+        if(t === 'duster') return 'Right hand sweeps wooden horsehair neck duster; left hand holds cape edge';
+        return 'Right hand holds ONLY cutting shears (rings grip); left hand clamps flat hair ribbon between extended index & middle fingers (never combining comb and shears in one hand)';
       }).join(' | ');
       const practitionerRoleLabel = isFemaleModelBarber ? "Female Barber Tool Ergonomics & Anatomy: The female model's hands" : "Professional Barber Tool Ergonomics & Anatomy: The male barber's hands";
-      salonChecks.push(`• ${practitionerRoleLabel} must always connect naturally to visible wrists, forearms, arms, and torso (zero floating hands, zero disembodied limbs). ${toolCheckSummaries}.`);
+      salonChecks.push(`• ${practitionerRoleLabel} connect cleanly to visible wrists, forearms, and torso. ${toolCheckSummaries}.`);
       if(isFemaleModelBarber){
         salonChecks.push('• Receptive Male Client Posture: Natural seated or reclining posture of the male client in the hydraulic chair, relaxed neck, and calm receptive composure.');
       }
@@ -9093,12 +9096,12 @@ function buildSalonPrompt(){
   }
   if(checkState.backgroundReal || checkState.livedIn) {
     const surfaceDebrisNote = isBladeShaveOnly
-      ? 'Clean warm shaving cream on shaved skin with freshly wiped towel/bowl nearby (zero scattered long haircut clippings across cape)'
-      : 'Fine cut hair clippings scattered naturally across the draped cape and vinyl floor around the base';
+      ? 'Clean localized warm shaving lather on skin, real worn salon vinyl floor, electrical cords, damp shop towels, and slightly lived-in shelves'
+      : 'Fine cut hair clippings scattered across the draped cape and real worn vinyl floor around the pedestal';
     if(isFemaleModelBarber){
-      salonChecks.push(`• Authentic Lived-in Barbershop Atmosphere: ${surfaceDebrisNote}, Barbicide jars, and natural background optical bokeh.`);
+      salonChecks.push(`• Authentic Lived-in Barbershop Atmosphere: ${surfaceDebrisNote}, Barbicide jars, and authentic architectural background depth.`);
     } else {
-      salonChecks.push(`• Authentic Lived-in Salon Atmosphere: ${surfaceDebrisNote}, Barbicide jars, and natural background optical bokeh.`);
+      salonChecks.push(`• Authentic Lived-in Salon Atmosphere: ${surfaceDebrisNote}, Barbicide jars, and authentic architectural background depth.`);
     }
   }
   if(checkState.noMirror) {
@@ -9190,6 +9193,7 @@ function buildSalonPrompt(){
   if(window.AfterglowRealism?.getToolNegatives){
     salonNegatives.push(...window.AfterglowRealism.getToolNegatives(activeToolList));
   }
+  salonNegatives.push('smeared portrait-mode background blur, fake background bokeh, sterile showroom lighting, cloned identical black-shirt barbers, flat commercial stock lighting');
   if(outputType !== 'single' && window.AfterglowRealism?.getMultiFrameNegatives){
     salonNegatives.push(...window.AfterglowRealism.getMultiFrameNegatives({
       isSalon: true,
@@ -9415,7 +9419,7 @@ const outputText={
     : (isPsAiFace
         ? `Create one 2×2 collage with four clearly distinct poses and expressions. Keep the newly synthesized female model, haircut, outfit, color grade and overall scene consistent across all four panels${(checkState.soloSubject || styleRef) ? ' (strictly solo female subject in all frames, no secondary person or stylist)' : ''}.`
         : `Create one 2×2 collage with four clearly distinct poses and expressions. Keep the same single woman, haircut, outfit, color grade and overall scene consistent across all four panels${(checkState.soloSubject || styleRef) ? ' (strictly solo female subject in all frames, no secondary person or stylist)' : ''}.`),
-  free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical 35mm documentary frames separated by thin clean dark frame borders. Keep the same subject, haircut, outfit, and scene continuity across all ${freeSeriesCount} frames while varying camera angle, focal length, pose, and candid expression per frame—maintain natural shallow DOF bokeh and unretouched 35mm skin/lighting rather than HDR quad sheen or cloned background extras.`,
+  free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical candid 35mm documentary frames separated by thin dark divider borders. Keep the same subject, haircut, outfit, grounded architectural depth, and scene continuity across all ${freeSeriesCount} frames while varying camera angle, focal length, pose, and natural expression per frame.`,
   set: hasMalePresence
     ? (isPsAiFace
         ? 'Create four separate photorealistic images with different poses and interaction angles. Keep the newly synthesized female model, haircut, outfit and male co-star / crew styling consistent across the set (solitary female model rule: zero secondary women).'
