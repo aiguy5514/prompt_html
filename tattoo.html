@@ -2747,6 +2747,8 @@ window.AfterglowTattoo = {
   getFaceObfuscModeOpts: () => faceObfuscModeOpts,
   getMoisture: () => tattooHairMoisture,
   setMoisture: (m) => { tattooHairMoisture = m; renderFields(); buildPrompt(); },
+  getWardrobeMode: () => wardrobeMode,
+  setWardrobeMode: (m) => { wardrobeMode = m; renderFields(); buildPrompt(); save(); },
   getExtractedPositive: () => extractPositivePrompt(el('prompt')?.value || ''),
   getExtractedNegative: () => extractNegativePrompt(el('prompt')?.value || '')
 };

@@ -100,16 +100,44 @@
     { tag: 'makeup_bold_lip', re: /\b(?:red\s+lip|berry\s+lip|plump|crimson|smoky\s+eye|winged\s+eyeliner|bold\s+liner|glamorous|statement\s+lip)\b/i },
     { tag: 'makeup_clean_bare', re: /\b(?:no[- ]makeup|natural\s+brows|bare\s+face|soft\s+tint|minimal\s+makeup|feathered\s+natural|clean\s+minimal)\b/i },
     { tag: 'face_sculpted', re: /\b(?:sculpt(?:ed)?|chiseled|sharp|high\s+cheekbones|runway|architectural|diamond|feline|cat-?eye|angular|structured\s+jaw)\b/i },
-    { tag: 'face_soft', re: /\b(?:soft\s+oval|heart-?shaped|rounded|petal|button\s+nose|doe\s+eye|softly\s+arched)\b/i }
+    { tag: 'face_soft', re: /\b(?:soft\s+oval|heart-?shaped|rounded|petal|button\s+nose|doe\s+eye|softly\s+arched)\b/i },
+
+    // Gym, Footwear, Palettes, Eras, Masks & Studio Props
+    { tag: 'gym_strength', re: /\b(?:deadlift|squat|barbell|weightlifting|kettlebell|chalk|olympic|powerlift|bench\s+press|dumbbell|hiit|sprint|box\s+jump|free\s+weights|cable\s+machine|glute\s+bridge)\b/i },
+    { tag: 'footwear_heels', re: /\b(?:pumps|stilettos?|heels|strappy\s+sandals?|slingbacks?|ankle\s+boots?)\b/i },
+    { tag: 'footwear_casual', re: /\b(?:sneakers?|trainers?|running\s+shoes|combat\s+boots|barefoot)\b/i },
+    { tag: 'color_bold_red', re: /\b(?:red\s+and\s+black|crimson|deep\s+red|scarlet|wine\s+red|burgundy\s+accent|ruby)\b/i },
+    { tag: 'color_mono_ivory', re: /\b(?:monochrome|all[- ]black|ivory|pearl\s+white|cream|champagne|minimal\s+neutral)\b/i },
+    { tag: 'era_vintage', re: /\b(?:1960s|1970s|1980s|1990s|90s|70s|60s|vintage|retro|mod\b|old\s+hollywood|film\s+grain|kodak|portra)\b/i },
+    { tag: 'era_y2k', re: /\b(?:y2k|2000s|cyber|futuristic|metallic|chrome)\b/i },
+    { tag: 'mask_face', re: /\b(?:face\s+features?\s+mask|face\s+mask)\b/i },
+    { tag: 'mask_hair', re: /\b(?:hair\s*&\s*scalp\s+mask|hair\s+mask)\b/i },
+    { tag: 'mask_wardrobe', re: /\b(?:wardrobe\s+mask|clothing\s+mask)\b/i },
+    { tag: 'salon_private', re: /\b(?:private\s+session|empty\s+shop|solo\s+male\s+barber|sparse\s+—)\b/i },
+    { tag: 'salon_bustling', re: /\b(?:busy|bustling|lively\s+shop|weekend\s+rush|full\s+chairs)\b/i },
+    { tag: 'vid_long_beat', re: /\b(?:7\s*seconds|10\s*seconds|narrative\s+beat|extended\s+take|speed\s+ramp)\b/i },
+    { tag: 'hair_highlights', re: /\b(?:highlights|balayage|ombr[eé]|babylights|lowlights|dimension)\b/i },
+    { tag: 'brow_groomed', re: /\b(?:brows|feathered\s+brows|arched\s+brows|laminated\s+brows)\b/i },
+    { tag: 'acc_bag', re: /\b(?:top-handle\s+bag|shoulder\s+bag|clutch|crossbody|tote\s+bag)\b/i },
+    { tag: 'tat_contour_flow', re: /\b(?:contouring|vertical\s+center|horizontal\s+flow|anatomical\s+wrap|diagonal\s+flow)\b/i }
   ];
 
+  const TAG_CACHE = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+
   function extractSemanticTags(opt, fieldId) {
+    if (TAG_CACHE && opt && typeof opt === 'object') {
+      const cached = TAG_CACHE.get(opt);
+      if (cached && cached.fieldId === (fieldId || '')) return cached.tags;
+    }
     const blob = [opt?.label || '', opt?.text || '', opt?.cat || '', fieldId || ''].join(' ');
     const tags = new Set();
     for (const entry of TAG_PATTERNS) {
       if (hasPositiveMatch(blob, entry.re)) {
         tags.add(entry.tag);
       }
+    }
+    if (TAG_CACHE && opt && typeof opt === 'object') {
+      TAG_CACHE.set(opt, { fieldId: fieldId || '', tags });
     }
     return tags;
   }
@@ -141,8 +169,8 @@
     const lbl = opt.label.trim().toLowerCase();
     const txt = (opt.text || '').trim().toLowerCase();
     if (lbl.startsWith('✦ all') || lbl.startsWith('all ') || txt === 'all') return true;
-    if (/^(?:keep reference|no color change|preserve · keep|none\b|no\s+cape|zero\s+veil|unobstructed\s*\(0%|no\s+concealment|default\b|standard\s+auto)/i.test(lbl)) return true;
-    if (txt === 'keep_ref' || txt === 'none') return true;
+    if (/^(?:auto\s*·|🎨\s*theme\s*·\s*preset\s+default|keep reference|no color change|preserve · keep|none\b|no\s+cape|no\s+bag\b|no\s+eyewear\b|no\s+extra\s+layer|zero\s+veil|unobstructed\s*\(0%|no\s+concealment|default\b|standard\s+auto)/i.test(lbl)) return true;
+    if (txt === 'keep_ref' || txt === 'none' || txt === 'auto') return true;
     return false;
   }
 
@@ -150,7 +178,8 @@
     if (!opt) return true;
     const txt = (opt.text || '').trim().toLowerCase();
     const lbl = (opt.label || '').trim().toLowerCase();
-    if (txt === 'all' || lbl.startsWith('✦ all')) return true;
+    if (txt === 'all' || txt === 'auto' || txt === 'none' || lbl.startsWith('✦ all')) return true;
+    if (/^(?:auto\s*·|🎨\s*theme\s*·\s*preset\s+default|no\s+bag\b|no\s+eyewear\b|no\s+extra\s+layer)/i.test(lbl)) return true;
     if (/aspect|numimages/i.test(fieldId || '')) return true;
     return false;
   }
@@ -460,6 +489,123 @@
       weight: 28,
       short: 'Effortless natural freshness',
       reason: 'Soft diffused light and airy strands preserve authentic organic skin texture'
+    },
+    {
+      id: 'gym_strength_with_updo_low_angle',
+      whenAny: ['gym_strength'],
+      targetAny: ['hair_updo', 'cam_full_low', 'sweat_glow', 'light_raking', 'activewear'],
+      preferRoles: ['hair', 'camera', 'finish', 'lighting'],
+      weight: 35,
+      short: 'Power-lift clarity',
+      reason: 'High ponytail keeps hair clear of the barbell while low-angle framing & raking light highlight form'
+    },
+    {
+      id: 'heels_with_full_body_glam',
+      whenAny: ['footwear_heels'],
+      targetAny: ['cam_full_low', 'evening_glam', 'pose_turn_motion', 'expose_shoulders'],
+      preferRoles: ['camera', 'wardrobe', 'pose_action'],
+      weight: 34,
+      short: 'Keeps shoes in frame',
+      reason: 'Full-body or three-quarter framing ensures heels stay visible without awkward ankle cropping'
+    },
+    {
+      id: 'casual_shoes_with_street_stride',
+      whenAny: ['footwear_casual'],
+      targetAny: ['casual_street', 'activewear', 'cam_full_low', 'pose_turn_motion'],
+      preferRoles: ['wardrobe', 'camera', 'pose_action'],
+      weight: 30,
+      short: 'Grounded stride styling',
+      reason: 'Pairs sneakers/trainers with full-length walking framing and street/athletic silhouettes'
+    },
+    {
+      id: 'bold_red_with_evening_lip',
+      whenAny: ['color_bold_red', 'color_mono_ivory'],
+      targetAny: ['makeup_bold_lip', 'evening_glam', 'light_flash', 'light_moody', 'scene_minimal_studio'],
+      preferRoles: ['beauty', 'wardrobe', 'lighting', 'scene'],
+      weight: 29,
+      short: 'Coordinated color palette',
+      reason: 'Locks tonal cohesion across wardrobe accents, lip pigment, and studio contrast'
+    },
+    {
+      id: 'vintage_era_with_blowout_and_warmth',
+      whenAny: ['era_vintage'],
+      targetAny: ['dry_blowout', 'hair_curls', 'hair_fringe', 'light_golden_rim', 'era_vintage'],
+      preferRoles: ['hair', 'lighting', 'scene'],
+      weight: 31,
+      short: 'Authentic period finish',
+      reason: 'Matches retro styling with era-faithful blowout volume, fringe, and warm film lighting'
+    },
+    {
+      id: 'y2k_era_with_flash_sleek',
+      whenAny: ['era_y2k'],
+      targetAny: ['light_flash', 'hair_sleek', 'hair_updo', 'dewy_glass', 'expose_midriff'],
+      preferRoles: ['lighting', 'hair', 'wardrobe'],
+      weight: 31,
+      short: 'Crisp Y2K flash energy',
+      reason: 'Direct flash and sleek glossy hair lines nail authentic 2000s editorial texture'
+    },
+    {
+      id: 'inpaint_mask_targeted_edits',
+      whenAny: ['mask_face', 'mask_hair', 'mask_wardrobe'],
+      targetAny: ['face_sculpted', 'dewy_glass', 'hair_updo', 'hair_fringe', 'expose_shoulders', 'evening_glam'],
+      preferRoles: ['beauty', 'hair', 'wardrobe', 'finish'],
+      weight: 34,
+      short: 'Matches active mask zone',
+      reason: 'Targets edits directly inside the active inpaint mask region for clean surgical blending'
+    },
+    {
+      id: 'salon_atmosphere_with_camera',
+      whenAny: ['salon_private', 'salon_bustling'],
+      targetAny: ['cam_macro_close', 'cam_profile', 'light_golden_rim', 'pose_turn_motion'],
+      preferRoles: ['camera', 'lighting'],
+      weight: 27,
+      short: 'Fits shop energy',
+      reason: 'Balances focal framing and practical shop lighting with the chosen barbershop crowd level'
+    },
+    {
+      id: 'video_long_take_with_motion',
+      whenAny: ['vid_long_beat'],
+      targetAny: ['vid_motion_cam', 'pose_turn_motion', 'hair_long', 'light_golden_rim'],
+      preferRoles: ['camera', 'pose_action', 'hair', 'lighting'],
+      weight: 30,
+      short: 'Sustains extended motion',
+      reason: 'Longer clip durations shine when paired with smooth camera travel and flowing hair physics'
+    },
+    {
+      id: 'highlights_with_rim_and_waves',
+      whenAny: ['hair_highlights'],
+      targetAny: ['light_golden_rim', 'hair_long', 'dry_blowout', 'hair_curls'],
+      preferRoles: ['lighting', 'hair', 'finish'],
+      weight: 28,
+      short: 'Illuminates color dimension',
+      reason: 'Warm rim light and soft movement bring out multi-tonal highlights and balayage ribbon depth'
+    },
+    {
+      id: 'brows_with_macro_framing',
+      whenAny: ['brow_groomed'],
+      targetAny: ['cam_macro_close', 'face_sculpted', 'makeup_clean_bare', 'dewy_glass'],
+      preferRoles: ['camera', 'beauty', 'finish'],
+      weight: 27,
+      short: 'Frames brow architecture',
+      reason: 'Close-up framing and balanced skin texture keep eyebrow detail crisp'
+    },
+    {
+      id: 'bag_with_street_or_evening',
+      whenAny: ['acc_bag'],
+      targetAny: ['casual_street', 'evening_glam', 'cam_full_low', 'pose_turn_motion'],
+      preferRoles: ['wardrobe', 'camera', 'pose_action'],
+      weight: 27,
+      short: 'Shows full outfit + bag',
+      reason: 'Three-quarter or full framing keeps handbag styling and outfit silhouette balanced'
+    },
+    {
+      id: 'tattoo_contour_with_macro_sidelight',
+      whenAny: ['tat_contour_flow'],
+      targetAny: ['light_raking', 'cam_macro_close', 'expose_shoulders', 'tat_exposed_zone'],
+      preferRoles: ['lighting', 'camera', 'wardrobe', 'tattoo'],
+      weight: 32,
+      short: 'Follows body anatomy',
+      reason: 'Grazing directional light and unobstructed skin emphasize anatomical tattoo flow'
     }
   ];
 
@@ -563,12 +709,13 @@
 
       // studio-core dual mode separation (photoshoot vs salon)
       if (mode === 'salon') {
-        const salonIds = new Set(sections.flatMap(s => s.fields || []));
-        if (salonIds.size && !salonIds.has(fid)) return false;
+        const validSecIds = new Set(sections.map(s => s.id));
+        if (validSecIds.size && !validSecIds.has(secId)) return false;
       } else if (mode === 'photoshoot') {
         if (secId.startsWith('salon') || fid.startsWith('salon')) return false;
         if (secId === 'salonCollageSec') return false;
       }
+      if (fid === 'tfBeforeState') return false;
 
       // Skip hidden collage section when not in collage mode
       if (secId && secId.toLowerCase().includes('collage') && outputType && outputType !== 'collage') {
@@ -684,7 +831,7 @@
     if (isMetaSourceOption(srcOpt, srcFieldId)) return [];
 
     const srcTags = extractSemanticTags(srcOpt, srcFieldId);
-    const srcToneWords = new Set((`${srcOpt.label || ''} ${srcOpt.text || ''}`).toLowerCase().match(/\b(?:editorial|warm|cool|candid|soft|dramatic|vintage|film|minimal|intimate|classic|sleek|luxury|casual|natural|golden|moody|wet|damp)\b/g) || []);
+    const srcToneWords = new Set((`${srcOpt.label || ''} ${srcOpt.text || ''}`).toLowerCase().match(/\b(?:editorial|vintage|retro|dramatic|moody|golden|neon|luxury|street|cinematic|wet|damp|matte|glossy|bohemian|festive|minimalist)\b/g) || []);
     if (!srcTags.size && !srcToneWords.size) return [];
 
     const activeRules = SYNERGY_RULES.filter(r => {
@@ -711,14 +858,17 @@
       const tgtTags = extractSemanticTags(tgtOpt, tgtFieldId);
       const tgtRole = inferFieldRole(tgtFieldId, fields[tgtFieldId]);
 
+      // Do not suggest full outfit when user is actively editing topPiece/bottomPiece separates
+      if (/^(?:topPiece|bottomPiece|midriffStyling)$/.test(srcFieldId) && /^(?:outfit|beachOutfit|prepOutfit|romanceOutfit|sbOutfit|tfAfterOutfit|vidOutfit)$/.test(tgtFieldId)) return;
+
       let bestScore = 0;
       let bestRule = null;
 
       for (const rule of activeRules) {
+        if (rule.preferRoles && !rule.preferRoles.includes(tgtRole)) continue;
         const matchedTargetTags = rule.targetAny.filter(t => tgtTags.has(t));
         if (!matchedTargetTags.length) continue;
-        let sc = rule.weight + (matchedTargetTags.length - 1) * 8;
-        if (rule.preferRoles && rule.preferRoles.includes(tgtRole)) sc += 10;
+        const sc = rule.weight + (matchedTargetTags.length - 1) * 8 + 10;
         if (sc > bestScore) {
           bestScore = sc;
           bestRule = rule;
@@ -825,15 +975,32 @@
       }
     }
 
-    // Rank across distinct fields: ensure diverse roles and at most 3 high-impact cards
+    // Rank across distinct fields: ensure diverse roles, zero inter-suggestion conflicts, and at most 3 cards
     const ranked = Array.from(candidatesByField.values()).sort((a, b) => b.score - a.score);
     const chosen = [];
     const seenRoles = new Set();
+
+    const isCohesiveWithChosen = (item) => {
+      if (!chosen.length) return true;
+      const candBlob = `${item.option.label || ''} ${item.option.text || ''}`;
+      const chosenBlob = chosen.map(c => `${c.option.label || ''} ${c.option.text || ''}`).join(' ');
+      if (root.AfterglowLinter?.getOptionConflict && root.AfterglowLinter.getOptionConflict(candBlob, '', chosenBlob)) {
+        return false;
+      }
+      // Prevent pairing bright daylight/golden hour with moody night/twilight in the same recommendation set
+      const candDay = /\b(?:golden\s+hour|midday|morning|daylight|sunlight|noon)\b/i.test(candBlob);
+      const candNight = /\b(?:night|midnight|twilight|dusk|candlelight|neon[- ]lit)\b/i.test(candBlob);
+      const chosenDay = /\b(?:golden\s+hour|midday|morning|daylight|sunlight|noon)\b/i.test(chosenBlob);
+      const chosenNight = /\b(?:night|midnight|twilight|dusk|candlelight|neon[- ]lit)\b/i.test(chosenBlob);
+      if ((candDay && chosenNight) || (candNight && chosenDay)) return false;
+      return true;
+    };
 
     // First pass: prefer distinct roles (e.g. 1 Wardrobe/Hair + 1 Camera + 1 Lighting)
     for (const item of ranked) {
       const r = inferFieldRole(item.targetFieldId, fields[item.targetFieldId]);
       if (seenRoles.has(r) && chosen.length < 2) continue;
+      if (!isCohesiveWithChosen(item)) continue;
       seenRoles.add(r);
       chosen.push(item);
       if (chosen.length >= 3) break;
@@ -841,7 +1008,7 @@
     // Fill up to 3 if needed
     for (const item of ranked) {
       if (chosen.length >= 3) break;
-      if (!chosen.includes(item)) chosen.push(item);
+      if (!chosen.includes(item) && isCohesiveWithChosen(item)) chosen.push(item);
     }
     return chosen;
   }

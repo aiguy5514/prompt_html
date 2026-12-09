@@ -2924,6 +2924,7 @@ window.AfterglowStoryboard = {
   getHairFaceCoverageOpts: () => hairFaceCoverageOpts,
   getFaceObfuscModeOpts: () => faceObfuscModeOpts,
   getMoisture: () => globalHairMoisture, setMoisture: m => { globalHairMoisture = m; renderFields(); buildPrompt(); },
+  getWardrobeMode: () => wardrobeMode, setWardrobeMode: m => { wardrobeMode = m; renderFields(); buildPrompt(); save(); },
   getExtractedPositive: () => extractPositivePrompt(el('prompt').value),
   getExtractedNegative: () => extractNegativePrompt(el('prompt').value)
 };

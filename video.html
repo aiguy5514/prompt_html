@@ -2040,6 +2040,7 @@ window.AfterglowVideo = {
   getHair: () => hair, getHairFaceCoverageOpts: () => hairFaceCoverageOpts,
   getFaceObfuscModeOpts: () => faceObfuscModeOpts,
   getMoisture: () => vidHairMoisture, setMoisture: m => { vidHairMoisture = m; renderFields(); buildPrompt(); },
+  getWardrobeMode: () => wardrobeMode, setWardrobeMode: m => { wardrobeMode = m; renderFields(); buildPrompt(); save(); },
   setCompactMode: b => { compactMotionMode = !!b; buildPrompt(); },
   getExtractedPositive: () => extractPositivePrompt(el('prompt').value),
   getExtractedNegative: () => extractNegativePrompt(el('prompt').value)
