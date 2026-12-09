@@ -284,6 +284,38 @@ ok('salon_face_obfusc_field_exists', !!api.getFields().salonFaceObfuscMode && ap
 api.getValues().salonFaceObfuscMode = api.getFields().salonFaceObfuscMode.opts.find(o => o.id === 'hands_shield');
 const sObfPrompt = api.buildSalonPrompt();
 ok('salon_face_obfusc_hands_shield', sObfPrompt.includes('HAND & FINGER SHIELD'));
+api.getValues().salonFaceObfuscMode = api.getFields().salonFaceObfuscMode.opts[0];
+
+// Bimanual Hand/Tool Ergonomics & Multi-Frame Photorealism (Male Barber Chair/Stool + Female Model Barber)
+api.setSeatingMode('chair');
+api.setOutputType('single');
+api.getValues().salonStage = api.getFields().salonStage.opts.find(o => o.label.includes('Active scissor work'));
+const maleChairSingle = api.buildSalonPrompt();
+ok('salon_male_barber_shears_bimanual', maleChairSingle.includes('HAIRCUT TOOL & ACTION ERGONOMICS') && maleChairSingle.includes('Cutting Shears Bimanual Grip') && maleChairSingle.includes('NO active comb inside the scissor hand'));
+
+api.setSeatingMode('stool');
+const maleStoolSingle = api.buildSalonPrompt();
+ok('salon_male_stool_ergonomics_not_skipped', maleStoolSingle.includes('HAIRCUT TOOL & ACTION ERGONOMICS') && maleStoolSingle.includes('Cutting Shears Bimanual Grip'));
+
+api.setSeatingMode('chair');
+api.setOutputType('free_series');
+const maleFreeSeries = api.buildSalonPrompt();
+ok('salon_male_free_series_realism_and_lock', maleFreeSeries.includes('MULTI-FRAME OPTICAL & PER-PANEL DISCIPLINE') && maleFreeSeries.includes('Strict Cross-Frame Single-Tool Lock') && maleFreeSeries.includes('cloned background barbers'));
+
+api.setOutputType('collage');
+const maleCollage = api.buildSalonPrompt();
+ok('salon_male_collage_keeps_ergonomics', maleCollage.includes('HAIRCUT TOOL & ACTION ERGONOMICS') && maleCollage.includes('MULTI-FRAME OPTICAL & PER-PANEL DISCIPLINE') && maleCollage.includes('Strict Per-Panel Single-Tool Purity'));
+
+api.setSeatingMode('grooming_men');
+const razorBeardStage = api.getFields().salonStage.opts.find(o => o.label.includes("straight-razor shaving male client's beard"));
+ok('salon_female_barber_beard_stage_exists', !!razorBeardStage);
+api.getValues().salonStage = razorBeardStage;
+api.setOutputType('free_series');
+const femBarberMulti = api.buildSalonPrompt();
+const [femBarberPos, femBarberNeg] = femBarberMulti.split('AVOID / NEGATIVE GUIDANCE');
+ok('salon_female_barber_razor_ergonomics', femBarberPos.includes('Straight Razor / Shavette Bimanual Grip') && femBarberPos.includes('140°–160°') && femBarberPos.includes('zero floating wire loops'));
+ok('salon_female_barber_pronouns_clean', !/\bhis\s+(?:shears|hands?|fingers|wrist|razor|blade|other hand)\b/i.test(femBarberPos) && !/hands glides/i.test(femBarberPos));
+ok('salon_female_barber_lather_separation', femBarberPos.includes('zero scattered long haircut clippings across the cape') && femBarberNeg.includes('floating wire loop') && femBarberNeg.includes('cloned background barbers'));
 '''
 
 PHOTOSHOOT_JS = r'''
@@ -545,7 +577,8 @@ ok('makeup_no_mirror_removes_mirrors', !/\bmirror\b/i.test(noMirrorPrompt.split(
 
 // 2x2 Prep Collage toggle + Copy Positive/Negative
 document.getElementById('btnLookbookMode').click();
-ok('makeup_collage_2x2_panel', document.getElementById('prompt').value.includes('2×2 EDITORIAL PREP COLLAGE PROGRESSION'));
+const mCollageVal = document.getElementById('prompt').value;
+ok('makeup_collage_2x2_panel', mCollageVal.includes('2×2 EDITORIAL PREP COLLAGE PROGRESSION') && mCollageVal.includes('Candid Documentary Frames') && mCollageVal.includes('cloned background barbers'));
 ok('makeup_copy_positive_strips_neg', !api.getExtractedPositive().includes('AVOID / NEGATIVE GUIDANCE:'));
 ok('makeup_copy_negative_live', api.getExtractedNegative().startsWith('AVOID / NEGATIVE GUIDANCE:'));
 

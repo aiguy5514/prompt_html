@@ -1943,8 +1943,15 @@ function buildPrompt(){
   if(checkState.retouch) checks.push(window.AfterglowRealism.getSkinRealismBullet());
   checks.push(window.AfterglowRealism.getBodyProportionBullet({ isAiFace, isTwoPerson: !isSoloPrep || isTwoPersonPrep }));
   if(checkState.hands) checks.push('All artist/model hands naturally articulated with zero floating limbs or disembodied fingers.');
+  if((!isSoloPrep || isTwoPersonPrep) && window.AfterglowRealism?.getBimanualToolSpec){
+    checks.push(window.AfterglowRealism.getBimanualToolSpec('makeup_brush', { pronoun: 'his' }));
+  }
   if(checkState.hairStrands) checks.push(window.AfterglowRealism.getHairRealismBullet({ moisture: prepHairMoisture }));
   checks.push(window.AfterglowRealism.getDocumentaryPhotoBullet());
+  if(numMode === 'collage' && window.AfterglowRealism?.getMultiFrameRealismBullet){
+    const mfPrepCnt = (prepGridLayout === '2x3') ? 6 : (prepGridLayout === 'triptych' ? 3 : 4);
+    checks.push(window.AfterglowRealism.getMultiFrameRealismBullet({ frameCount: mfPrepCnt, isSalon: false }));
+  }
   if(checkState.noMirror) checks.push('Direct un-reflected vanity perspective with zero reflective glass panels or duplicated subjects.');
   if(checkState.noText) checks.push('Strictly zero brand logos, watermarks, cosmetic typography, or text overlays.');
 
@@ -1977,6 +1984,12 @@ function buildPrompt(){
   }
   if(numMode === 'collage' && window.AfterglowCollages?.getBustNegatives){
     negs.push(...window.AfterglowCollages.getBustNegatives(prepHideBust));
+  }
+  if((!isSoloPrep || isTwoPersonPrep) && window.AfterglowRealism?.getToolNegatives){
+    negs.push(...window.AfterglowRealism.getToolNegatives(['makeup_brush']));
+  }
+  if(numMode === 'collage' && window.AfterglowRealism?.getMultiFrameNegatives){
+    negs.push(...window.AfterglowRealism.getMultiFrameNegatives({ isSalon: false }));
   }
   if(extraNegative.trim()) negs.push(extraNegative.trim());
 

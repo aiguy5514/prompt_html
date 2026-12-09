@@ -659,12 +659,12 @@ const salonStage = makeOpts([
   ["🪒 Razor Craft · Turkish flame singeing technique for temple and ear peach fuzz", "traditional flame technique: the barber quickly glides a burning alcohol-soaked cotton wand around the perimeter of the ear and temples, safely singeing away fine micro-fuzz with theatrical artisan mastery", "", "razor"],
   ["🪒 Razor Craft · Precision shavette lineup along forehead arch and sideburns", "close razor edge-up: the barber pulls forehead and temple skin taut with dry fingertips, gliding a disposable-blade stainless steel shavette with millimeter precision to carve a crisp architectural hairline perimeter", "", "razor"],
   ["🪒 Razor Craft · Straight-razor feathering along parted hair tips over damp fingers", "razor texturizing pass: the barber clamps damp hair ends flat over his index finger and sweeps an exposed straight-razor blade in downward feathering strokes, softening weight with piecey ends", "", "razor"],
-  ["🪒 Razor Craft · Female model (barber) straight-razor shaving male client's beard with warm lather", "barber action: the adult female model acts as the skilled barber standing beside the hydraulic chair, holding a traditional chrome straight razor at a precise angle to shave rich lather off the male client's jawline as he reclines comfortably with a draped cape", "", "razor"],
-  ["🪒 Razor Craft · Female model (barber) shaving male client's underarm hair clean with razor", "grooming service: the adult female model carefully glides a precision razor down the male client's raised underarm with warm foamy lather, expertly shaving his armpit hair clean as he relaxes in the chair", "", "razor"],
-  ["🪒 Razor Craft · Female model (barber) straight-razor hairline & beard cheek edge-up on male client", "crisp lineup craft: the adult female model leans intently beside the male client’s profile, pulling taut cheek/temple skin with two fingertips and tracing razor-sharp geometric hairlines with a black-handle straight razor", "", "razor"],
-  ["🪒 Razor Craft · Female model (barber) straight-razor cleaning male client's nape taper & behind-ear edge", "nape razor craft: the adult female model leans closely over the tilted headrest, bracing his lower skull gently with one hand while gliding a traditional folding straight razor cleanly down the male client's foamed nape hairline", "", "razor"],
-  ["🪒 Razor Craft · Female model (barber) feather-razor slicing wispy mullet/shag collar layers on male client", "modern barber blade work: the adult female model lightly draws a guarded styling razor down the nape and side layers of her male client's textured cut for effortless wispy collar movement", "", "razor"],
-  ["🪒 Razor Craft · Micro-bang & brow-bone razor texturizing over comb spine", "micro-fringe artistry: resting a narrow fine-tooth comb across brow height while precision shear tips delicately notch airy texture into damp bang ends", "", "razor"],
+  ["🪒 Razor Craft · Female model (barber) straight-razor shaving male client's beard with warm lather", "barber action: the adult female model acts as the skilled barber standing beside the hydraulic chair, right hand holding an open folding straight razor at the shank/tang with solid blade angled flat at 25–30° to shave rich warm lather cleanly off the male client's jawline while left hand rests two flat relaxed fingertips 2 cm above on dry cheek skin as he reclines comfortably with a draped cape", "", "razor"],
+  ["🪒 Razor Craft · Female model (barber) shaving male client's underarm hair clean with razor", "grooming service: the adult female model's right hand carefully holds an open folding razor/shavette at the shank, gliding the flat blade down the male client's raised underarm coated in warm foamy lather while her left fingertips brace skin gently away from the stroke as he relaxes in the chair", "", "razor"],
+  ["🪒 Razor Craft · Female model (barber) straight-razor hairline & beard cheek edge-up on male client", "crisp lineup craft: the adult female model leans intently beside the male client’s profile, left hand resting two flat fingertips on dry upper cheek skin for tension while her right hand grips a black-handle straight razor at the shank tracing razor-sharp geometric beard lines", "", "razor"],
+  ["🪒 Razor Craft · Female model (barber) straight-razor cleaning male client's nape taper & behind-ear edge", "nape razor craft: the adult female model leans closely over the tilted headrest, left hand gently bracing clean skull/ear edge with flat fingertips while her right hand grips an open folding straight razor at the shank gliding smoothly down the male client's foamed nape hairline", "", "razor"],
+  ["🪒 Razor Craft · Female model (barber) feather-razor slicing wispy mullet/shag collar layers on male client", "modern barber blade work: the adult female model's left hand holds a thin hair section flat between index and middle fingers while her right hand lightly draws a guarded styling razor down the nape and side layers of her male client's textured cut", "", "razor"],
+  ["🪒 Razor Craft · Micro-bang & brow-bone comb-over shear texturizing", "micro-fringe artistry: left hand rests a narrow ivory fine-tooth comb cleanly across brow height lifting bang tips outward while right hand holds separate miniature barber shears open delicately notching airy texture into the protruding damp tips", "", "cutting"],
   ["🪒 Razor Craft · Ear-tuck & temple sideburn razor sculpting", "refined ear detailing: the barber gently combs damp locks behind her ear to reveal the delicate ear curve and feathers fine wispy sideburns using a guarded styling razor", "", "razor"],
   ["🪒 Razor Craft · Razor-comb thinning along thick lower nape curve", "debulking pass: gliding a toothed styling razor comb downward along mid-lengths to remove internal weight while preserving a crisp heavy outer hemline", "", "razor"],
   ["🪒 Razor Craft · Full body hair shave: arms & shoulders with lather & razor", "body hair grooming service: the male barber applies hot towel prep and rich lather across the female client's shoulders, arms, and neckline, smoothly shaving all fine body hair with an authentic chrome safety razor, revealing clean, smooth skin", "", "razor"],
@@ -673,9 +673,9 @@ const salonStage = makeOpts([
   ["🪒 Razor Craft · Dry-razor slicing through thick curtain bangs for airy movement", "dry razor texturizing: the male barber holds dry front curtain bangs taut between thumb and forefinger, gliding a guarded styling razor downward in light strokes to carve weightless feathered movement", "", "razor"],
   ["🪒 Razor Craft · Female model (barber) carving crisp beard-to-sideburn razor fade on male client", "barber blade mastery: the adult female model stands beside the reclined male client, tautening cheek skin with two fingers and sweeping a black-handle straight razor cleanly from sideburn taper into his sculpted beard line", "", "razor"],
   ["🪒 Razor Craft · Female model (barber) detailing male client's eyebrow arch & stray hairs with shavette", "precision brow grooming: the adult female model leans closely over the reclined male client, steadying his forehead gently with one palm while cleaning stray brow hairs with a narrow stainless shavette", "", "razor"],
-  ["⚡ Clipper & Fade · Clipper-over-comb nape undercut trim", "crisp nape tailoring: the male barber presses a flat white cutting comb gently against the lower occipital nape and skims detail trimmers cleanly along the hairline for an ultra-sharp edge", "", "clipper"],
-  ["⚡ Clipper & Fade · Cordless detail trimmers carving sharp nape undercut", "close nape tailoring: the male barber presses a tapered comb flat against the lower occipital hairline and skims matte-black detail trimmers along bare neck skin for a surgical neckline", "", "clipper"],
-  ["⚡ Clipper & Fade · Electric shaver gliding clean across lower nape", "mirror-smooth nape finish: pulling gentle tension along the bare back of the neck below the finished hemline while gliding shaver cylinders across baby hairs for a crisp spotless barber finish", "", "clipper"],
+  ["⚡ Clipper & Fade · Trimmer-over-comb nape undercut trim", "crisp nape tailoring: left hand presses a flat white cutting comb gently against the lower occipital nape lifting tips outward while right hand grips a separate cordless T-blade detail trimmer around its middle barrel gliding the flat blade cleanly along the hairline", "", "clipper"],
+  ["⚡ Clipper & Fade · Cordless detail trimmers carving sharp nape undercut", "close nape tailoring: left hand holds upper hair pinned clear or lightly braces lower skull while right hand wraps around a matte-black detail trimmer barrel with rear end toward wrist, skimming the flat steel T-blade cleanly along bare neck skin", "", "clipper"],
+  ["⚡ Clipper & Fade · Electric shaver gliding clean across lower nape", "mirror-smooth nape finish: left hand presses two flat fingertips gently below the nape to pull skin taut while right hand palm-cradles a dual-foil electric shaver flat against the bare lower neck for a spotless barber finish", "", "clipper"],
   ["⚡ Clipper & Fade · Steaming damp herbal towel wrap draped around nape between passes", "luxury mid-cut reset: pressing a warm steaming white cotton barber towel snugly against the exposed back of the neck after nape clippering while the barber sanitizes precision shears", "", "clipper"],
   ["⚡ Clipper & Fade · Electric clippers buzzing up the temple taper", "active clipper work: the male barber holds cordless magnetic clippers flat against her temple, buzzing smoothly upward with an audible hum to blend a tight temple taper while loose cut hair clippings scatter across her cape", "", "clipper"],
   ["⚡ Clipper & Fade · Clipper-over-comb tapering at the temples", "artisan temple graduation: left hand holds the handle of a flat white barber comb with teeth inserted into her temple hair lifting a thin shelf of hair tips outward, while right hand holds a separate gleaming brushed-silver cordless clipper whose flat metal blade plate glides smoothly flat along the outer surface of the comb trimming only the protruding hair tips", "", "clipper"],
@@ -698,8 +698,8 @@ const salonStage = makeOpts([
   ["⚡ Clipper & Fade · Female model (barber) carving geometric forehead & temple lineup with T-blade trimmers on male client", "razor-sharp lineup craft: the adult female model stands directly in front of the seated male client, bracing his brow lightly with two fingertips while etching a crisp architectural forehead and temple box with zero-gap T-blade trimmers", "", "clipper"],
   ["⚡ Clipper & Fade · Female model (barber) buzzing clean tapered neckline & behind-ear fade on male client", "close-range clipper work: the adult female model gently folds the male client's ear tip forward and glides cordless taper clippers smoothly up the behind-ear curve and lower nape", "", "clipper"],
   ["⚡ Clipper & Fade · Female model (barber) clipper-over-finger crown debulking on male client", "artisan short-crop pass: the adult female model elevates damp crown sections between her index and middle fingers and skims cordless clippers cleanly across her finger guide", "", "clipper"],
-  ["✂️ Precision Cut · Active scissor work — mid-haircut", "in-progress haircut action: the male barber holds a taut section of hair between his index and middle fingers while sharp stainless steel shears execute a clean precision snip, with freshly cut hair strands falling onto the draped cape", "", "cutting"],
-  ["✂️ Precision Cut · Thinning shears & texture feathering", "texturizing stage: the male barber works with notched thinning shears across the ends of the hair, softening weight and creating piecey feathering with light hair dust on the cape shoulders", "", "cutting"],
+  ["✂️ Precision Cut · Active scissor work — mid-haircut", "in-progress haircut action: the male barber's left hand clamps a taut flat section of hair cleanly between extended index and middle fingers while his right hand grips sharp stainless steel shears (thumb and ring finger in rings, zero comb in scissor hand) executing a clean precision snip", "", "cutting"],
+  ["✂️ Precision Cut · Thinning shears & texture feathering", "texturizing stage: left hand holds a damp section flat between index and middle fingers while right hand operates notched thinning shears mid-shaft to soften weight with light hair dust on the cape shoulders", "", "cutting"],
   ["✂️ Precision Cut · Final snip & perimeter check", "final precision stage: the haircut is nearly complete as the male barber steps back slightly, evaluating balance in the mirror before making one final deliberate micro-snip at the bangs", "", "cutting"],
   ["✂️ Precision Cut · Vertical point-cutting texture into front tips", "styling texture work: the male barber vertically point-cuts scissor tips into the front ends to soften weight and create organic piecey separation", "", "cutting"],
   ["✂️ Precision Cut · Scissor-over-comb blending motion", "active scissor-over-comb layering: the male barber's left hand holds a bright ivory-white flat-top barber comb with teeth inserted into the hair lifting a neat row of hair tips outward, while his right hand holds separate open gleaming brushed-silver stainless steel barber scissors (rings in hand, pointed tips aligned along the comb) resting lightly flat on the outer comb surface to snip only the protruding hair tips", "", "cutting"],
@@ -720,9 +720,9 @@ const salonStage = makeOpts([
   ["✂️ Precision Cut · Vertical dry-cutting slice texturizing through front layers", "active dry-cutting precision: the barber holds front face-framing layers between finger pads at eyebrow level, vertically slicing micro-snips with sharp Japanese shears to create weightless separation and movement", "", "cutting"],
   ["✂️ Precision Cut · Slide-cutting sheer tapered layers along jawline with chin tilted up", "sculpting face-framing angles: the barber gently slides open shear blades downward along damp cheekbone strands as client tilts chin slightly upward, carving an organic tapered contour", "", "cutting"],
   ["✂️ Precision Cut · Scissor-over-comb micro-tapering along baby hair temple perimeter", "micro-tapering detail: left hand holds a bright ivory-white flat-top barber comb with teeth lifted into her fine temple hair, while right hand holds separate open gleaming brushed-silver miniature detailing scissors open at a 30-degree V-angle and aligned parallel to the white comb's straight outer edge snipping only the protruding hair tips", "", "cutting"],
-  ["✂️ Precision Cut · Female model (barber) detailing male client's mustache and beard perimeter with shears", "precision styling: the adult female model leans in close with fine barber shears and a pocket comb to detail and sculpt the male client's mustache and sideburn perimeter in the vanity mirror", "", "cutting"],
+  ["✂️ Precision Cut · Female model (barber) detailing male client's mustache and beard perimeter with shears", "precision styling: the adult female model leans in close with her left hand holding a slim pocket comb lifting mustache hairs while her right hand holds separate miniature stainless barber shears (thumb and ring finger in rings) sculpting the male client's mustache and sideburn perimeter", "", "cutting"],
   ["✂️ Precision Cut · Female model (barber) scissor-over-comb precision top crop on male client", "classic barbering craft: the adult female model's left hand holds a crisp white flat-top comb horizontally through the male client’s damp crown hair lifting hair tips upward, while her right hand holds separate open gleaming brushed-silver stainless steel barber scissors open at a 30-degree V-angle and aligned parallel to the white comb's top edge snipping only the protruding hair tips", "", "cutting"],
-  ["✂️ Precision Cut · Female model (barber) combing & balm-sculpting male client’s beard", "beard craftsmanship: the adult female model works a tortoise-shell beard comb and small precision trimming shears cleanly through the male client’s beard and mustache perimeter with warm finishing balm", "", "cutting"],
+  ["✂️ Precision Cut · Female model (barber) combing & scissor-trimming male client’s beard", "beard craftsmanship: the adult female model's left hand lifts beard hair smoothly outward with a flat tortoise-shell beard comb while her right hand holds separate miniature trimming shears parallel along the outer comb spine cleanly evening the mustache and beard perimeter", "", "cutting"],
   ["🪒 Straight Razor · Hot-towel steam wrap & straight-razor cheek/jawline shave", "classic straight-razor shave: after unwrapping a steaming hot towel, the barber pulls skin taut with two fingertips and glides a folding straight razor smoothly through warm white lather along the jawline and cheek", "", "razor"],
   ["⚡ Foil Shaver · Dual-foil electric shaver zeroing bare nape & hairline", "ultra-clean foil shaver pass: with upper hair clipped high out of the way, the barber pulls neck skin taut and glides a gleaming chrome dual-foil electric shaver smoothly across the bare lower nape", "", "razor"],
   ["🪒 Straight Razor · Folding straight-razor nape & hairline shave with warm lather", "precision nape razor shave: with upper hair pinned high, the barber sweeps a folding straight razor cleanly through warm lather along the bare lower nape", "", "razor"],
@@ -759,9 +759,9 @@ const salonStage = makeOpts([
   ["✂️ Precision Cut · Female model (barber) freehand-carving textured messy fringe on male client", "modern crop styling: on dry styled hair, the adult female model delicately point-cuts vertical notches into the male client's front fringe to create effortless textured separation", "", "cutting"],
   ["🧰 Prep & Sectioning · Dutch boxer braid parting with metal tail comb carving clean scalp lines", "artisan braid prep: the barber uses the needle point of a stainless tail comb to carve a razor-straight geometric parting line down the center of the scalp before weaving tight, raised three-strand Dutch braids", "", "prep"],
   ["🧰 Prep & Sectioning · Female model (barber) misting aluminum spray bottle & carving crisp side part on male client's crown", "pre-cut barber prep: the adult female model spritzes glistening fine water mist across the male client's hair before drawing a crisp razor-straight side parting using a sleek carbon tail comb", "", "prep"],
-  ["🧰 Prep & Sectioning · Precision front & face-frame detailing", "active precision detailing: the male barber carefully point-cuts soft face-framing front strands, using a carbon cutting comb to hold light tension as tiny hair clippings scatter onto the cape", "", "prep"],
+  ["🧰 Prep & Sectioning · Precision front & face-frame detailing", "active precision detailing: left hand holds a front strand taut between flat index and middle fingers while right hand point-cuts soft face-framing tips with stainless shears as tiny hair clippings scatter onto the cape", "", "prep"],
   ["🧰 Prep & Sectioning · Sectioning with butterfly clips & prep", "haircut preparation stage: the client is draped in a cape with upper hair divided into neat sections secured by colorful salon butterfly clips, while lower layers are combed flat ready to be cut", "", "prep"],
-  ["🧰 Prep & Sectioning · Wetting with spray bottle & combing flat", "pre-cut wetting stage: fine water mist from an aluminum spray bottle glistens across the hair strands, as the male barber uses a fine-tooth cutting comb to create a crisp center parting", "", "prep"],
+  ["🧰 Prep & Sectioning · Wetting with spray bottle & combing flat", "pre-cut wetting stage: fine water mist from a brushed-aluminum spray bottle held in the right hand glistens across hair strands, while the left hand glides a fine-tooth cutting comb cleanly through damp hair to carve a crisp center parting (zero scissors in frame)", "", "prep"],
   ["🧰 Prep & Sectioning · Haircut consultation & initial comb-through", "consultation stage: client seated comfortably in the barber chair, cape fastened around neck, male barber lightly combing through dry hair while discussing desired length in the mirror", "", "prep"],
   ["🧰 Prep & Sectioning · Towel blotting damp hair post-wash", "prep stage: client seated in the styling chair with a soft white towel wrapped around shoulders, male barber gently blotting damp hair before initial comb-out", "", "prep"],
   ["🧰 Prep & Sectioning · Final mirror tilt & profile check", "evaluation stage: the male barber tilts the vanity lamp and asks the client to turn her head gently to inspect the cheekbone-framing angle in the mirror", "", "prep"],
@@ -797,17 +797,17 @@ const salonStage = makeOpts([
   ["💨 Heat Styling · Wide-tooth tortoise comb rake through freshly cooled barrel curls", "brush-out wave styling: the barber rakes a wide-tooth tortoiseshell comb smoothly through bouncy cooled barrel curls from roots to tips, releasing tight spirals into effortless red-carpet waves", "", "styling"],
   ["💨 Heat Styling · Sleek high snatched ponytail gathering with boar-bristle smoothing brush", "snatched updo styling: the barber sweeps a natural boar-bristle brush smoothly upward along her temples and nape with light hold cream, gathering all hair into a high, taut ponytail grip right at the crown", "", "styling"],
   ["💨 Heat Styling · Soft bohemian low messy bun pinning with vintage tortoise hairpin insertion", "effortless updo artistry: the barber gathers textured wavy hair into an airy low chignon at the nape, sliding a curved tortoiseshell hairpin through the center to anchor the relaxed silhouette", "", "styling"],
-  ["💨 Heat Styling · Round-brush blowout & crown lifting", "styling in-chair: a round ceramic barrel brush lifts roots at the crown while a hairdryer nozzle directs warm airflow to smooth the hair and curve the curtain bangs outward", "", "styling"],
-  ["💨 Heat Styling · Hairdryer cool-shot loose hair blast", "clearing clippings: the male barber uses the cool-shot nozzle of a hairdryer to gently blow loose cut hair fragments off the shoulders and cape collar", "", "styling"],
+  ["💨 Heat Styling · Round-brush blowout & crown lifting", "styling in-chair: the barber's left hand holds and rotates a ceramic round barrel brush lifting crown roots while the right hand grips a pistol-grip hairdryer aiming the narrow nozzle downward 6 cm away along the hair shaft to curve curtain bangs outward (zero cutting tools)", "", "styling"],
+  ["💨 Heat Styling · Hairdryer cool-shot loose hair blast", "clearing clippings: the male barber's right hand aims the cool-shot nozzle of a salon hairdryer across shoulders and cape collar while left hand lightly lifts cape collar edge to blow loose cut hair fragments away", "", "styling"],
   ["💨 Heat Styling · Flat-iron C-curve beveling pass on ultra-sleek glass bob", "high-gloss finishing: gliding a heated titanium straightener cleanly down narrow hair ribbons and curving wrists smoothly inward at chin level for reflective glass shine", "", "styling"],
   ["💨 Heat Styling · Warm argan gloss mist & root finger-rake lift", "final touch finish: spritzing weightless shine mist into freshly blown-out crown layers and tipping fingers gently through the scalp to shake out effortless salon volume", "", "styling"],
   ["💨 Heat Styling · Diffuser bowl cupping wet natural waves upwards under low airflow", "curl diffusion in progress: leaning the chair slightly tilted while the male barber cradles damp cascading waves softly inside a wide round diffuser bowl attachment against the side of her head", "", "styling"],
-  ["💨 Heat Styling · High-tension round brush silk press with direct ceramic dryer airflow", "silk press styling: the barber pulls a large ceramic round barrel brush with taut upward tension through crown sections while directing the concentrator nozzle of a pro dryer directly down the cuticle for mirror-gloss smoothness", "", "styling"],
+  ["💨 Heat Styling · High-tension round brush silk press with direct ceramic dryer airflow", "silk press styling: the barber's left hand pulls a large ceramic round barrel brush with taut upward tension through crown sections while the right hand directs the concentrator nozzle of a pro dryer downward along the cuticle for mirror-gloss smoothness", "", "styling"],
   ["💨 Heat Styling · Curved titanium flat-iron beveling glassy inward C-curl along cheekbones", "flat-iron beveling: the barber glides sleek titanium heating plates down face-framing strands, rotating wrists 90 degrees at jawline level to bevel glossy hair ends cleanly inward toward her chin", "", "styling"],
   ["💨 Heat Styling · Diffuser bowl upward scrunch holding damp curls under warm low breeze", "diffuser curl sculpting: the barber cups a wide bowl diffuser gently under damp hair lengths, lifting curls upward toward the scalp under warm low airflow to lock in defined, frizz-free texture", "", "styling"],
   ["💨 Heat Styling · Setting large Velcro crown rollers under warm dryer airflow for bouncy volume", "editorial blowout prep: the barber wraps freshly blow-dried crown sections around large self-grip rollers and directs warm dryer airflow to lock in effortless root lift and bounce", "", "styling"],
-  ["💨 Heat Styling · Chase-comb titanium flat-iron silk press pass down glossy lengths", "glass-hair press: the barber glides a fine-tooth carbon comb directly ahead of heated titanium flat-iron plates down sleek damp-free sections for a mirror-smooth finish", "", "styling"],
-  ["💨 Heat Styling · Female model (barber) round-brush quiff & pompadour blowout with warm hairdryer on male client", "gentleman's blowout styling: the adult female model holds a chrome concentrator-nozzle dryer in one hand and rotates a narrow round brush through the male client's front hair upward into effortless volume", "", "styling"],
+  ["💨 Heat Styling · Chase-comb titanium flat-iron silk press pass down glossy lengths", "glass-hair press: the barber's left hand guides a flat carbon chase comb smoothly ahead of the heated titanium flat-iron plates gripped in the right hand down sleek sections for a mirror-smooth finish", "", "styling"],
+  ["💨 Heat Styling · Female model (barber) round-brush quiff & pompadour blowout with warm hairdryer on male client", "gentleman's blowout styling: the adult female model's right hand holds a chrome concentrator-nozzle hairdryer gripping the pistol handle while her left hand rotates a narrow round brush upward through the male client's front hair for effortless volume", "", "styling"],
   ["💨 Heat Styling · Female model (barber) finger-raking matte styling clay through male client's freshly cut crop", "tactile clay finish: the adult female model warms matte grooming clay between both palms before raking splayed fingers smoothly forward and upward through her male client's textured short crop", "", "styling"],
   ["🚿 Wash Basin · Shampoo bowl neck-cradle foaming lather wash & rhythmic scalp scrub", "wash basin hair prep: the client leans comfortably back into the porcelain shampoo bowl neck cradle while the male barber works rich aromatic foaming shampoo deeply through saturated dark hair roots with soothing circular finger strokes", "", "wash"],
   ["🚿 Wash Basin · Deep conditioning mask wide-tooth comb-through at wash basin", "conditioning treatment: coating gleaming wet lengths with velvety salon conditioning cream and slowly drawing a wide-tooth carbon detangler comb through silky strands from crown to ends at the wash bowl", "", "wash"],
@@ -2389,21 +2389,21 @@ function getCollageSceneDirective(sceneId, ctx){
       ? `Post-wash return to chair: the female client is seated at the main station in ${v} with a plush white towel neatly wrapped into a turban atop her head, blotting hair dry before thermal blowout styling.${pStr}`
       : `Post-wash return to chair: the female client is seated at the main station in ${v} with a plush white towel neatly wrapped into a turban atop her head, beginning to air-dry.${pStr}`,
     spray_misting: isDryMode
-      ? `Pre-cut prep stage: the male barber holds a brushed aluminum spray bottle, applying light targeted water mist across sectioned strands on the seated client while preserving overall dry cutting texture. Tiny glistening droplets catch the salon lighting as his other hand glides a carbon cutting comb through ${h}. Zero scissors in this prep frame.`
-      : `Pre-cut wetting stage: the male barber holds a brushed aluminum spray bottle, spritzing a fine, even water mist across hair strands on the seated client. Moisture state: ${m}. Tiny glistening droplets catch the salon lighting as his other hand glides a carbon cutting comb through the dampened sections of ${h}. Zero scissors in this prep frame.`,
-    carbon_comb_parting: `Precision sectioning craft: close-medium shot of the male barber's focused hands using the fine metal tail of a bright ivory-white flat-top barber comb to carve crisp, razor-sharp parting lines across the ${isDryMode ? 'crown' : 'damp crown'} of the female client. Clean geometric sectioning, butterfly clips securing perimeter of ${h}, focused artisan gaze.`,
-    sectioning_clips: `Artisan preparation: the female client's ${isDryMode ? 'hair' : 'damp hair'} is methodically partitioned into four clean quadrants, held securely by matte black salon duckbill clips. The male barber (${sl}) stands poised with shears ready in hand, studying the symmetry of ${h} ${noMirror ? 'under' : 'in the wall mirror under'} ${l}.`,
-    scissor_blunt_perimeter: `Hero precision cutting: crisp eye-level close-up of the male barber's hands clamping a horizontal section of ${h} taut and flat between index and middle fingers on the female client, cleanly snipping a blunt baseline perimeter with Japanese stainless steel shears. Authentic barber grip (thumb and ring finger in rings, pinky on tang). Distinct strand tension, crisp cutting line, fine clippings falling onto ${c}.`,
-    scissor_point_cutting: `Texturizing scissor work: the male barber holds shears vertically, delicately point-cutting with the scissor tips into the ends of ${isDryMode ? '' : (isWetMode ? 'soaked wet ' : 'damp ')}${h} on the female client to soften the perimeter and create controlled movement. Full anatomical arm connection, taut two-finger tension${isDryMode ? ', clean dry strand separation.' : (isWetMode ? ', heavy glistening water droplets beading down drenched strands.' : ', realistic micro-droplets on hair fibers.')}`,
-    scissor_curtain_bangs: `Face-framing fringe craft: the male barber stands facing ${noMirror ? 'the client' : 'the station mirror'}, meticulously point-cutting heavy elongated bottleneck curtain bangs draping forward across the client's forehead and brows. ${hideEyesInCollage ? 'Her face remains heavily veiled beneath thick descending front hair; ' : ''}delicate fallen hair dust on upper collar of ${c}.${collageVeilClause}`,
-    scissor_face_framing: `Angled slide cutting: dynamic angle showing the male barber gently angling his shears downward along the side of the client's face, carving soft jawline-hugging graduated layers in ${h}. Beautiful cheekbone framing, natural hair movement, shop background ${d}.`,
-    scissor_over_comb: `Master barber technique: male barber rhythmically works his stainless steel cutting shears over a flat white barber comb, precisely blending graduation and weight along the perimeter of ${h} for the female client. Steady wrists, rhythmic motion blur, lived-in atmosphere of ${v}.`,
-    scissor_crown_layers: `Dimensional layering: the male barber elevates a clean rectangular section from the crown straight up at a 90-degree angle, tensioning the hair taut between fingers before trimming to establish fluid cascading layers in ${h} on the client. Cut strands fan out naturally under ${l}.`,
-    thinning_shears_bulk: `Specialized texturizing: macro focus on the male barber's notched Japanese thinning shears cutting midway through a thick ${isDryMode ? '' : (isWetMode ? 'soaked wet ' : 'damp ')}hair section of ${h} on the female client. Visible notched teeth on moving blade removing weight while preserving strand length; ${isWetMode ? 'heavy water-clumped strand separation.' : 'airy piecey separation.'}`,
-    razor_perimeter_nape: `Artisan razor detailing: the male barber carefully wields a traditional folding straight razor with warm lather along the lower nape and hairline perimeter below ${h} on the client. Zero shears; deliberate, steady hand control, razor edge gleaming under ${l}.`,
-    feathering_razor_ends: `Feathering razor styling: male barber uses a guarded feathering razor to lightly slice through the outer ends of ${h} on the female client, creating soft wispy tips and lightweight airy flick along the collarbone. Natural hair drape over ${c}.`,
-    blowout_round_brush: `Thermal blowout styling: professional ceramic round barrel brush lifting roots at the crown of the female client while the male barber directs a narrow-nozzle salon hairdryer with warm smoothing airflow. Zero scissors in this frame; dynamic brush curvature, smooth strand tension, and airy blowout volume on ${h}.`,
-    blowout_curved_ends: `Polished finish: male barber uses a large boar-bristle round brush with hot hairdryer airflow, rolling the brush through the bottom perimeter of ${h} on the client to lock in bouncy, inward-tucked salon curves with glossy sheen.`,
+      ? `Pre-cut prep stage: the male barber's right hand holds a brushed-aluminum spray bottle applying light targeted water mist across sectioned strands on the seated client while preserving overall dry texture. Left hand glides a single carbon cutting comb through ${h}. Zero scissors or clippers in this prep frame.`
+      : `Pre-cut wetting stage: the male barber's right hand holds a brushed-aluminum spray bottle spritzing fine water mist across hair strands on the seated client (moisture: ${m}), while his left hand glides a single carbon cutting comb through dampened sections of ${h}. Zero scissors or clippers in this prep frame.`,
+    carbon_comb_parting: `Precision sectioning craft: close-medium shot of the male barber's right hand holding the flat handle of a slim ivory/carbon tail comb carving crisp razor-sharp parting lines across the ${isDryMode ? 'crown' : 'damp crown'} of the female client while left fingertips lightly steady hair beside butterfly clips. Zero scissors in frame.`,
+    sectioning_clips: `Artisan preparation: the female client's ${isDryMode ? 'hair' : 'damp hair'} is methodically partitioned into four clean quadrants secured by matte black salon duckbill clips. The male barber (${sl}) stands poised holding closed resting shears in his right hand by his hip, studying the symmetry of ${h} ${noMirror ? 'under' : 'in the wall mirror under'} ${l}.`,
+    scissor_blunt_perimeter: `Hero precision cutting: crisp eye-level close-up where the male barber's left hand clamps a horizontal ribbon of ${h} flat and taut between extended index and middle fingers on the female client, while his right hand grips Japanese stainless steel shears (thumb and ring finger in rings, pinky on tang; zero comb in scissor hand) cleanly snipping a blunt baseline perimeter with fine clippings falling onto ${c}.`,
+    scissor_point_cutting: `Texturizing scissor work: left hand clamps the ends of ${isDryMode ? '' : (isWetMode ? 'soaked wet ' : 'damp ')}${h} taut between extended index and middle fingers, while right hand holds Japanese cutting shears vertically (thumb and ring finger in rings) delicately point-cutting into tips on the female client. Connected wrists/arms${isDryMode ? ', clean dry strand separation.' : (isWetMode ? ', heavy glistening water droplets beading down drenched strands.' : ', realistic micro-droplets on hair fibers.')}`,
+    scissor_curtain_bangs: `Face-framing fringe craft: the male barber stands facing ${noMirror ? 'the client' : 'the station mirror'}, left hand pinning/clamping elongated front curtain bangs lightly between index and middle fingers while right hand delicately point-cuts forward-draping strands. ${hideEyesInCollage ? 'Her face remains heavily veiled beneath thick descending front hair; ' : ''}delicate fallen hair dust on upper collar of ${c}.${collageVeilClause}`,
+    scissor_face_framing: `Angled slide cutting: left hand gently supports a cheek-framing lock between two fingertips while right hand holds Japanese shears angled downward sliding along the side of the client's face to carve clean graduated layers in ${h}. Natural movement, shop background ${d}.`,
+    scissor_over_comb: `Master barber 3-layer technique: left hand holds ONLY a bright ivory-white flat-top barber comb lifting a 1 cm hair shelf outward from the head, while right hand holds ONLY separate brushed-silver cutting shears open in a 30° V aligned parallel along the comb's straight outer spine snipping ONLY the protruding tips of ${h} (never fused into comb teeth). Steady wrists, lived-in atmosphere of ${v}.`,
+    scissor_crown_layers: `Dimensional layering: left hand elevates a clean rectangular section from the crown straight up at 90 degrees tensioned flat between extended index and middle fingers while right hand grips cutting shears cleanly snipping fluid layers in ${h} on the client under ${l}.`,
+    thinning_shears_bulk: `Specialized texturizing: macro focus where left hand holds a thick ${isDryMode ? '' : (isWetMode ? 'soaked wet ' : 'damp ')}section of ${h} flat between index and middle fingers and right hand operates notched Japanese thinning shears midway along the ribbon while preserving outer length; ${isWetMode ? 'heavy water-clumped strand separation.' : 'airy piecey separation.'}`,
+    razor_perimeter_nape: `Artisan razor detailing: right hand grips a traditional folding straight razor cleanly at the steel shank/tang (solid opaque blade open ~150° from dark handle, blade edge laid flat at 25°–30° angle against warm-lathered lower nape skin—zero wire loops), while left fingertips rest lightly 2 cm above hairline stretching nape skin gently taut below ${h} on the client. Zero scissors in frame.`,
+    feathering_razor_ends: `Feathering razor styling: left hand holds thin ends of ${h} flat between index and middle fingers while right hand glides a guarded feathering razor smoothly downward over the outer tips on the female client, creating soft wispy tips along the collarbone.`,
+    blowout_round_brush: `Thermal blowout styling: left hand rotates a ceramic round barrel brush handle lifting crown roots of the female client while right hand grips a narrow-nozzle salon hairdryer aiming warm smoothing airflow downward 6 cm above the brush along ${h}. Zero scissors or clippers in this frame.`,
+    blowout_curved_ends: `Polished finish: left hand rotates a large boar-bristle round brush handle through the bottom perimeter of ${h} on the client while right hand aims a narrow-nozzle hairdryer downward 6 cm along the brushed curve to lock in bouncy salon shine.`,
     diffuser_volume: `Organic texture drying: male barber cups ${isDryMode ? 'naturally wavy strands' : 'damp wavy strands'} of ${h} on the female client with a large round diffuser nozzle on the hairdryer, lifting roots gently to amplify organic volume and soft bouncy wave definition without frizz.`,
     talcum_neck_duster: `Post-cut barber cleanup: close-up of the male barber using a soft wooden-handled horsehair powder duster with light talcum powder, gently sweeping away stray loose hair clippings from the client's neck, collarbone, and neckline of ${c}.`,
     cape_hair_dusting: `Station cleanup ritual: the male barber uses a wide soft-bristle barber brush to sweep freshly fallen hair clippings off the shoulders and chest of the black nylon cape draped on the female client, letting them flutter to the floor tiles.`,
@@ -2426,18 +2426,18 @@ function getCollageSceneDirective(sceneId, ctx){
     wide_shop_bustle: noMirror
       ? `Wide environmental storytelling (${cam}): wide establishing shot showing the entire styling station in ${v}. Female client seated in chair with ${c}, male barber working diligently, atmospheric shop interior showing ${d} and ${shopCrowdDesc}.`
       : `Wide environmental storytelling (${cam}): wide establishing shot showing the entire styling station in ${v}. Female client seated in chair with ${c}, male barber working diligently, vintage mirrors reflecting ${d} and ${shopCrowdDesc}.`,
-    armpit_shave: `Underarm armpit shaving service: the female client relaxes comfortably in the hydraulic chair in ${v} with one arm gracefully raised behind her head, draped in ${c}. The male barber (${sl}) carefully applies rich warm shaving lather to her underarm, smoothly gliding a traditional straight razor to shave her armpit hair clean with artisan precision. Smooth skin, crisp lighting under ${l}.${pStr}`,
-    chest_hair_shave: `Chest and décolletage razor grooming: close-medium shot in ${v}. The male barber (${sl}) delicately applies warm shaving foam across the female client's upper chest and collarbones, deftly gliding a warm straight razor to shave fine chest hair and body hair smooth. Clean towel draped, serene client posture under ${l}.${pStr}`,
-    body_hair_shave: `Upper body & shoulder hair razor shave: the male barber (${sl}) methodically lathers the client's shoulders, arms, and neckline with rich shaving cream in ${v}, executing smooth straight-razor passes to shave all fine body hair clean. Professional barber craft, authentic chrome razor, atmospheric depth of ${d}.${pStr}`,
-    post_shave_balm: `Post-shave hot towel & soothing treatment: the male barber (${sl}) gently presses a steaming aromatic hot towel across the female client's freshly shaved underarms and upper chest in ${v}, followed by a delicate application of soothing after-shave balm to nourish smooth skin under ${l}.${pStr}`,
-    stool_barber_leaning: `Intimate stool seating capture: the female client sits with relaxed, upright posture on a low backless salon stool in ${v}, completely open without a tall chair back. The attentive male barber (${st}) stands directly behind her, chest practically touching her upper back, leaning forward with focused care as his arms bracket her frame and his hands work through ${h} under ${l}.${pStr}`,
-    stool_scissor_close: `Intimate scissor craftsmanship on stool: close-medium shot in ${v}. The female client is seated on a low compact stool while the male barber stands millimeters behind her back, torso grazing her shoulders, holding a taut section of ${h} right in front of her cheek as sharp Japanese shears execute a precision snip with fallen clippings on ${c}.${pStr}`,
-    stool_combing_intimate: `Intimate combing & parting from behind: the female client sits calmly on a low backless stool with natural spinal poise. Standing pressed close behind her, the male barber leans over her crown, one warm hand softly steadying her temple while his other hand draws a razor-sharp parting line through ${h} with a carbon tail comb under ${l}.${pStr}`,
-    stool_mist_close: `Sensory misting & strand smoothing on stool: the male barber stands intimately close behind the female client seated on a small low stool, his apron and shirt lightly brushing against her shoulders. He spritzes a fine water mist over ${h} and gently glides his warm fingers through the damp lengths to smooth them over her collarbones in ${l}.${pStr}`,
-    stool_nape_intimate: `Close-contact nape & neckline detailing: the female client is seated on a low stool with her head gently tilted forward, exposing her graceful nape and neck. The male barber leans down intimately close beside her ear from behind, deftly detailing the tapered perimeter of ${h} with straight razor and comb with artisan precision under ${l}.${pStr}`,
+    armpit_shave: `Underarm armpit shaving service: the female client relaxes comfortably in the hydraulic chair in ${v} with one arm gracefully raised behind her head, draped in ${c}. The male barber's (${sl}) left fingertips rest lightly below the underarm pulling gentle skin tension while his right hand grips an open folding chrome straight razor at the shank with solid straight blade angled flat at 25°–30° through rich warm shaving foam to shave armpit hair smoothly under ${l} (zero cut hair clippings on cape).${pStr}`,
+    chest_hair_shave: `Chest and décolletage razor grooming: close-medium shot in ${v}. The male barber's (${sl}) left fingertips brace collar skin softly flat while his right hand grips a warm chrome straight razor at the shank/tang (solid open blade angled 25°–30° along lathered skin, zero wire loops) shaving warm foam cleanly across upper chest under ${l} (zero cut hair clippings on cape).${pStr}`,
+    body_hair_shave: `Upper body & shoulder hair razor shave: the male barber's (${sl}) left fingertips pull gentle skin tension 2 cm behind the stroke while his right hand holds an authentic open straight razor cleanly by its shank gliding smooth flat blade passes across lathered shoulders and arms in ${v}, atmospheric depth of ${d}.${pStr}`,
+    post_shave_balm: `Post-shave hot towel & soothing treatment: the male barber (${sl}) gently presses a steaming aromatic hot towel across the female client's freshly shaved underarms and upper chest in ${v}, followed by a delicate palm-press of soothing after-shave balm under ${l}.${pStr}`,
+    stool_barber_leaning: `Intimate stool seating capture: the female client sits with relaxed, upright posture on a low backless salon stool in ${v}, completely open without a tall chair back. The attentive male barber (${st}) stands directly behind her, chest practically touching her upper back, leaning forward with focused care as his hands part and frame ${h} under ${l}.${pStr}`,
+    stool_scissor_close: `Intimate scissor craftsmanship on stool: close-medium shot in ${v}. The female client sits on a low compact stool while the male barber stands millimeters behind her back, left hand clamping a taut ribbon of ${h} between extended index and middle fingers beside her cheek and right hand operating sharp Japanese shears (thumb and ring finger in rings, zero comb in scissor hand) executing a precision snip onto ${c}.${pStr}`,
+    stool_combing_intimate: `Intimate combing & parting from behind: the female client sits calmly on a low backless stool with natural spinal poise. Standing pressed close behind her, the male barber leans over her crown, left hand gently steadying clean mid-length hair and right hand drawing a slim carbon tail comb smoothly through ${h} under ${l}.${pStr}`,
+    stool_mist_close: `Sensory misting & strand smoothing on stool: the male barber stands intimately close behind the female client seated on a small low stool, right hand spritzing fine water mist from an aluminum bottle across ${h} while left fingers glide softly down damp lengths over her collarbones in ${l} (zero scissors).${pStr}`,
+    stool_nape_intimate: `Close-contact nape & neckline detailing: the female client is seated on a low stool with her head gently tilted forward, exposing her graceful nape and neck. The male barber leans down intimately close beside her ear from behind, left hand resting two flat fingertips above the nape for gentle skin tension while right hand grips an open folding straight razor by its shank (solid blade laid flat at 25°–30°) cleanly detailing the hairline of ${h} under ${l}.${pStr}`,
     clip_release_drop: `Layered cut transition in ${v}: the male barber (${sl}) pops open a matte salon alligator clip at her temple so heavy glossy wet crown locks of ${h} cascade smoothly down over freshly blunted nape layers onto ${c}. Distinct layer drop, glistening moisture, soft reflections under ${l}.${pStr}`,
-    twisted_butterfly_bangs: `Geometric fringe carving: the male barber gathers thick damp curtain bangs of ${h}, twists them smoothly 180° between thumb and forefinger above the client's nose bridge, and executes one deliberate horizontal snip with gleaming Japanese shears. Client gazes calmly from under ${c} under ${l}.${pStr}`,
-    foil_nape_shave: `Surgical stacked nape finish in ${v}: client bows her chin cleanly forward beneath ${c} exposing bare lower neck skin beneath freshly blunted ${h}, while the male barber glides cordless detail trimmers and a chrome dual foil-shaver cleanly along the hairline for zero-stubble crispness under ${l}.${pStr}`,
+    twisted_butterfly_bangs: `Geometric fringe carving: the male barber's left thumb and forefinger clamp twisted damp curtain bangs of ${h} above the client's nose bridge while right hand grips gleaming Japanese shears executing one deliberate horizontal snip. Client gazes calmly from under ${c} under ${l}.${pStr}`,
+    foil_nape_shave: `Surgical stacked nape foil finish in ${v}: client bows her chin cleanly forward beneath ${c} exposing bare lower neck skin beneath freshly blunted ${h}; the male barber's left hand rests two flat fingertips below the nape skin while his right hand wraps cleanly around a brushed-chrome dual-foil electric shaver gliding the oscillating foil head flat against bare lower nape skin (zero trimmers or shears in frame) under ${l}.${pStr}`,
     flat_iron_c_bevel: `Glass-gloss thermal finish: the male barber glides sleek heated titanium plates smoothly down narrow ribbons of ${h}, rotating wrists gently inward at jawline height to bevel gleaming ends into a tight luminous C-curve under ${l}.${pStr}`,
     dry_curl_carving: `Freehand curl & wave sculpting on dry hair: zero water bottle; the male barber lifts intact organic wave ribbons of ${h} loosely between relaxed fingers and point-cuts custom diagonal spaces directly underneath curl bends for airy shape in ${v}.${pStr}`,
     duckbill_wave_set: `Sculptural pin-wave setting: combed sleek misted cheek locks curved gently alongside the cheekbone and anchored carefully with flat matte silver aluminum duckbill clips as the male barber evaluates symmetrical front drape under ${l}.${pStr}`,
@@ -8091,7 +8091,20 @@ function buildSalonPrompt(){
       .replace(/\bthe male barber\b/g, 'our female model (barber)')
       .replace(/\bmale barber\b/gi, 'female model (barber)')
       .replace(/\bBarber \((?:[^)]+)\)/gi, 'Our female model (barber)')
-      .replace(/\bhis focused hands|his hands|his fingers|his other hand|his warm fingers/gi, 'her skilled hands')
+      .replace(/\bhis other hand\b/gi, 'her other hand')
+      .replace(/\bhis free hand\b/gi, 'her free hand')
+      .replace(/\bhis focused hands\b|\bhis skilled hands\b|\bhis hands\b/gi, 'her skilled hands')
+      .replace(/\bhis fingers\b|\bhis warm fingers\b/gi, 'her skilled fingers')
+      .replace(/\bhis(?: own)?\s+(stainless\s+steel\s+|brushed[- ]silver\s+|precision\s+|Japanese\s+|miniature\s+|heavy\s+)?(shears|scissors|razor|blade|clippers?|trimmers?|shaver|comb|brush|dryer|wrists?|arms?|knuckles|fingertips|palms?|apron|shirt)\b/gi, 'her $1$2')
+      .replace(/\bhe glides\b/gi, 'she glides')
+      .replace(/\bhe holds\b/gi, 'she holds')
+      .replace(/\bhe leans\b/gi, 'she leans')
+      .replace(/\bhe works\b/gi, 'she works')
+      .replace(/\bhe sweeps\b/gi, 'she sweeps')
+      .replace(/\bhe spritzes\b/gi, 'she spritzes')
+      .replace(/\bhe uses\b/gi, 'she uses')
+      .replace(/\bhe gently\b/gi, 'she gently')
+      .replace(/\bthe\s+(?:male\s+)?barber's\b/gi, "our female model (barber)'s")
       .replace(/\bhis arms bracket her frame\b/gi, 'her arms bracket his frame')
       .replace(/\bbeside her\b/gi, 'beside him')
       .replace(/\bbehind her\b/gi, 'behind him')
@@ -8168,6 +8181,7 @@ function buildSalonPrompt(){
 
   // Moisture vs Stage / Haircut compatibility awareness
   const cleanUiLabel = (lbl) => String(lbl || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+  const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
   const stageCheckBlob = (stageLabelVal + ' ' + stageText + (outputType === 'collage' ? ' ' + activeSalonFrames.join(' ') : '')).toLowerCase();
   const hairCheckBlob = (salonHairLower + ' ' + haircutText).toLowerCase();
   const isExplicitWetStage = /spray bottle|water mist|mist soak|spray-soak|water-mist soak|towel blotting damp|towel-squeezing|towel-scrubbing|shampoo basin|shampoo bowl|conditioning mask|comb-down veil/i.test(stageCheckBlob);
@@ -8175,19 +8189,48 @@ function buildSalonPrompt(){
   const isExplicitWetCut = /\bwet\b|\bdamp\b|hydro|ocean-soaked|drenched|post-swim/i.test(hairCheckBlob);
 
   const detectActiveTool = (blob) => {
-    if(/foil\s*shaver|dual-foil|shaver\s*cylinders|electric\s*shaver/i.test(blob)) return 'shaver';
-    if(/straight\s*razor|shavette|feather\s*razor|lather.*razor|razor\s*pass|razor-freehand/i.test(blob)) return 'razor';
-    if(/t-blade|zero-gap|edger|trimmer/i.test(blob)) return 'trimmer';
-    if(/clipper\s*pass|#\d+\s*guard|guard\s*clipper|fade\s*clipper|cordless\s*clipper/i.test(blob)) return 'clipper';
-    if(/wide-tooth|carbon-comb\s*detang|normal\s*combing|zero\s*cutting\s*tools/i.test(blob)) return 'comb';
-    if(/hairdryer|blowout|blow-dry|diffuser|round-brush|flat-iron|curling/i.test(blob)) return 'dryer';
+    if(/foil\s*shaver|dual[- ]foil|rotary\s*shaver|titanium\s*foil|shaver\s*cylinders|electric\s*shaver/i.test(blob)) return 'shaver';
+    if(/straight\s*razor|shavette|feather\s*razor|feathering\s*razor|lather.*razor|razor\s*pass|razor[- ]freehand|razor\s*cleanup|razor\s*sculpting|razor\s*detailing|dermaplaning/i.test(blob)) return 'razor';
+    if(/t[- ]blade|zero[- ]gap|edger|detail\s*trimmer|\btrimmers?\b/i.test(blob)) return 'trimmer';
+    if(/clipper\s*pass|#\d+\s*guard|guard\s*clipper|fade\s*clipper|cordless\s*clipper|undercut\s*buzz|clipper\s*cut/i.test(blob)) return 'clipper';
+    if(/wide[- ]tooth|carbon[- ]comb\s*detang|normal\s*combing|zero\s*cutting\s*tools|pintail\s*comb|tail\s*comb.*zero|comb[- ]through/i.test(blob) && !/shears|scissors|clipper|trimmer|razor|dryer|flat[- ]iron/i.test(blob)) return 'comb';
+    if(/hairdryer|blowout|blow[- ]dry|diffuser|round[- ]brush|flat[- ]iron|curling/i.test(blob)) return 'dryer';
+    if(/spray\s*bottle|water\s*mist(?:ing)?/i.test(blob) && !/shears|scissors|clipper|trimmer|razor/i.test(blob)) return 'spray';
+    if(/neck\s*duster|horsehair.*brush|paddle\s*brush|talcum\s*powder.*duster/i.test(blob) && !/shears|scissors|clipper|trimmer|razor/i.test(blob)) return 'duster';
     return 'shears';
   };
   const activeTool = detectActiveTool(stageCheckBlob);
   const isClipperOverComb = /(?:clipper|trimmer)[- ]over[- ]comb|flat-?top\s+comb.*(?:clipper|trimmer)|barber\s+comb.*cordless\s+(?:clipper|trimmer)/i.test(stageCheckBlob);
-  const isScissorOverComb = /scissor[- ]over[- ]comb|barber\s+comb.*(?:shears|scissors)|pocket\s+comb.*(?:shears|scissors)|(?:shears|scissors).*outer\s+(?:white\s+)?comb/i.test(stageCheckBlob);
+  const isScissorOverComb = /scissor[- ]over[- ]comb|barber\s+comb.*(?:shears|scissors)|pocket\s+comb.*(?:shears|scissors)|comb-over\s+shear|combo.*(?:shears|scissors)|(?:shears|scissors).*outer\s+(?:white\s+)?comb/i.test(stageCheckBlob);
   const isOverComb = isClipperOverComb || isScissorOverComb;
   const overCombToolName = isClipperOverComb ? (activeTool === 'trimmer' ? 'gleaming brushed-silver cordless detail trimmer' : 'gleaming brushed-silver cordless hair clipper') : 'open gleaming brushed-silver stainless steel barber scissors';
+  const detectToolsInBlob = (blob) => {
+    const tSet = new Set();
+    const sOver = /scissor[- ]over[- ]comb|barber\s+comb.*(?:shears|scissors)|pocket\s+comb.*(?:shears|scissors)|comb-over\s+shear|(?:shears|scissors).*outer\s+(?:white\s+)?comb/i.test(blob);
+    const cOver = /(?:clipper|trimmer)[- ]over[- ]comb|flat-?top\s+comb.*(?:clipper|trimmer)|barber\s+comb.*cordless\s+(?:clipper|trimmer)/i.test(blob);
+    if(sOver) tSet.add('over_comb_scissor');
+    if(cOver) tSet.add('over_comb_clipper');
+    if(/foil\s*shaver|dual[- ]foil|rotary\s*shaver|titanium\s*foil|shaver\s*cylinders|electric\s*shaver/i.test(blob)) tSet.add('shaver');
+    if(/straight\s*razor|shavette|feather\s*razor|feathering\s*razor|lather.*razor|razor\s*pass|razor[- ]freehand|razor\s*cleanup|razor\s*sculpting|razor\s*detailing|dermaplaning/i.test(blob)) tSet.add('razor');
+    if(/t[- ]blade|zero[- ]gap|edger|detail\s*trimmer|\btrimmers?\b/i.test(blob) && !cOver) tSet.add('trimmer');
+    if(/clipper\s*pass|#\d+\s*guard|guard\s*clipper|fade\s*clipper|cordless\s*clipper|undercut\s*buzz|clipper\s*cut/i.test(blob) && !cOver) tSet.add('clipper');
+    if((/\bshears?\b|\bscissors?\b|point[- ]cut|slide[- ]cut|club[- ]cut|thinning\s*shear|channel\s*carving/i.test(blob)) && !sOver) tSet.add('shears');
+    if(/hairdryer|blowout|blow[- ]dry|diffuser|round[- ]brush|round\s*brush|flat[- ]iron|straightener/i.test(blob)) tSet.add('dryer');
+    if(/spray\s*bottle|mist(?:ing)?\s+hair/i.test(blob)) tSet.add('spray');
+    if(/neck\s*duster|horsehair.*brush|paddle\s*brush/i.test(blob)) tSet.add('duster');
+    if(/wide[- ]tooth|carbon[- ]comb|pintail\s*comb|tail\s*comb|neem\s*wood\s*comb|comb[- ]through/i.test(blob) && !tSet.size) tSet.add('comb');
+    if(/handheld\s*mirror|dual[- ]view\s*mirror/i.test(blob) && !checkState.noMirror) tSet.add('mirror_reveal');
+    if(!tSet.size) tSet.add(activeTool);
+    return Array.from(tSet);
+  };
+  const stageOnlyBlob = (stageLabelVal + ' ' + stageText).toLowerCase();
+  const activeToolList = (outputType === 'collage')
+    ? detectToolsInBlob(stageCheckBlob)
+    : (isOverComb ? [isClipperOverComb ? 'over_comb_clipper' : 'over_comb_scissor'] : [activeTool]);
+  const isBladeShaveOnly = (outputType !== 'collage')
+    ? (/straight[- ]razor|shavette|beard.*shave|armpit.*shave|chest.*shave|body.*shave|nape.*shave|foil\s*shaver|underarm.*shav|warm\s*lather.*razor/i.test(stageOnlyBlob) && !/scissor|shears|blunt\s*cut|big[- ]chop|crown\s*layer|buzz\s*cut|hair\s*clippings/i.test(stageOnlyBlob))
+    : (activeToolList.every(t => ['razor', 'shaver', 'duster'].includes(t)) && !/scissor|shears|clipper|trimmer/i.test(stageCheckBlob));
+  const salonSurfaceMode = isBladeShaveOnly ? 'lather_shave' : (salonHairMoisture === 'dry' ? 'dry_haircut' : '');
 
   const moistureDescriptions = {
     dry: (isExplicitWetStage || isExplicitWetCut)
@@ -8327,7 +8370,6 @@ function buildSalonPrompt(){
 
   const rawStylistLabel = values['salonStylist']?.label || 'Male barber';
   const stylistLabel = S(cleanUiLabel(rawStylistLabel)) || 'Male barber';
-  const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
   const curSalonFlow = values.salonCollageFlow?.text || '';
   const isActive2pPreset = SALON_PRESET_GROUPS.some(g => (g.id === 'active_2p' || g.id === 'sexy_2p' || g.id === 'shaving_barber') && g.items.some(([v]) => v === curSalonFlow));
   const twoPersonSceneRe = /^(flirt_|active_flirt_|stool_|barber_satisfied_finish|spray_misting|carbon_comb_parting|sectioning_clips|scissor_|thinning_shears_bulk|razor_|feathering_razor_ends|blowout_|diffuser_volume|talcum_|cape_|shampoo_basin|scalp_massage_rinse|handheld_mirror_reveal|clip_release_drop|twisted_butterfly_bangs|foil_nape_shave|flat_iron_c_bevel|duckbill_wave_set|steam_towel_nape|paddle_cape_sweep|channel_carving_crown|comb_down_veil_soak|armpit_shave|chest_hair_shave|body_hair_shave|post_shave_balm)/;
@@ -8370,10 +8412,11 @@ function buildSalonPrompt(){
     lines.push('');
   }
 
+  const freeSeriesToolLabel = cleanUiLabel(values.salonStage?.label || activeTool) || activeTool;
   const outputText = {
     single: 'Create one finished photorealistic image.',
-    free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical frames of the salon scene. Keep the exact same subject, haircut, outfit, and salon continuity across all ${freeSeriesCount} frames, while letting the model freely vary camera angles (including clear side-profile and rear-three-quarter close-ups so the barber's hands and tools are unobstructed and clearly visible), framing, and candid moments for each frame.`,
-    collage: 'Generate one single high-resolution 2×2 editorial collage with four distinct, non-identical frames of the salon scene.',
+    free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical 35mm documentary frames of the salon scene separated by thin clean dark divider borders. Keep the exact same subject(s), outfit, and strict single-tool continuity (${freeSeriesToolLabel}) across all ${freeSeriesCount} frames while varying ONLY camera angle (side-profile, rear-three-quarter, close-up), focal depth, and stroke stage—strictly DO NOT switch tools between panels or clone identical background barbers across panels.`,
+    collage: 'Generate one single high-resolution 2×2 editorial collage with four distinct, non-identical 35mm documentary frames of the salon scene separated by thin clean dark divider borders.',
     set: 'Generate a curated set of four distinct individual photographs of the salon scene from different angles.',
     triptych: 'Generate a continuous three-panel editorial triptych depicting the salon haircut progression.',
     contact: 'Generate a classic contact sheet layout featuring six contiguous film frames of the salon scene.'
@@ -8602,17 +8645,20 @@ function buildSalonPrompt(){
   }
 
   const capeText = sanitizeCapeText(sanitizeStool(S(val('salonCape'))), isFemaleModelBarber);
-  const capeMoistureNote = (salonHairMoisture === 'wet' && !isExplicitDryStage)
-    ? ' The waterproof cape surface shows glistening specular water droplets, faint dark wet patches around the collar strip, and heavy wet cut strands clinging lightly to cape folds.'
-    : (salonHairMoisture === 'damp' && !isExplicitDryStage)
-      ? ' Subtle water mist speckles and freshly snipped damp clippings rest lightly across the upper shoulders of the cape.'
-      : (salonHairMoisture === 'dry' && !isExplicitWetStage && !isExplicitWetCut)
-        ? ' The bone-dry matte cape surface is dotted cleanly with loose feathery dry hair dust brushed lightly downward.'
-        : ' Freshly snipped hair clippings rest naturally across the upper shoulders of the cape.';
+  const capeMoistureNote = isBladeShaveOnly
+    ? ' The waterproof cape collar stays clean with light localized warm shaving lather wipes only—strictly zero scattered long haircut clippings across the cape.'
+    : (salonHairMoisture === 'wet' && !isExplicitDryStage)
+      ? ' The waterproof cape surface shows glistening specular water droplets, faint dark wet patches around the collar strip, and heavy wet cut strands clinging lightly to cape folds.'
+      : (salonHairMoisture === 'damp' && !isExplicitDryStage)
+        ? ' Subtle water mist speckles and freshly snipped damp clippings rest lightly across the upper shoulders of the cape.'
+        : (salonHairMoisture === 'dry' && !isExplicitWetStage && !isExplicitWetCut)
+          ? ' The bone-dry matte cape surface is dotted cleanly with loose feathery dry hair dust brushed lightly downward.'
+          : ' Freshly snipped hair clippings rest naturally across the upper shoulders of the cape.';
 
   lines.push('CUTTING CAPE & SALON DETAILS');
   if(isFemaleModelBarber){
-    lines.push(`Draped cape on male client: ${capeText} draped securely around the seated male client's neck and shoulders over a sanitary collar strip, catching foam and clippings as our female model grooms him.${capeMoistureNote}`);
+    const capeCatchDesc = isBladeShaveOnly ? 'catching delicate shaving lather wipes' : 'catching freshly cut hair clippings';
+    lines.push(`Draped cape on male client: ${capeText} draped securely around the seated male client's neck and shoulders over a sanitary collar strip, ${capeCatchDesc} as our female model grooms him.${capeMoistureNote}`);
   } else {
     lines.push(`Draped cape: ${capeText}.${capeMoistureNote}`);
   }
@@ -8870,48 +8916,61 @@ function buildSalonPrompt(){
       lines.push(`Generate a classic six-frame contact sheet strip chronicling the haircut from cape fastening with ${capeText}, ${contactFrame2}, active moment: ${activeClientStageText}, layer detailing of ${effCutText}, blow-dry styling, ${checkState.noMirror ? (isStool ? 'to final inspection from the low stool in ' + venueText + '.' : 'to final inspection from the styling chair in ' + venueText + '.') : (isStool ? 'to final mirror inspection from the low stool in ' + venueText + '.' : 'to final mirror inspection in ' + venueText + '.')}`);
     }
     lines.push('');
-  } else {
-    lines.push('HAIRCUT TOOL & ACTION ERGONOMICS');
-    if(isFemaleModelBarber){
-      lines.push(`When grooming action is depicted, the adult female model acts as the skilled practitioner and barber (${stageText}) with authentic posture, focused artisan concentration, and believable physical ergonomics. The receptive male client is seated or reclining comfortably in the chair. Her hands and body are fully connected with zero floating limbs, executing deliberate professional technique.`);
-    } else if(isSoloClient){
-      lines.push(`Solo client composition: the female client sits calmly alone in the styling chair draped in ${capeText}, with zero hairstylists or barber hands touching her hair.`);
-    } else if(isStool){
-      lines.push(isOverComb ? `When haircutting action is depicted on the stool, the male barber stands directly behind her with his chest practically touching her back, arms and hands fully connected (strictly ONE comb in left hand and ONE separate ${overCombToolName} in right hand—never two combs).` : `When haircutting action is depicted on the stool, the male barber performs ${stoolActVal} with attentive physical posture standing directly behind her, chest practically touching her back. His arms and body are fully connected to his hands with zero floating limbs, executing deliberate professional technique with authentic salon tools.`);
-    } else {
-      const toolErgonomicsMap = {
-        shaver: 'holding a dual-foil electric shaver with a controlled ergonomic grip, gliding the oscillating foil head cleanly against taut skin',
-        razor: 'holding an authentic open-blade straight razor / feather shavette with thumb and index-middle pinch on the shank, resting ring finger on tang while stretching skin taut with the opposite hand',
-        trimmer: 'holding a cordless T-blade detail trimmer with precision fingertip control, outlining crisp hairline/nape edges cleanly',
-        clipper: 'holding a professional corded/cordless hair clipper with a secure palm grip and guard comb flush against the taper angle',
-        comb: 'using only a wide-tooth or black carbon styling comb with zero cutting tools in hand, gently parting and detangling hair smoothly',
-        dryer: 'operating a professional salon hairdryer and round ceramic brush / flat-iron with natural two-handed thermal styling posture'
-      };
-      if(isOverComb){
-        const toolPose = isClipperOverComb
-          ? 'his right hand holds ONLY the separate gleaming brushed-silver cordless hair clipper (silver/chrome body in palm, flat metal blade plate resting lightly flat against the outer face of the white comb—never biting into the comb teeth)'
-          : 'his right hand holds ONLY the separate gleaming brushed-silver stainless steel barber scissors (thumb and ring finger in the two finger rings, silver blades open at a 30-degree V-angle and aligned parallel to the white comb\'s straight outer edge, snipping only the 1 cm of hair tips sticking out past the comb—blades NEVER pointing into or through the comb teeth)';
-        lines.push(`When over-comb haircutting is depicted, frame the cutting zone from an unobstructed side-profile or rear-three-quarter angle where BOTH of the male barber's (${stylistLabel}) hands, the bright ivory-white flat-top barber comb, and the ${overCombToolName} are 100% visible in front of the camera (never hidden behind her head or buried under loose dark hair). Use high-contrast 3-layer barber geometry: (1) bright ivory-white comb completely uncovered on the outside of the hair section lifting a 1 cm row of hair tips outward past its straight edge, (2) left hand holding ONLY the white comb handle, and (3) ${toolPose}, trimming ONLY the protruding hair tips. The barber's arms and body must be fully connected to his hands with zero floating limbs.`);
-      } else if(activeTool === 'shears'){
-        lines.push(`When haircutting action is depicted, the male barber (${stylistLabel}) performs ${stageText} on ${effCutText} using authentic professional Japanese stainless steel cutting shears (thumb and ring finger in rings, pinky on tang) and a black carbon comb, cutting hair held taut between index and middle fingers. The barber's arms and body must be fully connected to his hands with zero floating limbs.`);
-      } else {
-        lines.push(`When grooming/styling action is depicted, the male barber (${stylistLabel}) performs ${stageText} on ${effCutText}, ${toolErgonomicsMap[activeTool]}. The barber's arms and body must be fully connected to his hands with zero floating limbs.`);
-      }
-    }
-    if(!isSoloClient && isOverComb && isFemaleModelBarber){
-      lines.push(`Over-Comb Two-Hand Geometry & Visibility: Frame the cutting zone clearly so BOTH hands, strictly ONE bright ivory-white comb, and ONE separate ${overCombToolName} are 100% unobstructed in front of the camera (never two combs, never fused).`);
-    }
-    if(!isSoloClient){
-      if(salonHairMoisture === 'wet' && !isExplicitDryStage){
-        lines.push(isOverComb ? 'Water droplets bead on the metal blades and comb teeth as heavy soaked hair ribbons lift cleanly through the comb teeth.' : 'Water droplets bead on the steel blades and comb teeth as heavy soaked hair ribbons cling cleanly between the fingers during cutting tension.');
-      } else if(salonHairMoisture === 'damp' && !isExplicitDryStage){
-        lines.push(isOverComb ? 'Fine spray-misted droplets catch light on the damp hair strands and grooming tools.' : `Fine spray-misted droplets catch light on the ${activeTool === 'shears' ? 'metal comb and scissor blades' : `brushed-silver ${activeTool} surface`} while damp strands hold clean cutting tension.`);
-      } else if(salonHairMoisture === 'dry' && !isExplicitWetStage && !isExplicitWetCut){
-        lines.push('Crisp dry strand tension releases loose dry feathery tips cleanly off the steel blades with zero clumping or moisture residue.');
-      }
-    }
+  }
+
+  const practitionerPronoun = isFemaleModelBarber ? 'her' : 'his';
+  const practitionerLabelDesc = isFemaleModelBarber ? 'adult female model (barber)' : `male barber (${stylistLabel})`;
+  const salonFrameCnt = (outputType === 'free_series')
+    ? freeSeriesCount
+    : (outputType === 'collage'
+        ? (salonCollageGridLayout === '2x3' ? 6 : (salonCollageGridLayout === 'triptych' ? 3 : 4))
+        : (outputType === 'triptych' ? 3 : (outputType === 'contact' ? 6 : 4)));
+
+  if(outputType !== 'single' && window.AfterglowRealism?.getMultiFrameRealismBullet){
+    lines.push('MULTI-FRAME OPTICAL & PER-PANEL DISCIPLINE');
+    lines.push(window.AfterglowRealism.getMultiFrameRealismBullet({
+      frameCount: salonFrameCnt,
+      isSalon: true,
+      sameToolLock: (outputType === 'free_series'),
+      toolLabel: freeSeriesToolLabel,
+      surfaceMode: salonSurfaceMode
+    }));
     lines.push('');
   }
+
+  lines.push('HAIRCUT TOOL & ACTION ERGONOMICS');
+  if(isSoloClient){
+    lines.push(`Solo client composition: the female client sits calmly alone in the styling chair draped in ${capeText}, with zero hairstylists or barber hands touching her hair.`);
+  } else {
+    const activeToolSpecs = activeToolList
+      .map(t => window.AfterglowRealism?.getBimanualToolSpec ? window.AfterglowRealism.getBimanualToolSpec(t, { pronoun: practitionerPronoun }) : '')
+      .filter(Boolean);
+    if(isFemaleModelBarber){
+      lines.push(`Active Practitioner Role (${practitionerLabelDesc}): The adult female model performs ${stageText} around the seated/reclined male client with balanced posture and fully connected shoulders, arms, wrists, and fingers (zero floating limbs).`);
+    } else if(isStool){
+      lines.push(`Stool Practitioner Role (${practitionerLabelDesc}): Standing directly behind the female client seated on a low backless stool (chest near her upper back), executing ${stoolActVal} on ${effCutText} with fully connected arms, wrists, and hands.`);
+    } else if(outputType === 'collage' || outputType === 'triptych' || outputType === 'set' || outputType === 'contact'){
+      lines.push(`Practitioner Bimanual Mechanics (${practitionerLabelDesc}): In every panel depicting hair/grooming work, keep arms, wrists, and hands fully connected to torso with strict one-tool-per-panel Left/Right hand separation.`);
+    } else {
+      lines.push(`Practitioner Bimanual Mechanics (${practitionerLabelDesc}): Performing ${stageText} on ${effCutText} with natural wrist alignment and fully connected shoulders, arms, and hands (zero floating limbs).`);
+    }
+    if(isOverComb){
+      lines.push(`Mandatory 3-Layer Over-Comb Visibility: Frame the cutting zone cleanly from a side or rear-3/4 angle where BOTH hands, strictly ONE bright ivory-white flat-top comb (${practitionerPronoun} left hand), and ONE separate ${overCombToolName} (${practitionerPronoun} right hand) are 100% unobstructed—never buried under hair, never fused.`);
+    }
+    activeToolSpecs.forEach(spec => lines.push(`• ${spec}`));
+  }
+  if(!isSoloClient){
+    if(isBladeShaveOnly){
+      lines.push('Lather & Blade Cleanliness: Warm white shaving cream stays localized on the shaved area with wiped clean razor residue only—zero cut hair clippings on the cape.');
+    } else if(salonHairMoisture === 'wet' && !isExplicitDryStage){
+      lines.push(isOverComb ? 'Water droplets bead on the metal blades and comb teeth as heavy soaked hair ribbons lift cleanly through the comb teeth.' : 'Water droplets bead on steel blades and comb teeth as soaked hair ribbons cling cleanly during cutting tension.');
+    } else if(salonHairMoisture === 'damp' && !isExplicitDryStage){
+      lines.push(isOverComb ? 'Fine spray-misted droplets catch light on the damp hair strands and grooming tools.' : `Fine spray-misted droplets catch light on the ${activeTool === 'shears' ? 'stainless scissor blades' : `brushed-silver ${activeTool} surface`} while damp strands hold clean cutting tension.`);
+    } else if(salonHairMoisture === 'dry' && !isExplicitWetStage && !isExplicitWetCut){
+      lines.push('Crisp dry strand tension releases loose dry feathery tips cleanly off steel blades with zero clumping or moisture residue.');
+    }
+  }
+  lines.push('');
 
   const salonChecks = [];
 
@@ -8996,31 +9055,27 @@ function buildSalonPrompt(){
   }
 
   if(checkState.hands) {
-    if(isFemaleModelBarber){
-      salonChecks.push("• Female Barber Tool Ergonomics & Anatomy: The female model's hands must always connect naturally to visible wrists, forearms, arms, and torso (zero floating hands, zero disembodied limbs). Professional tool grip with deliberate artisan technique.");
-      salonChecks.push('• Receptive Male Client Posture: Natural seated or reclining posture of the male client in the hydraulic chair, relaxed neck, and calm receptive composure.');
-    } else if(isSoloClient){
+    if(isSoloClient){
       salonChecks.push("• Solo Client Anatomy: Natural relaxed hand posture tucked neatly beneath or resting calmly beside the cape with zero third-party hands in frame.");
-    } else if(isStool){
-      const stoolToolExtra = isOverComb ? " Strictly one tool per hand (one comb in left hand, one separate cutting tool in right hand—zero duplicate combs)." : " Authentic salon tools held with precision, with natural body proximity and authentic posture.";
-      salonChecks.push(`• Professional Barber Tool Ergonomics & Anatomy: The male barber's hands must always connect naturally to visible wrists, forearms, arms, and torso (zero floating hands, zero disembodied limbs).${stoolToolExtra}`);
     } else {
-      const toolCheckLine = isOverComb
-        ? "Strictly one tool per hand (one comb in left hand, one separate cutting tool in right hand—zero duplicate combs, zero fused tools)."
-        : activeTool === 'shears'
-          ? "Professional haircutting scissors held strictly with traditional barber grip (thumb in moving ring, ring finger in still ring, pinky resting on tang), shears cutting hair held taut between index and middle fingers."
-        : activeTool === 'shaver'
-          ? "Dual-foil electric shaver gripped naturally against taut skin with zero cutting shears in hand."
-          : activeTool === 'razor'
-            ? "Straight razor / feather shavette held with authentic barber shank grip while stretching skin taut."
-            : activeTool === 'trimmer'
-              ? "Zero-gap T-blade detail trimmer gripped cleanly along the hairline with zero cutting shears."
-              : activeTool === 'clipper'
-                ? "Professional clipper with guard comb held flush against the taper contour."
-                : activeTool === 'comb'
-                  ? "Wide-tooth or carbon styling comb only, with zero cutting tools, shears, or clippers in hand."
-                  : "Professional blow-dryer and styling brush held with natural two-handed thermal ergonomics.";
-      salonChecks.push(`• Professional Barber Tool Ergonomics & Anatomy: The male barber's hands must always connect naturally to visible wrists, forearms, arms, and torso (zero floating hands, zero disembodied limbs). ${toolCheckLine}`);
+      const toolCheckSummaries = activeToolList.map(t => {
+        if(t === 'over_comb_scissor') return 'Left hand holds ONLY one ivory-white flat-top comb lifting a 1 cm shelf; right hand holds ONLY separate open stainless barber shears aligned along the outer comb spine (zero fusion)';
+        if(t === 'over_comb_clipper') return 'Left hand holds ONLY one ivory-white flat-top comb lifting a 1 cm shelf; right hand holds ONLY separate cordless clipper/trimmer flat along outer comb spine (zero fusion)';
+        if(t === 'razor') return 'Right hand holds ONLY an opened straight razor/shavette at shank/tang (150° solid blade tilted 25°–30° flat against lathered skin—no wire loops); left fingertips rest softly flat 2–3 cm away';
+        if(t === 'trimmer') return 'Right hand wraps mid-barrel of cordless T-blade trimmer (rear cap angled toward wrist, flat blade flush on hairline); left fingertips relax or gently fold ear tip';
+        if(t === 'clipper') return 'Right hand cradles cordless fade clipper barrel with guard flush on contour and cord-end toward forearm; left hand steadies posture gently';
+        if(t === 'shaver') return 'Right hand wraps chrome dual-foil shaver flat against skin (no trimmers/shears); left fingertips pull mild tension 3 cm away';
+        if(t === 'dryer') return 'Left hand rotates ceramic round brush (or chase comb) under section while right hand aims dryer nozzle downward 6 cm along hair shaft (zero cutting tools)';
+        if(t === 'comb') return 'Right hand glides ONE styling comb cleanly by its handle while left palm steadies mid-lengths (zero cutting tools)';
+        if(t === 'spray') return 'Right hand sprays aluminum water bottle 15–20 cm out while left hand combs hair cleanly (zero cutting tools)';
+        if(t === 'duster') return 'Right hand sweeps wooden-handled horsehair neck duster cleanly while left hand steadies unclipped cape (zero cutting tools)';
+        return 'Right hand holds ONLY stainless cutting shears (thumb in moving ring, ring finger in still ring, pinky on tang); left hand clamps ONLY flat hair between extended index & middle fingers (never combining comb and shears in the same hand)';
+      }).join(' | ');
+      const practitionerRoleLabel = isFemaleModelBarber ? "Female Barber Tool Ergonomics & Anatomy: The female model's hands" : "Professional Barber Tool Ergonomics & Anatomy: The male barber's hands";
+      salonChecks.push(`• ${practitionerRoleLabel} must always connect naturally to visible wrists, forearms, arms, and torso (zero floating hands, zero disembodied limbs). ${toolCheckSummaries}.`);
+      if(isFemaleModelBarber){
+        salonChecks.push('• Receptive Male Client Posture: Natural seated or reclining posture of the male client in the hydraulic chair, relaxed neck, and calm receptive composure.');
+      }
     }
   }
 
@@ -9037,12 +9092,13 @@ function buildSalonPrompt(){
     salonChecks.push(`• Believable Salon Lighting Physics: Coherent illumination from ${bulbSource}, ${hairLightSpec}, soft authentic shadow falloff under chin and cape.`);
   }
   if(checkState.backgroundReal || checkState.livedIn) {
+    const surfaceDebrisNote = isBladeShaveOnly
+      ? 'Clean warm shaving cream on shaved skin with freshly wiped towel/bowl nearby (zero scattered long haircut clippings across cape)'
+      : 'Fine cut hair clippings scattered naturally across the draped cape and vinyl floor around the base';
     if(isFemaleModelBarber){
-      salonChecks.push("• Authentic Lived-in Barbershop Atmosphere: Fine cut hair clippings scattered across the male client's draped cape and vinyl floor around the chair base, Barbicide jars, and authentic background depth.");
+      salonChecks.push(`• Authentic Lived-in Barbershop Atmosphere: ${surfaceDebrisNote}, Barbicide jars, and natural background optical bokeh.`);
     } else {
-      salonChecks.push(isStool
-        ? '• Authentic Lived-in Salon Atmosphere: Fine cut hair clippings scattered across the draped cape and vinyl floor around the stool base, Barbicide jars, and authentic background depth.'
-        : '• Authentic Lived-in Salon Atmosphere: Fine cut hair clippings scattered across the draped cape and vinyl floor around the chair base, Barbicide jars, and authentic background depth.');
+      salonChecks.push(`• Authentic Lived-in Salon Atmosphere: ${surfaceDebrisNote}, Barbicide jars, and natural background optical bokeh.`);
     }
   }
   if(checkState.noMirror) {
@@ -9112,17 +9168,17 @@ function buildSalonPrompt(){
     ? 'male barber cutting female hair, female client seated in chair, woman in salon cape, female customer in cutting chair, secondary woman in shop, female customers in neighboring chairs, other women, multiple women in frame'
     : 'female barber, woman hairdresser, female stylist, female assistant, secondary woman in shop, female customers in neighboring chairs, other women, multiple women in frame';
 
-  const needsClippers = activeTool === 'clipper' || activeTool === 'trimmer' || activeTool === 'shaver' || /(clipper|trimmer|undercut|shaved-nape|buzz|shaver|foil|t-blade|razor.*nape)/i.test(stageCheckBlob + ' ' + hairCheckBlob);
+  const hasClippersOrTrimmers = activeToolList.some(t => ['clipper', 'trimmer', 'shaver', 'over_comb_clipper'].includes(t)) || /(clipper|trimmer|undercut|shaved-nape|buzz|shaver|foil|t-blade|razor.*nape)/i.test(stageCheckBlob + ' ' + hairCheckBlob);
   const salonNegatives = [
     primaryExclusion,
     'cartoon, anime, 3d render, CGI plastic skin, doll-like hair',
     'floating hands, disembodied hands, hands without body, hands detached from arms, phantom limbs, third hand',
-    activeTool === 'shears'
+    activeToolList.some(t => t === 'shears' || t === 'over_comb_scissor')
       ? 'deformed scissors, melted shears, backwards scissors, giant shears, fused scissors and comb, hybrid grooming tools, mutant styling gadgets, scissors with extra blades, missing scissor finger rings, crooked blades'
       : 'deformed grooming tools, melted shaver, backwards razor, mutant styling gadgets, fused tools, hybrid tools',
     isFemaleModelBarber
       ? 'female client getting hair cut, woman draped in cape in chair, messy cut, razor cuts or bleeding'
-      : (needsClippers
+      : (hasClippersOrTrimmers
           ? 'accidental uneven scalp patches, clumsy gouged buzz, ruined crown length'
           : 'clippers cutting long female hair, buzzing hair off clumsily, electric trimmer disaster'),
     'extra fingers, missing fingers, malformed knuckles, fused fingers, backwards thumbs',
@@ -9131,6 +9187,16 @@ function buildSalonPrompt(){
     'over-airbrushed skin, waxy plastic sheen, heavy beauty retouching, fake studio glamour glow'
   ];
 
+  if(window.AfterglowRealism?.getToolNegatives){
+    salonNegatives.push(...window.AfterglowRealism.getToolNegatives(activeToolList));
+  }
+  if(outputType !== 'single' && window.AfterglowRealism?.getMultiFrameNegatives){
+    salonNegatives.push(...window.AfterglowRealism.getMultiFrameNegatives({
+      isSalon: true,
+      sameToolLock: (outputType === 'free_series'),
+      surfaceMode: salonSurfaceMode
+    }));
+  }
   if(isOverComb){
     salonNegatives.push('clipper fused with comb, scissors fused with comb, blades cutting into plastic comb, intersecting comb and clipper, two tools in one hand, comb attached to clipper, melted comb teeth, bent scissor blades, backwards scissors, reversed scissor finger rings, floating scissors, comb teeth facing away from head, scissor tips poking through comb teeth, closed scissors, comb hidden behind loose hair, two combs, duplicate comb');
   }
@@ -9349,7 +9415,7 @@ const outputText={
     : (isPsAiFace
         ? `Create one 2×2 collage with four clearly distinct poses and expressions. Keep the newly synthesized female model, haircut, outfit, color grade and overall scene consistent across all four panels${(checkState.soloSubject || styleRef) ? ' (strictly solo female subject in all frames, no secondary person or stylist)' : ''}.`
         : `Create one 2×2 collage with four clearly distinct poses and expressions. Keep the same single woman, haircut, outfit, color grade and overall scene consistent across all four panels${(checkState.soloSubject || styleRef) ? ' (strictly solo female subject in all frames, no secondary person or stylist)' : ''}.`),
-  free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical frames. Keep the same subject, haircut, outfit, and scene continuity across all ${freeSeriesCount} frames, while letting the model freely decide the camera angles, framing, poses, and candid expressions for each frame.`,
+  free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical 35mm documentary frames separated by thin clean dark frame borders. Keep the same subject, haircut, outfit, and scene continuity across all ${freeSeriesCount} frames while varying camera angle, focal length, pose, and candid expression per frame—maintain natural shallow DOF bokeh and unretouched 35mm skin/lighting rather than HDR quad sheen or cloned background extras.`,
   set: hasMalePresence
     ? (isPsAiFace
         ? 'Create four separate photorealistic images with different poses and interaction angles. Keep the newly synthesized female model, haircut, outfit and male co-star / crew styling consistent across the set (solitary female model rule: zero secondary women).'
@@ -9667,6 +9733,15 @@ if(currentStudioMode === 'photoshoot' && outputType === 'collage' && psCollagePa
     : exprCleaned;
   lines.push(`Pose: ${window.AfterglowRefPicker?.getInheritedFieldText('pose') || poseCleaned}. Expression: ${psExprFinal}. Hand / gesture detail: natural, relaxed hands with believable finger positions. Keep the body language open, believable and relaxed.`);
 } else if(hasMalePresence){
+  const psToolBlob = hasMalePresence ? `${values.malePresence?.text || ''} ${maleInterSafe || ''}`.toLowerCase() : '';
+  const psBtsTools = [];
+  if(hasMalePresence && /razor|shave|shaving|lather|shavette/i.test(psToolBlob)) psBtsTools.push('razor');
+  if(hasMalePresence && /shears|scissors|trim|bangs|layers/i.test(psToolBlob)) psBtsTools.push('shears');
+  if(hasMalePresence && /clipper|buzz|fade/i.test(psToolBlob)) psBtsTools.push('clipper');
+  if(hasMalePresence && /trimmer|t-blade|edger/i.test(psToolBlob)) psBtsTools.push('trimmer');
+  if(hasMalePresence && /brush|liner|lipstick|makeup|powder|brow/i.test(psToolBlob)) psBtsTools.push('makeup_brush');
+  if(hasMalePresence && /dryer|blowout|round brush|flat iron/i.test(psToolBlob)) psBtsTools.push('dryer');
+  if(hasMalePresence && /comb/i.test(psToolBlob) && !psBtsTools.includes('shears') && !psBtsTools.includes('clipper')) psBtsTools.push('comb');
   if(isFemaleGroomingMen){
     lines.push('FEMALE MODEL PROTAGONIST & ACTIVE GROOMING ACTION');
     const activePractitionerBullet = isPsAiFace
@@ -9674,6 +9749,9 @@ if(currentStudioMode === 'photoshoot' && outputType === 'collage' && psCollagePa
       : '• Active Practitioner Role: The adult woman from the reference image is the primary protagonist and active practitioner (grooming stylist / therapist) standing cleanly over or seated attentively beside her male partner.';
     lines.push(activePractitionerBullet);
     lines.push(`• Action & Physical Connection: ${maleInterSafe}. Believable finger placement, accurate tool grip, rich warm foam or soothing oil sheen, and authentic anatomy with zero floating hands.`);
+    psBtsTools.forEach(t => {
+      if(window.AfterglowRealism?.getBimanualToolSpec) lines.push(`• ${window.AfterglowRealism.getBimanualToolSpec(t, { pronoun: 'her' })}`);
+    });
     lines.push('• Receptive Male Subject: A handsome, sharply groomed adult male model/client (receptive partner), seated or reclining comfortably with calm, trusting posture.');
     lines.push('• Solitary Female Model Rule: The adult female model is strictly and exclusively the ONLY woman in the scene. Zero secondary women, zero female stylists, and zero female bystanders in the frame or background.');
     lines.push('');
@@ -9684,6 +9762,9 @@ if(currentStudioMode === 'photoshoot' && outputType === 'collage' && psCollagePa
     lines.push('MALE PRESENCE & EDITORIAL CO-STAR / CREW INTERACTION');
     lines.push(`Setup category: ${values.malePresence.label}.`);
     lines.push(`Action & body posture: ${maleInterSafe}. The interaction directly dictates her physical positioning, body contact, and hand placement, with our model as the clear visual protagonist.`);
+    psBtsTools.forEach(t => {
+      if(window.AfterglowRealism?.getBimanualToolSpec) lines.push(`• ${window.AfterglowRealism.getBimanualToolSpec(t, { pronoun: 'his' })}`);
+    });
     lines.push('Solitary Female Model Rule: The adult female model is strictly and exclusively the ONLY woman in the scene. All colleagues, co-models, hair stylists, makeup artists, wardrobe assistants, and groomers interacting with her must strictly be male (completely exclude any secondary women, female stylists, or female background subjects).');
     lines.push('');
     lines.push('POSE AND EXPRESSION');
@@ -9762,7 +9843,17 @@ if(extraLines.length){
 }
 lines.push('');
 lines.push('IDENTITY AND REALISM CHECKLIST');
-lines.push(checks.length?checks.map(x=>'• '+x).join('\n'):'Use a natural photographic look, consistent identity, realistic anatomy and believable materials.');
+if(outputType !== 'single' && window.AfterglowRealism?.getMultiFrameRealismBullet){
+  const mfCount = (outputType === 'free_series')
+    ? freeSeriesCount
+    : (outputType === 'collage'
+        ? (psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4))
+        : (outputType === 'triptych' ? 3 : (outputType === 'contact' ? 6 : 4)));
+  const combinedChecks = [...checks, window.AfterglowRealism.getMultiFrameRealismBullet({ frameCount: mfCount, isSalon: false })];
+  lines.push(combinedChecks.map(x=>'• '+x).join('\n'));
+} else {
+  lines.push(checks.length?checks.map(x=>'• '+x).join('\n'):'Use a natural photographic look, consistent identity, realistic anatomy and believable materials.');
+}
 if(customDirection.trim()){
   lines.push('');
   lines.push('ADDITIONAL CREATIVE DIRECTION');
@@ -9817,6 +9908,20 @@ if(checkState.noMirror)negatives.push('mirrors and incorrect reflections');
 if(checkState.noText)negatives.push('text overlays, logos and watermarks');
 if(outputType === 'collage' && psCollageHideBust && window.AfterglowCollages?.getBustNegatives){
   negatives.push(...window.AfterglowCollages.getBustNegatives(true));
+}
+if(hasMalePresence && window.AfterglowRealism?.getToolNegatives){
+  const psToolBlobNeg = `${values.malePresence?.text || ''} ${S(val('maleInteraction')) || ''}`.toLowerCase();
+  const psNegTools = [];
+  if(/razor|shave|shaving|lather|shavette/i.test(psToolBlobNeg)) psNegTools.push('razor');
+  if(/shears|scissors|trim|bangs|layers/i.test(psToolBlobNeg)) psNegTools.push('shears');
+  if(/clipper|buzz|fade/i.test(psToolBlobNeg)) psNegTools.push('clipper');
+  if(/trimmer|t-blade|edger/i.test(psToolBlobNeg)) psNegTools.push('trimmer');
+  if(/brush|liner|lipstick|makeup|powder|brow/i.test(psToolBlobNeg)) psNegTools.push('makeup_brush');
+  if(/dryer|blowout|round brush|flat iron/i.test(psToolBlobNeg)) psNegTools.push('dryer');
+  if(psNegTools.length) negatives.push(...window.AfterglowRealism.getToolNegatives(psNegTools));
+}
+if(outputType !== 'single' && window.AfterglowRealism?.getMultiFrameNegatives){
+  negatives.push(...window.AfterglowRealism.getMultiFrameNegatives({ isSalon: false }));
 }
 if(extraNegative.trim())negatives.push(extraNegative.trim());
 if(/straight-on|frontal|centered/i.test(val('angle') || '') && !/90-degree\s*straight-on\s*(?:left|right)-side\s*profile|strict\s*side\s*profile/i.test(val('angle') || '')){

@@ -26,6 +26,8 @@ def check_static():
         for mod in ('js/shared-linter.js', 'js/shared-handoff.js', 'js/shared-vault.js', 'js/shared-shell.js'):
             if f'src="{mod}"' not in html:
                 failures.append(f'{s}: missing {mod}')
+        if s != 'image_doctor.html' and 'src="js/shared-realism.js"' not in html:
+            failures.append(f'{s}: missing js/shared-realism.js')
 
     with open(os.path.join(ROOT, 'index.html'), 'r', encoding='utf-8') as f:
         hub = f.read()
@@ -72,6 +74,7 @@ eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-linter.js'), 'utf8'))
 eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-handoff.js'), 'utf8'));
 eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-vault.js'), 'utf8'));
 eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-option-browser.js'), 'utf8'));
+eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-realism.js'), 'utf8'));
 
 // 1. Linter tests
 const L = global.AfterglowLinter;
@@ -159,7 +162,24 @@ assert.strictEqual(typeof OB.openForDomCustomSelect, 'function', 'Should expose 
 assert.strictEqual(OB.shouldBrowseNativeSelect({ id: 'collagePresetSelect', options: { length: 20 } }), true, 'Quick Storyboard Preset with 20 options should open Option Browser');
 assert.strictEqual(OB.shouldBrowseNativeSelect({ id: 'collagePresetCatSelect', options: { length: 5 } }), false, 'Short category filter should remain native');
 
-console.log('[PASS] JS unit tests: Linter, Handoff, Vault, OptionBrowser');
+// 5. AfterglowRealism multi-frame & bimanual tool ergonomics checks
+const R = global.AfterglowRealism;
+const mf = R.getMultiFrameRealismBullet({ frameCount: 4, isSalon: true, sameToolLock: true, toolLabel: 'Straight Razor Beard Shave', surfaceMode: 'lather_shave' });
+assert(mf.includes('4 Candid Documentary Frames') && mf.includes('Straight Razor Beard Shave') && mf.includes('zero scattered long haircut clippings'), 'Multi-frame realism should lock tool, anti-clone background, and separate lather vs clippings');
+const mfNeg = R.getMultiFrameNegatives({ isSalon: true, sameToolLock: true, surfaceMode: 'lather_shave' }).join(' ');
+assert(mfNeg.includes('cloned background barbers') && mfNeg.includes('cross-frame tool switching'), 'Multi-frame negatives should forbid cloned barbers and cross-frame tool switching');
+['razor', 'trimmer', 'clipper', 'shaver', 'shears', 'over_comb_scissor', 'over_comb_clipper', 'comb', 'spray', 'dryer', 'duster', 'makeup_brush', 'tattoo_machine'].forEach(t => {
+  const sHis = R.getBimanualToolSpec(t, { pronoun: 'his' });
+  const sHer = R.getBimanualToolSpec(t, { pronoun: 'her' });
+  assert(sHis.includes('right') && sHis.includes('left'), `Bimanual spec for ${t} must assign both right and left hand`);
+  assert(!/\bhis\b/i.test(sHer), `Female practitioner spec for ${t} must not leak male pronoun his`);
+});
+const shearsSpec = R.getBimanualToolSpec('shears', { pronoun: 'his' });
+assert(shearsSpec.includes('NO active comb inside the scissor hand'), 'Shears spec must prevent scissor+comb fusion');
+const tNeg = R.getToolNegatives(['razor', 'shears']).join(' ');
+assert(tNeg.includes('floating wire loop') && tNeg.includes('scissors and comb gripped in same hand'), 'Tool negatives should forbid wire loops and scissor-comb fusion');
+
+console.log('[PASS] JS unit tests: Linter, Handoff, Vault, OptionBrowser, Realism');
 """
     res = subprocess.run(['node', '-e', node_script, ROOT], capture_output=True, text=True)
     if res.returncode != 0:

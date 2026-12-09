@@ -3429,19 +3429,19 @@
         cat: '🛠️ 2-Person: Stylist & Partner Makeover',
         label: '✂️ Barber Big Chop: Long to Short Bob (2×2)',
         panels: [
-          'Panel 1 (Top-Left · BEFORE): Client draped in cape with long uncut hair as male barber prepares shears.',
-          'Panel 2 (Top-Right · CUT): Barber clamping wet baseline flat between fingers snipping crisp bob length.',
-          'Panel 3 (Bottom-Left · BLOWOUT): Barber rolling round brush with warm dryer lifting bouncy ends.',
-          'Panel 4 (Bottom-Right · AFTER): Barber stepping back smiling as client admires her transformed bob in mirror.'
+          'Panel 1 (Top-Left · BEFORE): Client draped in cape with long uncut hair while male barber combs hair downward with a single carbon comb in his right hand (zero scissors).',
+          'Panel 2 (Top-Right · CUT): Barber left hand clamping wet baseline flat between extended index and middle fingers while right hand grips Japanese shears (rings grip, zero comb in scissor hand) snipping crisp bob length.',
+          'Panel 3 (Bottom-Left · BLOWOUT): Barber left hand rotating ceramic round brush handle while right hand aims dryer nozzle downward 6 cm along curved ends (zero cutting tools).',
+          'Panel 4 (Bottom-Right · AFTER): Barber stepping back with empty relaxed hands smiling as client admires her transformed bob in mirror.'
         ]
       },
       trans_2p_mua_glam_over_2x2: {
         cat: '🛠️ 2-Person: Stylist & Partner Makeover',
         label: '💄 MUA Bare-to-Bridal Glam Transformation (2×2)',
         panels: [
-          'Panel 1 (Top-Left · BEFORE): Bare-faced model seated at vanity as male MUA clips her hair back.',
-          'Panel 2 (Top-Right · EYES): MUA leaning inches away drawing crisp winged eyeliner.',
-          'Panel 3 (Bottom-Left · LIPS): MUA tilting her chin lightly to apply satin lip color and gloss.',
+          'Panel 1 (Top-Left · BEFORE): Bare-faced model seated at vanity as male MUA cleanly places matte duckbill clips.',
+          'Panel 2 (Top-Right · EYES): MUA right hand holding ONE fine liner brush like a pen with pinky anchored on outer cheekbone drawing winged liner (left hand relaxed, zero second brush).',
+          'Panel 3 (Bottom-Left · LIPS): MUA left fingertips gently resting under chin while right hand holds ONE fine lip brush applying satin lip color.',
           'Panel 4 (Bottom-Right · AFTER): Unclipping glossy waves together in mirror with radiant finished glam.'
         ]
       },
@@ -3450,9 +3450,9 @@
         label: '🖋️ Bare Skin to Finished Fine-Line Ink (2×2)',
         panels: [
           'Panel 1 (Top-Left · BEFORE): Clean bare collarbone before stencil.',
-          'Panel 2 (Top-Right · STENCIL): Artist pressing thermal stencil.',
-          'Panel 3 (Bottom-Left · INK): Stretching skin during needle pass.',
-          'Panel 4 (Bottom-Right · AFTER): Smoothing balm over finished ink together.'
+          'Panel 2 (Top-Right · STENCIL): Gloved hands pressing violet thermal stencil paper smoothly against clean skin.',
+          'Panel 3 (Bottom-Left · INK): Gloved left thumb/index stretching skin flat 3 cm apart while gloved right hand grips rotary tattoo pen at 45° angle with palm heel braced.',
+          'Panel 4 (Bottom-Right · AFTER): Smoothing balm over finished ink together with relaxed un-tooled hands.'
         ]
       },
       trans_2p_work_2: {
@@ -3489,10 +3489,10 @@
         cat: '🛠️ 2-Person: Stylist & Partner Makeover',
         label: '🪒 Long Nape to Razor-Sharp Taper (2×2)',
         panels: [
-          'Panel 1 (Top-Left · BEFORE): Uncut nape hair on low stool.',
-          'Panel 2 (Top-Right · SECTION): Barber pinning upper hair high.',
-          'Panel 3 (Bottom-Left · RAZOR): Straight razor detailing clean nape.',
-          'Panel 4 (Bottom-Right · AFTER): Brushing neck clean with mirror reveal.'
+          'Panel 1 (Top-Left · BEFORE): Uncut nape hair on low stool (hands free, zero tools).',
+          'Panel 2 (Top-Right · SECTION): Barber pinning upper hair high with alligator clamps.',
+          'Panel 3 (Bottom-Left · RAZOR): Barber left fingertips lightly stretching clean neck skin 2 cm above hairline while right hand grips open folded straight razor at shank/tang (150° solid blade tilted 25°–30° flat against warm lather—zero wire loops, zero hair clippings on cape).',
+          'Panel 4 (Bottom-Right · AFTER): Right hand sweeping soft horsehair neck duster clean (zero razor) with mirror reveal.'
         ]
       },
       trans_2p_work_6: {
@@ -3509,10 +3509,10 @@
         cat: '🛠️ 2-Person: Stylist & Partner Makeover',
         label: '🎀 Straight Fringe to Butterfly Curtain Bangs (2×2)',
         panels: [
-          'Panel 1 (Top-Left · BEFORE): Heavy uncut front hair.',
-          'Panel 2 (Top-Right · TWIST): Barber twisting damp bangs over nose.',
-          'Panel 3 (Bottom-Left · POINT-CUT): Point-cutting soft cheekbone layers.',
-          'Panel 4 (Bottom-Right · AFTER): Bouncy parted curtain reveal.'
+          'Panel 1 (Top-Left · BEFORE): Heavy uncut front hair combed downward with a carbon comb.',
+          'Panel 2 (Top-Right · TWIST): Barber left hand pinching twisted damp bangs flat over nose bridge while right hand grips open Japanese shears cleanly.',
+          'Panel 3 (Bottom-Left · POINT-CUT): Left hand holding cheek layers flat between index and middle fingers while right hand vertically point-cuts soft tips.',
+          'Panel 4 (Bottom-Right · AFTER): Bouncy parted curtain reveal with zero cutting tools.'
         ]
       },
       trans_2p_work_8: {
@@ -3930,9 +3930,9 @@
         label: '⚡ Overgrown Back Hair to Crisp Tapered Nape Bob (2×2)',
         panels: [
           'Panel 1 (Top-Left · BEFORE): Overgrown unshaped back hair covering the entire neck and upper shoulders.',
-          'Panel 2 (Top-Right · MID): Upper hair pinned high with alligator clamps while clippers buzz a clean tapered nape.',
-          'Panel 3 (Bottom-Left · MID): Straight-razor precision cleanup along the bare nape hairline with warm lather.',
-          'Panel 4 (Bottom-Right · AFTER): Crisp stacked nape-hugging bob revealed with bare neck and soft over-shoulder smile.'
+          'Panel 2 (Top-Right · MID): Upper hair pinned high with alligator clamps while right hand wraps cordless clipper barrel (rear end toward wrist, guard flat against hairline) buzzing a tapered nape.',
+          'Panel 3 (Bottom-Left · MID): Right hand gripping opened folding straight razor at shank (solid blade 25°–30° flat against warm lather) while left fingertips brace clean neck skin above hairline.',
+          'Panel 4 (Bottom-Right · AFTER): Crisp stacked nape-hugging bob revealed with bare neck, clean cape, and soft over-shoulder smile (zero tools).'
         ]
       },
       trans_hidden_triangle_nape_2x2: {
@@ -4076,8 +4076,8 @@
         label: '🔥 2-Person: Consult → Stylist Detailing → Final Reveal (1×3)',
         panels: [
           'Panel 1 (Left · BEFORE): Stylist consulting with her on the unstyled baseline.',
-          'Panel 2 (Center · PROCESS): Stylist detailing fresh layers with comb and shears.',
-          'Panel 3 (Right · AFTER): Finished transformation reveal with confident pose.'
+          'Panel 2 (Center · PROCESS): Stylist left hand holding a flat ivory barber comb lifting clean hair section while right hand holds separate Japanese shears aligned parallel detailing fresh layers (zero fused tools).',
+          'Panel 3 (Right · AFTER): Finished transformation reveal with confident pose (hands free of cutting tools).'
         ]
       }
     }
@@ -4123,7 +4123,7 @@
     const varyParts = ['pose', 'framing', 'expression'];
     if (!lockHair) varyParts.push('subtle hair styling');
     if (!lockOutfit) varyParts.push('outfit/wardrobe variations');
-    return `CONTINUITY LOCK: Maintain ${lockParts.join(', ')}—only ${varyParts.join(', ')} change per panel (zero slimming or physique drift between frames).`;
+    return `CONTINUITY LOCK: Maintain ${lockParts.join(', ')}—only ${varyParts.join(', ')} change per panel (zero slimming or physique drift between frames). Render every panel as an authentic unretouched 35mm documentary photograph with shallow depth-of-field bokeh, non-cloned varied background details across panels, thin clean dark divider borders, natural micro-pore skin texture, and strict per-panel single-tool hand clarity (never glossy HDR quadrant sheen or copy-pasted backgrounds).`;
   }
 
   const COLLAGE_UPLOADED_HAIRS = {

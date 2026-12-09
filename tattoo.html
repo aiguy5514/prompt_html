@@ -2008,6 +2008,13 @@ function buildPrompt(){
   if(checkState.body) checks.push(window.AfterglowRealism.getBodyProportionBullet({ isAiFace, isTwoPerson: isTwoPersonTattoo }));
   checks.push(window.AfterglowRealism.getHairRealismBullet({ moisture: tattooHairMoisture }));
   checks.push(window.AfterglowRealism.getDocumentaryPhotoBullet());
+  if((isTwoPersonTattoo || /artist|needle|machine|stencil/i.test(effAct)) && window.AfterglowRealism?.getBimanualToolSpec){
+    checks.push(window.AfterglowRealism.getBimanualToolSpec('tattoo_machine', { pronoun: 'his' }));
+  }
+  if(numMode === 'collage' && window.AfterglowRealism?.getMultiFrameRealismBullet){
+    const tatFrameCnt = (tattooGridLayout === '2x3') ? 6 : (tattooGridLayout === 'triptych' ? 3 : 4);
+    checks.push(window.AfterglowRealism.getMultiFrameRealismBullet({ frameCount: tatFrameCnt, isSalon: false }));
+  }
   if(checkState.noText) checks.push('Strictly zero artificial text overlays, graphic watermarks, logo stamps, or digital font typography.');
   checks.push('Subdermal single-needle micro-stippling with authentic skin pore integration, organic ink diffusion, and realistic physical dermal interaction.');
 
@@ -2051,6 +2058,12 @@ function buildPrompt(){
   }
   if(numMode === 'collage' && window.AfterglowCollages?.getBustNegatives){
     negs.push(...window.AfterglowCollages.getBustNegatives(tattooHideBust));
+  }
+  if((isTwoPersonTattoo || /artist|needle|machine|stencil/i.test(effAct)) && window.AfterglowRealism?.getToolNegatives){
+    negs.push(...window.AfterglowRealism.getToolNegatives(['tattoo_machine']));
+  }
+  if(numMode === 'collage' && window.AfterglowRealism?.getMultiFrameNegatives){
+    negs.push(...window.AfterglowRealism.getMultiFrameNegatives({ isSalon: false }));
   }
   if(extraNegative.trim()){
     negs.push(extraNegative.trim());
