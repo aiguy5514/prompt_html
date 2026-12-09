@@ -23,7 +23,7 @@ def check_static():
         path = os.path.join(ROOT, s)
         with open(path, 'r', encoding='utf-8') as f:
             html = f.read()
-        for mod in ('js/shared-linter.js', 'js/shared-handoff.js', 'js/shared-vault.js', 'js/shared-shell.js'):
+        for mod in ('js/shared-linter.js', 'js/shared-synergy.js', 'js/shared-handoff.js', 'js/shared-vault.js', 'js/shared-shell.js'):
             if f'src="{mod}"' not in html:
                 failures.append(f'{s}: missing {mod}')
         if s != 'image_doctor.html' and 'src="js/shared-realism.js"' not in html:
@@ -36,7 +36,7 @@ def check_static():
 
     with open(os.path.join(ROOT, 'css', 'shared.css'), 'r', encoding='utf-8') as f:
         css = f.read()
-    for cls in ('.ag-linter-pill', '.ag-linter-panel', '.ag-handoff-popover', '.ag-vault-modal', '.ag-vault-card'):
+    for cls in ('.ag-linter-pill', '.ag-linter-panel', '.ag-synergy-card', '.ag-ob-synergy-badge', '.ag-handoff-popover', '.ag-vault-modal', '.ag-vault-card'):
         if cls not in css:
             failures.append(f'css/shared.css: missing {cls}')
 
@@ -71,6 +71,7 @@ global.window = global;
 
 // Load modules
 eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-linter.js'), 'utf8'));
+eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-synergy.js'), 'utf8'));
 eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-handoff.js'), 'utf8'));
 eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-vault.js'), 'utf8'));
 eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-option-browser.js'), 'utf8'));
@@ -183,7 +184,88 @@ assert(razorSpec.includes('below the mouth'), 'Razor spec must keep support hand
 const tNeg = R.getToolNegatives(['razor', 'shears']).join(' ');
 assert(tNeg.includes('floating wire loop') && tNeg.includes('scissors and comb in same hand'), 'Tool negatives should forbid wire loops and scissor-comb fusion');
 
-console.log('[PASS] JS unit tests: Linter, Handoff, Vault, OptionBrowser, Realism');
+// 6. AfterglowSynergy hybrid semantic engine, lock safety & undo tests
+const SYN = global.AfterglowSynergy;
+const mockLocked = new Set(['lighting']);
+const mockFields = {
+  hair: {
+    label: 'Haircut',
+    section: 'look',
+    opts: [
+      { label: 'Default Waves', text: 'soft loose waves' },
+      { label: 'Sleek high ponytail', text: 'a sleek high ponytail pulled smoothly up with exposed neck' },
+      { label: 'Razor-cut asymmetric micro bob', text: 'short micro bob' }
+    ]
+  },
+  outfit: {
+    label: 'Outfit',
+    section: 'wardrobe',
+    opts: [
+      { label: 'Oversized Coat', text: 'heavy oversized wool coat' },
+      { label: 'Backless Halter Slip', text: 'sleeveless open-back halter satin dress', cat: 'evening' }
+    ]
+  },
+  lighting: {
+    label: 'Lighting',
+    section: 'scene',
+    opts: [
+      { label: 'Soft Diffused', text: 'soft flat ambient daylight' },
+      { label: 'Bold Direct-Flash', text: 'bold direct-flash on-camera strobe highlights' }
+    ]
+  },
+  framing: {
+    label: 'Framing',
+    section: 'camera',
+    opts: [
+      { label: 'Front Straight', text: 'front straight shot' },
+      { label: 'Side Profile Angle', text: 'three-quarter side-profile portrait framing' }
+    ]
+  }
+};
+const mockValues = {
+  hair: mockFields.hair.opts[0],
+  outfit: mockFields.outfit.opts[0],
+  lighting: mockFields.lighting.opts[0],
+  framing: mockFields.framing.opts[0]
+};
+const mockAdapter = {
+  api: { buildPrompt: () => {}, save: () => {}, renderFields: () => {}, goSection: () => {} },
+  fields: mockFields,
+  values: mockValues,
+  sections: [{ id: 'look', name: '1 · Look' }, { id: 'wardrobe', name: '2 · Wardrobe' }, { id: 'camera', name: '4 · Camera' }, { id: 'scene', name: '5 · Scene' }],
+  getFieldSectionId: fid => mockFields[fid]?.section || '',
+  getSectionLabel: sid => sid,
+  isLocked: fid => mockLocked.has(fid),
+  isFieldRelevant: () => true,
+  syncCategoryFilter: () => {},
+  refreshStudioUI: () => {},
+  goSection: () => true,
+  getActiveSectionId: () => 'look'
+};
+const synSugs = SYN.findSuggestions({ fieldId: 'hair', option: mockFields.hair.opts[1] }, mockAdapter);
+assert(synSugs.length >= 2, 'Sleek high ponytail should recommend multiple distinct Option B enhancements');
+const outfitSug = synSugs.find(s => s.targetFieldId === 'outfit');
+assert(outfitSug && outfitSug.option.label === 'Backless Halter Slip' && outfitSug.reason.length > 10, 'High ponytail should suggest open-back/halter outfit with clear reason');
+const framingSug = synSugs.find(s => s.targetFieldId === 'framing');
+assert(framingSug && framingSug.option.label === 'Side Profile Angle', 'High ponytail should suggest side-profile framing');
+// Lock check: locked lighting must stay protected even if suggested
+mockLocked.add('outfit');
+const lockRes = SYN.applySuggestionItem(outfitSug, mockAdapter);
+assert.strictEqual(lockRes.ok, false, 'Locked field must not be overwritten');
+assert.strictEqual(mockValues.outfit.label, 'Oversized Coat');
+mockLocked.delete('outfit');
+// Apply & Undo
+const appRes = SYN.applySuggestionItem(outfitSug, mockAdapter);
+assert.strictEqual(appRes.ok, true);
+assert.strictEqual(mockValues.outfit.label, 'Backless Halter Slip');
+assert(SYN.undoLast(mockAdapter), 'Undo should restore previous option');
+assert.strictEqual(mockValues.outfit.label, 'Oversized Coat');
+// Passive lookup check
+mockValues.hair = mockFields.hair.opts[1];
+const passive = SYN.getOptionSynergy('outfit', mockFields.outfit.opts[1], mockAdapter);
+assert(passive && passive.shortTarget.includes('Sleek high ponytail'), 'Passive getOptionSynergy should flag halter dress as pairing with ponytail');
+
+console.log('[PASS] JS unit tests: Linter, Synergy, Handoff, Vault, OptionBrowser, Realism');
 """
     res = subprocess.run(['node', '-e', node_script, ROOT], capture_output=True, text=True)
     if res.returncode != 0:

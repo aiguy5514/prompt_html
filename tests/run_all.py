@@ -320,6 +320,17 @@ ok('salon_female_barber_razor_ergonomics', femBarberPos.includes('open folding s
 ok('salon_female_barber_no_venue_glitches', !femBarberPos.includes('female model (barber) shop') && !femBarberPos.includes('sole client in the room') && !/\b(?:bokeh|dark-shirted|HDR|black-shirt)\b/i.test(femBarberMulti));
 ok('salon_female_barber_pronouns_clean', !/\bhis\s+(?:shears|hands?|fingers|wrist|razor|blade|other hand)\b/i.test(femBarberPos) && !/hands glides/i.test(femBarberPos));
 ok('salon_female_barber_lather_separation', femBarberPos.includes('zero scattered long haircut clippings across the cape') && femBarberNeg.includes('floating wire loop') && femBarberNeg.includes('duplicated background people'));
+
+// Synergy engine check in Salon (razor shave stage -> macro / steam / rim glow pairings)
+ok('salon_synergy_api_loaded', !!window.AfterglowSynergy);
+const synSalonSugs = window.AfterglowSynergy.evaluateSelection('salonStage', razorBeardStage, true);
+ok('salon_synergy_razor_surfaces_enhancements', Array.isArray(synSalonSugs) && synSalonSugs.length >= 1 && !!document.getElementById('agSynergyCard'));
+const synApplyBtn = document.querySelector('#agSynergyCard .ag-syn-apply');
+if (synApplyBtn) {
+  synApplyBtn.click();
+  ok('salon_synergy_apply_updates_card', !!document.querySelector('#agSynergyCard .ag-syn-applied-pill'));
+  document.querySelector('#agSynergyCard .ag-syn-undo')?.click();
+}
 '''
 
 PHOTOSHOOT_JS = r'''
@@ -417,6 +428,34 @@ ok('ps_fade_haircut_exists', !!psFadeHaircut && psFadeHaircut.cat === 'fade');
 api.getValues().hair = psFadeHaircut;
 const psFadePrompt = api.buildPrompt();
 ok('ps_fade_haircut_reflected', psFadePrompt.includes('Textured French Crop with Tapered Temples'));
+
+// Synergy engine end-to-end check in Photoshoot: pick Ponytail -> card spawns -> Apply updates prompt -> Undo reverts
+ok('ps_synergy_loaded', !!window.AfterglowSynergy);
+const psPony = api.getHair().find(h => h.label.includes('Sleek high ponytail'));
+api.getValues().hairCategory = api.getFields().hairCategory.opts[0];
+api.getValues().hair = psPony;
+api.renderFields();
+api.buildPrompt();
+const psSugs = window.AfterglowSynergy.evaluateSelection('hair', psPony, true);
+ok('ps_synergy_card_pops_up', psSugs.length >= 2 && !!document.getElementById('agSynergyCard'));
+const psPromptBefore = document.getElementById('prompt').value;
+const firstUnlockSug = psSugs.find(s => !s.locked);
+ok('ps_synergy_has_unlocked_suggestion', !!firstUnlockSug);
+if (firstUnlockSug) {
+  const prevTargetVal = api.getValues()[firstUnlockSug.targetFieldId];
+  const idx = psSugs.indexOf(firstUnlockSug);
+  document.querySelector(`#agSynergyCard .ag-syn-apply[data-idx="${idx}"]`).click();
+  ok('ps_synergy_apply_changes_prompt_or_state', firstUnlockSug.targetFieldId === '__moisture__' || api.getValues()[firstUnlockSug.targetFieldId]?.label === firstUnlockSug.option.label);
+  ok('ps_synergy_undo_available', !!document.querySelector('#agSynergyCard .ag-syn-undo'));
+  document.querySelector('#agSynergyCard .ag-syn-undo').click();
+  ok('ps_synergy_undo_restores', firstUnlockSug.targetFieldId === '__moisture__' || api.getValues()[firstUnlockSug.targetFieldId]?.label === prevTargetVal?.label);
+  ok('ps_synergy_prompt_restored_after_undo', document.getElementById('prompt').value === psPromptBefore);
+}
+// Lock safety test
+api.getLockedFields().add('lighting');
+const fakeLockSug = { targetFieldId: 'lighting', option: api.getFields().lighting.opts[1] };
+ok('ps_synergy_respects_field_lock', !window.AfterglowSynergy.applySuggestionItem(fakeLockSug).ok);
+api.getLockedFields().delete('lighting');
 '''
 
 TATTOO_JS = r'''
@@ -534,6 +573,15 @@ const studioCat = lCats.find(o => o.text === 'studio');
 api.getValues().tattooLocationCategory = studioCat;
 api.renderFields();
 ok('tattoo_location_category_studio_filter', api.getValues().tattooLocation?.cat === 'studio', `location cat should be studio, got: ${api.getValues().tattooLocation?.cat}`);
+
+// Synergy engine check in Tattoo Studio: selecting Exposed Upper Back tattoo placement recommends bare neckline / sidelight / macro
+ok('tattoo_synergy_loaded', !!window.AfterglowSynergy);
+const backPlacement = api.getFields().tattooPlacement.opts.find(o => /upper back|shoulder blade|collarbone/i.test(o.label));
+if (backPlacement) {
+  api.getValues().tattooPlacement = backPlacement;
+  const tatSugs = window.AfterglowSynergy.evaluateSelection('tattooPlacement', backPlacement, true);
+  ok('tattoo_synergy_renders_card', tatSugs.length >= 1 && !!document.getElementById('agSynergyCard'));
+}
 '''
 
 MAKEUP_SPA_JS = r'''
@@ -897,6 +945,15 @@ document.getElementById('openDrawerBtn').click();
 ok('doctor_drawer_opens', document.querySelector('.preview').classList.contains('drawer-open'));
 document.getElementById('drawerBackdrop').click();
 ok('doctor_drawer_closes', !document.querySelector('.preview').classList.contains('drawer-open'));
+
+// Synergy engine check in Image Doctor native <select> studio
+ok('doctor_synergy_loaded', !!window.AfterglowSynergy);
+const docPony = api.getFields().haircut.opts.find(o => /ponytail/i.test(o.label));
+if (docPony) {
+  api.getValues().haircut = docPony;
+  const docSugs = window.AfterglowSynergy.evaluateSelection('haircut', docPony, true);
+  ok('doctor_synergy_card_pops_up', docSugs.length >= 1 && !!document.getElementById('agSynergyCard'));
+}
 '''
 
 GYM_JS = r'''
@@ -1000,6 +1057,15 @@ ok('beach_wet_physics_enforced', document.getElementById('prompt').value.include
 document.querySelector('[data-section="beachWardrobeSec"]').click();
 document.getElementById('btnBeachSeparates').click();
 ok('beach_separates_updates_prompt', document.getElementById('prompt').value.includes('coastal separates pairing'));
+
+// Synergy check in Beach Resort (AfterglowOptionBrowser createCustomSelect studio)
+ok('beach_synergy_loaded', !!window.AfterglowSynergy);
+const wetHairBeach = flds.beachHair.opts.find(o => /wet|slicked|ponytail/i.test(o.label));
+if (wetHairBeach) {
+  api.getValues().beachHair = wetHairBeach;
+  const bSugs = window.AfterglowSynergy.evaluateSelection('beachHair', wetHairBeach, true);
+  ok('beach_synergy_renders_card', bSugs.length >= 1 && !!document.getElementById('agSynergyCard'));
+}
 
 document.getElementById('btnLookbookMode').click();
 ok('beach_collage_rendered', document.getElementById('prompt').value.includes('2×2 EDITORIAL RESORT & BEACH COLLAGE'));

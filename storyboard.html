@@ -2914,7 +2914,7 @@ if(window.AfterglowRefPicker){
 renderPresets(); renderTabs(); goSection(activeSection || 'sbGlobalCastSec'); buildPrompt();
 
 window.AfterglowStoryboard = {
-  getFields: () => fields, getValues: () => values, getFrames: () => frames,
+  getFields: () => fields, getSections: () => sections, getLockedFields: () => lockedFields, getValues: () => values, getFrames: () => frames, goSection,
   getFrameCount: () => frameCount, setFrameCount: n => { frameCount = n; renderFields(); buildPrompt(); },
   setOutputMode: m => { outputMode = m; buildPrompt(); },
   setActiveShotTab: s => { activeShotTab = s; buildPrompt(); },
@@ -2932,6 +2932,7 @@ window.AfterglowStoryboard = {
 <script src="js/shared-collages.js"></script>
 <script src="js/shared-option-browser.js"></script>
 <script src="js/shared-linter.js"></script>
+<script src="js/shared-synergy.js"></script>
 <script src="js/shared-handoff.js"></script>
 <script src="js/shared-vault.js"></script>
 <script src="js/shared-shell.js"></script>

@@ -2034,7 +2034,7 @@ if(window.AfterglowRefPicker){
 renderPresets(); renderTabs(); goSection(activeSection || 'vidInputSec'); buildPrompt();
 
 window.AfterglowVideo = {
-  getFields: () => fields, getValues: () => values, getCheckState: () => checkState,
+  getFields: () => fields, getSections: () => sections, getLockedFields: () => lockedFields, getValues: () => values, getCheckState: () => checkState, goSection,
   buildPrompt, renderFields, save, load, resetAll,
   saveCustomVidPreset, exportVidPresets, importVidPresetsFromData, summarizePresetChanges, showAppliedPresetBanner, getCustomPresets: () => customPresets,
   getHair: () => hair, getHairFaceCoverageOpts: () => hairFaceCoverageOpts,
@@ -2048,6 +2048,7 @@ window.AfterglowVideo = {
 </script>
 <script src="js/shared-option-browser.js"></script>
 <script src="js/shared-linter.js"></script>
+<script src="js/shared-synergy.js"></script>
 <script src="js/shared-handoff.js"></script>
 <script src="js/shared-vault.js"></script>
 <script src="js/shared-shell.js"></script>

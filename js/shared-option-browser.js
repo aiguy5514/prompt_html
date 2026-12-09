@@ -217,6 +217,7 @@
     let activeCat = 'all';
     let query = '';
     let activePillQ = '';
+    let onlySynergy = false;
 
     // Collect unique categories
     const cats = [];
@@ -274,18 +275,29 @@
     function renderPills() {
       const pool = getCategoryPool();
       const pills = computePillsForPool(pool);
-      if (!pills.length) {
+      const synCount = (window.AfterglowSynergy && typeof window.AfterglowSynergy.getOptionSynergy === 'function')
+        ? pool.filter(o => !currentOpt || currentOpt.label !== o.label).filter(o => window.AfterglowSynergy.getOptionSynergy(fieldId, o)).length
+        : 0;
+      if (!pills.length && synCount < 1) {
         pillsEl.style.display = 'none';
         pillsEl.innerHTML = '';
         return;
       }
       pillsEl.style.display = 'flex';
+      const synPillHtml = synCount >= 1
+        ? `<button type="button" class="ag-ob-pill ag-ob-pill-syn ${onlySynergy ? 'active' : ''}" data-syn="1">✨ Enhances Look (${synCount})</button>`
+        : '';
       pillsEl.innerHTML = `<span class="ag-ob-pills-lbl">Quick filters:</span>` +
+        synPillHtml +
         pills.map(p => `<button type="button" class="ag-ob-pill ${activePillQ === p.q ? 'active' : ''}" data-q="${escapeHtml(p.q)}">${escapeHtml(p.label)}</button>`).join('');
       pillsEl.querySelectorAll('.ag-ob-pill').forEach(pill => {
         pill.addEventListener('click', () => {
-          const pq = pill.dataset.q || '';
-          activePillQ = (activePillQ === pq) ? '' : pq;
+          if (pill.dataset.syn) {
+            onlySynergy = !onlySynergy;
+          } else {
+            const pq = pill.dataset.q || '';
+            activePillQ = (activePillQ === pq) ? '' : pq;
+          }
           renderPills();
           renderGrid();
         });
@@ -335,6 +347,9 @@
         if (activeCat === '__fav__' && !favs.has(o.label)) return false;
         if (activeCat === '__rec__' && !recs.includes(o.label)) return false;
         if (activeCat !== 'all' && activeCat !== '__fav__' && activeCat !== '__rec__' && o.cat !== activeCat) return false;
+        if (onlySynergy && window.AfterglowSynergy?.getOptionSynergy) {
+          if (!window.AfterglowSynergy.getOptionSynergy(fieldId, o)) return false;
+        }
         return matchesTokens(getOptBlob(o), effectiveQ);
       });
 
@@ -369,6 +384,9 @@
         const conflict = (!isSel && window.AfterglowLinter && typeof window.AfterglowLinter.getOptionConflict === 'function')
           ? window.AfterglowLinter.getOptionConflict(`${o.label || ''} ${o.text || ''}`, currentFieldText)
           : null;
+        const synergy = (!isSel && !conflict && window.AfterglowSynergy && typeof window.AfterglowSynergy.getOptionSynergy === 'function')
+          ? window.AfterglowSynergy.getOptionSynergy(fieldId, o)
+          : null;
         let title = o.label || '';
         let kicker = '';
         if (title.includes(' · ')) {
@@ -386,12 +404,14 @@
         const catText = (o.cat && o.cat !== 'all' && activeCat === 'all' && !kicker) ? formatCat(o.cat) : '';
 
         const card = document.createElement('div');
-        card.className = 'ag-ob-card' + (isSel ? ' selected' : '') + (conflict ? ' ag-ob-card-blocked' : '');
+        card.className = 'ag-ob-card' + (isSel ? ' selected' : '') + (conflict ? ' ag-ob-card-blocked' : '') + (synergy ? ' ag-ob-card-synergy' : '');
         card.setAttribute('role', 'button');
         card.setAttribute('tabindex', conflict ? '-1' : '0');
         if (conflict) {
           card.setAttribute('aria-disabled', 'true');
           card.title = `${conflict.title} (conflicts with: ${conflict.conflictingPhrase})`;
+        } else if (synergy) {
+          card.title = synergy.reason;
         }
         card.innerHTML = `
           <div class="ag-ob-card-top">
@@ -402,10 +422,10 @@
             <button type="button" class="ag-ob-star ${isFav ? 'fav' : ''}" title="${isFav ? 'Remove from Starred' : 'Add to Starred'}">${isFav ? '★' : '☆'}</button>
           </div>
           ${preview ? `<div class="ag-ob-card-preview">${escapeHtml(preview)}</div>` : ''}
-          ${(catText || isSel || conflict) ? `
+          ${(catText || isSel || conflict || synergy) ? `
             <div class="ag-ob-card-meta">
               ${catText ? `<span class="ag-ob-card-cat">${escapeHtml(catText)}</span>` : '<span></span>'}
-              ${conflict ? `<span class="ag-ob-block-badge">🚫 ${escapeHtml(conflict.conflictingPhrase)}</span>` : (isSel ? `<span class="ag-ob-card-sel">✓ Active</span>` : '')}
+              ${conflict ? `<span class="ag-ob-block-badge">🚫 ${escapeHtml(conflict.conflictingPhrase)}</span>` : (isSel ? `<span class="ag-ob-card-sel">✓ Active</span>` : (synergy ? `<span class="ag-ob-synergy-badge" title="${escapeHtml(synergy.reason)}">✨ Pairs w/ ${escapeHtml(synergy.shortTarget)}</span>` : ''))}
             </div>
           ` : ''}
         `;
@@ -547,6 +567,9 @@
       trigger.setAttribute('aria-expanded', 'false');
       trigger.querySelector('.current').textContent = o.label;
       onSelect(o);
+      document.dispatchEvent(new CustomEvent('afterglow:option-selected', {
+        detail: { fieldId: id, option: o, sourceEl: wrap }
+      }));
     };
 
     menu.querySelector('.select-browse-btn')?.addEventListener('click', (e) => {

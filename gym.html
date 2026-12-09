@@ -2657,8 +2657,11 @@ buildPrompt();
 
 window.AfterglowGym = {
   getFields: () => fields,
+  getSections: () => sections,
+  getLockedFields: () => lockedFields,
   getValues: () => values,
   getCheckState: () => checkState,
+  goSection,
   buildPrompt,
   renderFields,
   renderPresets,
@@ -2688,6 +2691,7 @@ window.AfterglowGym = {
 <script src="js/shared-collages.js"></script>
 <script src="js/shared-option-browser.js"></script>
 <script src="js/shared-linter.js"></script>
+<script src="js/shared-synergy.js"></script>
 <script src="js/shared-handoff.js"></script>
 <script src="js/shared-vault.js"></script>
 <script src="js/shared-shell.js"></script>

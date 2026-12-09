@@ -2504,3 +2504,220 @@ button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-
   border-color: rgba(239, 68, 68, 0.4);
   box-shadow: none;
 }
+
+/* ==========================================================================
+   CROSS-STUDIO SYNERGY SELECTIONS CARD & BADGES (js/shared-synergy.js)
+   ========================================================================== */
+.ag-synergy-card {
+  grid-column: 1 / -1;
+  margin: 4px 0 8px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: agSynergyPopIn 0.18s ease-out;
+}
+@keyframes agSynergyPopIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.ag-synergy-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ag-synergy-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--ink);
+  min-width: 0;
+}
+.ag-synergy-title strong {
+  color: var(--accent);
+  font-weight: 750;
+}
+.ag-syn-spark {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.ag-synergy-head-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ag-synergy-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.ag-synergy-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.ag-synergy-item:hover {
+  border-color: var(--accent-border);
+}
+.ag-synergy-item.is-applied {
+  border-color: var(--green-border);
+  background: var(--green-soft);
+}
+.ag-synergy-item.is-locked {
+  opacity: 0.78;
+}
+.ag-syn-item-info {
+  min-width: 0;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ag-syn-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.ag-syn-tab {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1px 6px;
+}
+.ag-syn-tab.is-here {
+  color: var(--accent);
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+.ag-syn-short {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--green);
+}
+.ag-syn-opt-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+.ag-syn-why {
+  font-size: 11.5px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.ag-syn-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.ag-syn-applied-pill {
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--green);
+  background: var(--surface);
+  border: 1px solid var(--green-border);
+  padding: 3px 9px;
+  border-radius: 6px;
+}
+.ag-syn-lock-pill {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--amber);
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+/* Pure CSS badge on .choice elements (keeps .textContent unmodified) */
+.choice.ag-opt-synergy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-left: 3px solid var(--green);
+}
+.choice.ag-opt-synergy::after {
+  content: attr(data-synergy-badge);
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--green-soft);
+  border: 1px solid var(--green-border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-left: auto;
+  max-width: 170px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.choice.ag-opt-blocked::after {
+  display: none !important;
+}
+
+/* Option Browser Synergy Cards & Quick Filter Pill */
+.ag-ob-card.ag-ob-card-synergy {
+  border-color: var(--green-border);
+  box-shadow: inset 3px 0 0 var(--green);
+}
+.ag-ob-synergy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--green);
+  background: var(--green-soft);
+  border: 1px solid var(--green-border);
+  border-radius: 4px;
+  padding: 1px 6px;
+  margin-left: auto;
+  max-width: 195px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-ob-pill.ag-ob-pill-syn {
+  border-color: var(--green-border);
+  color: var(--green);
+  background: var(--green-soft);
+}
+.ag-ob-pill.ag-ob-pill-syn.active {
+  background: var(--green);
+  color: var(--surface);
+  border-color: var(--green);
+}
+
+@media (max-width: 560px) {
+  .ag-synergy-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .ag-syn-actions {
+    justify-content: flex-end;
+  }
+}

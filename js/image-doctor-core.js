@@ -1382,6 +1382,7 @@
 
     const fieldDiv = document.createElement('div');
     fieldDiv.className = 'field';
+    fieldDiv.dataset.fieldId = key;
 
     const labRow = document.createElement('div');
     labRow.className = 'label-row';
@@ -2341,6 +2342,7 @@
   // Export API for testing and automation
   window.AfterglowImageDoctor = {
     getFields: () => fields,
+    getSections: () => sections,
     getValues: () => values,
     getLockState: () => lockState,
     setLock: (k, v) => { lockState[k] = !!v; buildPrompt(); },

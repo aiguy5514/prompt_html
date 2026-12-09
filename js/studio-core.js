@@ -4591,6 +4591,7 @@ renderFields();
 function createFieldElement(id, f) {
 const wrap=document.createElement('div');
 wrap.className='field'+(['pose','background'].includes(id)?' full':'');
+wrap.dataset.fieldId=id;
 const lab=document.createElement('div');
 lab.className='label-row';
 
@@ -4968,6 +4969,9 @@ if (cats.length >= 2) {
     }
     buildPrompt();
     updateFineTuneBadge();
+    document.dispatchEvent(new CustomEvent('afterglow:option-selected', {
+      detail: { fieldId: id, option: o, sourceEl: wrap }
+    }));
   });
     return b;
   };
@@ -10882,6 +10886,7 @@ window.AfterglowStudio = {
   getCoupleInteractions: () => coupleInteractions,
   getFields: () => fields,
   getSections: () => sections,
+  getLockedFields: () => lockedFields,
   getValues: () => values,
   getCheckState: () => checkState,
   getMoisture: () => getActiveHairMoisture(),

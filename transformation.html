@@ -1048,12 +1048,20 @@ buildPrompt();
 
 window.AfterglowTransformation = {
   getFields: () => fields,
+  getSections: () => sections,
+  getLockedFields: () => lockedFields,
   getValues: () => values,
   getCheckState: () => checkState,
+  goSection,
+  save,
   buildPrompt,
   renderFields,
   renderPresets,
   getStarterPresets: () => starterPresets,
+  getMoisture: () => tfMoisture,
+  setMoisture: (m) => { tfMoisture = m; renderFields(); buildPrompt(); save(); },
+  getWardrobeMode: () => wardrobeMode,
+  setWardrobeMode: (m) => { wardrobeMode = m; renderFields(); buildPrompt(); save(); },
   getExtractedPositive: () => extractPositivePrompt(el('prompt')?.value || ''),
   getExtractedNegative: () => extractNegativePrompt(el('prompt')?.value || '')
 };
@@ -1061,6 +1069,7 @@ window.AfterglowTransformation = {
 </script>
 <script src="js/shared-collages.js"></script>
 <script src="js/shared-linter.js"></script>
+<script src="js/shared-synergy.js"></script>
 <script src="js/shared-handoff.js"></script>
 <script src="js/shared-vault.js"></script>
 <script src="js/shared-shell.js"></script>
