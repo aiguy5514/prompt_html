@@ -1,0 +1,385 @@
+(function () {
+  'use strict';
+  const D = window.AfterglowDatasets;
+  const V = window.AfterglowVeil;
+  const R = window.AfterglowRealism;
+  const {
+    O, expandOpts, HAIR_FAMILIES, hair, hairFaceCoverageOpts, outfit,
+    TOP_FAMILIES, topPieces, BOTTOM_FAMILIES, bottomPieces, midriffStylings,
+    faceObfuscModeOpts, expression, lighting, framing, angle, lens, aspect, footwear
+  } = D;
+  const {
+    parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeHairForVeil,
+    sanitizeMakeupForVeil, sanitizeHiddenFaceText, dedupeNegatives,
+    buildObfuscClause, getObfuscNegatives, sanitizeForAiFace, neutralizeHeritageForAiFace
+  } = V;
+
+  const CATS = {
+    all: '✦ All Venues', strength: '🏋️ Iron & Strength Clubs', pilates: '🧘 Pilates & Barre Studios',
+    combat: '🥊 Boxing & Turf', outdoor: '🌅 Rooftop & Track', mirror: '🪞 Locker & Mirror Nooks',
+    warmup: '⚡ Warm-Up & Mobility', peak: '🔥 Peak Set & Lift', recovery: '💧 Cooldown & Stretch'
+  };
+
+  const gymVenueCategories = [
+    O('✦ All Athletic Venues (15 options)', 'all'),
+    O('🏋️ Iron & Strength Clubs (4 options)', 'strength'),
+    O('🧘 Pilates & Barre Studios (3 options)', 'pilates'),
+    O('🥊 Boxing & Turf Arenas (3 options)', 'combat'),
+    O('🌅 Rooftop & Outdoor Tracks (3 options)', 'outdoor'),
+    O('🪞 Locker Rooms & Recovery Lounges (2 options)', 'mirror')
+  ];
+
+  const gymVenues = expandOpts([
+    ['Raw warehouse barbell club with matte black squat racks & rubber matting', 'a gritty warehouse barbell training club with matte black power racks, calibrated iron weight plates, chalk bowls, and dark textured rubber flooring', 'strength'],
+    ['Private architectural luxury strength studio with walnut paneling & brass dumbbells', 'an upscale architectural boutique gym with warm walnut slat walls, custom knurled steel dumbbells, soft cove lighting, and slate floors', 'strength'],
+    ['Sunlit industrial brick loft gym with tall arched steel windows', 'an authentic brick loft strength gym flooded with angled morning sunlight through tall factory windows catching faint airborne chalk dust', 'strength'],
+    ['High-contrast black-box conditioning club with overhead LED light strips', 'a moody dark-walled athletic performance club lit by dramatic overhead linear LED light strips and dark concrete floors', 'strength'],
+    ['Sun-drenched white oak Reformer Pilates studio with sheer linen curtains', 'a serene sunlit Reformer Pilates studio with pale oak machines, polished micro-cement floors, floor-to-ceiling sheer drapes, and natural greenery outside', 'pilates'],
+    ['Minimalist boutique barre & mat sanctuary with warm indirect arch glow', 'a refined minimalist barre and mobility studio with warm plaster walls, wooden ballet barres, rolled cork mats, and soft diffused lighting', 'pilates'],
+    ['Penthouse yoga & sculpting conservatory overlooking hazy city skyline', 'an airy high-floor movement studio overlooking a softly out-of-focus city skyline in warm golden morning light', 'pilates'],
+    ['Old-school championship boxing gym with scuffed canvas ring & heavy leather bags', 'an atmospheric championship boxing gym with suspended heavy leather punching bags, worn canvas ring ropes, and dramatic side-window light', 'combat'],
+    ['Indoor black astro-turf sled sprint lane with kettlebell racks', 'a sleek athletic conditioning zone with black sprint turf yard lines, weighted push sleds, matte cast-iron kettlebells, and raw concrete columns', 'combat'],
+    ['Cross-training rig hall with pull-up bars, plyo boxes & chalk haze', 'an authentic functional fitness hall featuring steel pull-up rigs, wooden plyometric boxes, battle ropes, and dramatic overhead bay lights', 'combat'],
+    ['Rooftop open-air athletic terrace at crisp golden-hour sunrise', 'an open-air luxury hotel rooftop fitness terrace overlooking a coastal skyline at warm early-morning golden hour', 'outdoor'],
+    ['Red tartan outdoor sprint track surrounded by mist & stadium bleachers', 'an outdoor 400m crimson tartan running track bathed in crisp golden dawn mist with blurred stadium seating behind', 'outdoor'],
+    ['Concrete urban calisthenics park beneath palm trees in late afternoon sun', 'an outdoor architectural concrete calisthenics park bordered by sunlit palm fronds and warm afternoon shadows', 'outdoor'],
+    ['Minimalist luxury athletic club stretching lounge with dark travertine stone', 'a quiet post-workout recovery lounge clad in warm travertine stone, plush dark towels, and subtle frosted glass', 'mirror'],
+    ['Boutique marble locker bench alcove (clean wall backdrop, zero cluttered crowds)', 'a calm private marble athletic club dressing bench nook with warm wood lockers, crisp towels, and directional sconce glow', 'mirror']
+  ]);
+
+  const gymAtmospheres = expandOpts([
+    ['🔥 Focused athletic grit & quiet determination', 'intense single-minded athletic concentration with unscripted raw physical energy', 'peak'],
+    ['☀️ Fresh sunlit morning workout momentum', 'energized early-morning training rhythm soaked in crisp directional sunlight', 'warmup'],
+    ['💧 Quiet post-session exhaustion & recovery glow', 'deeply grounded post-workout recovery stillness with visible breath and flushed warmth', 'recovery'],
+    ['🎬 Editorial sportswear campaign poise', 'authentic high-fashion sportswear lookbook presence captured candidly between sets', 'peak']
+  ]);
+
+  const gymArchitectures = expandOpts([
+    ['Raw poured concrete, dark matte steel & rubber grain', 'raw concrete columns, brushed black steel beams, and textured black vulcanized rubber floor mats'],
+    ['Warm pale oak, travertine plaster & diffused glass', 'smooth warm oak surfaces, matte lime plaster walls, and soft translucent glass panels'],
+    ['Weathered industrial red brick & tall factory panes', 'aged painted brick masonry, black iron window mullions, and worn hardwood planks'],
+    ['Dark moody basalt & architectural linear lighting', 'matte charcoal acoustic panels and crisp directional overhead lighting strips']
+  ]);
+
+  const gymPhases = expandOpts([
+    ['⚡ Mid-Set · Dynamic peak-exertion motion', 'captured mid-rep at peak muscular tension and genuine physical exertion', 'peak'],
+    ['💧 Between Sets · Catching breath & wiping brow', 'resting briefly between heavy working sets, catching her breath naturally with authentic sweat sheen', 'peak'],
+    ['🧘 Warm-Up · Mobility stretch & band activation', 'calm controlled pre-session stretching and focused muscular activation', 'warmup'],
+    ['🌬️ Cooldown · Post-workout hydration & towel drape', 'relaxed post-training cooldown moment seated or leaning calmly with towel and water bottle', 'recovery']
+  ]);
+
+  const gymMovements = expandOpts([
+    ['Standing rest beside barbell rack adjusting wrist wraps', 'standing calmly beside a loaded steel barbell rack, tightening athletic wrist wraps with steady focus', 'peak'],
+    ['Controlled Bulgarian split squat / dumbbell lunge mid-rep', 'lowering smoothly into a deep controlled dumbbell lunge showing authentic quad and glute tension and balanced posture', 'peak'],
+    ['Seated on flat bench catching breath, forearms resting on knees', 'seated forward on a matte black leather gym bench between sets, forearms resting lightly on her thighs, natural chest rise', 'recovery'],
+    ['Seated hip-hinge stretch or hamstring fold on cork yoga mat', 'seated in a poised lengthened stretch on a textured mat with upright spine and calm breathing', 'warmup'],
+    ['Reformer carriage plank hold with controlled core alignment', 'holding an elongated controlled Reformer Pilates carriage extension with engaged core and clean shoulder lines', 'warmup'],
+    ['Throwing crisp jab-cross combo into heavy leather punching bag', 'pivoting cleanly into a sharp punch on a swinging leather heavy bag, wraps secure, hair flying naturally with motion', 'peak'],
+    ['Pushing weighted conditioning sled down dark turf lane', 'leaning diagonally into heavy sled handles, driving powerfully forward down the turf sprint lane', 'peak'],
+    ['Overhead triceps or shoulder stretch with towel draped around neck', 'standing relaxed post-workout, reaching smoothly into an upper-body stretch with a small cotton gym towel draped over one shoulder', 'recovery'],
+    ['Leaning casually against concrete pillar sipping from matte flask', 'leaning effortlessly against a cool concrete gym pillar with one hand resting on a matte metal water bottle', 'recovery'],
+    ['Standing side-angle kettlebell swing finish / lock-out', 'at the crisp top lockout of a heavy kettlebell swing with grounded bare feet or flat training shoes', 'peak']
+  ]);
+
+  const gymEquipments = expandOpts([
+    ['Calibrated matte steel barbell & knurled plates', 'matte steel Olympic barbell loaded with calibrated black bumper plates'],
+    ['Knurled chrome & rubber hex dumbbells', 'pair of knurled steel dumbbells resting ready beside her'],
+    ['Heavy stitched black leather punching bag & hand wraps', 'suspended vintage black leather heavy bag and neatly wrapped cotton boxing hand wraps'],
+    ['Light-oak Pilates Reformer carriage & resistance straps', 'minimalist light-oak Pilates Reformer carriage with soft cream resistance loops'],
+    ['Cast-iron competition kettlebells & chalk bowl', 'matte black cast-iron kettlebells and a dusty white gymnastic chalk stand'],
+    ['Minimalist equipment — pure bodyweight, cork mat & water bottle', 'clean unobstructed floor space with a dark cork mat and brushed aluminum water flask']
+  ]);
+
+  const gymHairRestraints = expandOpts([
+    ['✦ Natural Open Hair (Pure chosen haircut)', 'hair worn loose and open exactly matching the selected haircut silhouette as movement and sweat add organic strands'],
+    ['🎀 High Athletic Ponytail / Slicked Crown', 'hair pulled smoothly back into a functional athletic ponytail keeping stray lengths lifted off the neck while matching selected texture'],
+    ['📎 Sweatband / Minimalist Matte Hair Clip', 'a thin matte fabric athletic headband keeping front wisps cleanly off her forehead while preserving her chosen haircut shape'],
+    ['🧶 Messy Post-Set Claw-Clip / Low Twist', 'hair swept casually up in a quick functional workout twist with loose damp tendrils escaping at the temples and nape']
+  ]);
+
+  const gymSweatStates = expandOpts([
+    ['✨ Light Warm-Up Flush · Natural rosy skin glow', 'fresh subtle warm-up skin warmth with light healthy satin sheen across collarbones and cheekbones'],
+    ['💧 Active Working Sweat · Glistening beads & flushed cheeks', 'authentic glistening perspiration beads along collarbones, shoulders, temples, and mid-back with real skin micro-pores'],
+    ['🔥 Intense Peak Drench · Depleted glistening post-cardio sheen', 'heavy post-cardio moisture sheen across skin and hairline, fine damp baby hairs clinging naturally to temples and neck']
+  ]);
+
+  const gymOutfits = outfit.filter(o => o.cat === 'gym');
+  const gymFootwearOpts = [
+    ...footwear.filter(f => /sneaker|trainer|barefoot|sock|boot|flat/i.test(f.label)).slice(0, 6),
+    O('🦶 Barefoot / Grippy Pilates Socks', 'barefoot or wearing minimalist matte grippy Pilates studio socks on the mat'),
+    O('👟 Flat Canvas / Metcon Training Sneakers', 'flat-soled neutral cross-training sneakers laced cleanly for heavy lifts')
+  ];
+
+  const gymOutputFormats = [
+    O('Single editorial athletic shot', 'single'),
+    O('2×2 Editorial Workout Series Collage', 'collage')
+  ];
+
+  const col = {
+    gridLayout: '2x2', packKey: 'gym_reformer_pilates', hideBust: false,
+    lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false,
+    overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames'
+  };
+
+  const fields = {
+    gymVenueCategory: { label: 'Venue Category', kind: 'cat', target: 'gymVenue', opts: gymVenueCategories, rerenderOnChange: true },
+    gymVenue: { label: 'Training Venue', opts: gymVenues, hasCats: true, categoryField: 'gymVenueCategory' },
+    gymAtmosphere: { label: 'Training Atmosphere', opts: gymAtmospheres, hasCats: true },
+    gymArchitecture: { label: 'Surface & Materiality', opts: gymArchitectures },
+
+    gymPhase: { label: 'Workout Phase', opts: gymPhases, hasCats: true },
+    gymMovement: { label: 'Exercise / Posture', opts: gymMovements, hasCats: true },
+    gymEquipment: { label: 'Props & Equipment', opts: gymEquipments },
+    gymExpression: { label: 'Focus & Expression', opts: expression, hasCats: true },
+
+    gymHairCategory: { label: 'Haircut Family', kind: 'cat', target: 'gymHair', opts: HAIR_FAMILIES, rerenderOnChange: true },
+    gymHair: { label: 'Hairstyle & Cut', opts: hair, hasCats: true, categoryField: 'gymHairCategory' },
+    gymHairRestraint: { label: 'Workout Hair Restraint', opts: gymHairRestraints },
+    gymHairFaceCoverage: { label: 'Hair Face Coverage / Veil', opts: hairFaceCoverageOpts },
+    gymSweatState: { label: 'Perspiration & Skin Sheen', opts: gymSweatStates },
+    gymFaceObfuscMode: { label: 'Privacy & Face Obfuscation', opts: faceObfuscModeOpts, fineTune: true },
+
+    gymOutfit: { label: 'Activewear Set', opts: gymOutfits },
+    topCategory: { label: 'Top Category', kind: 'cat', target: 'topPiece', opts: TOP_FAMILIES, rerenderOnChange: true },
+    topPiece: { label: 'Sports Bra / Crop Top', opts: topPieces, hasCats: true, categoryField: 'topCategory' },
+    bottomCategory: { label: 'Bottom Category', kind: 'cat', target: 'bottomPiece', opts: BOTTOM_FAMILIES, rerenderOnChange: true },
+    bottomPiece: { label: 'Leggings / Shorts', opts: bottomPieces, hasCats: true, categoryField: 'bottomCategory' },
+    midriffStyling: { label: 'Midriff & Waistline Cut', opts: midriffStylings },
+    gymFootwear: { label: 'Footwear / Grippy Socks', opts: gymFootwearOpts },
+
+    gymLighting: { label: 'Lighting Direction', opts: lighting, hasCats: true },
+    gymFraming: { label: 'Shot Framing', opts: framing, hasCats: true },
+    gymAngle: { label: 'Camera Angle', opts: angle, fineTune: true },
+    gymLens: { label: 'Optical Lens', opts: lens, fineTune: true },
+    aspect: { label: 'Aspect Ratio', opts: aspect, fineTune: true },
+    numImages: { label: 'Output Layout', opts: gymOutputFormats, hidden: true }
+  };
+
+  const sections = [
+    { id: 'gymVenueSec', label: 'Venue & Space', icon: '🏋️', title: '1 · Gym Venue & Space', desc: 'Choose barbell clubs, sunlit Pilates rooms, boxing rings, or rooftop sprint tracks.', fields: ['gymVenueCategory', 'gymVenue', 'gymAtmosphere', 'gymArchitecture'] },
+    { id: 'gymWorkoutSec', label: 'Action & Gear', icon: '⚡', title: '2 · Workout Action & Equipment', desc: 'Set exercise phase, athletic form, equipment details, and candid intensity.', fields: ['gymPhase', 'gymMovement', 'gymEquipment', 'gymExpression'] },
+    { id: 'gymPhysiqueSec', label: 'Hair, Sweat & Privacy', icon: '💧', title: '3 · Hair, Sweat & Privacy', desc: 'Configure haircut locks, workout sweat realism, moisture physics, and privacy modes.', fields: ['gymHairCategory', 'gymHair', 'gymHairRestraint', 'gymHairFaceCoverage', 'gymSweatState', 'gymFaceObfuscMode'], fineTuneFields: ['gymFaceObfuscMode'] },
+    { id: 'gymWardrobeSec', label: 'Activewear', icon: '👟', title: '4 · Activewear & Footwear', desc: 'Pick matching sculpted activewear sets or build athletic two-piece separates.', fields: ['gymOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'gymFootwear'] },
+    { id: 'gymCameraSec', label: 'Optics & Light', icon: '📷', title: '5 · Lighting & Optics', desc: 'Dial directional natural light, lens compression, camera angle, and aspect ratio.', fields: ['gymLighting', 'gymFraming', 'gymAngle', 'gymLens', 'aspect'], fineTuneFields: ['gymAngle', 'gymLens', 'aspect'] },
+    { id: 'finish', label: 'Finish & Collage', icon: '✦', title: '6 · Finish & Safeguards', desc: 'Switch between Single shot and 2×2 Workout Series collage, and verify realism rules.', fields: [] }
+  ];
+
+  const starterPresets = [
+    { id: 'gym_pilates_sunlight', title: 'Morning Reformer Pilates', badge: 'Pilates', desc: 'White oak studio, cream ribbed set & soft linen daylight', ratio: '3:4', hairMoisture: 'dry', set: { gymVenue: 'Reformer Pilates', gymMovement: 'Reformer carriage', gymEquipment: 'Pilates Reformer', gymLighting: 'Morning window' } },
+    { id: 'gym_barbell_grit', title: 'Raw Barbell Warehouse', badge: 'Strength', desc: 'Chalk haze, matte black rack, wrist wraps & side sunbeam', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'Raw warehouse', gymMovement: 'wrist wraps', gymEquipment: 'Olympic barbell', gymSweatState: 'Active Working Sweat' } },
+    { id: 'gym_boxing_ring', title: 'Championship Heavy Bag', badge: 'Combat', desc: 'Wrapped fists, flying ponytail & moody ring side-light', ratio: '4:5', hairMoisture: 'wet', set: { gymVenue: 'boxing gym', gymMovement: 'punching bag', gymEquipment: 'punching bag', gymSweatState: 'Intense Peak' } },
+    { id: 'gym_turf_sled', title: 'Astro-Turf Sled Sprint', badge: 'Conditioning', desc: 'Explosive drive down sprint lane under overhead club lights', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'astro-turf', gymMovement: 'conditioning sled', gymSweatState: 'Active Working Sweat' } },
+    { id: 'gym_rooftop_dawn', title: 'Golden Rooftop Stretch', badge: 'Outdoor', desc: 'Early-morning city skyline cooldown with crisp dawn glow', ratio: '4:5', hairMoisture: 'dry', set: { gymVenue: 'Rooftop open-air', gymMovement: 'towel draped', gymLighting: 'Golden hour' } },
+    { id: 'gym_bench_recovery', title: 'Between-Set Bench Rest', badge: 'Candid', desc: 'Authentic breathing pause seated on leather bench in brick loft', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'brick loft', gymMovement: 'Seated on flat bench', gymSweatState: 'Active Working Sweat' } },
+    { id: 'gym_sprint_track', title: 'Dawn Crimson Sprint Track', badge: 'Track', desc: 'Outdoor 400m tartan lane bathed in cool misty sunrise', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'tartan outdoor', gymMovement: 'concrete pillar', gymLighting: 'Overcast' } },
+    { id: 'gym_travertine_lounge', title: 'Travertine Cooldown Nook', badge: 'Recovery', desc: 'Calm post-training hydration against warm stone walls', ratio: '3:4', hairMoisture: 'dry', set: { gymVenue: 'travertine', gymMovement: 'concrete pillar', gymSweatState: 'Light Warm-Up' } }
+  ];
+
+  function buildPrompt(ctx) {
+    const { values, checkState, el, getWardrobeMode, getMoisture, getCustomDirection, getExtraNegative } = ctx;
+    const hairMoisture = getMoisture();
+    const wardrobeMode = getWardrobeMode();
+    const numMode = values.numImages?.text || 'single';
+    const rp = window.AfterglowRefPicker;
+    const veilRaw = values.gymHairFaceCoverage?.label || '';
+    const veilTier = parseVeilTier(veilRaw);
+    const obfuscObj = values.gymFaceObfuscMode || faceObfuscModeOpts[0];
+    const obfuscMode = obfuscObj.id || 'none';
+    const isHidden = veilTier !== '0' || (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
+    const refDir = rp ? rp.getPromptDirectives({ studio: 'gym', veilTier, obfuscMode, hideEyes: isHidden }) : null;
+    const isAiFace = !!(refDir && refDir.isAiFace);
+    const cleanAi = (s) => isAiFace ? sanitizeForAiFace(neutralizeHeritageForAiFace(s || '')) : (s || '');
+
+    const ov = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
+      ? window.AfterglowCollages.getOverlapOverrides({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey)
+      : {};
+
+    const hairLabel = ov.hairLabel || values.gymHair?.label || '';
+    let hairText = ov.hairDesc
+      ? `${ov.hairLabel} (${ov.hairDesc})`
+      : (rp?.isFeatureInherited('haircut')
+        ? (isAiFace ? rp.getInheritedFieldText('haircut') : 'Strictly replicate and sculpt the exact haircut, silhouette, length, and parting from the reference image.')
+        : (values.gymHair?.text || 'sleek athletic hair'));
+    hairText = sanitizeHairForVeil(hairText, veilTier);
+
+    let outfitText = '';
+    if (ov.outfitDesc) {
+      outfitText = ov.outfitDesc;
+    } else if (rp?.isFeatureInherited('wardrobe')) {
+      outfitText = rp.getInheritedFieldText('wardrobe');
+    } else if (wardrobeMode === 'separates') {
+      const topT = values.topPiece?.text || 'sculpted racerback sports bra';
+      const botT = values.bottomPiece?.text || 'high-waisted seamless athletic leggings';
+      const midT = values.midriffStyling?.text || 'toned athletic midriff reveal';
+      outfitText = `athletic two-piece workout separates: ${topT} paired with ${botT} (${midT})`;
+    } else {
+      outfitText = values.gymOutfit?.text || 'sculpted matte ribbed athletic matching set';
+    }
+
+    const restraintT = values.gymHairRestraint?.text || 'functional workout hair styling';
+    const sweatT = values.gymSweatState?.text || 'authentic post-exertion skin warmth with natural pores';
+    const venueT = values.gymVenue?.text || 'authentic boutique athletic gym';
+    const atmosT = values.gymAtmosphere?.text || 'focused athletic grit';
+    const archT = values.gymArchitecture?.text || 'concrete, matte steel, and textured floor surfaces';
+    const phaseT = values.gymPhase?.text || 'mid-workout focus';
+    const moveT = rp?.isFeatureInherited('pose') ? rp.getInheritedFieldText('pose') : (values.gymMovement?.text || 'poised athletic stance');
+    const equipT = values.gymEquipment?.text || 'matte black training gear';
+    const exprT = isAiFace
+      ? 'composed focused athletic concentration with natural neutral lips'
+      : cleanAi(rp?.resolveEffectiveExpression ? rp.resolveEffectiveExpression(values.gymExpression?.text || '') : (values.gymExpression?.text || 'focused calm expression'));
+
+    const hairArch = detectHairArchitecture(values.gymHair, hairText);
+    const veilRule = getVeilRule(veilTier, hairArch);
+    const obfClause = buildObfuscClause(obfuscMode, hairArch, {});
+
+    const lines = [];
+    if (numMode === 'collage') {
+      lines.push(isAiFace ? `${refDir.headerPrefix} · GYM & ATHLETIC FITNESS STUDIO — 2×2 EDITORIAL WORKOUT SERIES COLLAGE` : '2×2 EDITORIAL WORKOUT SERIES COLLAGE · GYM & ATHLETIC FITNESS STUDIO');
+    } else {
+      lines.push(isAiFace ? `${refDir.headerPrefix} · GYM & ATHLETIC FITNESS STUDIO` : 'EDITORIAL ATHLETIC FITNESS PHOTOGRAPHY · GYM & ATHLETIC FITNESS STUDIO');
+    }
+    if (refDir?.frontLoadedSubject) lines.push('', refDir.frontLoadedSubject);
+    if (refDir?.primaryBullets?.length) {
+      lines.push('');
+      refDir.primaryBullets.forEach(b => lines.push(b));
+    }
+
+    lines.push('', 'ATHLETIC SUBJECT, HAIR & SWEAT PHYSICS:');
+    lines.push(`• Hairstyle & Restraint: ${hairText}; ${restraintT}.`);
+    if (hairMoisture === 'wet') lines.push('• Mandatory Soaked Wet Hair Physics: Heavy perspiration-drenched and water-misted hair strands clumped naturally at temples, jawline, and nape with glossy specular droplets.');
+    else if (hairMoisture === 'damp') lines.push('• Damp Sweat-Kissed Hair Physics: Fine damp baby hairs at the hairline and softened slightly humid lengths from active training.');
+    else lines.push('• Dry Hair Physics: Clean airy natural strands with dynamic athletic flyaways.');
+    if (veilRule?.primary) lines.push(veilRule.primary);
+    if (veilRule?.strict) lines.push(`• Veil & Hair Coverage Lock: ${veilRule.strict}`);
+    if (obfClause) lines.push(`• Privacy & Obfuscation Direction: ${obfClause}`);
+    lines.push(`• Sweat & Skin Realism: ${sweatT}; unretouched pores, natural shoulder muscle tone, zero airbrushed sheen.`);
+    lines.push(`• Activewear & Footwear: ${outfitText}; ${values.gymFootwear?.text || 'flat athletic training shoes'}${ov.glassesDesc ? '; Eyewear: ' + ov.glassesDesc : ''}.`);
+
+    lines.push('', 'WORKOUT ACTION, SPACE & OPTICS:');
+    lines.push(`• Venue & Architecture: ${venueT}; ${archT}; ${atmosT}.`);
+    lines.push(`• Action & Equipment: ${phaseT} — ${moveT}; featuring ${equipT}; ${exprT}.`);
+    lines.push(`• Lighting & Camera: ${values.gymLighting?.text || 'directional natural daylight'}, ${values.gymFraming?.text || 'three-quarter athletic portrait'}, ${values.gymAngle?.text || 'eye-level camera'}, ${values.gymLens?.text || '50mm f/2.0 sharp prime'}, ${values.aspect?.text || '3:4 portrait'}.`);
+
+    if (numMode === 'collage' && window.AfterglowCollages) {
+      const panels = window.AfterglowCollages.getResolvedPanels('gym', col.packKey, col.gridLayout) || [];
+      lines.push('', `2×2 WORKOUT SERIES COLLAGE (${col.gridLayout.toUpperCase()}):`);
+      panels.forEach(pl => lines.push('• ' + cleanAi(pl)));
+      const ovC = window.AfterglowCollages.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
+      if (ovC) lines.push(ovC);
+      if (window.AfterglowCollages.getContinuityLockClause) lines.push(window.AfterglowCollages.getContinuityLockClause(col.lockHair, col.lockOutfit));
+      const bustC = window.AfterglowCollages.getBustFramingClause?.(col.hideBust);
+      if (bustC) lines.push(bustC);
+    }
+
+    if (getCustomDirection().trim()) lines.push('', `Additional Creative Direction: ${getCustomDirection().trim()}`);
+    if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
+
+    const negs = ['waxy plastic skin, fake airbrushed abs, warped gym weights, bent barbells, extra fingers, distorted footwear, CGI render look'];
+    if (refDir?.negativeAdditions) negs.push(...refDir.negativeAdditions);
+    if (hairMoisture === 'wet') negs.push('dry hair, fluffy blown-out dry volume');
+    else if (hairMoisture === 'damp') negs.push('bone-dry crisp hair');
+    else negs.push('soaked dripping wet hair');
+    if (checkState.noMirror) negs.push('mirrors, mirror reflections, duplicated faces in glass');
+    if (veilRule?.neg) negs.push(veilRule.neg);
+    if (obfuscMode !== 'none') negs.push(...getObfuscNegatives(obfuscMode));
+    if (numMode === 'collage' && col.overlapGlasses && col.glassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses, spectacles');
+    if (numMode === 'collage' && R.getMultiFrameNegatives) negs.push(...R.getMultiFrameNegatives({ isSalon: false }));
+    if (numMode === 'collage' && window.AfterglowCollages?.getBustNegatives) negs.push(...window.AfterglowCollages.getBustNegatives(col.hideBust));
+    if (getExtraNegative().trim()) negs.push(getExtraNegative().trim());
+
+    lines.push('', 'AVOID / NEGATIVE GUIDANCE:');
+    dedupeNegatives(negs).forEach(n => lines.push('• ' + n));
+
+    const isCollage = numMode === 'collage';
+    el('btnSingleMode')?.classList.toggle('active', !isCollage);
+    el('btnLookbookMode')?.classList.toggle('active', isCollage);
+
+    const moistMap = { dry: 'Dry & Clean', damp: 'Damp / Humid', wet: 'Soaked Wet' };
+    const summaryTags = [
+      { label: 'Venue', value: values.gymVenue?.label || '' },
+      { label: 'Action', value: values.gymMovement?.label || '' },
+      { label: 'Moisture', value: moistMap[hairMoisture] || 'Dry' },
+      { label: 'Haircut', value: hairLabel },
+      { label: 'Mode', value: isCollage ? '2×2 Workout Series' : 'Single Shot' }
+    ];
+    return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), wordCountSuffix: 'Gym', summaryTags };
+  }
+
+  window.AfterglowEngine.createStudio({
+    id: 'gym',
+    studioLabel: 'Gym & Fitness',
+    globalName: 'AfterglowGym',
+    storageKey: 'afterglow_gym_v1',
+    historyKey: 'afterglow_gym_hist',
+    exportSlug: 'gym',
+    downloadFilename: 'afterglow-gym-prompt.txt',
+    defaultRatio: '3:4',
+    ratios: ['9:16', '4:5', '3:4', '1:1', '3:2'],
+    modeToggle: { idA: 'btnSingleMode', labelA: 'Single shot', idB: 'btnLookbookMode', labelB: '✦ 2×2 Workout Series' },
+    refSectionId: 'gymPhysiqueSec',
+    moistureSectionId: 'gymPhysiqueSec',
+    moistureAfterFieldId: 'gymHairFaceCoverage',
+    wardrobeSeparates: {
+      sectionId: 'gymWardrobeSec',
+      ensembleId: 'btnGymEnsemble',
+      ensembleLabel: '🏋️ Matching Activewear Sets',
+      separatesId: 'btnGymSeparates',
+      separatesLabel: '👚 Two-Piece Separates',
+      ensembleFields: ['gymOutfit'],
+      desc: 'Switch between seamless matching sets and athletic two-piece separates.'
+    },
+    sections,
+    fields,
+    formatCat: (c) => CATS[c] || (c.charAt(0).toUpperCase() + c.slice(1)),
+    getItemCategory: D.getItemCategory,
+    starterPresets,
+    finishChecks: [
+      { id: 'identity', label: 'Preserve Reference Model Identity', checked: true },
+      { id: 'skinTexture', label: 'Authentic Sweat Pores & Natural Muscle Tone', checked: true },
+      { id: 'straightGear', label: 'True-Geometry Barbells, Dumbbells & Plates', checked: true },
+      { id: 'hairPhysics', label: 'Natural Sweat & Moisture Hair Physics', checked: true },
+      { id: 'noMirror', label: 'Avoid Gym Mirrors / Duplicate Reflections', checked: false },
+      { id: 'noWatermark', label: 'Zero Brand Logos & Watermarks', checked: true }
+    ],
+    finishConfig: {
+      hideDetailLevel: true,
+      customDirLabel: 'Additional Creative Direction',
+      customDirPlaceholder: 'e.g., silver shaker bottle on floor, dust particles in sunbeam…',
+      negLabel: 'Extra Exclusions (Negative)',
+      negPlaceholder: 'e.g., high heels, gold chain necklace…'
+    },
+    rerenderFieldIds: new Set(['numImages']),
+    serializeState: () => ({ col }),
+    deserializeState: (o) => {
+      if (o.col) Object.assign(col, o.col);
+    },
+    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'gym_reformer_pilates', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
+    renderSpecialSection: (secId, host, ctx) => {
+      if (secId === 'finish') {
+        const chkNoMirror = host.querySelector('#finishChecks input[data-check="noMirror"]');
+        if (chkNoMirror) chkNoMirror.id = 'chkNoMirror';
+        if (ctx.val('numImages') === 'collage' && window.AfterglowCollages) {
+          const slot = ctx.el('finishCollageDirectorWrap') || host;
+          slot.appendChild(window.AfterglowCollages.renderStudioCollageCard({
+            studio: 'gym', ...col,
+            onChange: (next) => { Object.assign(col, next); ctx.renderFields(); ctx.buildPrompt(); }
+          }));
+        }
+      }
+    },
+    buildPrompt,
+    onInit: (api, ctx) => {
+      ctx.el('btnSingleMode')?.addEventListener('click', () => { ctx.values.numImages = gymOutputFormats[0]; ctx.renderFields(); ctx.buildPrompt(); });
+      ctx.el('btnLookbookMode')?.addEventListener('click', () => { ctx.values.numImages = gymOutputFormats[1]; ctx.renderFields(); ctx.buildPrompt(); });
+    },
+    extraApi: (ctx) => ({
+      saveCustomGymPreset: (n) => window.AfterglowEngine.getStudio('gym').saveCustomPreset(n),
+      deleteCustomPreset: (id) => { const list = ctx.getCustomPresets(); const i = list.findIndex(p => p.id === id); if (i >= 0) { list.splice(i, 1); ctx.save(); ctx.renderPresets(); } },
+      exportGymPresets: (n) => window.AfterglowEngine.getStudio('gym').exportPresets(n),
+      importGymPresetsFromData: (d) => window.AfterglowEngine.getStudio('gym').importPresetsFromData(d),
+      getHair: () => hair,
+      getHairFaceCoverageOpts: () => hairFaceCoverageOpts,
+      getFaceObfuscModeOpts: () => faceObfuscModeOpts
+    })
+  });
+})();

@@ -28,7 +28,7 @@ def find_browser():
     raise RuntimeError('No headless Chromium/Chrome binary found in standard Windows locations.')
 
 
-def run_page_test(browser, rel_path, test_js):
+def run_page_test(browser, rel_path, test_js, url_hash='', user_data_dir=None):
     page_path = os.path.join(ROOT, rel_path)
     with open(page_path, 'r', encoding='utf-8') as f:
         src = f.read()
@@ -58,7 +58,7 @@ setTimeout(function() {{
   out.id = 'afterglow-test-report';
   out.textContent = JSON.stringify(results);
   document.body.appendChild(out);
-}}, 180);
+}}, 240);
 </script>
 '''
     injected = src.replace('</body>', harness + '\n</body>', 1)
@@ -70,9 +70,12 @@ setTimeout(function() {{
     with open(tmp_path, 'w', encoding='utf-8') as f:
         f.write(injected)
 
-    user_data_dir = tempfile.mkdtemp(prefix='_tmp_chrome_profile_')
+    owns_profile = user_data_dir is None
+    if owns_profile:
+        user_data_dir = tempfile.mkdtemp(prefix='_tmp_chrome_profile_')
 
     try:
+        target_url = 'file:///' + tmp_path.replace('\\', '/') + (url_hash or '')
         proc = subprocess.run(
             [
                 browser,
@@ -82,7 +85,7 @@ setTimeout(function() {{
                 '--virtual-time-budget=3500',
                 f'--user-data-dir={user_data_dir}',
                 '--dump-dom',
-                'file:///' + tmp_path.replace('\\', '/'),
+                target_url,
             ],
             capture_output=True,
             text=True,
@@ -99,7 +102,7 @@ setTimeout(function() {{
                     break
                 except OSError:
                     time.sleep(0.1)
-        if os.path.exists(user_data_dir):
+        if owns_profile and os.path.exists(user_data_dir):
             import time
             for _ in range(5):
                 try:
@@ -132,7 +135,7 @@ const api = window.AfterglowStudio;
 ok('studio_api_exposed', !!api);
 ok('salon_starts_in_salon_mode', api.getMode() === 'salon');
 ok('salon_initial_section', document.querySelector('.tab.active')?.dataset?.section === 'salonVenueSec');
-ok('salon_hero_title', document.getElementById('heroTitle').textContent.includes('Salon'));
+ok('salon_hero_title', ((document.getElementById('atelierStudioSwitchBtn')?.textContent || '') + ' ' + document.title).includes('Salon'));
 ok('shared_datasets_loaded', api.getHair().length >= 319 && api.getFields().outfit.opts.length >= 438, `hair=${api.getHair().length}, outfit=${api.getFields().outfit.opts.length}`);
 
 // Moisture tests in Salon Chair, Stool, Female Barber
@@ -338,7 +341,7 @@ const api = window.AfterglowStudio;
 ok('ps_api_exposed', !!api);
 ok('ps_starts_in_photoshoot_mode', api.getMode() === 'photoshoot');
 ok('ps_initial_section', document.querySelector('.tab.active')?.dataset?.section === 'look');
-ok('ps_hero_title', document.getElementById('heroTitle').textContent.includes('Photoshoot'));
+ok('ps_hero_title', ((document.getElementById('atelierStudioSwitchBtn')?.textContent || '') + ' ' + document.title).includes('Photoshoot'));
 ok('ps_initial_not_lookbook', !document.getElementById('prompt').value.includes('=== SHOT 1:'));
 ok('ps_lookbook_false_by_default', api.getLookbookMode ? api.getLookbookMode() === false : true);
 
@@ -463,17 +466,17 @@ const api = window.AfterglowTattoo;
 ok('tattoo_api_exposed', !!api);
 ok('tattoo_shared_datasets', api.getHair().length >= 319 && api.getFields().outfit.opts.length >= 438);
 
-// Track 1 Bugfix #1: Mobile Drawer (.drawer-open) & Backdrop & Handle & FAB
-document.getElementById('openDrawerBtn').click();
+// Track 1 Bugfix #1: Mobile Drawer (.drawer-open) & Backdrop & Close Button
+document.querySelector('.atelier-mobile-tab[data-mtab="output"]').click();
 const previewEl = document.querySelector('.preview');
 const backdropEl = document.getElementById('drawerBackdrop');
-ok('tattoo_drawer_opens_with_correct_class', previewEl.classList.contains('drawer-open') && backdropEl.classList.contains('active'));
-backdropEl.click();
-ok('tattoo_backdrop_closes_drawer', !previewEl.classList.contains('drawer-open') && !backdropEl.classList.contains('active'));
-document.getElementById('sheetHandle').click();
-ok('tattoo_handle_toggles_open', previewEl.classList.contains('drawer-open'));
+ok('tattoo_drawer_opens_with_correct_class', previewEl.classList.contains('drawer-open'));
 document.getElementById('closeDrawer').click();
 ok('tattoo_close_btn_closes', !previewEl.classList.contains('drawer-open'));
+document.querySelector('.atelier-mobile-tab[data-mtab="output"]').click();
+ok('tattoo_drawer_reopens_with_mobile_tab', previewEl.classList.contains('drawer-open'));
+backdropEl.click();
+ok('tattoo_backdrop_closes_drawer', !previewEl.classList.contains('drawer-open'));
 
 // Track 1 Bugfix #2: Save Look persistence into localStorage & delete
 const saved = api.saveCustomTattooPreset('My Clavicle Test');
@@ -525,8 +528,8 @@ document.getElementById('copyPositive').click();
 ok('tattoo_toast_copy_positive', document.getElementById('toast').textContent.includes('positive'));
 document.getElementById('copyNegative').click();
 ok('tattoo_toast_copy_negative', document.getElementById('toast').textContent.includes('exclusions'));
-document.getElementById('fab').click();
-ok('tattoo_fab_copy_feedback', document.getElementById('fab').textContent.includes('Copied'));
+document.getElementById('atelierQuickCopyBtn').click();
+ok('tattoo_fab_copy_feedback', document.getElementById('toast').textContent.includes('Copied') || document.getElementById('toast').textContent.includes('Ctrl+C'));
 api.save();
 api.getCustomPresets().length = 0;
 api.load();
@@ -635,7 +638,7 @@ ok('makeup_copy_positive_strips_neg', !api.getExtractedPositive().includes('AVOI
 ok('makeup_copy_negative_live', api.getExtractedNegative().startsWith('AVOID / NEGATIVE GUIDANCE:'));
 
 // Mobile drawer + Custom Preset localStorage persistence + JSON import
-document.getElementById('openDrawerBtn').click();
+document.querySelector('.atelier-mobile-tab[data-mtab="output"]').click();
 ok('makeup_drawer_opens', document.querySelector('.preview').classList.contains('drawer-open'));
 document.getElementById('drawerBackdrop').click();
 ok('makeup_drawer_closes', !document.querySelector('.preview').classList.contains('drawer-open'));
@@ -780,7 +783,7 @@ ROMANCE_JS = r'''
 const api = window.AfterglowRomance;
 ok('romance_api_exposed', !!api);
 ok('romance_initial_section', document.querySelector('.tab.active')?.dataset?.section === 'romanceCoupleSec');
-ok('romance_hero_title', document.getElementById('heroTitle').textContent.includes('Romantic'));
+ok('romance_hero_title', ((document.getElementById('atelierStudioSwitchBtn')?.textContent || '') + ' ' + document.title).includes('Romantic') || (document.getElementById('atelierStudioSwitchBtn')?.textContent || '').includes('Romance'));
 ok('romance_bike_options_loaded', api.getBikeScenes().length >= 7);
 ok('romance_date_options_loaded', api.getDateVenues().length >= 8);
 ok('romance_couple_options_loaded', api.getCoupleInteractions().length >= 10);
@@ -857,7 +860,7 @@ IMAGE_DOCTOR_JS = r'''
 const api = window.AfterglowImageDoctor;
 ok('doctor_api_exposed', !!api);
 ok('doctor_starts_in_preserve_sec', document.querySelector('.tab.active')?.dataset?.section === 'doctorPreserveSec');
-ok('doctor_hero_title', document.getElementById('heroTitle').textContent.includes('Doctor'));
+ok('doctor_hero_title', ((document.getElementById('atelierStudioSwitchBtn')?.textContent || '') + ' ' + document.title).includes('Doctor'));
 
 // Section 1: Preservation locks
 const locks = api.getLockState();
@@ -941,7 +944,7 @@ ok('doctor_applied_preset_diff_rendered', !!docDiffBanner);
 ok('doctor_diff_save_btn_exists', !!docDiffBanner && !!docDiffBanner.querySelector('.diff-save-btn'));
 
 // Mobile drawer open / close
-document.getElementById('openDrawerBtn').click();
+document.querySelector('.atelier-mobile-tab[data-mtab="output"]').click();
 ok('doctor_drawer_opens', document.querySelector('.preview').classList.contains('drawer-open'));
 document.getElementById('drawerBackdrop').click();
 ok('doctor_drawer_closes', !document.querySelector('.preview').classList.contains('drawer-open'));
@@ -1023,7 +1026,7 @@ ok('gym_applied_preset_diff_rendered', !!gymDiffBanner);
 ok('gym_diff_save_btn_exists', !!gymDiffBanner && !!gymDiffBanner.querySelector('.diff-save-btn'));
 
 // Mobile drawer open / close
-document.getElementById('openDrawerBtn').click();
+document.querySelector('.atelier-mobile-tab[data-mtab="output"]').click();
 ok('gym_drawer_opens', document.querySelector('.preview').classList.contains('drawer-open'));
 document.getElementById('drawerBackdrop').click();
 ok('gym_drawer_closes', !document.querySelector('.preview').classList.contains('drawer-open'));
@@ -1093,6 +1096,46 @@ ok('tf_copy_negative_live', api.getExtractedNegative().startsWith('AVOID / NEGAT
 '''
 
 
+def run_handoff_e2e_test(browser):
+    user_data_dir = tempfile.mkdtemp(prefix='_tmp_chrome_handoff_')
+    try:
+        src_results = run_page_test(browser, 'photoshoot.html', r'''
+const api = window.AfterglowStudio;
+const frenchBob = api.getHair().find(h => h.label.includes('Chin-length French bob'));
+api.getValues().hair = frenchBob;
+document.querySelector('.ratio-chip[data-ratio="1:1"]').click();
+document.querySelector('.tab[data-section="finish"]').click();
+const cd = document.getElementById('customDirInput');
+const en = document.getElementById('extraNegInput');
+cd.value = 'golden dusk dust motes';
+cd.dispatchEvent(new Event('input', { bubbles: true }));
+en.value = 'harsh neon glare';
+en.dispatchEvent(new Event('input', { bubbles: true }));
+const payload = window.AfterglowHandoff.captureLook();
+const stored = JSON.parse(localStorage.getItem('afterglow_handoff_v1') || '{}');
+ok('handoff_capture_persisted', stored.aspectRatio === '1:1' && stored.customDirection === 'golden dusk dust motes' && stored.negative === 'harsh neon glare');
+ok('handoff_capture_has_hair', (stored.coreValues?.hair || '').includes('Chin-length French bob'), JSON.stringify(stored.coreValues));
+''', user_data_dir=user_data_dir)
+
+        dst_results = run_page_test(browser, 'tattoo.html', r'''
+const api = window.AfterglowTattoo;
+const banner = document.getElementById('agHandoffBanner');
+ok('handoff_banner_rendered', !!banner);
+ok('handoff_banner_mentions_source', !!banner && banner.textContent.includes('Loaded look from'));
+ok('handoff_ratio_applied', document.querySelector('.ratio-chip[data-ratio="1:1"]')?.classList.contains('active'));
+ok('handoff_hair_carried_over', (api.getValues().tattooHair?.label || '').includes('Chin-length French bob'), api.getValues().tattooHair?.label);
+const promptVal = document.getElementById('prompt').value;
+ok('handoff_custom_dir_in_target_prompt', promptVal.includes('golden dusk dust motes'));
+ok('handoff_extra_neg_in_target_prompt', promptVal.includes('harsh neon glare'));
+document.getElementById('agHandoffUndoBtn')?.click();
+ok('handoff_undo_removes_banner', !document.getElementById('agHandoffBanner'));
+''', url_hash='#handoff=1', user_data_dir=user_data_dir)
+        return src_results + dst_results
+    finally:
+        if os.path.exists(user_data_dir):
+            shutil.rmtree(user_data_dir, ignore_errors=True)
+
+
 def main():
     browser = find_browser()
     suite = [
@@ -1120,6 +1163,14 @@ def main():
         print(f'[{rel_path}] {len(results) - len(fails)}/{len(results)} passed')
         for f in fails:
             print(f'  FAIL {f["name"]}: {f["detail"]}')
+
+    handoff_results = run_handoff_e2e_test(browser)
+    handoff_fails = [r for r in handoff_results if not r['ok']]
+    total_passed += len(handoff_results) - len(handoff_fails)
+    total_failed += len(handoff_fails)
+    print(f'[handoff_e2e] {len(handoff_results) - len(handoff_fails)}/{len(handoff_results)} passed')
+    for f in handoff_fails:
+        print(f'  FAIL {f["name"]}: {f["detail"]}')
 
     print(f'\nSUMMARY: {total_passed} passed, {total_failed} failed')
     return 0 if total_failed == 0 else 1

@@ -330,7 +330,7 @@
 
   function guardCustomSelectMenu(customSelectEl) {
     if (!customSelectEl) return;
-    const trigger = customSelectEl.querySelector('.custom-select-trigger');
+    const trigger = customSelectEl.querySelector('.select-trigger, .custom-select-trigger');
     const activeChoice = customSelectEl.querySelector('.choice.selected');
     const currentText = [
       trigger ? trigger.textContent.replace(/[▾▼]$/, '').trim() : '',
@@ -377,8 +377,17 @@
     });
   }
 
+  function openAncestorDetails(node) {
+    let cur = node ? node.parentElement : null;
+    while (cur) {
+      if (cur.tagName === 'DETAILS' && !cur.open) cur.open = true;
+      cur = cur.parentElement;
+    }
+  }
+
   function flashAndScroll(el) {
     if (!el) return false;
+    openAncestorDetails(el);
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el.classList.add('atelier-flash');
     setTimeout(() => el.classList.remove('atelier-flash'), 1600);
@@ -396,12 +405,14 @@
   function jumpToHint(hints) {
     if (!hints || !hints.length) return false;
     closeMobilePreviewIfOpen();
+    const studioApi = (window.AfterglowEngine && typeof window.AfterglowEngine.getActive === 'function' && window.AfterglowEngine.getActive())
+      || window.AfterglowStudio || null;
 
     for (const hint of hints) {
       const h = hint.toLowerCase();
       if (h === 'reference' || h === 'identity') {
         const refCard = document.querySelector('.ref-picker-card');
-        if (refCard && refCard.offsetParent !== null) return flashAndScroll(refCard);
+        if (refCard && (refCard.offsetParent !== null || refCard.closest('details'))) return flashAndScroll(refCard);
         const refBtn = document.getElementById('btnToggleRefPicker');
         if (refBtn) {
           refBtn.click();
@@ -411,15 +422,61 @@
       }
       if (h === 'detail' || h === 'compact') {
         const detailEl = document.getElementById('detailLevel');
-        if (detailEl && detailEl.offsetParent !== null) {
+        if (detailEl && (detailEl.offsetParent !== null || detailEl.closest('details'))) {
           return flashAndScroll(detailEl.closest('.field') || detailEl);
         }
-        const finishBtn = document.getElementById('finishJump');
+        const finishBtn = document.getElementById('finishJump') || document.querySelector('#tabs .tab[data-section="finish"]');
         if (finishBtn) {
           finishBtn.click();
           setTimeout(() => {
-            const d = document.getElementById('detailLevel');
+            const d = document.getElementById('detailLevel') || document.querySelector('[data-field-id="detail"]');
             flashAndScroll(d ? (d.closest('.field') || d) : document.getElementById('stepCard'));
+          }, 80);
+          return true;
+        }
+      }
+      if (h === 'custom' || h === 'direction' || h === 'notes') {
+        const customEl = document.getElementById('customDirInput') || document.getElementById('customDirection');
+        if (customEl && (customEl.offsetParent !== null || customEl.closest('details'))) {
+          return flashAndScroll(customEl.closest('.field') || customEl);
+        }
+        const finSec = studioApi?.getSections?.()?.find(s => s.id === 'finish' || /finish/i.test(s.id));
+        const finishBtn = document.getElementById('finishJump') || document.querySelector(`#tabs .tab[data-section="${finSec?.id || 'finish'}"]`);
+        if (studioApi?.goSection && finSec) {
+          studioApi.goSection(finSec.id);
+          setTimeout(() => {
+            const el = document.getElementById('customDirInput') || document.getElementById('customDirection');
+            flashAndScroll(el ? (el.closest('.field') || el) : document.getElementById('stepCard'));
+          }, 80);
+          return true;
+        } else if (finishBtn) {
+          finishBtn.click();
+          setTimeout(() => {
+            const el = document.getElementById('customDirInput') || document.getElementById('customDirection');
+            flashAndScroll(el ? (el.closest('.field') || el) : document.getElementById('stepCard'));
+          }, 80);
+          return true;
+        }
+      }
+      if (h === 'negative' || h === 'exclusion' || h === 'avoid') {
+        const negEl = document.getElementById('extraNegInput') || document.getElementById('negative');
+        if (negEl && (negEl.offsetParent !== null || negEl.closest('details'))) {
+          return flashAndScroll(negEl.closest('.field') || negEl);
+        }
+        const finSec = studioApi?.getSections?.()?.find(s => s.id === 'finish' || /finish/i.test(s.id));
+        const finishBtn = document.getElementById('finishJump') || document.querySelector(`#tabs .tab[data-section="${finSec?.id || 'finish'}"]`);
+        if (studioApi?.goSection && finSec) {
+          studioApi.goSection(finSec.id);
+          setTimeout(() => {
+            const el = document.getElementById('extraNegInput') || document.getElementById('negative');
+            flashAndScroll(el ? (el.closest('.field') || el) : document.getElementById('stepCard'));
+          }, 80);
+          return true;
+        } else if (finishBtn) {
+          finishBtn.click();
+          setTimeout(() => {
+            const el = document.getElementById('extraNegInput') || document.getElementById('negative');
+            flashAndScroll(el ? (el.closest('.field') || el) : document.getElementById('stepCard'));
           }, 80);
           return true;
         }
@@ -427,7 +484,7 @@
     }
 
     const fields = Array.from(document.querySelectorAll('#fields .field, .step-card .field, #fineTuneArea .field, #specialContent .field, #specialContent .card'))
-      .filter(f => f.offsetParent !== null);
+      .filter(f => f.offsetParent !== null || !!f.closest('details'));
     for (const hint of hints) {
       const h = hint.toLowerCase();
       const target = fields.find(f => {
@@ -438,17 +495,22 @@
       if (target) return flashAndScroll(target);
     }
 
-    if (window.AfterglowStudio && typeof window.AfterglowStudio.getSections === 'function') {
-      const secs = window.AfterglowStudio.getSections() || [];
-      const fieldDefs = typeof window.AfterglowStudio.getFields === 'function' ? window.AfterglowStudio.getFields() : {};
+    if (studioApi && typeof studioApi.getSections === 'function') {
+      const secs = studioApi.getSections() || [];
+      const fieldDefs = typeof studioApi.getFields === 'function' ? studioApi.getFields() : {};
       for (const hint of hints) {
         const h = hint.toLowerCase();
         if (h === 'moisture') {
-          const hairSec = secs.find(s => s.id === 'hair' || (s.name || '').toLowerCase().includes('hair'));
+          const curMoistCard = document.querySelector('#moistureToggleCard, .moisture-toggle-card');
+          if (curMoistCard && curMoistCard.offsetParent !== null) {
+            return flashAndScroll(curMoistCard);
+          }
+          const hairSec = secs.find(s => s.id === 'hair' || /hair/i.test(s.id) || (s.name || s.label || '').toLowerCase().includes('hair'));
           if (hairSec) {
-            window.AfterglowStudio.goSection(hairSec.id);
+            studioApi.goSection(hairSec.id);
             setTimeout(() => {
-              const el = document.querySelector('#specialContent .card, #field-hairFinish')?.closest('.field, .card')
+              const el = document.querySelector('#moistureToggleCard, .moisture-toggle-card')
+                || document.querySelector('#specialContent .card, #field-hairFinish')?.closest('.field, .card')
                 || document.getElementById('stepCard');
               flashAndScroll(el);
             }, 80);
@@ -456,13 +518,14 @@
           }
         }
         for (const sec of secs) {
-          const matchedFid = (sec.fields || []).find(fid => {
+          const allFids = [].concat(sec.fields || [], sec.fineTuneFields || []);
+          const matchedFid = allFids.find(fid => {
             const def = fieldDefs[fid];
             const lbl = (def && def.label ? def.label : fid).toLowerCase();
             return lbl.includes(h);
           });
           if (matchedFid) {
-            window.AfterglowStudio.goSection(sec.id);
+            studioApi.goSection(sec.id);
             setTimeout(() => {
               const el = document.querySelector(`[data-field-id="${matchedFid}"], #field-${matchedFid}`)?.closest('.field')
                 || document.getElementById('stepCard');
@@ -470,8 +533,8 @@
             }, 80);
             return true;
           }
-          if ((sec.name || '').toLowerCase().includes(h) || (sec.id || '').toLowerCase().includes(h)) {
-            window.AfterglowStudio.goSection(sec.id);
+          if ((sec.name || sec.label || '').toLowerCase().includes(h) || (sec.id || '').toLowerCase().includes(h)) {
+            studioApi.goSection(sec.id);
             setTimeout(() => flashAndScroll(document.getElementById('stepCard')), 80);
             return true;
           }
@@ -583,7 +646,7 @@
         showBlockedToast(blocked.dataset.blockedReason || 'active setting');
         return;
       }
-      const trigger = e.target.closest('.custom-select-trigger');
+      const trigger = e.target.closest('.select-trigger, .custom-select-trigger');
       if (trigger) {
         const cs = trigger.closest('.custom-select');
         if (cs) setTimeout(() => guardCustomSelectMenu(cs), 0);
@@ -614,7 +677,7 @@
     document.addEventListener('change', scheduleLint);
     document.addEventListener('input', scheduleLint);
     document.addEventListener('click', (e) => {
-      if (e.target.closest('.choice, .preset, .ratio-chip, .seg-btn, #randomTop, #resetTop, #shuffleLooks')) {
+      if (e.target.closest('.choice, .preset, .ratio-chip, .seg-btn, #randomTop, #resetTop, #atelierSurpriseBtn, #atelierResetBtn, #shuffleLooks')) {
         scheduleLint();
       }
     });

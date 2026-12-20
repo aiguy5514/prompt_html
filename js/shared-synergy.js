@@ -260,7 +260,7 @@
     {
       id: 'veil_with_profile_and_mood',
       whenAny: ['hair_veil'],
-      targetAny: ['cam_profile', 'pose_turn_wind', 'light_moody', 'light_golden_rim'],
+      targetAny: ['cam_profile', 'pose_turn_motion', 'light_moody', 'light_golden_rim'],
       preferRoles: ['camera', 'pose_action', 'lighting'],
       weight: 34,
       short: 'Natural veil geometry',
@@ -309,7 +309,7 @@
     {
       id: 'exposed_shoulders_with_updo_or_turn',
       whenAny: ['expose_shoulders', 'expose_midriff'],
-      targetAny: ['hair_updo', 'pose_turn_wind', 'tat_exposed_zone', 'light_golden_rim'],
+      targetAny: ['hair_updo', 'pose_turn_motion', 'tat_exposed_zone', 'light_golden_rim'],
       preferRoles: ['hair', 'pose_action', 'tattoo', 'lighting'],
       weight: 33,
       short: 'Reveals shoulder line',
@@ -327,7 +327,7 @@
     {
       id: 'swim_with_wet_and_sun',
       whenAny: ['swim_beach'],
-      targetAny: ['damp_mist', 'wet_look', 'dewy_glass', 'light_golden_rim', 'pose_turn_wind'],
+      targetAny: ['damp_mist', 'wet_look', 'dewy_glass', 'light_golden_rim', 'pose_turn_motion'],
       preferRoles: ['finish', 'lighting', 'pose_action'],
       weight: 35,
       short: 'Sun-drenched realism',
@@ -375,7 +375,7 @@
     // --- Video / Romance Motion & Mood ---
     {
       id: 'video_motion_with_flowing_wind',
-      whenAny: ['vid_motion_cam', 'pose_turn_wind', 'helmet_ride'],
+      whenAny: ['vid_motion_cam', 'pose_turn_motion', 'helmet_ride'],
       targetAny: ['hair_long', 'hair_fringe', 'pose_turn_motion', 'light_golden_rim'],
       preferRoles: ['hair', 'pose_action', 'scene', 'lighting'],
       weight: 35,
@@ -631,6 +631,10 @@
   // 3. STUDIO ADAPTER NORMALIZATION (Works across all 11 studios)
   // --------------------------------------------------------------------------
   function getRawStudioGlobal() {
+    if (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function') {
+      const active = root.AfterglowEngine.getActive();
+      if (active && typeof active.getFields === 'function') return active;
+    }
     const candidates = [
       root.AfterglowStudio,
       root.AfterglowBeachResort,
@@ -677,7 +681,10 @@
       const f = fields[fid];
       if (!f) return '';
       if (f.section) return f.section;
-      const foundSec = sections.find(s => Array.isArray(s.fields) && s.fields.includes(fid));
+      const foundSec = sections.find(s =>
+        (Array.isArray(s.fields) && s.fields.includes(fid)) ||
+        (Array.isArray(s.fineTuneFields) && s.fineTuneFields.includes(fid))
+      );
       if (foundSec) return foundSec.id;
       if (api === root.AfterglowImageDoctor) {
         if (f.cat === 'face' || f.cat === 'skin') return 'doctorFaceSec';
@@ -691,7 +698,8 @@
     function getSectionLabel(secId) {
       if (!secId) return 'Settings';
       const s = sections.find(x => x.id === secId);
-      if (s && s.name) return s.name.replace(/^\d+\s*·\s*/, '').trim();
+      const secTitle = s ? (s.name || s.label || '') : '';
+      if (secTitle) return secTitle.replace(/^\d+\s*·\s*/, '').trim();
       return secId.replace(/Sec$/, '').replace(/([A-Z])/g, ' $1').trim();
     }
 
@@ -1258,8 +1266,13 @@
         if (!item || !item.sectionId) return;
         adapter.goSection(item.sectionId);
         setTimeout(() => {
-          const el = document.querySelector(`[data-field-id="${item.targetFieldId}"], [data-id="${item.targetFieldId}"], #field_${item.targetFieldId}`)?.closest('.field');
+          const el = document.querySelector(`[data-field-id="${item.targetFieldId}"], [data-id="${item.targetFieldId}"], #field_${item.targetFieldId}, #field-${item.targetFieldId}`)?.closest('.field');
           if (el) {
+            let cur = el.parentElement;
+            while (cur) {
+              if (cur.tagName === 'DETAILS' && !cur.open) cur.open = true;
+              cur = cur.parentElement;
+            }
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             el.classList.add('atelier-flash');
             setTimeout(() => el.classList.remove('atelier-flash'), 1400);

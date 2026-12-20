@@ -134,18 +134,31 @@ def test_static_markup():
     print('\n--- STATIC MARKUP & CSS AUDIT ---')
     all_passed = True
 
-    # 1. Check shared script tag and toolbar button in each studio HTML
+    # 1. Check shared script tags in each studio HTML & refSectionId in js/studios/<studio>.js & #btnToggleRefPicker in js/studio-engine.js
+    engine_path = os.path.join(ROOT, 'js', 'studio-engine.js')
+    with open(engine_path, 'r', encoding='utf-8') as f:
+        engine_src = f.read()
+    has_engine_btn = 'id="btnToggleRefPicker"' in engine_src
+    print(f"  [{'PASS' if has_engine_btn else 'FAIL'}] js/studio-engine.js: renders #btnToggleRefPicker toolbar button")
+    if not has_engine_btn:
+        all_passed = False
+
     for fname in STUDIO_FILES:
         path = os.path.join(ROOT, fname)
         with open(path, 'r', encoding='utf-8') as f:
             content = f.read()
-        
-        has_script = 'src="js/shared-ref-picker.js"' in content
-        has_btn = 'id="btnToggleRefPicker"' in content
-        
-        print(f"  [{'PASS' if has_script else 'FAIL'}] {fname}: shared-ref-picker.js script tag")
-        print(f"  [{'PASS' if has_btn else 'FAIL'}] {fname}: #btnToggleRefPicker toolbar button")
-        if not (has_script and has_btn):
+
+        studio_js_name = fname.replace('.html', '.js')
+        studio_js_path = os.path.join(ROOT, 'js', 'studios', studio_js_name)
+        with open(studio_js_path, 'r', encoding='utf-8') as f:
+            studio_js = f.read()
+
+        has_script = 'src="js/shared-ref-picker.js"' in content and 'src="js/studio-engine.js"' in content
+        has_ref_sec = 'refSectionId' in studio_js
+
+        print(f"  [{'PASS' if has_script else 'FAIL'}] {fname}: shared-ref-picker.js & studio-engine.js script tags")
+        print(f"  [{'PASS' if has_ref_sec else 'FAIL'}] js/studios/{studio_js_name}: declares refSectionId for #btnToggleRefPicker")
+        if not (has_script and has_ref_sec):
             all_passed = False
 
     # 2. Check css/shared.css for essential classes

@@ -228,36 +228,37 @@
 
   function updateHeaderSessionPill() {
     if (typeof document === 'undefined') return;
-    const topMeta = document.querySelector('.top-meta');
-    if (!topMeta) return;
+    const host = document.querySelector('.top-meta') || document.querySelector('#atelierCmdBar .atelier-cmd-left');
+    if (!host) return;
     let pill = document.getElementById('afterglowFaceStatusPill');
     if (!pill) {
       pill = document.createElement('span');
       pill.id = 'afterglowFaceStatusPill';
       pill.className = 'pill';
-      topMeta.appendChild(pill);
+      host.appendChild(pill);
+    } else if (pill.parentElement !== host) {
+      host.appendChild(pill);
     }
     const isAi = (state.faceMode === 'ai_generated');
     const activeFeats = Object.keys(state.features).filter(k => state.features[k]);
     const isHairOnly = isAi && activeFeats.length > 0 && activeFeats.every(f => ['haircut', 'hairTexture', 'hairColor'].includes(f));
 
+    pill.classList.remove('ag-face-pill-ai', 'ag-face-pill-ref');
+    pill.style.background = '';
+    pill.style.borderColor = '';
+    pill.style.color = '';
+
     if (isHairOnly) {
       pill.innerHTML = '✨ Hair-Only Transfer · Face Decoupled';
-      pill.style.background = 'rgba(168, 85, 247, 0.18)';
-      pill.style.borderColor = 'rgba(168, 85, 247, 0.35)';
-      pill.style.color = '#e9d5ff';
+      pill.classList.add('ag-face-pill-ai');
       pill.title = 'AI Fresh Face mode active with hair attributes only. Reference face is completely decoupled with zero identity retention.';
     } else if (isAi) {
       pill.innerHTML = `✨ AI Fresh Face Active (${activeFeats.length} ref item${activeFeats.length === 1 ? '' : 's'})`;
-      pill.style.background = 'rgba(168, 85, 247, 0.15)';
-      pill.style.borderColor = 'rgba(168, 85, 247, 0.3)';
-      pill.style.color = '#e9d5ff';
+      pill.classList.add('ag-face-pill-ai');
       pill.title = 'AI Fresh Face mode active. Face and identity are newly synthesized autonomously.';
     } else {
       pill.innerHTML = '👤 Reference Face Active';
-      pill.style.background = '';
-      pill.style.borderColor = '';
-      pill.style.color = '';
+      pill.classList.add('ag-face-pill-ref');
       pill.title = 'Reference Face mode active. Preserves facial identity from reference image.';
     }
   }
@@ -994,10 +995,6 @@
                   • <strong>Vision Models:</strong> The prompt prepends a <code>[REFERENCE IMAGE USAGE DIRECTIVE]</code> at Line 1. If a seed still bleeds, use the Hair-Only Sanitizer below.
                 </div>
               </details>
-              <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
-                <button type="button" class="ref-preset-btn" id="btnRefCopyPositive" style="background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--ink);">📋 Copy Clean Positive Only</button>
-                <button type="button" class="ref-preset-btn" id="btnRefCopyNegative" style="background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); color: #ef4444;">🚫 Copy Negative Exclusions</button>
-              </div>
             </div>
 
             <div class="ref-sanitizer-box" id="refSanitizerBox">
@@ -1176,40 +1173,6 @@
           if (typeof onChangeCallback === 'function') onChangeCallback();
         });
       });
-
-      const btnRefPos = card.querySelector('#btnRefCopyPositive');
-      if (btnRefPos) {
-        btnRefPos.addEventListener('click', () => {
-          const btnPage = document.getElementById('copyPositive');
-          if (btnPage) {
-            btnPage.click();
-          } else {
-            const promptEl = document.getElementById('prompt');
-            if (promptEl) {
-              const text = window.AfterglowVeil?.extractPositivePrompt
-                ? window.AfterglowVeil.extractPositivePrompt(promptEl.value)
-                : promptEl.value.split(/AVOID \/ NEGATIVE GUIDANCE/i)[0].trim();
-              if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-            }
-          }
-        });
-      }
-
-      const btnRefNeg = card.querySelector('#btnRefCopyNegative');
-      if (btnRefNeg) {
-        btnRefNeg.addEventListener('click', () => {
-          const btnPage = document.getElementById('copyNegative');
-          if (btnPage) {
-            btnPage.click();
-          } else {
-            const promptEl = document.getElementById('prompt');
-            const negPrompt = (promptEl && window.AfterglowVeil?.extractNegativePrompt)
-              ? (window.AfterglowVeil.extractNegativePrompt(promptEl.value) || getPromptDirectives().standaloneNegativePrompt)
-              : getPromptDirectives().standaloneNegativePrompt;
-            if (navigator.clipboard) navigator.clipboard.writeText(negPrompt).catch(() => {});
-          }
-        });
-      }
 
       // Hair-Only Reference Sanitizer logic
       const fileInput = card.querySelector('#refSanitizerInput');

@@ -521,210 +521,6 @@
     }
   }
 
-  function createCustomSelect(cfg) {
-    const {
-      id,
-      label = '',
-      opts = [],
-      activeOpt = null,
-      isLocked = false,
-      lockTitle = '',
-      onToggleLock = () => {},
-      onSelect = () => {},
-      formatCat = (c) => c
-    } = cfg || {};
-
-    const wrap = document.createElement('div');
-    wrap.className = 'field';
-    wrap.dataset.fieldId = id;
-
-    const lab = document.createElement('div');
-    lab.className = 'field-label';
-    lab.innerHTML = `<span>${escapeHtml(label)}</span><div style="display:flex;align-items:center;gap:6px;"><span class="field-count" style="font-size:11px;color:var(--muted);">${opts.length} options</span><button type="button" class="lock-btn ${isLocked ? 'locked' : ''}" title="${escapeHtml(lockTitle)}">${isLocked ? '🔒' : '🔓'}</button></div>`;
-    lab.querySelector('.lock-btn').addEventListener('click', onToggleLock);
-
-    const custom = document.createElement('div');
-    custom.className = 'custom-select';
-    custom.dataset.id = id;
-
-    const trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.className = 'select-trigger';
-    trigger.setAttribute('aria-expanded', 'false');
-    trigger.innerHTML = `<span class="current">${escapeHtml(activeOpt?.label || '')}</span><span class="chevron">⌄</span>`;
-
-    const menu = document.createElement('div');
-    menu.className = 'select-menu';
-    menu.innerHTML = `<div class="select-menu-toolbar"><input class="select-search" type="search" placeholder="Search ${escapeHtml(label.toLowerCase())}…"><span class="select-match-count"></span>${opts.length >= 25 ? `<button type="button" class="select-browse-btn" title="Open Option Browser">⤢ Browse</button>` : ''}</div><div class="option-list"></div>`;
-
-    const list = menu.querySelector('.option-list');
-
-    let currentActiveOpt = activeOpt;
-    const pickOption = (o) => {
-      currentActiveOpt = o;
-      recordRecent(id, o.label);
-      custom.classList.remove('open');
-      trigger.setAttribute('aria-expanded', 'false');
-      trigger.querySelector('.current').textContent = o.label;
-      onSelect(o);
-      document.dispatchEvent(new CustomEvent('afterglow:option-selected', {
-        detail: { fieldId: id, option: o, sourceEl: wrap }
-      }));
-    };
-
-    menu.querySelector('.select-browse-btn')?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      custom.classList.remove('open');
-      trigger.setAttribute('aria-expanded', 'false');
-      open({ fieldId: id, fieldLabel: label, opts, currentOpt: currentActiveOpt, formatCat, onSelect: pickOption });
-    });
-
-    const cats = [];
-    const seen = new Set();
-    opts.forEach(o => {
-      if (o.cat && o.cat !== 'all' && !seen.has(o.cat)) {
-        seen.add(o.cat);
-        cats.push(o.cat);
-      }
-    });
-
-    if (cats.length >= 2) {
-      const catBar = document.createElement('div');
-      catBar.className = 'select-category-bar';
-      const allChip = document.createElement('button');
-      allChip.type = 'button';
-      allChip.className = 'select-category-chip active';
-      allChip.dataset.cat = 'all';
-      allChip.textContent = `✦ All (${opts.length})`;
-      catBar.appendChild(allChip);
-
-      cats.forEach(c => {
-        const cnt = opts.filter(o => o.cat === c).length;
-        const chip = document.createElement('button');
-        chip.type = 'button';
-        chip.className = 'select-category-chip';
-        chip.dataset.cat = c;
-        chip.textContent = `${formatCat(c)} (${cnt})`;
-        catBar.appendChild(chip);
-      });
-
-      catBar.addEventListener('click', (e) => {
-        const chip = e.target.closest('.select-category-chip');
-        if (!chip) return;
-        catBar.querySelectorAll('.select-category-chip').forEach(c => c.classList.remove('active'));
-        chip.classList.add('active');
-        const inp = menu.querySelector('.select-search');
-        filterMenu(menu, inp ? inp.value : '', chip.dataset.cat || 'all');
-      });
-      menu.insertBefore(catBar, list);
-    }
-
-    const makeBtn = (o) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'choice' + (activeOpt && activeOpt.label === o.label ? ' selected' : '');
-      if (o.cat) b.dataset.cat = o.cat;
-      b.dataset.searchBlob = `${o.label || ''} ${o.text || ''} ${formatCat(o.cat || '')}`.toLowerCase();
-      if (o.label.includes(' · ')) {
-        const [t, ...sub] = o.label.split(' · ');
-        b.innerHTML = `<span class="choice-title">${escapeHtml(t)}</span><span class="choice-subtitle">${escapeHtml(sub.join(' · '))}</span>`;
-      } else if (o.label.includes(' — ')) {
-        const [t, ...sub] = o.label.split(' — ');
-        b.innerHTML = `<span class="choice-title">${escapeHtml(t)}</span><span class="choice-subtitle">${escapeHtml(sub.join(' — '))}</span>`;
-      } else {
-        b.innerHTML = `<span class="choice-title">${escapeHtml(o.label)}</span>`;
-      }
-      b.addEventListener('click', () => pickOption(o));
-      return b;
-    };
-
-    if (cats.length >= 2) {
-      cats.forEach(c => {
-        const cOpts = opts.filter(o => o.cat === c);
-        if (!cOpts.length) return;
-        const grp = document.createElement('div');
-        grp.className = 'choice-group-header';
-        grp.dataset.cat = c;
-        grp.textContent = formatCat(c);
-        list.appendChild(grp);
-        cOpts.forEach(o => list.appendChild(makeBtn(o)));
-      });
-      opts.filter(o => !o.cat || o.cat === 'all').forEach(o => list.appendChild(makeBtn(o)));
-    } else {
-      opts.forEach(o => list.appendChild(makeBtn(o)));
-    }
-
-    trigger.addEventListener('click', (e) => {
-      if (opts.length >= NATIVE_BROWSE_THRESHOLD) {
-        e.stopPropagation();
-        open({ fieldId: id, fieldLabel: label, opts, currentOpt: currentActiveOpt, formatCat, onSelect: pickOption });
-        return;
-      }
-      const was = custom.classList.contains('open');
-      document.querySelectorAll('.custom-select.open').forEach(x => {
-        x.classList.remove('open');
-        x.querySelector('.select-trigger')?.setAttribute('aria-expanded', 'false');
-      });
-      if (!was) {
-        custom.classList.add('open');
-        trigger.setAttribute('aria-expanded', 'true');
-        const inp = menu.querySelector('.select-search');
-        if (inp) {
-          inp.value = '';
-          const chip = menu.querySelector('.select-category-chip.active');
-          filterMenu(menu, '', chip ? chip.dataset.cat : 'all');
-          inp.focus({ preventScroll: true });
-        }
-        const sel = menu.querySelector('.choice.selected:not(.hidden)');
-        if (sel) sel.scrollIntoView({ block: 'nearest' });
-      }
-    });
-
-    const inp = menu.querySelector('.select-search');
-    inp.addEventListener('input', () => {
-      const chip = menu.querySelector('.select-category-chip.active');
-      filterMenu(menu, inp.value, chip ? chip.dataset.cat : 'all');
-    });
-    inp.addEventListener('keydown', (e) => {
-      const visible = Array.from(menu.querySelectorAll('.choice:not(.hidden)'));
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        if (!visible.length) return;
-        const cur = visible.findIndex(x => x.classList.contains('kbd-active'));
-        const next = e.key === 'ArrowDown'
-          ? (cur < 0 ? 0 : Math.min(visible.length - 1, cur + 1))
-          : (cur <= 0 ? 0 : cur - 1);
-        visible.forEach(x => x.classList.remove('kbd-active'));
-        visible[next].classList.add('kbd-active');
-        visible[next].scrollIntoView({ block: 'nearest' });
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        const target = visible.find(x => x.classList.contains('kbd-active')) || visible[0];
-        if (target) target.click();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        custom.classList.remove('open');
-        trigger.setAttribute('aria-expanded', 'false');
-      }
-    });
-
-    if (!window.__agOutsideSelectBound) {
-      window.__agOutsideSelectBound = true;
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('.custom-select')) {
-          document.querySelectorAll('.custom-select.open').forEach(c => {
-            c.classList.remove('open');
-            c.querySelector('.select-trigger')?.setAttribute('aria-expanded', 'false');
-          });
-        }
-      });
-    }
-
-    custom.append(trigger, menu);
-    wrap.append(lab, custom);
-    return wrap;
-  }
-
   const NATIVE_BROWSE_THRESHOLD = 25;
   const ALWAYS_BROWSE_SELECT_IDS = new Set([
     'collagePresetSelect',
@@ -734,6 +530,8 @@
     'selectCollageFrame2',
     'selectCollageFrame3',
     'selectCollageFrame4',
+    'selectCollageFrame5',
+    'selectCollageFrame6',
     'salonCollageUploadedHairSel',
     'salonCollageUploadedOutfitSel',
     'psCollageUploadedHairSelect',
@@ -750,8 +548,17 @@
     return false;
   }
 
+  function openAncestorDetails(node) {
+    let cur = node ? node.parentElement : null;
+    while (cur) {
+      if (cur.tagName === 'DETAILS' && !cur.open) cur.open = true;
+      cur = cur.parentElement;
+    }
+  }
+
   function openForNativeSelect(selectEl) {
     if (!selectEl || !selectEl.options) return false;
+    openAncestorDetails(selectEl);
     const opts = Array.from(selectEl.options).map((opt, idx) => {
       const grp = opt.parentElement && opt.parentElement.tagName === 'OPTGROUP' ? opt.parentElement.label : 'all';
       return {
@@ -783,6 +590,7 @@
 
   function openForDomCustomSelect(customEl) {
     if (!customEl) return false;
+    openAncestorDetails(customEl);
     const choices = Array.from(customEl.querySelectorAll('.choice'));
     if (choices.length < NATIVE_BROWSE_THRESHOLD) return false;
     const fieldEl = customEl.closest('.field');
@@ -854,7 +662,6 @@
     shouldBrowseNativeSelect,
     matchesTokens,
     filterMenu,
-    createCustomSelect,
     openForNativeSelect,
     openForDomCustomSelect,
     getFavorites,

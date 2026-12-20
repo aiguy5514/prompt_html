@@ -32,14 +32,22 @@
     return found ? found.label : file.replace('.html', '');
   }
 
+  function openAncestorDetails(node) {
+    let cur = node ? node.parentElement : null;
+    while (cur) {
+      if (cur.tagName === 'DETAILS' && !cur.open) cur.open = true;
+      cur = cur.parentElement;
+    }
+  }
+
   function readVisibleFields() {
     const out = {};
-    document.querySelectorAll('#fields .field, .step-card .field').forEach(field => {
+    document.querySelectorAll('#fields .field, #fineTuneArea .field, .step-card .field').forEach(field => {
       const lbl = field.querySelector('.label-row label, :scope > label');
       const label = lbl ? lbl.textContent.trim() : '';
       if (!label) return;
 
-      const trigger = field.querySelector('.custom-select-trigger');
+      const trigger = field.querySelector('.select-trigger, .custom-select-trigger');
       const sel = field.querySelector('select');
       let val = '';
       if (trigger) {
@@ -55,9 +63,22 @@
   }
 
   function readStudioCoreValues() {
-    if (!window.AfterglowStudio) return {};
+    const activeApi = (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function' && root.AfterglowEngine.getActive())
+      || root.AfterglowStudio || null;
+    if (activeApi && typeof activeApi.getValues === 'function') {
+      try {
+        const vals = activeApi.getValues() || {};
+        const out = {};
+        Object.entries(vals).forEach(([k, v]) => {
+          const lbl = typeof v === 'object' && v !== null ? (v.label || '') : String(v || '');
+          if (lbl && !/^keep reference/i.test(lbl)) out[k] = lbl;
+        });
+        if (Object.keys(out).length) return out;
+      } catch (e) {}
+    }
+    if (!root.AfterglowStudio) return {};
     try {
-      const mode = typeof window.AfterglowStudio.getMode === 'function' ? window.AfterglowStudio.getMode() : 'photoshoot';
+      const mode = typeof root.AfterglowStudio.getMode === 'function' ? root.AfterglowStudio.getMode() : 'photoshoot';
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.includes('afterglow') && (k.includes(mode) || k.includes('studio'))) {
@@ -75,9 +96,13 @@
 
   function captureLook() {
     const page = getCurrentPageFile();
+    const activeApi = (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function' && root.AfterglowEngine.getActive())
+      || root.AfterglowStudio || null;
     const activeRatio = document.querySelector('.ratio-chip.active')?.dataset?.ratio || '';
-    const customDir = document.getElementById('customDirection')?.value || '';
-    const negative = document.getElementById('negative')?.value || '';
+    const customDirEl = document.getElementById('customDirInput') || document.getElementById('customDirection');
+    const negEl = document.getElementById('extraNegInput') || document.getElementById('negative');
+    const customDir = customDirEl ? (customDirEl.value || '') : (activeApi?.ctx?.getCustomDirection?.() || '');
+    const negative = negEl ? (negEl.value || '') : (activeApi?.ctx?.getExtraNegative?.() || '');
     const summaryChips = Array.from(document.querySelectorAll('#summary .chip, #summary span'))
       .map(el => el.textContent.trim())
       .filter(Boolean)
@@ -190,6 +215,18 @@
     document.getElementById('agHandoffCloseBtn')?.addEventListener('click', () => banner.remove());
   }
 
+  function findRealOptMatch(opts, target) {
+    if (!Array.isArray(opts) || !opts.length || target == null) return null;
+    const str = String(target).trim();
+    if (!str) return null;
+    const lower = str.toLowerCase();
+    return opts.find(x => x.label === str)
+      || opts.find(x => x.label && x.label.trim().toLowerCase() === lower)
+      || opts.find(x => x.text && x.text.trim().toLowerCase() === lower)
+      || opts.find(x => x.label && (x.label.toLowerCase().includes(lower) || lower.includes(x.label.toLowerCase())))
+      || null;
+  }
+
   function applyPendingHandoff() {
     if (!location.hash.includes('handoff=1')) return;
     let payload = null;
@@ -206,10 +243,12 @@
 
     if (!payload || !payload.timestamp || (Date.now() - payload.timestamp > MAX_AGE_MS)) return;
 
-    const customEl = document.getElementById('customDirection');
-    const negEl = document.getElementById('negative');
-    const prevCustom = customEl ? customEl.value : '';
-    const prevNeg = negEl ? negEl.value : '';
+    const customEl = document.getElementById('customDirInput') || document.getElementById('customDirection');
+    const negEl = document.getElementById('extraNegInput') || document.getElementById('negative');
+    const activeApi = (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function' && root.AfterglowEngine.getActive())
+      || root.AfterglowStudio || null;
+    const prevCustom = customEl ? customEl.value : (activeApi?.ctx?.getCustomDirection?.() || '');
+    const prevNeg = negEl ? negEl.value : (activeApi?.ctx?.getExtraNegative?.() || '');
     const prevRatio = document.querySelector('.ratio-chip.active')?.dataset?.ratio || '';
 
     let appliedCount = 0;
@@ -223,56 +262,132 @@
       }
     }
 
-    // 2. Match visible fields by label similarity
+    // 2. Match visible fields by label similarity (or via AfterglowEngine active studio fields across tabs)
     const sourceEntries = { ...(payload.coreValues || {}), ...(payload.visibleFields || {}) };
     const portableKeys = ['haircut', 'hairstyle', 'hair color', 'color', 'lighting', 'makeup', 'mood', 'accessories'];
-    const fieldEls = Array.from(document.querySelectorAll('#fields .field, .step-card .field'));
+    const fieldEls = Array.from(document.querySelectorAll('#fields .field, #fineTuneArea .field, .step-card .field'));
     const unmappedSummary = [];
+    const engineFields = activeApi && typeof activeApi.getFields === 'function' ? activeApi.getFields() : null;
+    const enginePatch = {};
+
+    const categoryFilterIds = new Set();
+    if (engineFields) {
+      Object.values(engineFields).forEach(def => {
+        if (def?.categoryField) categoryFilterIds.add(def.categoryField);
+      });
+    }
+    const isCategoryFilterField = (fid) => {
+      const def = engineFields?.[fid];
+      const fLbl = (def?.label || fid).toLowerCase();
+      return fid.endsWith('Category') || def?.kind === 'cat' || categoryFilterIds.has(fid) || /category|family/i.test(fLbl);
+    };
+    const engineCandidateFids = engineFields
+      ? Object.keys(engineFields).filter(fid => !isCategoryFilterField(fid) && Array.isArray(engineFields[fid]?.opts) && engineFields[fid].opts.length > 0)
+      : [];
+    const HAIR_FIELD_IDS = ['hair', 'haircut', 'salonHaircut', 'tattooHair', 'prepHair', 'vidHair', 'sbHair', 'gymHair', 'beachHair', 'tfAfterHair', 'romanceHair'];
+    const findEngineFieldMatch = (kLow) => {
+      if (!engineCandidateFids.length) return null;
+      const exact = engineCandidateFids.find(fid => {
+        const fLbl = (engineFields[fid]?.label || '').trim().toLowerCase();
+        return fid.toLowerCase() === kLow || (fLbl && fLbl === kLow);
+      });
+      if (exact) return exact;
+      if (kLow === 'hair' || kLow === 'haircut' || kLow === 'hairstyle') {
+        const hairMatch = HAIR_FIELD_IDS.find(hf => engineCandidateFids.includes(hf));
+        if (hairMatch) return hairMatch;
+      }
+      return engineCandidateFids.find(fid => {
+        const fLbl = (engineFields[fid]?.label || fid).toLowerCase();
+        return fLbl.includes(kLow) || kLow.includes(fLbl);
+      }) || null;
+    };
 
     Object.entries(sourceEntries).forEach(([k, val]) => {
       if (!val || typeof val !== 'string') return;
       const kLow = k.toLowerCase();
+      if (k.endsWith('Category') || /category|family/i.test(kLow)) return;
       const targetField = fieldEls.find(f => {
+        const csId = f.querySelector('.custom-select')?.dataset?.id || f.dataset?.fieldId || '';
+        if (csId && isCategoryFilterField(csId)) return false;
         const lbl = f.querySelector('.label-row label, :scope > label')?.textContent?.toLowerCase() || '';
-        return lbl && (lbl === kLow || lbl.includes(kLow) || kLow.includes(lbl));
+        if (!lbl || /category|family/i.test(lbl)) return false;
+        return lbl === kLow || lbl.includes(kLow) || kLow.includes(lbl);
       });
       if (targetField && fuzzyMatchOption(targetField, val)) {
+        openAncestorDetails(targetField);
         appliedCount++;
+      } else if (engineFields && typeof activeApi.setValues === 'function') {
+        const matchedFid = findEngineFieldMatch(kLow);
+        const matchedOpt = matchedFid ? findRealOptMatch(engineFields[matchedFid].opts, val) : null;
+        if (matchedFid && matchedOpt) {
+          enginePatch[matchedFid] = matchedOpt;
+          appliedCount++;
+        } else if (portableKeys.some(pk => kLow.includes(pk))) {
+          unmappedSummary.push(`${k}: ${val}`);
+        }
       } else if (portableKeys.some(pk => kLow.includes(pk))) {
         unmappedSummary.push(`${k}: ${val}`);
       }
     });
+    if (activeApi && Object.keys(enginePatch).length && typeof activeApi.setValues === 'function') {
+      activeApi.setValues(enginePatch);
+    }
 
     // 3. Carry over customDirection & unmapped portable look context
-    if (customEl) {
-      const additions = [];
-      if (payload.customDirection && payload.customDirection.trim()) {
-        additions.push(payload.customDirection.trim());
-      }
-      if (unmappedSummary.length) {
-        additions.push(`[From ${payload.sourceLabel}] ${unmappedSummary.slice(0, 4).join('; ')}`);
-      } else if (!appliedCount && payload.summaryChips && payload.summaryChips.length) {
-        additions.push(`[From ${payload.sourceLabel}] ${payload.summaryChips.slice(0, 4).join(' · ')}`);
-      }
-      if (additions.length) {
-        customEl.value = prevCustom ? `${prevCustom}\n${additions.join('\n')}` : additions.join('\n');
+    const additions = [];
+    if (payload.customDirection && payload.customDirection.trim()) {
+      additions.push(payload.customDirection.trim());
+    }
+    if (unmappedSummary.length) {
+      additions.push(`[From ${payload.sourceLabel}] ${unmappedSummary.slice(0, 4).join('; ')}`);
+    } else if (!appliedCount && payload.summaryChips && payload.summaryChips.length) {
+      additions.push(`[From ${payload.sourceLabel}] ${payload.summaryChips.slice(0, 4).join(' · ')}`);
+    }
+    let needsBuildPrompt = false;
+    if (additions.length) {
+      const nextCustom = prevCustom ? `${prevCustom}\n${additions.join('\n')}` : additions.join('\n');
+      if (customEl) {
+        customEl.value = nextCustom;
         customEl.dispatchEvent(new Event('input', { bubbles: true }));
+      } else if (typeof activeApi?.ctx?.setCustomDirection === 'function') {
+        activeApi.ctx.setCustomDirection(nextCustom);
+        needsBuildPrompt = true;
       }
     }
 
-    if (negEl && payload.negative && payload.negative.trim() && !negEl.value.includes(payload.negative.trim())) {
-      negEl.value = prevNeg ? `${prevNeg}, ${payload.negative.trim()}` : payload.negative.trim();
-      negEl.dispatchEvent(new Event('input', { bubbles: true }));
+    if (payload.negative && payload.negative.trim() && !prevNeg.includes(payload.negative.trim())) {
+      const nextNeg = prevNeg ? `${prevNeg}, ${payload.negative.trim()}` : payload.negative.trim();
+      if (negEl) {
+        negEl.value = nextNeg;
+        negEl.dispatchEvent(new Event('input', { bubbles: true }));
+      } else if (typeof activeApi?.ctx?.setExtraNegative === 'function') {
+        activeApi.ctx.setExtraNegative(nextNeg);
+        needsBuildPrompt = true;
+      }
+    }
+
+    if (needsBuildPrompt && typeof activeApi?.buildPrompt === 'function') {
+      activeApi.buildPrompt();
     }
 
     showHandoffBanner(payload.sourceLabel || 'previous studio', appliedCount, () => {
+      let undoBuild = false;
       if (customEl) {
         customEl.value = prevCustom;
         customEl.dispatchEvent(new Event('input', { bubbles: true }));
+      } else if (typeof activeApi?.ctx?.setCustomDirection === 'function') {
+        activeApi.ctx.setCustomDirection(prevCustom);
+        undoBuild = true;
       }
       if (negEl) {
         negEl.value = prevNeg;
         negEl.dispatchEvent(new Event('input', { bubbles: true }));
+      } else if (typeof activeApi?.ctx?.setExtraNegative === 'function') {
+        activeApi.ctx.setExtraNegative(prevNeg);
+        undoBuild = true;
+      }
+      if (undoBuild && typeof activeApi?.buildPrompt === 'function') {
+        activeApi.buildPrompt();
       }
       if (prevRatio) {
         document.querySelector(`.ratio-chip[data-ratio="${prevRatio}"]`)?.click();

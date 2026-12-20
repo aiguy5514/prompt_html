@@ -32,6 +32,42 @@
       .replace(/"/g, '&quot;');
   }
 
+  function openAncestorDetails(node) {
+    let cur = node ? node.parentElement : null;
+    while (cur) {
+      if (cur.tagName === 'DETAILS' && !cur.open) cur.open = true;
+      cur = cur.parentElement;
+    }
+  }
+
+  function getActiveStudioApi() {
+    if (window.AfterglowEngine && typeof window.AfterglowEngine.getActive === 'function') {
+      const api = window.AfterglowEngine.getActive();
+      if (api) return api;
+    }
+    return window.AfterglowStudio || null;
+  }
+
+  const FALLBACK_STUDIOS = [
+    { file: 'photoshoot.html', label: '📸 Photoshoot' },
+    { file: 'salon.html', label: '💈 Salon & Barbershop' },
+    { file: 'tattoo.html', label: '🖋️ Tattoo Studio' },
+    { file: 'makeup_spa.html', label: '💄 Makeup & Spa' },
+    { file: 'video.html', label: '🎬 Video Director' },
+    { file: 'storyboard.html', label: '🎞️ Storyboarder' },
+    { file: 'romance.html', label: '💕 Romance' },
+    { file: 'gym.html', label: '🏋️ Gym & Fitness' },
+    { file: 'beach_resort.html', label: '🏖️ Beach & Resort' },
+    { file: 'transformation.html', label: '🪞 Before / After' },
+    { file: 'image_doctor.html', label: '🔬 Image Doctor' }
+  ];
+
+  function getStudioList() {
+    return (window.AfterglowHandoff && Array.isArray(window.AfterglowHandoff.STUDIO_LIST))
+      ? window.AfterglowHandoff.STUDIO_LIST
+      : FALLBACK_STUDIOS;
+  }
+
   function initAtelierShell() {
     const shell = document.querySelector('.shell');
     if (!shell || document.getElementById('atelierCmdBar')) return;
@@ -43,15 +79,16 @@
     try { localStorage.setItem('afterglow-last-studio', pageName); } catch (e) {}
     const TAB_KEY = 'afterglow-last-tab-' + pageName;
 
-    // 1. Collect studio links from legacy .suite-nav
-    const navLinks = Array.from(document.querySelectorAll('.suite-nav a.suite-nav-link'));
-    const activeLink = navLinks.find(a => a.classList.contains('active')) || navLinks[0];
-    const activeTitle = activeLink ? activeLink.textContent.trim() : 'Afterglow Studio';
+    // 1. Build studio directory directly from AfterglowHandoff.STUDIO_LIST (+ Hub)
+    const studioList = getStudioList();
+    const activeEntry = studioList.find(s => s.file === pageName);
+    const activeTitle = activeEntry ? activeEntry.label : (document.title.split('—')[0].trim() || 'Afterglow Studio');
+    const engineActive = !!getActiveStudioApi();
 
-    const hasPresets = !!document.getElementById('presets');
-    const hasRandom = !!document.getElementById('randomTop');
-    const hasReset = !!document.getElementById('resetTop');
-    const hasCopy = !!(document.getElementById('copy') || document.getElementById('copyTop'));
+    const hasPresets = !!(document.getElementById('presets') || engineActive);
+    const hasRandom = !!(engineActive && typeof getActiveStudioApi().randomize === 'function') || !!document.getElementById('randomTop');
+    const hasReset = !!(engineActive && typeof getActiveStudioApi().resetAll === 'function') || !!document.getElementById('resetTop');
+    const hasCopy = !!(engineActive && typeof getActiveStudioApi().copyPrompt === 'function') || !!(document.getElementById('copy') || document.getElementById('copyTop'));
 
     // 2. Build Slim Command Bar
     const cmdbar = document.createElement('header');
@@ -59,28 +96,27 @@
     cmdbar.id = 'atelierCmdBar';
     cmdbar.innerHTML = `
       <div class="atelier-cmd-left">
-        <a href="index.html" class="atelier-brand-link" title="All Studios Directory">
+        <a href="index.html?hub=1" class="atelier-brand-link" title="All Studios Directory">
           <span class="atelier-brand-dot">A</span>
           <span class="btn-label-hide-mobile">Atelier</span>
         </a>
-        ${navLinks.length ? `
-          <div class="atelier-studio-switcher-wrap">
-            <button type="button" class="atelier-studio-btn" id="atelierStudioSwitchBtn" aria-expanded="false">
-              <span>${escapeHtml(activeTitle)}</span>
-              <span style="opacity:.6">▾</span>
-            </button>
-            <div class="atelier-studio-popover" id="atelierStudioPopover" role="menu">
-              ${navLinks.map(a => `
-                <a href="${escapeHtml(a.getAttribute('href') || '#')}" class="atelier-studio-item ${a.classList.contains('active') ? 'active' : ''}">
-                  ${escapeHtml(a.textContent.trim())}
-                </a>
-              `).join('')}
-            </div>
+        <div class="atelier-studio-switcher-wrap">
+          <button type="button" class="atelier-studio-btn" id="atelierStudioSwitchBtn" aria-expanded="false">
+            <span>${escapeHtml(activeTitle)}</span>
+            <span style="opacity:.6">▾</span>
+          </button>
+          <div class="atelier-studio-popover" id="atelierStudioPopover" role="menu">
+            <a href="index.html?hub=1" class="atelier-studio-item">⊞ All Studios Hub</a>
+            ${studioList.map(s => `
+              <a href="${escapeHtml(s.file)}" class="atelier-studio-item ${s.file === pageName ? 'active' : ''}">
+                ${escapeHtml(s.label)}
+              </a>
+            `).join('')}
           </div>
-        ` : ''}
+        </div>
       </div>
 
-      <button type="button" class="atelier-search-trigger" id="atelierSearchTrigger" title="Search tabs, fields, options, or presets (Ctrl+K)">
+      <button type="button" class="atelier-search-trigger" id="atelierSearchTrigger" title="Search studios, tabs, fields, options, or presets (Ctrl+K)">
         <span class="atelier-search-left">
           <span>🔍</span>
           <span>Search settings, haircuts, poses, presets…</span>
@@ -94,7 +130,7 @@
             <button type="button" class="btn btn-secondary btn-small" id="atelierHandoffBtn" title="Send current look to another studio" aria-expanded="false">↗ <span class="btn-label-hide-mobile">Send Look</span></button>
             <div class="ag-handoff-popover" id="atelierHandoffPopover" role="menu">
               <div class="ag-handoff-pop-head">Carry hair, color, ratio &amp; notes to:</div>
-              ${window.AfterglowHandoff.STUDIO_LIST.filter(s => s.file !== pageName).map(s => `
+              ${studioList.filter(s => s.file !== pageName).map(s => `
                 <button type="button" class="ag-handoff-item" data-target="${escapeHtml(s.file)}">${escapeHtml(s.label)}</button>
               `).join('')}
             </div>
@@ -109,6 +145,9 @@
       </div>
     `;
     shell.insertBefore(cmdbar, shell.firstChild);
+    if (window.AfterglowRefPicker && typeof window.AfterglowRefPicker.updateHeaderSessionPill === 'function') {
+      window.AfterglowRefPicker.updateHeaderSessionPill();
+    }
 
     // 3. Move #tabs into Left Vertical Outline Rail (if .layout & #tabs exist)
     const layout = shell.querySelector('.layout');
@@ -146,6 +185,16 @@
     document.body.append(backdrop, searchModal);
 
     // 5. Mobile 4-Tab Bottom Navigation
+    let setMobileTab = null;
+    const syncMobileNavTab = () => {
+      const mobileNavEl = document.getElementById('atelierMobileNav');
+      if (!mobileNavEl) return;
+      const previewOpen = !!document.querySelector('.preview.drawer-open');
+      const railOpen = !!(rail && rail.classList.contains('mobile-open'));
+      const key = previewOpen ? 'output' : (railOpen ? 'sections' : 'build');
+      mobileNavEl.querySelectorAll('.atelier-mobile-tab').forEach(b => b.classList.toggle('active', b.dataset.mtab === key));
+    };
+
     if (layout) {
       const mobileNav = document.createElement('nav');
       mobileNav.className = 'atelier-mobile-nav';
@@ -160,11 +209,17 @@
       document.body.appendChild(mobileNav);
 
       const previewEl = shell.querySelector('.preview');
-      const setMobileTab = (key) => {
+      setMobileTab = (key) => {
         mobileNav.querySelectorAll('.atelier-mobile-tab').forEach(b => b.classList.toggle('active', b.dataset.mtab === key));
         const showRail = (key === 'sections');
         if (rail) rail.classList.toggle('mobile-open', showRail);
-        if (previewEl) previewEl.classList.toggle('drawer-open', key === 'output');
+        if (previewEl) {
+          previewEl.classList.toggle('drawer-open', key === 'output');
+          if (key !== 'output') {
+            document.getElementById('drawerBackdrop')?.classList.remove('active');
+            document.body.style.overflow = '';
+          }
+        }
         if (key === 'search') {
           openSearch();
         } else {
@@ -180,6 +235,10 @@
       if (closeDrawerBtn) {
         closeDrawerBtn.addEventListener('click', () => setMobileTab('build'));
       }
+      const drawerBackdropBtn = document.getElementById('drawerBackdrop');
+      if (drawerBackdropBtn) {
+        drawerBackdropBtn.addEventListener('click', () => setMobileTab('build'));
+      }
 
       if (rail) {
         rail.addEventListener('click', (e) => {
@@ -192,8 +251,8 @@
             setMobileTab('build');
           }
         });
-        // Restore last active tab on standalone studios (studio-core.js restores its own via load())
-        if (!window.AfterglowStudio) {
+        // Restore last active tab on non-engine pages (studio-core / studio-engine restores its own via load())
+        if (!getActiveStudioApi()) {
           try {
             const savedTab = localStorage.getItem(TAB_KEY);
             if (savedTab) {
@@ -266,19 +325,24 @@
       });
     }
 
-    const bindProxy = (newId, targetIds) => {
+    const bindAction = (newId, apiMethod, fallbackIds) => {
       const elBtn = document.getElementById(newId);
       if (!elBtn) return;
       elBtn.addEventListener('click', () => {
-        for (const tid of targetIds) {
+        const api = getActiveStudioApi();
+        if (api && typeof api[apiMethod] === 'function') {
+          api[apiMethod]();
+          return;
+        }
+        for (const tid of fallbackIds) {
           const target = document.getElementById(tid);
           if (target) { target.click(); return; }
         }
       });
     };
-    bindProxy('atelierSurpriseBtn', ['randomTop']);
-    bindProxy('atelierResetBtn', ['resetTop']);
-    bindProxy('atelierQuickCopyBtn', ['copy', 'copyTop']);
+    bindAction('atelierSurpriseBtn', 'randomize', ['randomTop']);
+    bindAction('atelierResetBtn', 'resetAll', ['resetTop']);
+    bindAction('atelierQuickCopyBtn', 'copyPrompt', ['copy', 'copyTop']);
 
     const themeBtn = document.getElementById('atelierThemeBtn');
     if (themeBtn) {
@@ -318,14 +382,16 @@
       window.AfterglowVault.updateVaultBadge();
     }
 
-    // Batch Series Exporter button inside .preview-buttons
+    // Batch Series Exporter button inside .preview-buttons (.ag-more-actions-grid when present)
     const previewBtns = shell.querySelector('.preview-buttons');
     if (previewBtns && !document.getElementById('atelierExportSeriesBtn')) {
+      const moreGrid = previewBtns.querySelector('.ag-more-actions-grid');
       const expBtn = document.createElement('button');
       expBtn.type = 'button';
       expBtn.id = 'atelierExportSeriesBtn';
-      expBtn.className = 'btn btn-secondary span2';
-      expBtn.textContent = '📦 Export Multi-Shot Series (.txt)';
+      expBtn.className = moreGrid ? 'btn btn-secondary btn-small' : 'btn btn-secondary span2';
+      expBtn.textContent = '📦 Export Series (.txt)';
+      expBtn.title = 'Export Multi-Shot Series (.txt)';
       expBtn.addEventListener('click', () => {
         const promptEl = document.getElementById('prompt');
         const txt = promptEl ? promptEl.value : '';
@@ -345,7 +411,7 @@
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       });
-      previewBtns.appendChild(expBtn);
+      (moreGrid || previewBtns).appendChild(expBtn);
     }
 
     // 7. Global Search Engine (Tabs + Visible Fields + Presets + Options)
@@ -356,7 +422,15 @@
 
     function collectSearchItems(query) {
       const q = (query || '').trim().toLowerCase();
-      const hits = { sections: [], fields: [], presets: [] };
+      const hits = { studios: [], sections: [], fields: [], presets: [], vault: [] };
+
+      // Studios (from AfterglowHandoff.STUDIO_LIST + Hub)
+      const dir = [{ file: 'index.html?hub=1', label: '⊞ All Studios Hub' }, ...studioList];
+      dir.forEach(s => {
+        if (!q || s.label.toLowerCase().includes(q) || s.file.toLowerCase().includes(q)) {
+          hits.studios.push(s);
+        }
+      });
 
       // Sections (#tabs .tab)
       document.querySelectorAll('#tabs .tab').forEach(tab => {
@@ -366,13 +440,17 @@
         }
       });
 
-      // Fields: index across ALL sections if AfterglowStudio is available, otherwise current DOM #fields
+      // Fields: index across ALL sections if active studio API is available, otherwise current DOM
       const seenFieldIds = new Set();
-      if (window.AfterglowStudio && typeof window.AfterglowStudio.getSections === 'function' && typeof window.AfterglowStudio.getFields === 'function') {
-        const allSecs = window.AfterglowStudio.getSections() || [];
-        const allFields = window.AfterglowStudio.getFields() || {};
+      const studioApi = getActiveStudioApi();
+      if (studioApi && typeof studioApi.getSections === 'function' && typeof studioApi.getFields === 'function') {
+        const allSecs = studioApi.getSections() || [];
+        const allFields = studioApi.getFields() || {};
         allSecs.forEach(sec => {
-          (sec.fields || []).forEach(fid => {
+          const secFids = []
+            .concat(Array.isArray(sec.fields) ? sec.fields : [])
+            .concat(Array.isArray(sec.fineTuneFields) ? sec.fineTuneFields : []);
+          secFids.forEach(fid => {
             if (seenFieldIds.has(fid)) return;
             const fDef = allFields[fid];
             if (!fDef || !fDef.label) return;
@@ -383,13 +461,13 @@
               if (found) matchedOpt = found.label;
             }
             if (!q || fDef.label.toLowerCase().includes(q) || matchedOpt) {
-              hits.fields.push({ label: fDef.label, secId: sec.id, secName: sec.name, fieldId: fid, matchedOpt });
+              hits.fields.push({ label: fDef.label, secId: sec.id, secName: sec.name || sec.label || '', fieldId: fid, matchedOpt });
             }
           });
         });
       }
 
-      document.querySelectorAll('#fields .field').forEach(field => {
+      document.querySelectorAll('#fields .field, #fineTuneArea .field').forEach(field => {
         const lbl = field.querySelector('.label-row label, :scope > label');
         const label = lbl ? lbl.textContent.trim() : '';
         if (!label) return;
@@ -433,9 +511,16 @@
     }
 
     function renderSearchResults(query) {
+      const q = (query || '').trim().toLowerCase();
       const hits = collectSearchItems(query);
       const parts = [];
 
+      if (hits.studios.length && (q || !hits.fields.length)) {
+        parts.push(`<div class="atelier-search-group">Studios (${hits.studios.length})</div>`);
+        hits.studios.slice(0, 6).forEach((s, i) => {
+          parts.push(`<button type="button" class="atelier-search-hit" data-kind="studio" data-idx="${i}"><span><strong>${escapeHtml(s.label)}</strong></span><span class="atelier-search-hit-tag">Studio</span></button>`);
+        });
+      }
       if (hits.sections.length) {
         parts.push(`<div class="atelier-search-group">Sections (${hits.sections.length})</div>`);
         hits.sections.slice(0, 8).forEach((h, i) => {
@@ -463,7 +548,7 @@
       }
 
       if (!parts.length) {
-        parts.push(`<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">No matching sections, controls, or presets found for "${escapeHtml(query)}".</div>`);
+        parts.push(`<div style="padding:18px;text-align:center;color:var(--muted);font-size:13px;">No matching studios, sections, controls, or presets found for "${escapeHtml(query)}".</div>`);
       }
 
       searchResults.innerHTML = parts.join('');
@@ -471,16 +556,25 @@
         btn.addEventListener('click', () => {
           const kind = btn.dataset.kind;
           const idx = Number(btn.dataset.idx);
+          if (rail) rail.classList.remove('mobile-open');
+          document.querySelector('.preview.drawer-open')?.classList.remove('drawer-open');
+          document.getElementById('drawerBackdrop')?.classList.remove('active');
+          document.body.style.overflow = '';
+          if (typeof setMobileTab === 'function') setMobileTab('build');
           closeSearch();
-          if (kind === 'section' && hits.sections[idx]) {
+          if (kind === 'studio' && hits.studios[idx]) {
+            window.location.href = hits.studios[idx].file;
+          } else if (kind === 'section' && hits.sections[idx]) {
             hits.sections[idx].el.click();
           } else if (kind === 'field' && hits.fields[idx]) {
             const h = hits.fields[idx];
-            if (h.secId && window.AfterglowStudio && typeof window.AfterglowStudio.goSection === 'function') {
-              window.AfterglowStudio.goSection(h.secId);
+            const api = getActiveStudioApi();
+            if (h.secId && api && typeof api.goSection === 'function') {
+              api.goSection(h.secId);
             }
             const target = h.el || (h.fieldId ? document.querySelector(`[data-field-id="${h.fieldId}"], #field-${h.fieldId}`)?.closest('.field') : null);
             if (target) {
+              openAncestorDetails(target);
               target.scrollIntoView({ behavior: 'smooth', block: 'center' });
               target.classList.add('atelier-flash');
               setTimeout(() => target.classList.remove('atelier-flash'), 1400);
@@ -506,8 +600,11 @@
     function closeSearch() {
       searchModal.classList.remove('open');
       if (!presetStrip || !presetStrip.classList.contains('atelier-presets-open')) {
-        backdrop.classList.remove('open');
+        if (!(rail && rail.classList.contains('mobile-open'))) {
+          backdrop.classList.remove('open');
+        }
       }
+      syncMobileNavTab();
     }
 
     if (searchTrigger) searchTrigger.addEventListener('click', openSearch);
@@ -526,6 +623,12 @@
       }
     });
   }
+
+  window.AfterglowShell = {
+    init: initAtelierShell,
+    applyTheme,
+    openAncestorDetails
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', initAtelierShell);

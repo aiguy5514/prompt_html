@@ -3,676 +3,150 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>Afterglow / Creative Studio Suite</title>
 <link rel="stylesheet" href="css/shared.css">
-<style id="atelierHubOverrides">
-  body { background: var(--bg); color: var(--ink); }
-  .topbar { display: flex !important; align-items: center; justify-content: space-between; padding: 12px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
-  .suite-nav, .top-meta { display: none !important; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 14px; letter-spacing: -0.02em; }
-  .brand-mark { width: 26px; height: 26px; border-radius: 6px; background: var(--ink); color: var(--surface); display: grid; place-items: center; font-size: 13px; }
-  .portal-container { max-width: 1360px; margin: 0 auto; padding: 28px 24px 64px; }
-  .hub-hero { text-align: left; max-width: none; padding: 10px 0 24px; border-bottom: 1px solid var(--border); margin-bottom: 24px; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-  .hub-hero h1 { font-size: clamp(28px, 3.4vw, 42px); font-weight: 850; letter-spacing: -0.035em; line-height: 1.08; margin: 0 0 8px; background: none; -webkit-text-fill-color: initial; color: var(--ink); }
-  .hub-hero h1 span { color: var(--accent); }
-  .hub-hero p { font-size: 14px; color: var(--muted); margin: 0; max-width: 620px; }
-  .hub-badges { display: none; }
-  .hub-finder-wrap { flex: 1 1 320px; max-width: 420px; }
-  .hub-finder { width: 100%; height: 42px; padding: 0 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink); font-size: 13.5px; outline: none; }
-  .hub-finder:focus { border-color: var(--accent); }
-  .portal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 0; }
-  @media (max-width: 1100px) { .portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 680px) { .portal-grid { grid-template-columns: 1fr; } .portal-container { padding: 18px 14px 48px; } }
-  .portal-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm); }
-  .portal-card::before { display: none; }
-  .portal-card:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: var(--shadow-md); }
-  .portal-card-head { margin-bottom: 12px; }
-  .portal-icon { width: 38px; height: 38px; border-radius: var(--radius-sm); background: var(--surface-2); border: 1px solid var(--border); font-size: 20px; }
-  .portal-badge { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--border); border-radius: 4px; font-size: 10.5px; font-weight: 700; padding: 3px 8px; }
-  .portal-title { font-size: 16px; font-weight: 800; color: var(--ink); margin: 0 0 6px; letter-spacing: -0.02em; }
-  .portal-desc { font-size: 12.5px; color: var(--muted); line-height: 1.5; margin: 0 0 14px; }
-  .portal-tag { background: var(--bg); border: 1px solid var(--border); color: var(--ink-2); border-radius: 4px; font-size: 11px; padding: 2px 7px; }
-  .portal-cta { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12.5px; font-weight: 700; color: var(--accent); display: flex; justify-content: space-between; align-items: center; }
-  .workflow-section { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--border); }
-  .workflow-head h2 { font-size: 18px; color: var(--ink); margin: 0 0 4px; }
-  .workflow-head p { font-size: 13px; color: var(--muted); margin: 0 0 16px; }
-  .workflow-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 860px) { .workflow-grid { grid-template-columns: 1fr; } }
-  .workflow-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; }
-  .workflow-step { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; }
-  .workflow-card h3 { font-size: 14.5px; margin: 0 0 6px; color: var(--ink); }
-  .workflow-card p { font-size: 12.5px; color: var(--muted); margin: 0; line-height: 1.5; }
-</style>
-<style>
-/* ==========================================================================
-   LANDING HUB & PORTAL CARDS
-   ========================================================================== */
-.portal-container {
-  max-width: 1300px;
-  margin: 0 auto;
-  padding: 0 24px 60px 24px;
-}
-.hub-hero {
-  text-align: center;
-  padding: 48px 20px 40px 20px;
-  max-width: 900px;
-  margin: 0 auto;
-}
-.hub-hero h1 {
-  font-size: 3.2rem;
-  font-weight: 800;
-  line-height: 1.15;
-  letter-spacing: -0.03em;
-  margin: 14px 0;
-  background: linear-gradient(135deg, #fff 30%, #a5b4fc 70%, #c084fc 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.hub-hero p {
-  font-size: 1.15rem;
-  line-height: 1.6;
-  color: var(--text-muted, #94a3b8);
-  margin: 0 auto 28px auto;
-  max-width: 760px;
-}
-.hub-badges {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-bottom: 24px;
-}
-.portal-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 24px;
-  margin-top: 20px;
-}
-@media (max-width: 1024px) {
-  .portal-grid {
-    grid-template-columns: 1fr;
-  }
-}
-.portal-card {
-  position: relative;
-  background: var(--card, #13171f);
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
-  border-radius: 20px;
-  padding: 32px 28px;
-  display: flex;
-  flex-direction: column;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-  overflow: hidden;
-  text-decoration: none;
-  color: inherit;
-}
-.portal-card::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-  transition: all 0.3s ease;
-}
-.portal-card:hover {
-  transform: translateY(-6px);
-  border-color: rgba(99, 102, 241, 0.4);
-  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45), 0 0 24px rgba(99, 102, 241, 0.2);
-}
-.portal-card.card-photoshoot:hover::before {
-  background: linear-gradient(90deg, #ec4899, #8b5cf6);
-}
-.portal-card.card-salon:hover::before {
-  background: linear-gradient(90deg, #f59e0b, #ef4444);
-}
-.portal-card.card-tattoo:hover::before {
-  background: linear-gradient(90deg, #06b6d4, #10b981);
-}
-.portal-card.card-makeup:hover::before {
-  background: linear-gradient(90deg, #f472b6, #f59e0b);
-}
-.portal-card.card-video:hover::before {
-  background: linear-gradient(90deg, #6366f1, #06b6d4);
-}
-.portal-card.card-storyboard:hover::before {
-  background: linear-gradient(90deg, #a855f7, #ec4899);
-}
-.portal-card.card-romance:hover::before {
-  background: linear-gradient(90deg, #f43f5e, #f59e0b);
-}
-.portal-card.card-doctor:hover::before {
-  background: linear-gradient(90deg, #3b82f6, #10b981);
-}
-.portal-card.card-gym:hover::before {
-  background: linear-gradient(90deg, #22c55e, #f59e0b);
-}
-.portal-card.card-beach:hover::before {
-  background: linear-gradient(90deg, #06b6d4, #f59e0b);
-}
-.portal-card.card-transform:hover::before {
-  background: linear-gradient(90deg, #a855f7, #ec4899);
-}
-.portal-card-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 20px;
-}
-.portal-icon {
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.8rem;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.card-photoshoot .portal-icon {
-  background: rgba(236, 72, 153, 0.1);
-  border-color: rgba(236, 72, 153, 0.25);
-}
-.card-salon .portal-icon {
-  background: rgba(245, 158, 11, 0.1);
-  border-color: rgba(245, 158, 11, 0.25);
-}
-.card-tattoo .portal-icon {
-  background: rgba(6, 182, 212, 0.1);
-  border-color: rgba(6, 182, 212, 0.25);
-}
-.card-makeup .portal-icon {
-  background: rgba(244, 114, 182, 0.1);
-  border-color: rgba(244, 114, 182, 0.25);
-}
-.card-video .portal-icon {
-  background: rgba(99, 102, 241, 0.12);
-  border-color: rgba(99, 102, 241, 0.3);
-}
-.card-storyboard .portal-icon {
-  background: rgba(168, 85, 247, 0.12);
-  border-color: rgba(168, 85, 247, 0.3);
-}
-.card-romance .portal-icon {
-  background: rgba(244, 63, 94, 0.12);
-  border-color: rgba(244, 63, 94, 0.3);
-}
-.card-doctor .portal-icon {
-  background: rgba(59, 130, 246, 0.12);
-  border-color: rgba(59, 130, 246, 0.3);
-}
-.card-gym .portal-icon {
-  background: rgba(34, 197, 94, 0.12);
-  border-color: rgba(34, 197, 94, 0.3);
-}
-.card-beach .portal-icon {
-  background: rgba(6, 182, 212, 0.12);
-  border-color: rgba(6, 182, 212, 0.3);
-}
-.card-transform .portal-icon {
-  background: rgba(168, 85, 247, 0.12);
-  border-color: rgba(168, 85, 247, 0.3);
-}
-.portal-badge {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: var(--text-muted, #94a3b8);
-}
-.portal-badge.badge-new {
-  background: rgba(16, 185, 129, 0.15);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: #34d399;
-}
-.portal-title {
-  font-size: 1.6rem;
-  font-weight: 700;
-  margin: 0 0 10px 0;
-  color: #f8fafc;
-}
-.portal-desc {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  color: var(--text-muted, #94a3b8);
-  margin-bottom: 24px;
-  flex-grow: 1;
-}
-.portal-features {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 28px;
-}
-.portal-tag {
-  font-size: 0.75rem;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  color: #cbd5e1;
-}
-.portal-cta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-top: 18px;
-  border-top: 1px solid var(--line, rgba(255, 255, 255, 0.06));
-  font-weight: 600;
-  font-size: 0.95rem;
-  color: #fff;
-}
-.portal-cta-arrow {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-.portal-card:hover .portal-cta-arrow {
-  transform: translateX(4px);
-  background: var(--accent, #6366f1);
-}
-.workflow-section {
-  background: rgba(19, 23, 31, 0.6);
-  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
-  border-radius: 20px;
-  padding: 36px 32px;
-  margin-top: 40px;
-}
-.workflow-head {
-  text-align: center;
-  max-width: 600px;
-  margin: 0 auto 32px auto;
-}
-.workflow-head h2 {
-  font-size: 1.8rem;
-  margin: 0 0 8px 0;
-  color: #f8fafc;
-}
-.workflow-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-}
-@media (max-width: 860px) {
-  .workflow-grid {
-    grid-template-columns: 1fr;
-  }
-}
-.workflow-card {
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 14px;
-  padding: 20px;
-}
-.workflow-step {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  color: var(--accent, #6366f1);
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
-.workflow-card h3 {
-  font-size: 1.15rem;
-  margin: 0 0 8px 0;
-  color: #f1f5f9;
-}
-.workflow-card p {
-  font-size: 0.88rem;
-  color: var(--text-muted, #94a3b8);
-  line-height: 1.5;
-  margin: 0;
-}
-</style>
 </head>
 <body>
-<div class="shell">
-<header class="topbar">
-  <div class="brand">
+<header class="hub-topbar">
+  <a href="index.html?hub=1" class="hub-brand">
     <span class="brand-mark">A</span>
     <span>Afterglow Atelier</span>
-  </div>
+  </a>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
     <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;">
-      <input type="checkbox" id="hubAutoResumeChk"> Auto-open last studio
+      <input type="checkbox" id="hubAutoResumeChk"> Auto-open last
     </label>
     <a href="#" class="btn btn-primary btn-small hidden" id="hubResumeBtn">Resume Last Studio →</a>
     <button type="button" class="btn btn-secondary btn-small" id="hubVaultBtn" title="Open Cross-Studio Prompt Vault">⭐ Vault <span class="ag-vault-count"></span></button>
     <button type="button" class="btn btn-quiet btn-small" id="hubThemeBtn" title="Toggle Daylight / Dark theme">☾</button>
   </div>
-  <nav class="suite-nav" aria-label="Studio Switcher">
-    <a href="index.html" class="suite-nav-link active" title="Afterglow Hub">✦ Hub</a>
-    <a href="photoshoot.html" class="suite-nav-link"><span class="studio-btn-icon">📸</span> Photoshoot</a>
-    <a href="salon.html" class="suite-nav-link"><span class="studio-btn-icon">💈</span> Salon & Barbershop</a>
-    <a href="tattoo.html" class="suite-nav-link"><span class="studio-btn-icon">🖋️</span> Tattoo Studio</a>
-    <a href="makeup_spa.html" class="suite-nav-link"><span class="studio-btn-icon">💄</span> Makeup &amp; Spa</a>
-    <a href="video.html" class="suite-nav-link"><span class="studio-btn-icon">🎬</span> Video Director</a>
-    <a href="storyboard.html" class="suite-nav-link"><span class="studio-btn-icon">🎞️</span> Storyboarder</a>
-    <a href="romance.html" class="suite-nav-link"><span class="studio-btn-icon">💕</span> Romance</a>
-    <a href="image_doctor.html" class="suite-nav-link"><span class="studio-btn-icon">🔬</span> Image Doctor</a>
-    <a href="gym.html" class="suite-nav-link"><span class="studio-btn-icon">🏋️</span> Gym &amp; Fitness</a>
-    <a href="beach_resort.html" class="suite-nav-link"><span class="studio-btn-icon">🏖️</span> Beach &amp; Resort</a>
-    <a href="transformation.html" class="suite-nav-link"><span class="studio-btn-icon">🪞</span> Before / After</a>
-  </nav>
-  <div class="top-meta">
-    <span class="pill"><span class="pill-dot"></span> Suite v2.5</span>
-    <span class="pill">Offline · Zero Data Uploads</span>
-    <span class="pill">100% Client-Side</span>
-  </div>
 </header>
 
-<div class="portal-container">
+<main class="portal-container">
   <section class="hub-hero">
-    <div>
-      <h1>Afterglow <span>Atelier</span> Directory</h1>
-      <p>Select a dedicated prompt workbench below, or search by workflow (collage, haircut, tattoo, pilates, storyboard).</p>
-    </div>
+    <h1>Afterglow <span>Atelier</span> Directory</h1>
+    <p>Choose a dedicated prompt workbench below, or search across all 11 studios by workflow.</p>
     <div class="hub-finder-wrap">
-      <input type="search" class="hub-finder" id="hubFinderInput" placeholder="🔍 Find a studio… (e.g. collage, haircut, tattoo, video)" aria-label="Filter studios">
+      <input type="search" class="hub-finder" id="hubFinderInput" placeholder="🔍 Find a studio… (e.g. collage, haircut, tattoo, video, pilates)" aria-label="Filter studios">
     </div>
   </section>
 
-  <div class="portal-grid">
-    <!-- Card 1: Photoshoot -->
-    <a href="photoshoot.html" class="portal-card card-photoshoot">
-      <div class="portal-card-head">
-        <div class="portal-icon">📸</div>
-        <span class="portal-badge">Editorial Fashion</span>
-      </div>
+  <div class="portal-grid" id="portalGrid">
+    <a href="photoshoot.html" class="portal-card" data-studio="photoshoot" data-keywords="editorial fashion portrait makeover hair separates gown pose lookbook">
+      <div class="portal-card-head"><span class="portal-icon">📸</span><span class="portal-badge">Editorial</span></div>
       <h2 class="portal-title">Makeover Photoshoot Studio</h2>
-      <p class="portal-desc">Direct high-fashion post-makeover portraits and lookbook series. Mix 2,750+ haircuts and looks, modular separates (crop tops &amp; denim shorts), statement gowns, candid poses, and dynamic lighting with zero cross-mode prompt leakage.</p>
-      <div class="portal-features">
-        <span class="portal-tag">Separates Tops &amp; Bottoms</span><span class="portal-tag">276 Haircuts</span>
-        <span class="portal-tag">Face-Veil % Control</span>
-        <span class="portal-tag">On-Set Hair Work &amp; Crew</span>
-        <span class="portal-tag">Lookbook Series Generator</span>
-        <span class="portal-tag">Model Identity Preservation</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Photoshoot Studio</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+      <p class="portal-desc">High-fashion post-makeover portraits, separates, 355+ haircuts, and multi-shot lookbook series.</p>
+      <div class="portal-cta"><span>Launch Photoshoot</span><span class="portal-cta-arrow">→</span></div>
     </a>
 
-    <!-- Card 2: Salon & Barbershop -->
-    <a href="salon.html" class="portal-card card-salon">
-      <div class="portal-card-head">
-        <div class="portal-icon">💈</div>
-        <span class="portal-badge">In-Progress Realism</span>
-      </div>
-      <h2 class="portal-title">Salon & Barbershop Studio</h2>
-      <p class="portal-desc">Direct photorealistic in-progress salon scenes. Toggle low backless cutting stools vs classic Belmont chairs, Indian male barber staffing &amp; proximity, in-progress scissor snips, under-cape casual separates, and 4-stage 2×2 haircut collages.</p>
-      <div class="portal-features">
-        <span class="portal-tag">Belmont &amp; Stool Modes</span>
-        <span class="portal-tag">Under-Cape &amp; Barber Separates</span><span class="portal-tag">276 Haircuts</span>
-        <span class="portal-tag">50+ Intimate Hair Actions</span>
-        <span class="portal-tag">90+ Haircut Stages</span>
-        <span class="portal-tag">Face-Veil % Control</span>
-        <span class="portal-tag">Close-Action Cameras</span>
-        <span class="portal-tag">Cape Hair Clippings</span>
-        <span class="portal-tag">4-Stage 2×2 Collages</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Salon Studio</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+    <a href="salon.html" class="portal-card" data-studio="salon" data-keywords="salon barbershop chair stool grooming clipper cape haircut stage collage">
+      <div class="portal-card-head"><span class="portal-icon">💈</span><span class="portal-badge">In-Progress</span></div>
+      <h2 class="portal-title">Salon &amp; Barbershop Studio</h2>
+      <p class="portal-desc">Belmont chairs, cutting stools, barber grooming, capes, lotions, and 4-stage 2×2 haircut collages.</p>
+      <div class="portal-cta"><span>Launch Salon</span><span class="portal-cta-arrow">→</span></div>
     </a>
 
-    <!-- Card 3: Tattoo Studio -->
-    <a href="tattoo.html" class="portal-card card-tattoo">
-      <div class="portal-card-head">
-        <div class="portal-icon">🖋️</div>
-        <span class="portal-badge">Macro Ink</span>
-      </div>
-      <h2 class="portal-title">Tattoo & Body Art Studio</h2>
-      <p class="portal-desc">Craft intimate, tactile, photorealistic fine-line tattoo portraits on your reference model. Choose anatomical body placements, revealing crop tops &amp; micro denim shorts, signature haircuts, cinematic shoot locations, single-needle motifs, fresh ointment gloss vs healed matte states, and 100mm macro optics.</p>
-      <div class="portal-features">
-        <span class="portal-tag">13 Anatomical Placements</span>
-        <span class="portal-tag">Crop Tops &amp; Denim Shorts</span>
-        <span class="portal-tag">In-Session Hair &amp; Prep</span>
-        <span class="portal-tag">Cinematic Locations</span>
-        <span class="portal-tag">276 Haircuts</span>
-        <span class="portal-tag">Face-Veil % Control</span>
-        <span class="portal-tag">100mm Macro Framing</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Tattoo Studio</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+    <a href="tattoo.html" class="portal-card" data-studio="tattoo" data-keywords="tattoo ink macro placement stencil needle spine collarbone separates collage">
+      <div class="portal-card-head"><span class="portal-icon">🖋️</span><span class="portal-badge">Macro Ink</span></div>
+      <h2 class="portal-title">Tattoo &amp; Body Art Studio</h2>
+      <p class="portal-desc">Fine-line body placements, fresh ointment vs healed skin, single-needle motifs, and 100mm macro optics.</p>
+      <div class="portal-cta"><span>Launch Tattoo Studio</span><span class="portal-cta-arrow">→</span></div>
     </a>
 
-    <!-- Card 4: Makeup Chair & Facial Spa Studio -->
-    <a href="makeup_spa.html" class="portal-card card-makeup">
-      <div class="portal-card-head">
-        <div class="portal-icon">💄</div>
-        <span class="portal-badge">Vanity &amp; Spa</span>
-      </div>
-      <h2 class="portal-title">Makeup Chair &amp; Facial Spa Studio</h2>
-      <p class="portal-desc">Direct backstage vanity-bulb makeup sessions, cryo rose-quartz gua sha &amp; hydrosol misting, 24k under-eye prep, silk robes &amp; strapless spa wraps, duckbill section clips, steamy facial cabins, and 4-panel prep progression collages.</p>
-      <div class="portal-features">
-        <span class="portal-tag">24 Vanity &amp; Spa Suites</span>
-        <span class="portal-tag">Robes &amp; Strapless Wraps</span>
-        <span class="portal-tag">Gua Sha &amp; Liner Prep</span>
-        <span class="portal-tag">276 Haircuts</span>
-        <span class="portal-tag">Face-Veil % Control</span>
-        <span class="portal-tag">2×2 Prep Collages</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Makeup &amp; Spa Studio</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+    <a href="makeup_spa.html" class="portal-card" data-studio="makeup_spa" data-keywords="makeup spa vanity gua sha steam robe facial glam clips collage">
+      <div class="portal-card-head"><span class="portal-icon">💄</span><span class="portal-badge">Vanity &amp; Spa</span></div>
+      <h2 class="portal-title">Makeup Chair &amp; Facial Spa</h2>
+      <p class="portal-desc">Backstage vanity sessions, gua sha &amp; hydrosol misting, silk robes, steam cabins, and 2×2 prep collages.</p>
+      <div class="portal-cta"><span>Launch Makeup &amp; Spa</span><span class="portal-cta-arrow">→</span></div>
     </a>
 
-    <!-- Card 5: Cinema Video Motion Director -->
-    <a href="video.html" class="portal-card card-video">
-      <div class="portal-card-head">
-        <div class="portal-icon">🎬</div>
-        <span class="portal-badge">I2V Motion</span>
-      </div>
+    <a href="video.html" class="portal-card" data-studio="video" data-keywords="video i2v motion camera fps loop timeline beat cinema">
+      <div class="portal-card-head"><span class="portal-icon">🎬</span><span class="portal-badge">I2V Motion</span></div>
       <h2 class="portal-title">Cinema Motion Director</h2>
-      <p class="portal-desc">Choreograph smooth 3-beat live-action prompts (Start · Peak · Resolve). Pair 32 dolly/orbit camera paths, 120fps slow-motion hair turns, monsoon wind/water physics, and anti-morphing identity locks.</p>
-      <div class="portal-features">
-        <span class="portal-tag">32 Camera Moves</span>
-        <span class="portal-tag">80+ Action Beats</span>
-        <span class="portal-tag">24–240fps Cadence</span>
-        <span class="portal-tag">276 Haircuts</span>
-        <span class="portal-tag">Temporal Identity Lock</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Video Director</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+      <p class="portal-desc">Choreograph 3-beat I2V motion timelines with 32 camera paths, 24–240fps cadence, and loop locks.</p>
+      <div class="portal-cta"><span>Launch Video Director</span><span class="portal-cta-arrow">→</span></div>
     </a>
 
-    <!-- Card 6: Multi-Shot Narrative Storyboard Sequencer -->
-    <a href="storyboard.html" class="portal-card card-storyboard">
-      <div class="portal-card-head">
-        <div class="portal-icon">🎞️</div>
-        <span class="portal-badge">Sequencer</span>
-      </div>
+    <a href="storyboard.html" class="portal-card" data-studio="storyboard" data-keywords="storyboard sequencer filmstrip frames grid pack continuity">
+      <div class="portal-card-head"><span class="portal-icon">🎞️</span><span class="portal-badge">Sequencer</span></div>
       <h2 class="portal-title">Storyboard Sequencer</h2>
-      <p class="portal-desc">Lock global identity, haircut, wardrobe, and venue once, then sequence 3, 4, or 6 frames with independent per-shot Crop, Angle, Narrative Beat, Veil %, Moisture, and Lighting overrides—exporting a full pack or unified grid prompt.</p>
-      <div class="portal-features">
-        <span class="portal-tag">3 / 4 / 6 Frame Packs</span>
-        <span class="portal-tag">Per-Shot Veil &amp; Moisture</span>
-        <span class="portal-tag">35+ Frame Actions</span>
-        <span class="portal-tag">Unified Grid + Pack Export</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Storyboarder</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+      <p class="portal-desc">Lock cast &amp; world once, then sequence 3, 4, or 6 frames with per-shot framing, veil, and moisture.</p>
+      <div class="portal-cta"><span>Launch Storyboarder</span><span class="portal-cta-arrow">→</span></div>
     </a>
 
-    <!-- Card 7: Romantic & Couple Studio -->
-    <a href="romance.html" class="portal-card card-romance">
-      <div class="portal-card-head">
-        <div class="portal-icon">💕</div>
-        <span class="portal-badge">Couple &amp; Privacy</span>
-      </div>
+    <a href="romance.html" class="portal-card" data-studio="romance" data-keywords="romance couple motorcycle pillion bike date privacy reel collage">
+      <div class="portal-card-head"><span class="portal-icon">💕</span><span class="portal-badge">Couple &amp; Reel</span></div>
       <h2 class="portal-title">Romantic &amp; Couple Studio</h2>
-      <p class="portal-desc">Direct passionate, intimate couple narratives and open-road motorcycle rides with her partner. Combine bike pillion holds, candlelit cafe dates, face obfuscation modes (hands, hair, gaussian blur, censor bars), and 2-shot cinematic video clip reels.</p>
-      <div class="portal-features">
-        <span class="portal-tag">7 Bike &amp; Pillion Scenes</span>
-        <span class="portal-tag">8 Date &amp; Dinner Venues</span>
-        <span class="portal-tag">10 Couple Interactions</span>
-        <span class="portal-tag">8 Face Obfuscation Modes</span>
-        <span class="portal-tag">2-Shot Video Clip Reel</span>
-        <span class="portal-tag">Crop Tops &amp; Bikers</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Romance Studio</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+      <p class="portal-desc">Couple road journeys, candlelit bistro dates, 10 privacy obfuscation modes, and 2-shot video reels.</p>
+      <div class="portal-cta"><span>Launch Romance Studio</span><span class="portal-cta-arrow">→</span></div>
     </a>
 
-    <!-- Card 8: Image Doctor Surgical Edit Studio -->
-    <a href="image_doctor.html" class="portal-card card-doctor">
-      <div class="portal-card-head">
-        <div class="portal-icon">🔬</div>
-        <span class="portal-badge">Surgical Edit</span>
-      </div>
+    <a href="image_doctor.html" class="portal-card" data-studio="image_doctor" data-keywords="image doctor surgical edit inpaint locks nose lips eyes haircut">
+      <div class="portal-card-head"><span class="portal-icon">🔬</span><span class="portal-badge">Surgical Edit</span></div>
       <h2 class="portal-title">Image Doctor</h2>
-      <p class="portal-desc">Surgically edit one specific existing image — change only what you want (haircut, nose shape, eyebrows, lips, eyes, clothes) while locking every untouched feature, lighting, and scene exactly as-is.</p>
-      <div class="portal-features">
-        <span class="portal-tag">Surgical Inpaint</span>
-        <span class="portal-tag">10 Preservation Locks</span>
-        <span class="portal-tag">Facial Anatomy Surgery</span>
-        <span class="portal-tag">276 Haircut Swaps</span>
-        <span class="portal-tag">Wardrobe &amp; Separates</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Image Doctor</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+      <p class="portal-desc">Surgically edit face, hair, or wardrobe on an existing image while locking every untouched region.</p>
+      <div class="portal-cta"><span>Launch Image Doctor</span><span class="portal-cta-arrow">→</span></div>
     </a>
 
-    <!-- Card 9: Gym & Fitness Studio -->
-    <a href="gym.html" class="portal-card card-gym">
-      <div class="portal-card-head">
-        <div class="portal-icon">🏋️</div>
-        <span class="portal-badge badge-new">Athletic Studio</span>
-      </div>
+    <a href="gym.html" class="portal-card" data-studio="gym" data-keywords="gym fitness pilates boxing activewear workout sweat athletic collage">
+      <div class="portal-card-head"><span class="portal-icon">🏋️</span><span class="portal-badge">Athletic</span></div>
       <h2 class="portal-title">Gym &amp; Fitness Studio</h2>
-      <p class="portal-desc">Direct high-energy athletic workouts, reformer pilates, heavy bag boxing, rooftop conditioning, activewear sets, exertion sheens, and tactile fitness photography with solitary model continuity.</p>
-      <div class="portal-features">
-        <span class="portal-tag">15 Athletic Venues</span>
-        <span class="portal-tag">25 Activewear Outfits</span>
-        <span class="portal-tag">Reformer &amp; Boxing</span>
-        <span class="portal-tag">Exertion &amp; Sweat Levels</span>
-        <span class="portal-tag">276 Haircuts &amp; Braids</span>
-        <span class="portal-tag">Gym Equipment Props</span>
-        <span class="portal-tag">Face-Veil % Control</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Gym Studio</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+      <p class="portal-desc">Reformer pilates, boxing lofts, strength sets, activewear separates, sweat sheens, and 2×2 workout grids.</p>
+      <div class="portal-cta"><span>Launch Gym Studio</span><span class="portal-cta-arrow">→</span></div>
     </a>
 
-    <!-- Card 10: Poolside, Beach & Resort Studio -->
-    <a href="beach_resort.html" class="portal-card card-beach">
-      <div class="portal-card-head">
-        <div class="portal-icon">🏖️</div>
-        <span class="portal-badge badge-new">Coastal Studio</span>
-      </div>
-      <h2 class="portal-title">Poolside, Beach &amp; Resort Studio</h2>
-      <p class="portal-desc">Direct sun-drenched infinity pools, hidden coves, superyacht decks, 25+ swimwear &amp; resortwear outfits, wet/sun-damp hair physics, and 60 solo &amp; 2-person seductive resort collages.</p>
-      <div class="portal-features">
-        <span class="portal-tag">15 Coastal &amp; Pool Venues</span>
-        <span class="portal-tag">25 Swim &amp; Resort Outfits</span>
-        <span class="portal-tag">Solo &amp; Couple Seductive</span>
-        <span class="portal-tag">60 Resort Collages</span>
-        <span class="portal-tag">Wet &amp; Sun-Damp Hair</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Beach &amp; Resort</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+    <a href="beach_resort.html" class="portal-card" data-studio="beach_resort" data-keywords="beach resort pool swimwear bikini yacht ocean wet hair collage">
+      <div class="portal-card-head"><span class="portal-icon">🏖️</span><span class="portal-badge">Coastal</span></div>
+      <h2 class="portal-title">Poolside, Beach &amp; Resort</h2>
+      <p class="portal-desc">Infinity pools, hidden coves, yacht decks, swimwear separates, wet hair physics, and 64 resort collages.</p>
+      <div class="portal-cta"><span>Launch Beach &amp; Resort</span><span class="portal-cta-arrow">→</span></div>
     </a>
 
-    <!-- Card 11: Before / After Transformation Studio -->
-    <a href="transformation.html" class="portal-card card-transform">
-      <div class="portal-card-head">
-        <div class="portal-icon">🪞</div>
-        <span class="portal-badge badge-new">Makeover Studio</span>
-      </div>
-      <h2 class="portal-title">Before / After Transformation Studio</h2>
-      <p class="portal-desc">Build side-by-side 2×1, 2×2, 1×3, and 2×3 makeover progressions—from overgrown hair or bare morning skin to precision cuts, evening glam, couture reveals, and stylist/partner makeovers.</p>
-      <div class="portal-features">
-        <span class="portal-tag">2×1 Split &amp; 2×2 / 2×3</span>
-        <span class="portal-tag">319+ Target Haircuts</span>
-        <span class="portal-tag">60 Makeover Collages</span>
-        <span class="portal-tag">Stylist &amp; Couple Reveals</span>
-      </div>
-      <div class="portal-cta">
-        <span>Launch Before / After</span>
-        <span class="portal-cta-arrow">→</span>
-      </div>
+    <a href="transformation.html" class="portal-card" data-studio="transformation" data-keywords="transformation before after split makeover glow up haircut collage">
+      <div class="portal-card-head"><span class="portal-icon">🪞</span><span class="portal-badge">Makeover</span></div>
+      <h2 class="portal-title">Before / After Transformation</h2>
+      <p class="portal-desc">Side-by-side 2×1 splits and 2×2 / 2×3 makeover collages locking identity and room across panels.</p>
+      <div class="portal-cta"><span>Launch Before / After</span><span class="portal-cta-arrow">→</span></div>
     </a>
   </div>
+  <p id="hubEmptyMsg" class="hidden" style="text-align:center;color:var(--muted);padding:32px 0;font-size:13.5px;">No matching studio found.</p>
+</main>
 
-  <section class="workflow-section">
-    <div class="workflow-head">
-      <h2>Reference-Preserving Creative Workflow</h2>
-      <p>How the Afterglow Suite maintains model facial continuity, natural skin pores, and precise style transfer without identity drift.</p>
-    </div>
-    <div class="workflow-grid">
-      <div class="workflow-card">
-        <div class="workflow-step">Step 01 · Model Reference</div>
-        <h3>Solitary Model (Image 1)</h3>
-        <p>Upload your primary reference photo. The prompt engine strictly commands the AI model to preserve her recognizable facial structure, authentic Indian heritage features, visible pores, and natural strand density.</p>
-      </div>
-      <div class="workflow-card">
-        <div class="workflow-step">Step 02 · Style or Art Reference</div>
-        <h3>Target Haircut / Ink (Image 2)</h3>
-        <p>Optionally provide a second reference photo. The engine isolates ONLY the haircut geometry, cape style, or tattoo artwork from Image 2 while preventing foreign facial identity leakage.</p>
-      </div>
-      <div class="workflow-card">
-        <div class="workflow-step">Step 03 · Direct Output & Copy</div>
-        <h3>Instant Production Prompts</h3>
-        <p>The prompt is synthesized in real time with comprehensive camera, lighting, and negative safety bounds. Click copy and paste directly into your image generator.</p>
-      </div>
-    </div>
-  </section>
-</div>
-</div>
+<script src="js/shared-vault.js"></script>
 <script>
-(function(){
+(function () {
+  'use strict';
   const THEME_KEY = 'afterglow-atelier-theme';
-  const apply = t => {
-    document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
-    try { localStorage.setItem(THEME_KEY, t); } catch(e){}
+  const apply = (t) => {
+    const mode = t === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', mode);
+    try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
     const b = document.getElementById('hubThemeBtn');
-    if (b) b.textContent = t === 'dark' ? '☀' : '☾';
+    if (b) b.textContent = mode === 'dark' ? '☀' : '☾';
   };
   let saved = 'light';
-  try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch(e){}
+  try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
   apply(saved);
+
   document.getElementById('hubThemeBtn')?.addEventListener('click', () => {
     const cur = document.documentElement.getAttribute('data-theme') || 'light';
     apply(cur === 'dark' ? 'light' : 'dark');
   });
-  document.getElementById('hubFinderInput')?.addEventListener('input', e => {
+
+  document.getElementById('hubFinderInput')?.addEventListener('input', (e) => {
     const q = e.target.value.trim().toLowerCase();
-    document.querySelectorAll('.portal-card').forEach(card => {
-      card.style.display = (!q || card.textContent.toLowerCase().includes(q)) ? '' : 'none';
+    let shown = 0;
+    document.querySelectorAll('#portalGrid .portal-card').forEach((card) => {
+      const hay = (card.textContent + ' ' + (card.dataset.keywords || '')).toLowerCase();
+      const ok = !q || hay.includes(q);
+      card.style.display = ok ? '' : 'none';
+      if (ok) shown++;
     });
+    const empty = document.getElementById('hubEmptyMsg');
+    if (empty) empty.classList.toggle('hidden', shown > 0);
   });
 
-  // Last-studio resume & optional auto-redirect
   try {
     const lastStudio = localStorage.getItem('afterglow-last-studio');
     const autoResume = localStorage.getItem('afterglow-auto-resume') === '1';
@@ -680,32 +154,30 @@
     const resumeBtn = document.getElementById('hubResumeBtn');
     if (chk) {
       chk.checked = autoResume;
-      chk.addEventListener('change', e => {
-        localStorage.setItem('afterglow-auto-resume', e.target.checked ? '1' : '0');
+      chk.addEventListener('change', (e) => {
+        try { localStorage.setItem('afterglow-auto-resume', e.target.checked ? '1' : '0'); } catch (_) {}
       });
     }
     if (lastStudio && lastStudio !== 'index.html' && resumeBtn) {
       resumeBtn.href = lastStudio;
       resumeBtn.classList.remove('hidden');
-      const studioTitleMap = {
+      const map = {
         'photoshoot.html': 'Photoshoot', 'salon.html': 'Salon', 'tattoo.html': 'Tattoo',
         'makeup_spa.html': 'Makeup & Spa', 'video.html': 'Video', 'storyboard.html': 'Storyboarder',
         'romance.html': 'Romance', 'image_doctor.html': 'Image Doctor', 'gym.html': 'Gym',
         'beach_resort.html': 'Beach & Resort', 'transformation.html': 'Before / After'
       };
-      resumeBtn.textContent = `Resume ${studioTitleMap[lastStudio] || 'Last Studio'} →`;
+      resumeBtn.textContent = `Resume ${map[lastStudio] || 'Last Studio'} →`;
       if (autoResume && !location.search.includes('hub=1')) {
         location.replace(lastStudio);
       }
     }
   } catch (e) {}
-})();
-</script>
-<script src="js/shared-vault.js"></script>
-<script>
+
   document.getElementById('hubVaultBtn')?.addEventListener('click', () => {
     window.AfterglowVault?.openVaultModal(false);
   });
+})();
 </script>
 </body>
 </html>
