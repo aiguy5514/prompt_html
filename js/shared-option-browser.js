@@ -160,12 +160,20 @@
   }
 
   let activeModal = null;
+  let focusTimer = null;
+  let lastFocused = null;
 
   function closeModal() {
+    clearTimeout(focusTimer);
+    focusTimer = null;
     if (activeModal) {
       activeModal.remove();
       activeModal = null;
       document.removeEventListener('keydown', onModalKeyDown, true);
+      if (lastFocused && typeof lastFocused.focus === 'function') {
+        try { lastFocused.focus(); } catch (e) {}
+      }
+      lastFocused = null;
     }
   }
 
@@ -177,20 +185,29 @@
       closeModal();
       return;
     }
-    const cards = Array.from(activeModal.querySelectorAll('.ag-ob-card'));
+    const cards = Array.from(activeModal.querySelectorAll('.ag-ob-card:not(.ag-ob-card-blocked)'));
     if (!cards.length) return;
     const curIdx = cards.findIndex(c => c.classList.contains('kbd-active'));
+    const getCols = () => {
+      const g = activeModal.querySelector('.ag-ob-grid');
+      if (!g) return 1;
+      const tpl = getComputedStyle(g).gridTemplateColumns || '';
+      const n = tpl.split(' ').filter(Boolean).length;
+      return Math.max(1, n);
+    };
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
       if (document.activeElement?.classList.contains('ag-ob-search') && e.key === 'ArrowRight') return;
       e.preventDefault();
-      const next = curIdx < 0 ? 0 : Math.min(cards.length - 1, curIdx + (e.key === 'ArrowDown' ? 2 : 1));
+      const step = e.key === 'ArrowDown' ? getCols() : 1;
+      const next = curIdx < 0 ? 0 : Math.min(cards.length - 1, curIdx + step);
       cards.forEach(c => c.classList.remove('kbd-active'));
       cards[next].classList.add('kbd-active');
       cards[next].scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
       if (document.activeElement?.classList.contains('ag-ob-search') && e.key === 'ArrowLeft') return;
       e.preventDefault();
-      const prev = curIdx <= 0 ? 0 : Math.max(0, curIdx - (e.key === 'ArrowUp' ? 2 : 1));
+      const step = e.key === 'ArrowUp' ? getCols() : 1;
+      const prev = curIdx <= 0 ? 0 : Math.max(0, curIdx - step);
       cards.forEach(c => c.classList.remove('kbd-active'));
       cards[prev].classList.add('kbd-active');
       cards[prev].scrollIntoView({ block: 'nearest' });
@@ -276,8 +293,9 @@
       const pool = getCategoryPool();
       const pills = computePillsForPool(pool);
       const synCount = (window.AfterglowSynergy && typeof window.AfterglowSynergy.getOptionSynergy === 'function')
-        ? pool.filter(o => !currentOpt || currentOpt.label !== o.label).filter(o => window.AfterglowSynergy.getOptionSynergy(fieldId, o)).length
+        ? pool.filter(o => window.AfterglowSynergy.getOptionSynergy(fieldId, o)).length
         : 0;
+      if (synCount < 1 && onlySynergy) onlySynergy = false;
       if (!pills.length && synCount < 1) {
         pillsEl.style.display = 'none';
         pillsEl.innerHTML = '';
@@ -369,6 +387,7 @@
         grid.querySelector('.ag-ob-reset-cat')?.addEventListener('click', () => {
           activeCat = 'all';
           activePillQ = '';
+          onlySynergy = false;
           renderSidebar();
           renderPills();
           renderGrid();
@@ -438,16 +457,17 @@
         });
 
         card.addEventListener('click', (e) => {
+          if (e.target.closest('.ag-ob-star')) return;
           if (conflict) {
             e.preventDefault();
             e.stopPropagation();
             return;
           }
-          recordRecent(fieldId, o.label);
           closeModal();
           onSelect(o);
         });
         card.addEventListener('keydown', (e) => {
+          if (e.target.closest('.ag-ob-star')) return;
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault();
             card.click();
@@ -466,13 +486,14 @@
       renderGrid();
     });
 
+    lastFocused = document.activeElement;
     document.body.appendChild(backdrop);
     activeModal = backdrop;
     renderSidebar();
     renderPills();
     renderGrid();
     document.addEventListener('keydown', onModalKeyDown, true);
-    setTimeout(() => searchEl.focus(), 10);
+    focusTimer = setTimeout(() => { if (activeModal === backdrop) searchEl.focus(); }, 10);
   }
 
   function filterMenu(menu, q, activeCat = 'all') {
@@ -569,7 +590,8 @@
         text: opt.title || ''
       };
     });
-    const labelEl = selectEl.id ? document.querySelector(`label[for="${selectEl.id}"]`) : null;
+    const escId = (v) => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&');
+    const labelEl = selectEl.id ? document.querySelector(`label[for="${escId(selectEl.id)}"]`) : null;
     const fieldLabel = selectEl.getAttribute('aria-label')
       || (labelEl ? labelEl.textContent.replace(/:\s*$/, '').trim() : 'Select Option');
     const currentOpt = opts[selectEl.selectedIndex] || null;
@@ -630,14 +652,15 @@
     window.__agBrowseInterceptorBound = true;
     document.addEventListener('mousedown', (e) => {
       const sel = e.target.closest ? e.target.closest('select') : null;
-      if (shouldBrowseNativeSelect(sel)) {
+      if (sel && !sel.disabled && shouldBrowseNativeSelect(sel)) {
         e.preventDefault();
         openForNativeSelect(sel);
       }
     }, true);
     document.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
       const sel = e.target.closest ? e.target.closest('select') : null;
-      if (shouldBrowseNativeSelect(sel)) {
+      if (sel && !sel.disabled && shouldBrowseNativeSelect(sel)) {
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
           e.preventDefault();
           openForNativeSelect(sel);
@@ -646,7 +669,8 @@
     }, true);
     document.addEventListener('click', (e) => {
       const trig = e.target.closest ? e.target.closest('.custom-select-trigger, .select-trigger') : null;
-      if (!trig) return;
+      if (!trig || trig.disabled) return;
+      if (trig.closest('.field')?.classList.contains('ref-locked')) return;
       const customEl = trig.closest('.custom-select');
       if (customEl && customEl.querySelectorAll('.choice').length >= NATIVE_BROWSE_THRESHOLD) {
         e.preventDefault();

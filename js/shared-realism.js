@@ -125,7 +125,7 @@
       makeup_brush: `${p} right hand holds ONE fine makeup brush like a pen with pinky resting lightly on outer cheek; ${p} left hand rests calmly clear of nose and lips.`,
       tattoo_machine: `Gloved right hand grips ONE rotary tattoo pen around its sterile collar with palm braced on dry skin; gloved left fingers stretch surrounding skin flat.`
     };
-    return specs[toolId] || specs.shears;
+    return Object.prototype.hasOwnProperty.call(specs, toolId) ? specs[toolId] : '';
   }
 
   function getToolNegatives(toolIds) {
@@ -148,7 +148,7 @@
     };
     const out = ['floating limbs, hovering claw fingers'];
     ids.forEach(id => {
-      if (map[id]) out.push(map[id]);
+      if (Object.prototype.hasOwnProperty.call(map, id)) out.push(map[id]);
     });
     return out;
   }

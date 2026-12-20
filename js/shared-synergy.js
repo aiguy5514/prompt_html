@@ -12,23 +12,24 @@
 (function (root) {
   'use strict';
 
-  const escapeHtml = (s) => String(s || '')
+  const escapeHtml = (s) => String(s ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 
   function isNegatedAt(text, index) {
-    const prefix = text.slice(Math.max(0, index - 28), index);
-    return /\b(?:zero|no|not|without|avoid|never|free\s+of|prevent)\s+(?:any\s+|or\s+)?$/i.test(prefix);
+    const prefix = text.slice(Math.max(0, index - 38), index);
+    return /\b(?:zero|no|not|without|avoid|never|free\s+of|prevent)\b[^.,;\n]{0,20}$/i.test(prefix);
   }
 
   function hasPositiveMatch(text, re) {
-    const flags = re.flags.includes('g') ? re.flags : re.flags + 'g';
-    const r = new RegExp(re.source, flags);
+    re.lastIndex = 0;
     let m;
-    while ((m = r.exec(text)) !== null) {
+    while ((m = re.exec(text)) !== null) {
       if (!isNegatedAt(text, m.index)) return true;
+      if (m[0].length === 0) re.lastIndex++;
     }
     return false;
   }
@@ -120,16 +121,20 @@
     { tag: 'brow_groomed', re: /\b(?:brows|feathered\s+brows|arched\s+brows|laminated\s+brows)\b/i },
     { tag: 'acc_bag', re: /\b(?:top-handle\s+bag|shoulder\s+bag|clutch|crossbody|tote\s+bag)\b/i },
     { tag: 'tat_contour_flow', re: /\b(?:contouring|vertical\s+center|horizontal\s+flow|anatomical\s+wrap|diagonal\s+flow)\b/i }
-  ];
+  ].map(entry => ({
+    tag: entry.tag,
+    re: new RegExp(entry.re.source, entry.re.flags.includes('g') ? entry.re.flags : entry.re.flags + 'g')
+  }));
 
   const TAG_CACHE = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
 
   function extractSemanticTags(opt, fieldId) {
+    const fid = fieldId || '';
     if (TAG_CACHE && opt && typeof opt === 'object') {
-      const cached = TAG_CACHE.get(opt);
-      if (cached && cached.fieldId === (fieldId || '')) return cached.tags;
+      const byField = TAG_CACHE.get(opt);
+      if (byField && byField.has(fid)) return byField.get(fid);
     }
-    const blob = [opt?.label || '', opt?.text || '', opt?.cat || '', fieldId || ''].join(' ');
+    const blob = [opt?.label || '', opt?.text || '', opt?.cat || '', fid].join(' ');
     const tags = new Set();
     for (const entry of TAG_PATTERNS) {
       if (hasPositiveMatch(blob, entry.re)) {
@@ -137,14 +142,17 @@
       }
     }
     if (TAG_CACHE && opt && typeof opt === 'object') {
-      TAG_CACHE.set(opt, { fieldId: fieldId || '', tags });
+      let byField = TAG_CACHE.get(opt);
+      if (!byField) { byField = new Map(); TAG_CACHE.set(opt, byField); }
+      byField.set(fid, tags);
     }
     return tags;
   }
 
   function inferFieldRole(fieldId, fieldObj) {
-    const s = `${fieldId || ''} ${fieldObj?.label || ''} ${fieldObj?.section || ''}`.toLowerCase();
-    if (/category|family|filter|numimages|aspect|mode\b|output|preset|flow|grid/.test(s) && !/faceobfusc|helmetmode|outfitfit|midriff/.test(s)) {
+    const fid = String(fieldId || '').toLowerCase();
+    const s = `${fid} ${fieldObj?.label || ''} ${fieldObj?.section || ''}`.toLowerCase();
+    if (/category|family|filter|numimages|aspect|output|preset|grid/.test(fid) || (/mode\b/.test(fid) && !/faceobfusc|helmetmode|outfitfit|midriff/.test(fid))) {
       return 'meta';
     }
     if (/coverage|veil|obfusc/.test(s)) return 'veil';
@@ -168,7 +176,7 @@
     if (!opt || !opt.label) return true;
     const lbl = opt.label.trim().toLowerCase();
     const txt = (opt.text || '').trim().toLowerCase();
-    if (lbl.startsWith('✦ all') || lbl.startsWith('all ') || txt === 'all') return true;
+    if (lbl.startsWith('✦ all') || /^all\s+(?:styles|outfits|tops|bottoms|poses|locations|lighting|shots|options|categories|establishments|venues)\b/i.test(lbl) || txt === 'all') return true;
     if (/^(?:auto\s*·|🎨\s*theme\s*·\s*preset\s+default|keep reference|no color change|preserve · keep|none\b|no\s+cape|no\s+bag\b|no\s+eyewear\b|no\s+extra\s+layer|zero\s+veil|unobstructed\s*\(0%|no\s+concealment|default\b|standard\s+auto)/i.test(lbl)) return true;
     if (txt === 'keep_ref' || txt === 'none' || txt === 'auto') return true;
     return false;
@@ -211,7 +219,7 @@
       id: 'dry_blowout_with_breeze_motion',
       whenAny: ['dry_blowout', 'hair_long', 'hair_fringe'],
       unless: ['wet_look'],
-      targetAny: ['pose_turn_motion', 'hair_fringe', 'light_golden_rim'],
+      targetAny: ['pose_turn_wind', 'hair_fringe', 'light_golden_rim'],
       preferRoles: ['pose_action', 'lighting', 'scene'],
       weight: 28,
       short: 'Feather lift & flow',
@@ -260,7 +268,7 @@
     {
       id: 'veil_with_profile_and_mood',
       whenAny: ['hair_veil'],
-      targetAny: ['cam_profile', 'pose_turn_motion', 'light_moody', 'light_golden_rim'],
+      targetAny: ['cam_profile', 'pose_turn_wind', 'light_moody', 'light_golden_rim'],
       preferRoles: ['camera', 'pose_action', 'lighting'],
       weight: 34,
       short: 'Natural veil geometry',
@@ -300,7 +308,7 @@
     {
       id: 'ethnic_with_jewelry_and_golden',
       whenAny: ['ethnic_couture'],
-      targetAny: ['jewelry_acc', 'light_golden_rim', 'pose_turn_motion', 'hair_curls', 'hair_updo'],
+      targetAny: ['jewelry_acc', 'light_golden_rim', 'pose_turn_wind', 'hair_curls', 'hair_updo'],
       preferRoles: ['acc_prop', 'lighting', 'hair', 'pose_action'],
       weight: 36,
       short: 'Heritage cohesion',
@@ -309,7 +317,7 @@
     {
       id: 'exposed_shoulders_with_updo_or_turn',
       whenAny: ['expose_shoulders', 'expose_midriff'],
-      targetAny: ['hair_updo', 'pose_turn_motion', 'tat_exposed_zone', 'light_golden_rim'],
+      targetAny: ['hair_updo', 'pose_turn_wind', 'tat_exposed_zone', 'light_golden_rim'],
       preferRoles: ['hair', 'pose_action', 'tattoo', 'lighting'],
       weight: 33,
       short: 'Reveals shoulder line',
@@ -327,7 +335,7 @@
     {
       id: 'swim_with_wet_and_sun',
       whenAny: ['swim_beach'],
-      targetAny: ['damp_mist', 'wet_look', 'dewy_glass', 'light_golden_rim', 'pose_turn_motion'],
+      targetAny: ['damp_mist', 'wet_look', 'dewy_glass', 'light_golden_rim', 'pose_turn_wind'],
       preferRoles: ['finish', 'lighting', 'pose_action'],
       weight: 35,
       short: 'Sun-drenched realism',
@@ -345,7 +353,7 @@
     {
       id: 'street_casual_with_flash_or_stride',
       whenAny: ['casual_street'],
-      targetAny: ['pose_turn_motion', 'cam_full_low', 'light_flash', 'hair_fringe'],
+      targetAny: ['pose_turn_wind', 'cam_full_low', 'light_flash', 'hair_fringe'],
       preferRoles: ['camera', 'pose_action', 'lighting', 'hair'],
       weight: 28,
       short: 'Candid street energy',
@@ -375,8 +383,8 @@
     // --- Video / Romance Motion & Mood ---
     {
       id: 'video_motion_with_flowing_wind',
-      whenAny: ['vid_motion_cam', 'pose_turn_motion', 'helmet_ride'],
-      targetAny: ['hair_long', 'hair_fringe', 'pose_turn_motion', 'light_golden_rim'],
+      whenAny: ['vid_motion_cam', 'pose_turn_wind', 'helmet_ride'],
+      targetAny: ['hair_long', 'hair_fringe', 'pose_turn_wind', 'light_golden_rim'],
       preferRoles: ['hair', 'pose_action', 'scene', 'lighting'],
       weight: 35,
       short: 'Visible kinetic motion',
@@ -393,8 +401,8 @@
     },
     {
       id: 'lighting_golden_with_warm_motion',
-      whenAny: ['light_golden_rim', 'light_golden_rim'],
-      targetAny: ['pose_turn_motion', 'hair_long', 'ethnic_couture', 'swim_beach', 'dewy_glass'],
+      whenAny: ['light_golden_rim'],
+      targetAny: ['pose_turn_wind', 'hair_long', 'ethnic_couture', 'swim_beach', 'dewy_glass'],
       preferRoles: ['pose_action', 'hair', 'finish', 'wardrobe'],
       weight: 25,
       short: 'Sunlit depth glow',
@@ -412,7 +420,7 @@
     {
       id: 'full_body_with_movement_outfit',
       whenAny: ['cam_full_low'],
-      targetAny: ['pose_turn_motion', 'casual_street', 'ethnic_couture', 'activewear', 'expose_midriff'],
+      targetAny: ['pose_turn_wind', 'casual_street', 'ethnic_couture', 'activewear', 'expose_midriff'],
       preferRoles: ['pose_action', 'wardrobe'],
       weight: 26,
       short: 'Full silhouette showcase',
@@ -421,7 +429,7 @@
     {
       id: 'candid_expr_with_natural_action',
       whenAny: ['pose_candid_expr'],
-      targetAny: ['pose_turn_motion', 'cam_macro_close', 'light_golden_rim', 'light_flash'],
+      targetAny: ['pose_turn_wind', 'cam_macro_close', 'light_golden_rim', 'light_flash'],
       preferRoles: ['pose_action', 'camera', 'lighting'],
       weight: 24,
       short: 'Authentic spontaneous energy',
@@ -457,7 +465,7 @@
     {
       id: 'outdoor_urban_with_breeze_and_stride',
       whenAny: ['scene_outdoor_urban'],
-      targetAny: ['pose_turn_motion', 'light_golden_rim', 'casual_street', 'cam_full_low', 'hair_fringe'],
+      targetAny: ['pose_turn_wind', 'light_golden_rim', 'casual_street', 'cam_full_low', 'hair_fringe'],
       preferRoles: ['pose_action', 'lighting', 'wardrobe', 'camera'],
       weight: 29,
       short: 'Natural street realism',
@@ -502,7 +510,7 @@
     {
       id: 'heels_with_full_body_glam',
       whenAny: ['footwear_heels'],
-      targetAny: ['cam_full_low', 'evening_glam', 'pose_turn_motion', 'expose_shoulders'],
+      targetAny: ['cam_full_low', 'evening_glam', 'pose_turn_wind', 'expose_shoulders'],
       preferRoles: ['camera', 'wardrobe', 'pose_action'],
       weight: 34,
       short: 'Keeps shoes in frame',
@@ -511,7 +519,7 @@
     {
       id: 'casual_shoes_with_street_stride',
       whenAny: ['footwear_casual'],
-      targetAny: ['casual_street', 'activewear', 'cam_full_low', 'pose_turn_motion'],
+      targetAny: ['casual_street', 'activewear', 'cam_full_low', 'pose_turn_wind'],
       preferRoles: ['wardrobe', 'camera', 'pose_action'],
       weight: 30,
       short: 'Grounded stride styling',
@@ -556,7 +564,7 @@
     {
       id: 'salon_atmosphere_with_camera',
       whenAny: ['salon_private', 'salon_bustling'],
-      targetAny: ['cam_macro_close', 'cam_profile', 'light_golden_rim', 'pose_turn_motion'],
+      targetAny: ['cam_macro_close', 'cam_profile', 'light_golden_rim', 'pose_turn_wind'],
       preferRoles: ['camera', 'lighting'],
       weight: 27,
       short: 'Fits shop energy',
@@ -565,7 +573,7 @@
     {
       id: 'video_long_take_with_motion',
       whenAny: ['vid_long_beat'],
-      targetAny: ['vid_motion_cam', 'pose_turn_motion', 'hair_long', 'light_golden_rim'],
+      targetAny: ['vid_motion_cam', 'pose_turn_wind', 'hair_long', 'light_golden_rim'],
       preferRoles: ['camera', 'pose_action', 'hair', 'lighting'],
       weight: 30,
       short: 'Sustains extended motion',
@@ -592,7 +600,7 @@
     {
       id: 'bag_with_street_or_evening',
       whenAny: ['acc_bag'],
-      targetAny: ['casual_street', 'evening_glam', 'cam_full_low', 'pose_turn_motion'],
+      targetAny: ['casual_street', 'evening_glam', 'cam_full_low', 'pose_turn_wind'],
       preferRoles: ['wardrobe', 'camera', 'pose_action'],
       weight: 27,
       short: 'Shows full outfit + bag',
@@ -641,7 +649,6 @@
       root.AfterglowGym,
       root.AfterglowMakeupSpa,
       root.AfterglowRomanceStudio,
-      root.AfterglowRomance,
       root.AfterglowStoryboard,
       root.AfterglowTattoo,
       root.AfterglowTransformation,
@@ -1481,7 +1488,7 @@
         return;
       }
 
-      const exprBtn = e.target.closest?.('[data-expression-override], .ref-expr-btn');
+      const exprBtn = e.target.closest?.('[data-expoverride], [data-expression-override], .ref-expr-btn');
       if (exprBtn) {
         setTimeout(() => {
           evaluateSelection('__expression__', {

@@ -3,8 +3,8 @@
   const D = window.AfterglowDatasets;
   const V = window.AfterglowVeil;
   const R = window.AfterglowRealism;
-  const { O, expandOpts, expandCat, HAIR_FAMILIES, hair, hairFaceCoverageOpts, OUTFIT_FAMILIES, outfit, TOP_FAMILIES, topPieces, BOTTOM_FAMILIES, bottomPieces, midriffStylings, faceObfuscModeOpts } = D;
-  const { parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeHiddenFaceText, dedupeNegatives, buildObfuscClause, getObfuscNegatives, extractPositivePrompt, extractNegativePrompt, sanitizeForAiFace } = V;
+  const { O, expandOpts, HAIR_FAMILIES, hair, hairFaceCoverageOpts, OUTFIT_FAMILIES, outfit, TOP_FAMILIES, topPieces, BOTTOM_FAMILIES, bottomPieces, midriffStylings, faceObfuscModeOpts } = D;
+  const { parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeHiddenFaceText, dedupeNegatives, buildObfuscClause, getObfuscNegatives, sanitizeForAiFace } = V;
 
   const CATS = {
     macro: '🔍 Macro & Needlework', portrait: '👤 Beauty Portrait & Silhouette', rake: '📐 Raking & Dynamic Angles',
@@ -335,7 +335,7 @@
     bottomCategory: { label: 'Bottom Piece Category', opts: BOTTOM_FAMILIES, def: 0, section: 'tattooSubjectSec', group: 'Two-Piece Separates', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = bottomPieces.find(x => x.cat === o.text); if (m) ctx.values.bottomPiece = m; } } },
     bottomPiece: { label: 'Bottom Garment (Jeans, Trousers, Skirts, Shorts)', opts: bottomPieces, def: 0, section: 'tattooSubjectSec', group: 'Two-Piece Separates', categoryField: 'bottomCategory' },
     midriffStyling: { label: 'Waistline & Midriff Styling', opts: midriffStylings, def: 0, section: 'tattooSubjectSec', group: 'Two-Piece Separates' },
-    tattooHairCategory: { label: 'Haircut Family Filter (319+ styles)', opts: HAIR_FAMILIES, def: 0, section: 'tattooSubjectSec', group: 'Haircut & Styling', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = hair.find(x => x.cat === o.text); if (m) ctx.values.tattooHair = m; } } },
+    tattooHairCategory: { label: `Haircut Family Filter (${hair.length}+ styles)`, opts: HAIR_FAMILIES, def: 0, section: 'tattooSubjectSec', group: 'Haircut & Styling', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = hair.find(x => x.cat === o.text); if (m) ctx.values.tattooHair = m; } } },
     tattooHair: { label: 'Haircut & Hair Styling', opts: hair, def: 0, section: 'tattooSubjectSec', group: 'Haircut & Styling', categoryField: 'tattooHairCategory', fullWidth: true },
     tattooHairFaceCoverage: { label: '% of face behind hair (veil coverage)', opts: hairFaceCoverageOpts, def: 0, section: 'tattooSubjectSec', group: 'Haircut & Styling' },
     tattooFaceObfuscMode: { label: 'Face concealment method', opts: faceObfuscModeOpts, def: 0, section: 'tattooSubjectSec', group: 'Haircut & Styling', fineTune: true },

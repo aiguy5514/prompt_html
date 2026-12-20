@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>Afterglow / Creative Studio Suite</title>
+<title>Afterglow Atelier Directory</title>
+<script src="js/theme-boot.js"></script>
 <link rel="stylesheet" href="css/shared.css">
 </head>
 <body>
@@ -13,13 +14,13 @@
     <span class="brand-mark">A</span>
     <span>Afterglow Atelier</span>
   </a>
-  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-    <label style="display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--muted);cursor:pointer;">
+  <div class="hub-topbar-actions">
+    <label class="hub-autoresume-label">
       <input type="checkbox" id="hubAutoResumeChk"> Auto-open last
     </label>
-    <a href="#" class="btn btn-primary btn-small hidden" id="hubResumeBtn">Resume Last Studio →</a>
+    <a href="photoshoot.html" class="btn btn-primary btn-small hidden" id="hubResumeBtn">Resume Last Studio →</a>
     <button type="button" class="btn btn-secondary btn-small" id="hubVaultBtn" title="Open Cross-Studio Prompt Vault">⭐ Vault <span class="ag-vault-count"></span></button>
-    <button type="button" class="btn btn-quiet btn-small" id="hubThemeBtn" title="Toggle Daylight / Dark theme">☾</button>
+    <button type="button" class="btn btn-quiet btn-small" id="hubThemeBtn" title="Toggle Daylight / Dark theme" aria-label="Toggle Daylight or Dark theme">☾</button>
   </div>
 </header>
 
@@ -110,7 +111,7 @@
       <div class="portal-cta"><span>Launch Before / After</span><span class="portal-cta-arrow">→</span></div>
     </a>
   </div>
-  <p id="hubEmptyMsg" class="hidden" style="text-align:center;color:var(--muted);padding:32px 0;font-size:13.5px;">No matching studio found.</p>
+  <p id="hubEmptyMsg" class="hub-empty-msg hidden" role="status" aria-live="polite">No matching studio found.</p>
 </main>
 
 <script src="js/shared-vault.js"></script>
@@ -158,16 +159,16 @@
         try { localStorage.setItem('afterglow-auto-resume', e.target.checked ? '1' : '0'); } catch (_) {}
       });
     }
-    if (lastStudio && lastStudio !== 'index.html' && resumeBtn) {
+    const map = {
+      'photoshoot.html': 'Photoshoot', 'salon.html': 'Salon', 'tattoo.html': 'Tattoo',
+      'makeup_spa.html': 'Makeup & Spa', 'video.html': 'Video', 'storyboard.html': 'Storyboarder',
+      'romance.html': 'Romance', 'image_doctor.html': 'Image Doctor', 'gym.html': 'Gym',
+      'beach_resort.html': 'Beach & Resort', 'transformation.html': 'Before / After'
+    };
+    if (lastStudio && Object.prototype.hasOwnProperty.call(map, lastStudio) && resumeBtn) {
       resumeBtn.href = lastStudio;
       resumeBtn.classList.remove('hidden');
-      const map = {
-        'photoshoot.html': 'Photoshoot', 'salon.html': 'Salon', 'tattoo.html': 'Tattoo',
-        'makeup_spa.html': 'Makeup & Spa', 'video.html': 'Video', 'storyboard.html': 'Storyboarder',
-        'romance.html': 'Romance', 'image_doctor.html': 'Image Doctor', 'gym.html': 'Gym',
-        'beach_resort.html': 'Beach & Resort', 'transformation.html': 'Before / After'
-      };
-      resumeBtn.textContent = `Resume ${map[lastStudio] || 'Last Studio'} →`;
+      resumeBtn.textContent = `Resume ${map[lastStudio]} →`;
       if (autoResume && !location.search.includes('hub=1')) {
         location.replace(lastStudio);
       }

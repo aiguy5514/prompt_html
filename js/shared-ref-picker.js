@@ -161,45 +161,54 @@
   const FIELD_FEATURE_MAP = {
     haircut: [
       'hair', 'salonHaircut', 'tattooHair', 'prepHair', 'vidHair', 'sbHair', 'romanceHair', 'gymHair',
+      'beachHair', 'tfAfterHair',
       'hairCategory', 'salonHairCategory', 'tattooHairCategory', 'prepHairCategory',
       'vidHairCategory', 'sbHairCategory', 'romanceHairCategory', 'gymHairCategory',
-      'fringe', 'parting', 'hairLength', 'hairVolume', 'fringeDetail', 'gymHairRestraint'
+      'beachHairCategory', 'tfHairCategory',
+      'hairFaceCoverage', 'salonFaceHairCoverage', 'tattooHairFaceCoverage', 'prepHairFaceCoverage',
+      'vidHairFaceCoverage', 'gymHairFaceCoverage', 'beachHairFaceCoverage', 'tfHairFaceCoverage', 'romanceHairFaceCoverage',
+      'fringe', 'parting', 'hairLength', 'hairVolume', 'gymHairRestraint', 'prepHairHold', 'tfBeforeHairState'
     ],
     hairTexture: [
-      'hairTexture', 'salonHairTexture', 'prepHairTexture'
+      'hairTexture', 'salonHairTexture'
     ],
     hairColor: [
-      'hairColor', 'hairColorTechnique', 'prepColorTechnique'
+      'hairColor', 'hairColorTechnique', 'sbHairColor'
     ],
     wardrobe: [
       'outfit', 'outfitCategory', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece',
       'midriffStyling', 'outfitFit', 'palette', 'fabric', 'neckline', 'sleeves', 'layering',
-      'prepWardrobe', 'prepWardrobeCategory', 'prepTopPiece', 'prepBottomPiece',
-      'vidOutfit', 'vidOutfitCategory', 'vidTopPiece', 'vidBottomPiece',
-      'sbOutfit', 'sbOutfitCategory', 'sbTopPiece', 'sbBottomPiece',
-      'romanceOutfit', 'romanceOutfitCategory', 'gymOutfit'
+      'prepOutfit', 'prepOutfitCategory',
+      'vidOutfit', 'vidOutfitCategory',
+      'sbOutfit', 'sbOutfitCategory',
+      'romanceOutfit', 'romanceOutfitCategory',
+      'gymOutfit',
+      'beachOutfit', 'beachOutfitCategory',
+      'tfAfterOutfit', 'tfOutfitCategory'
     ],
     makeup: [
-      'makeup', 'lipLook', 'eyeLook', 'browStyle', 'complexion',
-      'prepMakeupStage', 'prepLipStyle', 'prepEyeStyle', 'prepSkinFinish', 'prepFacialMask'
+      'makeup', 'lipLook', 'eyeLook', 'eyeColor', 'browStyle', 'complexion',
+      'prepLipLook', 'prepEyeDetail', 'prepSkinFinish',
+      'romanceMakeup', 'tfAfterMakeup'
     ],
     accessories: [
       'accessories', 'eyewear', 'bag'
     ],
     pose: [
-      'pose', 'poseCategory', 'tattooPose', 'romancePose', 'gesture',
+      'pose', 'poseCategory', 'tattooPose', 'gesture',
       'salonChairPose', 'salonBarberPose', 'salonStoolModelPosture',
       'prepPose', 'vidFacialMicroMotion',
-      'gymMovement', 'gymPhase'
+      'gymMovement', 'gymPhase', 'tfRevealPose'
     ],
     background: [
       'background', 'sceneCategory', 'placeDetail',
       'salonVenue', 'salonVenueCategory', 'salonDesign',
       'tattooLocation', 'tattooLocationCategory',
-      'prepVenue', 'prepVenueCategory',
-      'vidEnvironment', 'sbVenue', 'sbVenueCategory',
-      'romanceScene', 'romanceDateVenue',
-      'gymVenue', 'gymVenueCategory', 'gymAtmosphere', 'gymArchitecture'
+      'prepLocation', 'prepLocationCategory',
+      'vidEnvironment', 'sbVenue', 'sbColorGrade',
+      'romanceSceneType',
+      'gymVenue', 'gymVenueCategory', 'gymAtmosphere', 'gymArchitecture',
+      'beachVenue', 'beachVenueCategory', 'tfVenue'
     ]
   };
 
@@ -1186,9 +1195,11 @@
       function drawSanitizer(forExport = false) {
         if (!canvas || !sanitizerImg) return;
         const ctx = canvas.getContext('2d');
-        canvas.width = sanitizerImg.width;
-        canvas.height = sanitizerImg.height;
-        ctx.drawImage(sanitizerImg, 0, 0);
+        const MAX_DIM = 1600;
+        const scale = Math.min(1, MAX_DIM / Math.max(sanitizerImg.width || 1, sanitizerImg.height || 1));
+        canvas.width = Math.max(1, Math.round(sanitizerImg.width * scale));
+        canvas.height = Math.max(1, Math.round(sanitizerImg.height * scale));
+        ctx.drawImage(sanitizerImg, 0, 0, canvas.width, canvas.height);
 
         if (sanitizerIsMasked) {
           const cx = sanitizerMaskCenter.x * canvas.width;
@@ -1226,12 +1237,21 @@
       if (fileInput) {
         fileInput.addEventListener('change', (e) => {
           const file = e.target.files && e.target.files[0];
-          if (!file || (file.type && !file.type.startsWith('image/'))) return;
+          if (!file) return;
+          if (!file.type || !file.type.startsWith('image/')) {
+            const toastEl = document.getElementById('toast');
+            if (toastEl) { toastEl.textContent = 'Please select a valid image file.'; toastEl.classList.add('show'); clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2200); }
+            return;
+          }
+          const notifyErr = (msg) => {
+            const toastEl = document.getElementById('toast');
+            if (toastEl) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2400); }
+          };
           const reader = new FileReader();
-          reader.onerror = () => {};
+          reader.onerror = () => notifyErr('Could not read the selected image file.');
           reader.onload = (revt) => {
             const img = new Image();
-            img.onerror = () => {};
+            img.onerror = () => notifyErr('Could not decode image — try PNG, JPG, or WebP.');
             img.onload = () => {
               sanitizerImg = img;
               sanitizerIsMasked = true;
@@ -1448,7 +1468,13 @@
         dragStrip.scrollLeft = dragScrollLeft - dx;
       }
     });
-    document.addEventListener('mouseup', () => { dragStrip = null; });
+    document.addEventListener('mouseup', () => {
+      dragStrip = null;
+      if (didDrag) setTimeout(() => { didDrag = false; }, 0);
+    });
+    if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+      window.addEventListener('blur', () => { dragStrip = null; didDrag = false; });
+    }
     document.addEventListener('click', (e) => {
       if (didDrag) {
         e.preventDefault();

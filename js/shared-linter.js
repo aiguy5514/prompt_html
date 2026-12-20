@@ -12,8 +12,7 @@
   function splitPositiveNegative(raw) {
     const text = String(raw || '');
     const negMarkers = [
-      /\n\s*(?:Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:/i,
-      /\b(?:Avoid|Negative\s+prompt)\s*:/i
+      /(?:^|\n)[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:/im
     ];
     let splitIdx = -1;
     for (const re of negMarkers) {
@@ -32,18 +31,28 @@
   }
 
   function isNegatedAt(text, index) {
-    const prefix = text.slice(Math.max(0, index - 28), index);
-    return /\b(?:zero|no|not|without|avoid|never|free\s+of|prevent)\s+(?:any\s+|or\s+)?$/i.test(prefix);
+    const prefix = text.slice(Math.max(0, index - 38), index);
+    return /\b(?:zero|no|not|without|avoid|never|free\s+of|prevent)\b[^.,;\n]{0,20}$/i.test(prefix);
+  }
+
+  const COMPILED_CACHE = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function getGlobalRe(p) {
+    if (COMPILED_CACHE && COMPILED_CACHE.has(p)) return COMPILED_CACHE.get(p);
+    const compiled = new RegExp(p.source, p.flags.includes('g') ? p.flags : p.flags + 'g');
+    if (COMPILED_CACHE) COMPILED_CACHE.set(p, compiled);
+    return compiled;
   }
 
   function findMatch(text, patterns) {
     for (const p of patterns) {
-      const re = new RegExp(p.source, p.flags.includes('g') ? p.flags : p.flags + 'g');
+      const re = getGlobalRe(p);
+      re.lastIndex = 0;
       let m;
       while ((m = re.exec(text)) !== null) {
         if (!isNegatedAt(text, m.index)) {
           return m[0];
         }
+        if (m[0].length === 0) re.lastIndex++;
       }
     }
     return null;
@@ -272,17 +281,14 @@
   function stripCurrentField(pos, currentFieldText) {
     const cur = String(currentFieldText || '').trim();
     if (!cur || cur.length < 3) return pos;
-    let out = pos;
-    if (out.includes(cur)) {
-      out = out.split(cur).join(' ');
-    }
-    const lowerCur = cur.toLowerCase();
-    const idx = out.toLowerCase().indexOf(lowerCur);
-    if (idx >= 0) {
-      out = out.slice(0, idx) + ' ' + out.slice(idx + cur.length);
-    }
-    return out;
+    const esc = cur.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`(?<![A-Za-z0-9])${esc}(?![A-Za-z0-9])`, 'gi');
+    return pos.replace(re, ' ');
   }
+
+  let _ctxCacheKey = '';
+  let _ctxCacheOther = '';
+  let _ctxCacheSideMatches = null;
 
   function getOptionConflict(candidateText, currentFieldText, overridePromptText) {
     const cand = String(candidateText || '').trim();
@@ -292,26 +298,38 @@
       : (document.getElementById('prompt')?.value || '');
     if (!rawPrompt.trim()) return null;
 
-    const { positive } = splitPositiveNegative(rawPrompt);
-    const otherContext = stripCurrentField(positive, currentFieldText);
-
-    for (const rule of LINT_RULES) {
-      if (!rule.pairs) continue;
-      for (const pair of rule.pairs) {
-        const candA = findMatch(cand, pair.sideA);
-        if (candA) {
-          const ctxB = findMatch(otherContext, pair.sideB);
-          if (ctxB) {
-            return { ruleId: rule.id, title: rule.title, conflictingPhrase: ctxB };
-          }
-        }
-        const candB = findMatch(cand, pair.sideB);
-        if (candB) {
+    const curKey = String(currentFieldText || '').trim();
+    const cacheKey = rawPrompt.length + ':' + rawPrompt.slice(0, 64) + ':' + rawPrompt.slice(-64) + '|' + curKey;
+    let otherContext;
+    let sideMatches;
+    if (cacheKey === _ctxCacheKey && _ctxCacheSideMatches) {
+      otherContext = _ctxCacheOther;
+      sideMatches = _ctxCacheSideMatches;
+    } else {
+      const { positive } = splitPositiveNegative(rawPrompt);
+      otherContext = stripCurrentField(positive, curKey);
+      sideMatches = [];
+      for (const rule of LINT_RULES) {
+        if (!rule.pairs) continue;
+        for (const pair of rule.pairs) {
           const ctxA = findMatch(otherContext, pair.sideA);
-          if (ctxA) {
-            return { ruleId: rule.id, title: rule.title, conflictingPhrase: ctxA };
+          const ctxB = findMatch(otherContext, pair.sideB);
+          if (ctxA || ctxB) {
+            sideMatches.push({ rule, pair, ctxA, ctxB });
           }
         }
+      }
+      _ctxCacheKey = cacheKey;
+      _ctxCacheOther = otherContext;
+      _ctxCacheSideMatches = sideMatches;
+    }
+
+    for (const sm of sideMatches) {
+      if (sm.ctxB && findMatch(cand, sm.pair.sideA)) {
+        return { ruleId: sm.rule.id, title: sm.rule.title, conflictingPhrase: sm.ctxB };
+      }
+      if (sm.ctxA && findMatch(cand, sm.pair.sideB)) {
+        return { ruleId: sm.rule.id, title: sm.rule.title, conflictingPhrase: sm.ctxA };
       }
     }
     return null;
@@ -332,10 +350,9 @@
     if (!customSelectEl) return;
     const trigger = customSelectEl.querySelector('.select-trigger, .custom-select-trigger');
     const activeChoice = customSelectEl.querySelector('.choice.selected');
-    const currentText = [
-      trigger ? trigger.textContent.replace(/[▾▼]$/, '').trim() : '',
-      activeChoice ? (activeChoice.dataset.text || activeChoice.textContent || '').trim() : ''
-    ].filter(Boolean).join(' ');
+    const currentText = activeChoice
+      ? (activeChoice.dataset.text || activeChoice.dataset.label || '').trim()
+      : (trigger ? (trigger.querySelector('.current')?.textContent || trigger.textContent).replace(/[▾▼⌄]$/, '').trim() : '');
 
     customSelectEl.querySelectorAll('.choice').forEach(btn => {
       btn.querySelectorAll('.ag-opt-block-badge').forEach(b => b.remove());
@@ -556,11 +573,12 @@
   }
 
   function escapeHtml(s) {
-    return String(s || '')
+    return String(s ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   function initLinter() {
@@ -573,13 +591,13 @@
     wrap.id = 'agLinterWrap';
     wrap.innerHTML = `
       <div class="ag-linter-bar">
-        <button type="button" class="ag-linter-pill is-clean" id="agLinterPill" aria-expanded="false" title="Check prompt for contradictions or bloat">
+        <button type="button" class="ag-linter-pill is-clean" id="agLinterPill" aria-expanded="false" aria-controls="agLinterPanel" title="Check prompt for contradictions or bloat">
           <span class="ag-linter-dot"></span>
           <span id="agLinterLabel">✓ Prompt clean</span>
           <span class="ag-linter-chev">▾</span>
         </button>
       </div>
-      <div class="ag-linter-panel" id="agLinterPanel" hidden></div>
+      <div class="ag-linter-panel" id="agLinterPanel" role="region" aria-label="Prompt conflict warnings" hidden></div>
     `;
     previewHead.appendChild(wrap);
 
@@ -653,6 +671,17 @@
       }
     }, true);
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const blocked = e.target.closest?.('.ag-opt-blocked');
+      if (blocked) {
+        e.preventDefault();
+        e.stopPropagation();
+        e.stopImmediatePropagation();
+        showBlockedToast(blocked.dataset.blockedReason || 'active setting');
+      }
+    }, true);
+
     document.addEventListener('focusin', (e) => {
       if (e.target && e.target.tagName === 'SELECT') {
         guardNativeSelect(e.target);
@@ -675,7 +704,11 @@
       new MutationObserver(scheduleLint).observe(wordCountEl, { childList: true, characterData: true, subtree: true });
     }
     document.addEventListener('change', scheduleLint);
-    document.addEventListener('input', scheduleLint);
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (t && (t.classList?.contains('select-search') || t.classList?.contains('ag-ob-search') || t.id === 'atelierSearchInput' || t.id === 'agVaultSearchInput')) return;
+      scheduleLint();
+    });
     document.addEventListener('click', (e) => {
       if (e.target.closest('.choice, .preset, .ratio-chip, .seg-btn, #randomTop, #resetTop, #atelierSurpriseBtn, #atelierResetBtn, #shuffleLooks')) {
         scheduleLint();

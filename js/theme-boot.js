@@ -1,0 +1,1 @@
+(function(){try{var t=localStorage.getItem('afterglow-atelier-theme');if(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)t='dark';document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');}catch(e){}})();

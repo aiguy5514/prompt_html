@@ -364,7 +364,7 @@ const hair = expandOpts([
   ["Classic French crop with blunt textured fringe & drop fade","a crisp French crop with choppy forward-textured fringe and a clean drop fade around the ear and nape","fade"],
   ["Buzz cut (No. 2 guard) with razor-sharp hairline","an even No. 2 guard buzz cut with a crisp natural temple lineup and clean tapered neck edge","fade"],
   ["Curtain-parted medium flow pushed back casually","medium-length swept-back curtain flow parting naturally at the center with airy movement behind the ears","layer"],
-  ["Waist-length sleek waterfall hair with subtle face-framing bevel","ultra-long waist-length sleek hair with a soft collarbone bevel framing the front and glass-like strand flow","long"],
+  ["Waist-length sleek waterfall hair with subtle face-framing bevel","ultra-long waist-length sleek hair with a soft collarbone bevel framing the front and glass-like strand flow","layer"],
   ["Long romantic mermaid waves with sun-kissed movement","long waist-grazing mermaid waves with deep organic S-ripples and effortless wind-tousled texture","wave"],
   ["Inverted stacked A-line bob with tapered nape undercut","a sharp inverted stacked A-line bob with graduated crown layers curving down into a close-tapered buzzed nape undercut","fade"],
   ["Geometric triangle nape undercut beneath sleek long hair","sleek shoulder-length hair concealing a crisp shaved triangle geometric undercut carved cleanly at the lower nape","fade"],
@@ -897,23 +897,23 @@ const outfit = expandOpts([
   ["Sleeveless high-neck bodysuit with dropped back drape","a minimalist high-neck sleeveless black jersey bodysuit with a daring cowl drape in back dropping below the natural waist to reveal the spine and ribs","tattoo"],
   ["Sheer mesh long-sleeve crop + low-waist briefs","a translucent skin-toned fine mesh long-sleeve crop top revealing fine-line shoulder and arm details, paired with high-cut minimalist briefs","tattoo"],
   ["Slouchy off-shoulder knit sweater + micro-shorts","an oversized slouchy loose-gauge knit sweater falling off one shoulder to fully expose the collarbone and upper shoulder, paired with frayed denim micro-shorts","tattoo"],
-  ["Oversized charcoal blazer dress + sheer tights","a sharp tailored oversized charcoal wool blazer worn as a structured mini dress with subtle satin lapels and sheer black tights","editorial"],
-  ["Cream ribbed knit loungewear cardigan + matching knit shorts","a soft cream cable-knit cropped cardigan left slightly unbuttoned at the collarbone paired with high-waisted matching ribbed knit lounge shorts","lounge"],
-  ["Vintage leather moto jacket + white baby tee + straight jeans","a worn-in distressed black leather moto jacket draped over a fitted white cotton baby tee and classic high-rise straight-leg vintage denim","street"],
-  ["Liquid gold bias-cut silk slip dress","a fluid champagne-gold bias-cut satin slip dress with delicate spaghetti straps, soft cowl neckline, and natural silk drape","evening"],
-  ["Tailored pinstripe vest + wide-leg pleated trousers","a fitted sleeveless charcoal pinstripe suiting vest buttoned cleanly over bare shoulders, paired with fluid wide-leg pleated matching trousers","editorial"],
-  ["Cropped white poplin shirt + low-rise parachute cargo pants","a crisp cropped white cotton poplin button-down paired with relaxed olive-stone low-rise parachute cargo pants and drawstring cuffs","street"],
-  ["Espresso brown faux-leather trench coat + turtleneck","a sleek espresso-brown belted faux-leather trench coat layered over a fine-gauge cream turtleneck and dark tailored trousers","editorial"],
-  ["Sheer black polka-dot mesh top + high-waisted satin midi skirt","a delicate sheer black micro-dot mesh long-sleeve top layered over a tonal bralette, paired with a fluid bias-cut black satin midi skirt","evening"],
-  ["Oversized varsity bomber jacket + pleated mini skirt","a vintage cream-and-forest wool varsity bomber jacket worn open over a ribbed tank and crisp pleated mini skirt","street"],
-  ["Crisp linen button-down + matching relaxed drawstring pants","an effortless sand-beige washed-linen button-down shirt worn half-tucked into matching wide-leg drawstring linen trousers","casual"],
-  ["Sculptural one-shoulder draped jersey maxi dress","a sleek espresso jersey maxi dress with an asymmetric one-shoulder drape, subtle waist ruching, and a clean side slit","evening"],
-  ["Cropped denim trucker jacket + ribbed midi tank dress","a vintage washed-indigo cropped denim jacket layered over a body-skimming heather-grey ribbed cotton midi tank dress","casual"],
-  ["Silk kimono-sleeve wrap robe + satin camisole lounge set","an airy dusty-rose silk wrap robe tied loosely at the waist over a matching lace-trimmed satin camisole and lounge shorts","lounge"],
-  ["Velvet sweetheart corset mini dress","a deep burgundy velvet corset-bodice mini dress with structured boning, delicate straps, and a clean A-line skirt","evening"],
-  ["Oversized boyfriend Oxford shirt + cycling shorts","an effortless crisp white oversized Oxford shirt with rolled cuffs worn loose over matte black high-rise cycling shorts","casual"],
-  ["Metallic silver chainmail halter top + black tailored trousers","a luminous liquid-metal silver halter top catching ambient highlights, paired with sharp high-waisted black wool trousers","evening"],
-  ["Soft cashmere wrap sweater + relaxed ecru wide-leg jeans","a cozy oatmeal cashmere ballet wrap sweater tied neatly at the waist with relaxed ecru wide-leg carpenter denim","casual"],
+  ["Oversized charcoal blazer dress + sheer tights","a sharp tailored oversized charcoal wool blazer worn as a structured mini dress with subtle satin lapels and sheer black tights","suit"],
+  ["Cream ribbed knit loungewear cardigan + matching knit shorts","a soft cream cable-knit cropped cardigan left slightly unbuttoned at the collarbone paired with high-waisted matching ribbed knit lounge shorts","separates"],
+  ["Vintage leather moto jacket + white baby tee + straight jeans","a worn-in distressed black leather moto jacket draped over a fitted white cotton baby tee and classic high-rise straight-leg vintage denim","leather"],
+  ["Liquid gold bias-cut silk slip dress","a fluid champagne-gold bias-cut satin slip dress with delicate spaghetti straps, soft cowl neckline, and natural silk drape","gown"],
+  ["Tailored pinstripe vest + wide-leg pleated trousers","a fitted sleeveless charcoal pinstripe suiting vest buttoned cleanly over bare shoulders, paired with fluid wide-leg pleated matching trousers","suit"],
+  ["Cropped white poplin shirt + low-rise parachute cargo pants","a crisp cropped white cotton poplin button-down paired with relaxed olive-stone low-rise parachute cargo pants and drawstring cuffs","separates"],
+  ["Espresso brown faux-leather trench coat + turtleneck","a sleek espresso-brown belted faux-leather trench coat layered over a fine-gauge cream turtleneck and dark tailored trousers","leather"],
+  ["Sheer black polka-dot mesh top + high-waisted satin midi skirt","a delicate sheer black micro-dot mesh long-sleeve top layered over a tonal bralette, paired with a fluid bias-cut black satin midi skirt","cocktail"],
+  ["Oversized varsity bomber jacket + pleated mini skirt","a vintage cream-and-forest wool varsity bomber jacket worn open over a ribbed tank and crisp pleated mini skirt","separates"],
+  ["Crisp linen button-down + matching relaxed drawstring pants","an effortless sand-beige washed-linen button-down shirt worn half-tucked into matching wide-leg drawstring linen trousers","separates"],
+  ["Sculptural one-shoulder draped jersey maxi dress","a sleek espresso jersey maxi dress with an asymmetric one-shoulder drape, subtle waist ruching, and a clean side slit","gown"],
+  ["Cropped denim trucker jacket + ribbed midi tank dress","a vintage washed-indigo cropped denim jacket layered over a body-skimming heather-grey ribbed cotton midi tank dress","day_dress"],
+  ["Silk kimono-sleeve wrap robe + satin camisole lounge set","an airy dusty-rose silk wrap robe tied loosely at the waist over a matching lace-trimmed satin camisole and lounge shorts","separates"],
+  ["Velvet sweetheart corset mini dress","a deep burgundy velvet corset-bodice mini dress with structured boning, delicate straps, and a clean A-line skirt","cocktail"],
+  ["Oversized boyfriend Oxford shirt + cycling shorts","an effortless crisp white oversized Oxford shirt with rolled cuffs worn loose over matte black high-rise cycling shorts","separates"],
+  ["Metallic silver chainmail halter top + black tailored trousers","a luminous liquid-metal silver halter top catching ambient highlights, paired with sharp high-waisted black wool trousers","cocktail"],
+  ["Soft cashmere wrap sweater + relaxed ecru wide-leg jeans","a cozy oatmeal cashmere ballet wrap sweater tied neatly at the waist with relaxed ecru wide-leg carpenter denim","separates"],
   ["Light blue button-down shirt + black mini shorts","a relaxed light-blue long-sleeve cotton button-down shirt with sleeves casually rolled to the forearms and top buttons undone, tucked into high-waisted black mini shorts","separates"],
   ["Olive zip-front utility crop top + distressed denim shorts","an olive-khaki sleeveless zip-front utility crop top with a chest pocket flap paired with distressed light-blue denim shorts","separates"],
   ["Cream zip-front cargo crop top + cuffed denim shorts","an off-white cream sleeveless zip-front cargo crop top with dual front flap pockets paired with cuffed light-blue denim shorts","separates"],
@@ -2950,6 +2950,34 @@ function getItemCategory(id, item) {
   }
   return 'all';
 }
+
+// Dynamically synchronize every *_FAMILIES label count with actual dataset entries
+(function syncFamilyCounts(){
+  const pairs = [
+    [HAIR_FAMILIES, hair, 'hair'],
+    [OUTFIT_FAMILIES, outfit, 'outfit'],
+    [TOP_FAMILIES, topPieces, 'topPiece'],
+    [BOTTOM_FAMILIES, bottomPieces, 'bottomPiece'],
+    [POSE_FAMILIES, pose, 'pose'],
+    [SCENE_FAMILIES, background, 'background'],
+    [LIGHTING_FAMILIES, lighting, 'lighting']
+  ];
+  pairs.forEach(([fams, arr, fieldId]) => {
+    if (!Array.isArray(fams) || !Array.isArray(arr)) return;
+    const counts = {};
+    arr.forEach(item => {
+      const k = (item && item.cat && item.cat !== 'General' && item.cat !== 'all') ? item.cat : getItemCategory(fieldId, item);
+      if (k) counts[k] = (counts[k] || 0) + 1;
+    });
+    fams.forEach(f => {
+      const cat = f.text;
+      const n = cat === 'all' ? arr.length : (counts[cat] || 0);
+      if (n > 0 && typeof f.label === 'string') {
+        f.label = f.label.replace(/\(\d+\s+(options|variations|styles|choices)\)/i, `(${n} $1)`);
+      }
+    });
+  });
+})();
 
 global.AfterglowDatasets = {
   O,

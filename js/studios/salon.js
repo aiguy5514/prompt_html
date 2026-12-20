@@ -1585,7 +1585,9 @@
     salonCollageFrame1: { label: 'Panel 1 Scene (Top-Left)', section: 'finish', opts: salonCollageScenes, def: 0 },
     salonCollageFrame2: { label: 'Panel 2 Scene (Top-Right)', section: 'finish', opts: salonCollageScenes, def: 11 },
     salonCollageFrame3: { label: 'Panel 3 Scene (Bottom-Left)', section: 'finish', opts: salonCollageScenes, def: 27 },
-    salonCollageFrame4: { label: 'Panel 4 Scene (Bottom-Right)', section: 'finish', opts: salonCollageScenes, def: 26 }
+    salonCollageFrame4: { label: 'Panel 4 Scene (Bottom-Right)', section: 'finish', opts: salonCollageScenes, def: 26 },
+    salonCollageFrame5: { label: 'Panel 5 Scene (Bottom-Center)', section: 'finish', opts: salonCollageScenes, def: 27 },
+    salonCollageFrame6: { label: 'Panel 6 Scene (Bottom-Right)', section: 'finish', opts: salonCollageScenes, def: 26 }
   };
 
   function syncSalonStageWithSeatingMode(ctx) {
@@ -1690,11 +1692,18 @@
       return grp.items.map(([v, l]) => `<option value="${v}" ${curPreset === v ? 'selected' : ''}>${ctx.escapeHtml(l)}</option>`).join('');
     };
 
+    const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
+    const panelPositions = panelCnt === 3
+      ? ['Left', 'Center', 'Right']
+      : (panelCnt === 6 ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right'] : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
+    const gridBadge = panelCnt === 3 ? '🎞️ 1×3 Triptych' : (panelCnt === 6 ? '🎬 2×3 Contact Sheet' : '🎬 2×2 Storyboard Grid');
     const fVals = [
       ctx.values.salonCollageFrame1?.text || 'consultation_chair',
       ctx.values.salonCollageFrame2?.text || 'scissor_blunt_perimeter',
       ctx.values.salonCollageFrame3?.text || 'side_profile_check',
-      ctx.values.salonCollageFrame4?.text || 'front_mirror_admire'
+      ctx.values.salonCollageFrame4?.text || 'front_mirror_admire',
+      ctx.values.salonCollageFrame5?.text || 'side_profile_check',
+      ctx.values.salonCollageFrame6?.text || 'front_mirror_admire'
     ];
     const getSnippet = (sid) => {
       const it = salonCollageScenes.find(s => s.text === sid);
@@ -1708,8 +1717,8 @@
     card.innerHTML = `
       <div class="collage-director-header">
         <div class="collage-director-title-group">
-          <span class="collage-director-badge">🎬 2×2 Storyboard Grid</span>
-          <h4 class="collage-director-title">Direct Individual Scenes for All 4 Collage Panels</h4>
+          <span class="collage-director-badge">${gridBadge}</span>
+          <h4 class="collage-director-title">Direct Individual Scenes for All ${panelCnt} Collage Panels</h4>
           <p class="collage-director-subtitle">Choose from ${salonCollageScenes.length} authentic salon moments or quick-load curated storyboards.</p>
           <div id="collageDirectorHints" class="collage-director-hints"></div>
         </div>
@@ -1735,7 +1744,7 @@
         <div class="select-wrap"><select id="collagePresetSelect" class="director-preset-select">${buildPresetSelHtml(curCatId)}</select></div>
       </div>
       <div class="collage-quadrants-grid">
-        ${['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right'].map((pos, idx) => `
+        ${panelPositions.map((pos, idx) => `
           <div class="quadrant-card">
             <div class="quadrant-header"><span class="quadrant-pin">Panel ${idx + 1}</span><span class="quadrant-pos">${pos}</span></div>
             <div class="select-wrap"><select id="selectCollageFrame${idx + 1}" class="quadrant-select">${buildOptionsHtml(fVals[idx])}</select></div>
@@ -1807,7 +1816,7 @@
         ctx.buildPrompt();
       }
     });
-    [1, 2, 3, 4].forEach(n => {
+    [1, 2, 3, 4, 5, 6].forEach(n => {
       const fk = 'salonCollageFrame' + n;
       card.querySelector('#selectCollageFrame' + n)?.addEventListener('change', e => {
         const chosen = salonCollageScenes.find(s => s.text === e.target.value);
@@ -1847,7 +1856,7 @@
     globalName: 'AfterglowStudio',
     getItemCategory,
     storageKey: 'afterglow-prompt-studio-v2-salon',
-    historyKey: 'afterglow-prompt-history-v2',
+    historyKey: 'afterglow-salon-history-v2',
     downloadFilename: 'salon-prompt.txt',
     presetStripTitle: 'Salon & Barbershop starter directions',
     presetStripDesc: 'Curated haircut, straight-razor, champi, and blowout setups you can customize.',
@@ -2135,6 +2144,18 @@
       styleRef = null;
       freeSeriesCount = 4;
       salonCollageGridLayout = '2x2';
+      salonCollageHideBust = false;
+      salonCollageLockHair = true;
+      salonCollageLockOutfit = true;
+      salonCollageOverlapHair = false;
+      salonCollageOverlapOutfit = false;
+      salonCollageOverlapGlasses = false;
+      salonCollageHairKey = 'butterfly';
+      salonCollageOutfitKey = 'charcoal_zip';
+      salonCollageGlassesKey = 'clear_frames';
+      window._salonPresetCat = 'classic';
+      window._salonPresetSearch = '';
+      Object.keys(transferToggles).forEach(k => { transferToggles[k] = false; });
     },
 
     serializeState: (ctx) => ({
@@ -2519,7 +2540,7 @@
       } else {
         lines.push('HAIRCUT STAGE & ACTIVE ACTION');
         lines.push(isSoloClient ? 'Haircut progress: the female client sits calmly as a solo subject.' : `Haircut progress: ${stageText}.`);
-        const cPose = root.AfterglowRefPicker?.isFeatureInherited('pose') ? root.AfterglowRefPicker.getInheritedFieldText('pose') : sanitizeHiddenFaceText(S(val('salonChairPose')), hideEyes, salonVeilTier);
+        const cPose = root.AfterglowRefPicker?.isFeatureInherited('pose') ? root.AfterglowRefPicker.getInheritedFieldText('pose') : sanitizeHiddenFaceText(S(val('salonChairPose')), hideEyes, salonVeilTier, salonObfuscMode);
         if (cPose) lines.push(`Client chair pose & body posture: ${cPose}.`);
         if (cleanSalonExpr) lines.push(`Client expression & reaction: ${cleanSalonExpr}.`);
         lines.push('');
@@ -2572,8 +2593,8 @@
       if (outputType === 'collage') {
         const sLayoutTitle = salonCollageGridLayout === '2x3' ? '6-FRAME 2×3 SALON CONTACT SHEET' : (salonCollageGridLayout === 'triptych' ? '3-PANEL SALON TRIPTYCH' : (salonCollageGridLayout === 'set' ? '4-IMAGE SALON EDITORIAL SET' : '2×2 EDITORIAL COLLAGE COMPOSITION & PANEL BLUEPRINT'));
         lines.push(sLayoutTitle);
-        const fIds = [values.salonCollageFrame1?.text || 'consultation_chair', values.salonCollageFrame2?.text || 'scissor_blunt_perimeter', values.salonCollageFrame3?.text || 'side_profile_check', values.salonCollageFrame4?.text || 'front_mirror_admire'];
-        const fLbls = [values.salonCollageFrame1?.label, values.salonCollageFrame2?.label, values.salonCollageFrame3?.label, values.salonCollageFrame4?.label];
+        const fIds = [values.salonCollageFrame1?.text || 'consultation_chair', values.salonCollageFrame2?.text || 'scissor_blunt_perimeter', values.salonCollageFrame3?.text || 'side_profile_check', values.salonCollageFrame4?.text || 'front_mirror_admire', values.salonCollageFrame5?.text || 'side_profile_check', values.salonCollageFrame6?.text || 'front_mirror_admire'];
+        const fLbls = [values.salonCollageFrame1?.label, values.salonCollageFrame2?.label, values.salonCollageFrame3?.label, values.salonCollageFrame4?.label, values.salonCollageFrame5?.label, values.salonCollageFrame6?.label];
         const cCtx = { venueText, designText, staffText, bustleText, bustleLabel, stylistText, stylistLabel, haircutText, moistureText: moistureDescriptions[salonHairMoisture], hairMoisture: salonHairMoisture, capeText, cameraText, lightingText, stationProps: rawProps, noMirror: !!checkState.noMirror, isSoloClient, veilTier: salonVeilTier, veilLabel: salonFaceCovLabel };
         const cleanDir = (fid) => {
           let r = getCollageSceneDirective(fid, cCtx);
@@ -2629,6 +2650,9 @@
       if (checkState.fabric) checks.push('• Realistic Cape & Fabric Behavior: Authentic draping folds of the cutting cape and crisp crêpe paper neck strip.');
       if (checkState.hands) checks.push(isSoloClient ? '• Solo Client Anatomy: Relaxed hand posture with zero third-party hands.' : `• ${isFemaleModelBarber ? 'Female' : 'Professional'} Barber Tool Ergonomics & Anatomy: Hands connect cleanly to visible wrists and forearms.`);
       if (checkState.lightingReal) checks.push('• Believable Salon Lighting Physics: Coherent illumination and soft shadow falloff.');
+      if (checkState.waterReal && salonHairMoisture !== 'dry') checks.push('• Aquatic & Wet Physics: Authentic water droplets, saturated wet hair clumping, and damp cape weight.');
+      if (checkState.retouch) checks.push('• Unretouched Skin Fidelity: Zero beauty filters, airbrushing, or plastic waxy smoothing.');
+      if (checkState.accessoryKeep) checks.push('• Accessory Continuity: Preserve visible signature accessories, nose rings, glasses, or jewelry cleanly.');
       if (checkState.backgroundReal) checks.push('• Authentic Lived-in Salon Atmosphere: Barbicide jars and authentic background depth.');
       if (checkState.noMirror) checks.push('• Direct Styling Perspective: Zero secondary glass surfaces.');
       if (checkState.candid) checks.push('• Candid Documentary Realism: Natural unforced expression and authentic posture.');

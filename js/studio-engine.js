@@ -135,8 +135,9 @@
         { id: mt.idB || 'btnLookbookMode', label: mt.labelB || '✦ 2×2 Collage', active: false },
         ...(mt.idC ? [{ id: mt.idC, label: mt.labelC, active: false }] : [])
       ];
+      const hasExplicitActive = btns.some(b => b.active);
       modeBtnsHtml = `<div class="seg-control" id="modeSegControl">${btns.map((b, i) =>
-        `<button type="button" class="seg-btn ${b.active || i === 0 ? 'active' : ''}" id="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`
+        `<button type="button" class="seg-btn ${(hasExplicitActive ? b.active : i === 0) ? 'active' : ''}" id="${escapeHtml(b.id)}">${escapeHtml(b.label)}</button>`
       ).join('')}</div>`;
     }
 
@@ -240,7 +241,7 @@
         </aside>
       </div>
       <div class="drawer-backdrop" id="drawerBackdrop"></div>
-      <div class="history-modal" id="historyModal">
+      <div class="history-modal" id="historyModal" role="dialog" aria-modal="true" aria-label="Prompt History">
         <div class="history-head">
           <div>
             <h3>Prompt History</h3>
@@ -353,8 +354,11 @@
     function syncRatioChips() {
       const cur = values.aspect?.label || values.aspect?.text || '';
       document.querySelectorAll('#ratioChips .ratio-chip').forEach(c => {
-        const r = c.dataset.ratio;
-        c.classList.toggle('active', cur === r || cur.includes(r));
+        const r = c.dataset.ratio || '';
+        const escR = r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const matched = cur === r || (r && new RegExp(`(?:^|[^0-9])${escR}(?:$|[^0-9])`).test(cur));
+        c.classList.toggle('active', matched);
+        c.setAttribute('aria-pressed', String(matched));
       });
     }
 
@@ -377,7 +381,6 @@
       const promptEl = el('prompt');
       if (promptEl) {
         promptEl.value = text;
-        promptEl.textContent = text;
       }
       const words = text.trim() ? text.trim().split(/\s+/).length : 0;
       const tokens = root.AfterglowVeil?.estimateTokens ? root.AfterglowVeil.estimateTokens(text) : Math.ceil(text.length / 4);
@@ -390,14 +393,23 @@
         ? res.summaryTags
         : (cfg.getSummaryTags ? cfg.getSummaryTags(ctx) : null);
       if (summaryEl && Array.isArray(tags)) {
-        summaryEl.innerHTML = tags.map(t => typeof t === 'string' && t.startsWith('<')
-          ? t
-          : `<span class="summary-tag">${escapeHtml(t.label || t)}: <strong>${escapeHtml(t.value || '')}</strong></span>`
-        ).join('');
+        summaryEl.innerHTML = tags.map(t => {
+          if (t && typeof t === 'object') {
+            if (t.pill) return `<span class="pill ${escapeHtml(t.cls || '')}">${escapeHtml(t.pill)}</span>`;
+            return `<span class="summary-tag">${escapeHtml(t.label ?? '')}: <strong>${escapeHtml(t.value ?? '')}</strong></span>`;
+          }
+          return `<span class="summary-tag">${escapeHtml(String(t ?? ''))}</span>`;
+        }).join('');
       }
       syncRatioChips();
-      save();
+      if (!buildPrompt._skipSave) save();
       return text;
+    }
+
+    let saveTimer = null;
+    function scheduleSave() {
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(save, 150);
     }
 
     function renderTabs() {
@@ -484,8 +496,10 @@
         curr.textContent = isRefLocked ? '📷 Preserved from Reference Photo' : (values[id]?.label || '');
       }
       custom.querySelectorAll('.choice').forEach(b => {
-        const active = !isRefLocked && fields[id].opts[Number(b.dataset.index)] === values[id];
+        const idx = Number(b.dataset.index);
+        const active = !isRefLocked && idx >= 0 && fields[id].opts[idx] === values[id];
         b.classList.toggle('selected', active);
+        b.setAttribute('aria-selected', String(active));
         b.querySelector('.checkmark')?.remove();
         if (active) {
           const sp = document.createElement('span');
@@ -518,6 +532,8 @@
       lockBtn.type = 'button';
       lockBtn.className = 'lock-btn' + (isLocked ? ' locked' : '');
       lockBtn.title = isLocked ? 'Locked (click to unlock)' : 'Lock choice during randomize';
+      lockBtn.setAttribute('aria-label', `${isLocked ? 'Unlock' : 'Lock'} ${f.label}`);
+      lockBtn.setAttribute('aria-pressed', String(isLocked));
       lockBtn.textContent = isLocked ? '🔒' : '🔓';
       lockBtn.addEventListener('click', () => toggleLock(id));
       titleWrap.append(label, lockBtn);
@@ -569,16 +585,21 @@
       trigger.className = 'select-trigger';
       trigger.id = 'field-' + id;
       trigger.setAttribute('aria-expanded', 'false');
+      trigger.setAttribute('aria-haspopup', 'listbox');
       if (isExtraLocked) trigger.disabled = true;
       trigger.innerHTML = `<span class="current"></span><span class="chevron">⌄</span>`;
 
       const menu = document.createElement('div');
       menu.className = 'select-menu';
-      menu.innerHTML = `<div class="select-menu-toolbar"><input class="select-search" type="search" placeholder="Search ${escapeHtml(f.label.toLowerCase())}…"><span class="select-match-count"></span>${visibleOpts.length >= 25 ? `<button type="button" class="select-browse-btn" title="Open Option Browser">⤢ Browse</button>` : ''}</div><div class="option-list"></div>`;
+      menu.innerHTML = `<div class="select-menu-toolbar"><input class="select-search" type="search" aria-label="Search ${escapeHtml(f.label)}" placeholder="Search ${escapeHtml(f.label.toLowerCase())}…"><span class="select-match-count"></span>${visibleOpts.length >= 25 ? `<button type="button" class="select-browse-btn" title="Open Option Browser">⤢ Browse</button>` : ''}</div><div class="option-list" role="listbox" aria-label="${escapeHtml(f.label)} options"></div>`;
 
       const list = menu.querySelector('.option-list');
 
       const applyChoice = (o) => {
+        if (isRefLocked) {
+          toast('Inherited from reference image. Click "Unlock" on the label to choose from menu.');
+          return;
+        }
         root.AfterglowOptionBrowser?.recordRecent?.(id, o.label);
         values[id] = o;
         if (typeof f.onChange === 'function') f.onChange(o, ctx);
@@ -633,22 +654,25 @@
       }
 
       const makeChoiceBtn = (o) => {
+        const lbl = String(o.label ?? '');
         const b = document.createElement('button');
         b.type = 'button';
         b.className = 'choice' + (values[id] === o ? ' selected' : '');
+        b.setAttribute('role', 'option');
+        b.setAttribute('aria-selected', String(values[id] === o));
         b.dataset.index = f.opts.indexOf(o);
-        b.dataset.label = o.label;
+        b.dataset.label = lbl;
         b.dataset.text = o.text || '';
         if (o.cat) b.dataset.cat = o.cat;
-        b.dataset.searchBlob = `${o.label || ''} ${o.text || ''} ${formatCat(o.cat || '')}`.toLowerCase();
-        if (o.label.includes(' · ')) {
-          const [t, ...sub] = o.label.split(' · ');
+        b.dataset.searchBlob = `${lbl} ${o.text || ''} ${formatCat(o.cat || '')}`.toLowerCase();
+        if (lbl.includes(' · ')) {
+          const [t, ...sub] = lbl.split(' · ');
           b.innerHTML = `<span class="choice-title">${escapeHtml(t)}</span><span class="choice-subtitle">${escapeHtml(sub.join(' · '))}</span>`;
-        } else if (o.label.includes(' — ')) {
-          const [t, ...sub] = o.label.split(' — ');
+        } else if (lbl.includes(' — ')) {
+          const [t, ...sub] = lbl.split(' — ');
           b.innerHTML = `<span class="choice-title">${escapeHtml(t)}</span><span class="choice-subtitle">${escapeHtml(sub.join(' — '))}</span>`;
         } else {
-          b.innerHTML = `<span class="choice-title">${escapeHtml(o.label)}</span>`;
+          b.innerHTML = `<span class="choice-title">${escapeHtml(lbl)}</span>`;
         }
         b.addEventListener('click', () => applyChoice(o));
         return b;
@@ -752,7 +776,7 @@
           <span class="moisture-hint">${escapeHtml(cfg.moistureHint || 'Dry airy blowout vs misted dampness vs soaked wet-look')}</span>
         </div>
         <div class="moisture-pills" role="radiogroup" aria-label="Hair moisture state">
-          ${opts.map(o => `<button type="button" class="moisture-pill ${hairMoisture === o.id ? 'active' : ''}" data-moisture="${escapeHtml(o.id)}" aria-checked="${hairMoisture === o.id}">${escapeHtml(o.label)}</button>`).join('')}
+          ${opts.map(o => `<button type="button" role="radio" class="moisture-pill ${hairMoisture === o.id ? 'active' : ''}" data-moisture="${escapeHtml(o.id)}" aria-checked="${hairMoisture === o.id}">${escapeHtml(o.label)}</button>`).join('')}
         </div>
       `;
       card.querySelectorAll('.moisture-pill').forEach(btn => {
@@ -785,13 +809,14 @@
           <button type="button" class="seg-btn ${isSep ? 'active' : ''}" id="${escapeHtml(ws.separatesId || 'btnSeparates')}">${escapeHtml(ws.separatesLabel || '👚 Tops & Bottoms Separates')}</button>
         </div>
       `;
-      card.querySelector('#' + (ws.ensembleId || 'btnEnsemble'))?.addEventListener('click', () => {
+      const escId = (v) => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&');
+      card.querySelector('#' + escId(ws.ensembleId || 'btnEnsemble'))?.addEventListener('click', () => {
         wardrobeMode = 'ensemble';
         if (typeof ws.onChange === 'function') ws.onChange('ensemble', ctx);
         renderFields();
         buildPrompt();
       });
-      card.querySelector('#' + (ws.separatesId || 'btnSeparates'))?.addEventListener('click', () => {
+      card.querySelector('#' + escId(ws.separatesId || 'btnSeparates'))?.addEventListener('click', () => {
         wardrobeMode = 'separates';
         if (typeof ws.onChange === 'function') ws.onChange('separates', ctx);
         renderFields();
@@ -892,11 +917,11 @@
       const en = el('extraNegInput');
       if (cd) {
         cd.value = customDirection;
-        cd.addEventListener('input', e => { customDirection = e.target.value; buildPrompt(); });
+        cd.addEventListener('input', e => { customDirection = e.target.value; buildPrompt._skipSave = true; buildPrompt(); buildPrompt._skipSave = false; scheduleSave(); });
       }
       if (en) {
         en.value = extraNegative;
-        en.addEventListener('input', e => { extraNegative = e.target.value; buildPrompt(); });
+        en.addEventListener('input', e => { extraNegative = e.target.value; buildPrompt._skipSave = true; buildPrompt(); buildPrompt._skipSave = false; scheduleSave(); });
       }
       wrap.querySelectorAll('#finishChecks input[data-check]').forEach(chk => {
         chk.addEventListener('change', () => {
@@ -928,6 +953,7 @@
       const specArea = el('specialContent');
       const beforeSlot = el('beforeFieldsSlot');
       if (!host) return;
+      const wasFineTuneOpen = !!el('fineTuneDrawer')?.open;
       host.innerHTML = '';
       if (fineArea) fineArea.innerHTML = '';
       if (specArea) specArea.innerHTML = '';
@@ -999,6 +1025,7 @@
         const det = document.createElement('details');
         det.className = 'fine-tune-drawer';
         det.id = 'fineTuneDrawer';
+        if (wasFineTuneOpen) det.open = true;
         det.innerHTML = `
           <summary class="fine-tune-summary">
             <div class="fine-tune-title">
@@ -1319,14 +1346,14 @@
         const oldLines = new Set((item.text || '').split('\n').map(x => x.trim()).filter(Boolean));
         const curLines = new Set((el('prompt')?.value || '').split('\n').map(x => x.trim()).filter(Boolean));
         const diffs = [];
-        oldLines.forEach(line => { if (!curLines.has(line)) diffs.push(`<div style="color:#dc2626;">- ${escapeHtml(line)}</div>`); });
-        curLines.forEach(line => { if (!oldLines.has(line)) diffs.push(`<div style="color:#15803d;">+ ${escapeHtml(line)}</div>`); });
+        oldLines.forEach(line => { if (!curLines.has(line)) diffs.push(`<div class="hist-diff-del">- ${escapeHtml(line)}</div>`); });
+        curLines.forEach(line => { if (!oldLines.has(line)) diffs.push(`<div class="hist-diff-add">+ ${escapeHtml(line)}</div>`); });
         box.innerHTML = diffs.length ? diffs.join('') : '<div style="color:var(--muted);">No differences from current prompt.</div>';
         box.classList.remove('hidden');
       }));
       l.querySelectorAll('.copy-hist').forEach(b => b.addEventListener('click', () => {
         const item = promptHistory[Number(b.dataset.idx)];
-        if (item) copy(item.text);
+        if (item) copy(item.text, { skipHistory: true });
       }));
       l.querySelectorAll('.del-hist').forEach(b => b.addEventListener('click', () => {
         promptHistory.splice(Number(b.dataset.idx), 1);
@@ -1364,8 +1391,8 @@
       ta.remove();
     }
 
-    function copy(text) {
-      recordHistory();
+    function copy(text, opts) {
+      if (!opts?.skipHistory) recordHistory();
       if (navigator.clipboard && root.isSecureContext) {
         navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard.')).catch(() => fallbackCopy(text));
       } else {
@@ -1393,7 +1420,7 @@
         const str = JSON.stringify(buildSavePayload(false));
         const b64 = btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode('0x' + p1)));
         const url = root.location.href.split('#')[0] + '#look=' + encodeURIComponent(b64);
-        copy(url);
+        copy(url, { skipHistory: true });
         toast('🔗 Shareable look link copied to clipboard!');
       } catch (e) {
         toast('Could not generate share link.');
@@ -1415,7 +1442,7 @@
       const vMap = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, v?.label || '']));
       const base = {
         v: vMap,
-        c: checkState,
+        c: { ...checkState },
         d: customDirection,
         n: extraNegative,
         hm: hairMoisture,
@@ -1445,15 +1472,19 @@
         const m = fields[k] && fields[k].opts?.find(x => x.label === lbl);
         if (m) values[k] = m;
       });
-      if (o.c) Object.assign(checkState, o.c);
-      if (o.d !== undefined) customDirection = o.d;
-      if (o.n !== undefined) extraNegative = o.n;
-      if (o.hm) hairMoisture = o.hm;
+      if (o.c && typeof o.c === 'object' && !Array.isArray(o.c)) {
+        Object.entries(o.c).forEach(([k, v]) => {
+          if (Object.prototype.hasOwnProperty.call(checkState, k)) checkState[k] = !!v;
+        });
+      }
+      if (typeof o.d === 'string') customDirection = o.d;
+      if (typeof o.n === 'string') extraNegative = o.n;
+      if (typeof o.hm === 'string') hairMoisture = o.hm;
       if (o.wm === 'ensemble' || o.wm === 'separates') wardrobeMode = o.wm;
-      if (o.o) outputType = o.o;
-      if (o.dl) detailLevel = o.dl;
+      if (typeof o.o === 'string') outputType = o.o;
+      if (typeof o.dl === 'string') detailLevel = o.dl;
       if (o.lb !== undefined) lookbookMode = !!o.lb;
-      if (o.lf) lookbookFormat = o.lf;
+      if (typeof o.lf === 'string') lookbookFormat = o.lf;
       if (o.sec && getSections().some(s => s.id === o.sec)) activeSection = o.sec;
       if (Array.isArray(o.k)) {
         lockedFields.clear();
@@ -1536,13 +1567,14 @@
     el('drawerBackdrop')?.addEventListener('click', closeMobileDrawer);
     el('copy')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
     el('copyPositive')?.addEventListener('click', () => {
-      copy(getExtractedPositive() || el('prompt')?.value || '');
+      copy(getExtractedPositive() || el('prompt')?.value || '', { skipHistory: true });
       toast('✓ Copied positive prompt only (exclusions omitted).');
     });
     el('copyNegative')?.addEventListener('click', () => {
       const neg = getExtractedNegative();
-      copy(neg || '');
-      toast(neg ? '✓ Copied exclusions only to clipboard.' : 'No negative guidance found.');
+      if (!neg) { toast('No negative guidance found.'); return; }
+      copy(neg, { skipHistory: true });
+      toast('✓ Copied exclusions only to clipboard.');
     });
     el('download')?.addEventListener('click', download);
     el('shareLookBtn')?.addEventListener('click', generateShareUrl);
@@ -1557,19 +1589,21 @@
     });
     el('nextStep')?.addEventListener('click', () => {
       const secs = getSections();
+      if (!secs.length) return;
       const i = secs.findIndex(s => s.id === activeSection);
       goSection(secs[(i + 1) % secs.length].id);
     });
     document.querySelectorAll('#ratioChips .ratio-chip').forEach(chip => {
       chip.addEventListener('click', () => {
-        const r = chip.dataset.ratio;
-        if (fields.aspect?.opts) {
-          const m = fields.aspect.opts.find(o => o.label.includes(r) || o.text === r);
+        const r = chip.dataset.ratio || '';
+        if (fields.aspect?.opts && r) {
+          const escR = r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const rx = new RegExp(`(?:^|[^0-9])${escR}(?:$|[^0-9])`);
+          const m = fields.aspect.opts.find(o => o.text === r || rx.test(o.label || ''));
           if (m) values.aspect = m;
         }
         if (typeof cfg.onRatioChange === 'function') cfg.onRatioChange(r, ctx);
         buildPrompt();
-        renderFields();
         toast(`Aspect ratio set to ${r}.`);
       });
     });
@@ -1623,11 +1657,12 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
+          if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open, #atelierSearchModal.open')) return;
           document.querySelectorAll('.custom-select.open').forEach(c => {
             c.classList.remove('open');
             c.querySelector('.select-trigger')?.setAttribute('aria-expanded', 'false');
           });
-          closeHistory();
+          if (el('historyModal')?.classList.contains('active')) closeHistory();
         }
       });
     }

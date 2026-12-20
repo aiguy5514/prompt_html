@@ -6,7 +6,7 @@
   const {
     O, expandOpts, HAIR_FAMILIES, hair, hairFaceCoverageOpts, OUTFIT_FAMILIES, outfit,
     TOP_FAMILIES, topPieces, BOTTOM_FAMILIES, bottomPieces, midriffStylings,
-    faceObfuscModeOpts, makeup, expression, lighting, framing, angle, lens, aspect
+    faceObfuscModeOpts, makeup, lighting, framing, angle, lens, aspect
   } = D;
   const {
     parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeHairForVeil,
@@ -131,12 +131,12 @@
     { id: 'tf_bare_to_glam', title: 'Morning Bare to Evening Glam', badge: 'Makeover', desc: 'Clean morning silk robe to luminous tailored evening polish', ratio: '4:5', hairMoisture: 'dry', set: { tfStoryArc: 'Bare-to-Glam', tfAfterGlow: 'Bold Evening Satin', tfVenue: 'Parisian apartment' } },
     { id: 'tf_damp_blowout', title: 'Post-Wash Damp to Blowout', badge: 'Blowout', desc: 'Towel-clipped damp wisps transformed into bouncy glossy volume', ratio: '4:5', hairMoisture: 'damp', set: { tfStoryArc: 'Damp-to-Blowout', tfBeforeHairState: 'Damp towel-dried', tfVenue: 'Tokyo concrete' } },
     { id: 'tf_casual_to_couture', title: 'Off-Duty Tee to Couture', badge: 'Wardrobe', desc: 'Casual faded tee evolving into sharp architectural tailoring', ratio: '4:5', hairMoisture: 'dry', set: { tfStoryArc: 'Casual-to-Couture', tfBeforeAppearance: 'oversized cotton tee', tfVenue: 'charcoal backdrop' } },
-    { id: 'tf_backstage_prep', title: 'Backstage Cape to Runway', badge: 'Editorial', desc: 'Edison vanity chair prep transforming into polished stage look', ratio: '4:5', hairMoisture: 'dry', set: { tfBeforeAppearance: 'salon styling cape', tfVenue: 'backstage dressing' } },
+    { id: 'tf_backstage_prep', title: 'Backstage Cape to Runway', badge: 'Editorial', desc: 'Edison vanity chair prep transforming into polished stage look', ratio: '4:5', hairMoisture: 'dry', set: { tfBeforeAppearance: 'hair prep cape in salon chair', tfVenue: 'backstage dressing' } },
     { id: 'tf_conservatory_glow', title: 'Botanical Daylight Evolution', badge: 'Quiet Luxury', desc: 'Soft greenhouse light showcasing subtle glow-up precision', ratio: '4:5', hairMoisture: 'dry', set: { tfStoryArc: 'Soft-to-Bold', tfVenue: 'greenhouse conservatory' } }
   ];
 
   function buildPrompt(ctx) {
-    const { values, el, getWardrobeMode, getMoisture, getCustomDirection, getExtraNegative } = ctx;
+    const { values, checkState, el, getWardrobeMode, getMoisture, getCustomDirection, getExtraNegative } = ctx;
     const hairMoisture = getMoisture();
     const wardrobeMode = getWardrobeMode();
     const numMode = values.numImages?.text || 'collage';
@@ -155,7 +155,7 @@
       ? window.AfterglowCollages.getOverlapOverrides({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey)
       : {};
 
-    const hairLabel = ov.hairLabel || values.tfAfterHair?.label || '';
+    const hairLabel = ov.hairLabel || (rp?.isFeatureInherited('haircut') ? '📷 From Ref Photo' : (values.tfAfterHair?.label || ''));
     let afterHairText = ov.hairDesc
       ? `${ov.hairLabel} (${ov.hairDesc})`
       : (rp?.isFeatureInherited('haircut')
@@ -179,7 +179,7 @@
 
     const afterMakeupText = rp?.isFeatureInherited('makeup')
       ? rp.getInheritedFieldText('makeup')
-      : sanitizeMakeupForVeil(cleanAi(values.tfAfterMakeup?.text || 'luminous sculptural evening makeup'), veilTier, isAiFace);
+      : sanitizeMakeupForVeil(cleanAi(values.tfAfterMakeup?.text || 'luminous sculptural evening makeup'), veilTier);
 
     const hairArch = detectHairArchitecture(values.tfAfterHair, afterHairText);
     const veilRule = getVeilRule(veilTier, hairArch);
@@ -225,13 +225,19 @@
     } else {
       lines.push('', '2×1 SPLIT COMPARISON PANELS:');
       lines.push(`• LEFT PANEL (BEFORE): ${values.tfBeforeAppearance?.text || 'bare un-made-up prep'} with ${values.tfBeforeHairState?.text || 'unstyled hair'} in ${values.tfVenue?.text || 'studio light'}.`);
-      lines.push(`• RIGHT PANEL (AFTER): Same woman transformed with ${afterHairText}, ${afterOutfitText}, and ${values.tfAfterGlow?.text || 'luminous finish'}.`);
+      lines.push(`• RIGHT PANEL (AFTER): Same woman transformed with ${afterHairText}, ${afterOutfitText}, ${isHidden ? 'natural obscured eye-veil privacy' : afterMakeupText}, and ${values.tfAfterGlow?.text || 'luminous finish'}.`);
+      if (veilRule?.strict) lines.push(`• Right Panel Veil Lock: ${veilRule.strict}`);
+      if (obfClause) lines.push(`• Right Panel Privacy Lock: ${obfClause}`);
     }
 
     if (getCustomDirection().trim()) lines.push('', `Additional Creative Direction: ${getCustomDirection().trim()}`);
     if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
 
-    const negs = ['two different women, swapped facial identity between before and after, text labels "BEFORE"/"AFTER", watermarks, waxy beauty filter, distorted hands, extra panels'];
+    const negs = ['two different women, swapped facial identity between before and after, waxy beauty filter, distorted hands, extra panels'];
+    if (checkState.identity && !isAiFace) lines.push('• Same-Woman Identity Lock: Keep identical bone structure, nose, eye spacing, and body build across both stages.');
+    if (checkState.noTextLabels) negs.push('text labels "BEFORE"/"AFTER", captions, arrows, watermarks');
+    if (checkState.skinTexture) lines.push('• Skin Pore Realism: Retain authentic unretouched skin pores and natural micro-texture in both Before and After stages.');
+    if (checkState.lightMatch) lines.push('• Lighting & Perspective Match: Maintain consistent studio light direction, color temperature, and lens perspective across panels.');
     if (refDir?.negativeAdditions) negs.push(...refDir.negativeAdditions);
     if (veilRule?.neg) negs.push(veilRule.neg);
     if (obfuscMode !== 'none') negs.push(...getObfuscNegatives(obfuscMode));
@@ -312,7 +318,7 @@
     deserializeState: (o) => { if (o.col) Object.assign(col, o.col); },
     onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
     renderSpecialSection: (secId, host, ctx) => {
-      if (secId === 'finish' || secId === 'tfCameraSec') mountCollageIfNeeded(host, ctx);
+      if (secId === 'finish') mountCollageIfNeeded(host, ctx);
     },
     buildPrompt,
     onInit: (api, ctx) => {

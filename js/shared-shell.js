@@ -139,8 +139,8 @@
         ${window.AfterglowVault ? `<button type="button" class="btn btn-secondary btn-small" id="atelierVaultBtn" title="Open Cross-Studio Prompt Vault">⭐ <span class="btn-label-hide-mobile">Vault</span> <span class="ag-vault-count"></span></button>` : ''}
         ${hasPresets ? `<button type="button" class="btn btn-secondary btn-small" id="atelierPresetsBtn" title="Browse starter presets &amp; saved looks">🎨 <span class="btn-label-hide-mobile">Presets</span></button>` : ''}
         ${hasRandom ? `<button type="button" class="btn btn-secondary btn-small" id="atelierSurpriseBtn" title="Randomize look">✦ <span class="btn-label-hide-mobile">Surprise</span></button>` : ''}
-        ${hasReset ? `<button type="button" class="btn btn-quiet btn-small" id="atelierResetBtn" title="Reset to defaults">↺</button>` : ''}
-        <button type="button" class="btn btn-quiet btn-small" id="atelierThemeBtn" title="Toggle Daylight / Dark theme">${getSavedTheme() === 'dark' ? '☀' : '☾'}</button>
+        ${hasReset ? `<button type="button" class="btn btn-quiet btn-small" id="atelierResetBtn" title="Reset to defaults" aria-label="Reset to defaults">↺</button>` : ''}
+        <button type="button" class="btn btn-quiet btn-small" id="atelierThemeBtn" title="Toggle Daylight / Dark theme" aria-label="Toggle Daylight / Dark theme">${getSavedTheme() === 'dark' ? '☀' : '☾'}</button>
         ${hasCopy ? `<button type="button" class="btn btn-primary btn-small" id="atelierQuickCopyBtn" title="Copy prompt">▣ <span class="btn-label-hide-mobile">Copy</span></button>` : ''}
       </div>
     `;
@@ -173,11 +173,12 @@
     searchModal.className = 'atelier-search-modal';
     searchModal.id = 'atelierSearchModal';
     searchModal.setAttribute('role', 'dialog');
+    searchModal.setAttribute('aria-modal', 'true');
     searchModal.setAttribute('aria-label', 'Global Studio Search');
     searchModal.innerHTML = `
       <div class="atelier-search-input-wrap">
         <span>🔍</span>
-        <input type="search" class="atelier-search-input" id="atelierSearchInput" placeholder="Jump to any section, field, option, or preset…" autocomplete="off">
+        <input type="search" class="atelier-search-input" id="atelierSearchInput" aria-label="Search studios, sections, controls, or presets" placeholder="Jump to any section, field, option, or preset…" autocomplete="off">
         <button type="button" class="btn btn-quiet btn-small" id="atelierSearchCloseBtn">Esc</button>
       </div>
       <div class="atelier-search-results" id="atelierSearchResults"></div>
@@ -279,6 +280,10 @@
     if (switchBtn && popover) {
       switchBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        const hp = document.getElementById('atelierHandoffPopover');
+        const hb = document.getElementById('atelierHandoffBtn');
+        if (hp) hp.classList.remove('open');
+        if (hb) hb.setAttribute('aria-expanded', 'false');
         const open = popover.classList.toggle('open');
         switchBtn.setAttribute('aria-expanded', String(open));
       });
@@ -306,6 +311,7 @@
         cBtn.className = 'btn btn-quiet btn-small';
         cBtn.textContent = '✕';
         cBtn.title = 'Close presets';
+        cBtn.setAttribute('aria-label', 'Close presets');
         cBtn.addEventListener('click', closePresetsDrawer);
         stripActions.appendChild(cBtn);
       }
@@ -358,12 +364,15 @@
     if (handoffBtn && handoffPop && window.AfterglowHandoff) {
       handoffBtn.addEventListener('click', (e) => {
         e.stopPropagation();
+        if (popover) popover.classList.remove('open');
+        if (switchBtn) switchBtn.setAttribute('aria-expanded', 'false');
         const open = handoffPop.classList.toggle('open');
         handoffBtn.setAttribute('aria-expanded', String(open));
       });
       handoffPop.querySelectorAll('.ag-handoff-item').forEach(item => {
         item.addEventListener('click', () => {
           handoffPop.classList.remove('open');
+          handoffBtn.setAttribute('aria-expanded', 'false');
           window.AfterglowHandoff.sendToStudio(item.dataset.target);
         });
       });
@@ -396,7 +405,7 @@
         const promptEl = document.getElementById('prompt');
         const txt = promptEl ? promptEl.value : '';
         if (!txt.trim()) return;
-        const panelMatches = txt.match(/^(?:PANEL \d+|• FRAME \d+|SHOT \d+)[\s\S]*?(?=^(?:PANEL \d+|• FRAME \d+|SHOT \d+|CONTINUITY LOCK|COLOR HARMONY|$))/gm);
+        const panelMatches = txt.match(/^(?:PANEL \d+|• FRAME \d+|SHOT \d+)[\s\S]*?(?=^(?:PANEL \d+|• FRAME \d+|SHOT \d+|CONTINUITY LOCK|COLOR HARMONY)|(?![\s\S]))/gm);
         let out = txt;
         if (panelMatches && panelMatches.length > 1) {
           const baseHeader = txt.split(/COLLAGE PANEL CHOREOGRAPHY|2×2 EDITORIAL COLLAGE/)[0]
@@ -408,7 +417,9 @@
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
         a.download = `afterglow-series-${Date.now()}.txt`;
+        document.body.appendChild(a);
         a.click();
+        a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
       });
       (moreGrid || previewBtns).appendChild(expBtn);
@@ -572,7 +583,8 @@
             if (h.secId && api && typeof api.goSection === 'function') {
               api.goSection(h.secId);
             }
-            const target = h.el || (h.fieldId ? document.querySelector(`[data-field-id="${h.fieldId}"], #field-${h.fieldId}`)?.closest('.field') : null);
+            const esc = (v) => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&');
+            const target = h.el || (h.fieldId ? document.querySelector(`[data-field-id="${esc(h.fieldId)}"], #field-${esc(h.fieldId)}`)?.closest('.field') : null);
             if (target) {
               openAncestorDetails(target);
               target.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -610,7 +622,11 @@
     if (searchTrigger) searchTrigger.addEventListener('click', openSearch);
     if (searchCloseBtn) searchCloseBtn.addEventListener('click', closeSearch);
     backdrop.addEventListener('click', () => { closeSearch(); closePresetsDrawer(); });
-    searchInput.addEventListener('input', () => renderSearchResults(searchInput.value));
+    let searchTimer = null;
+    searchInput.addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => renderSearchResults(searchInput.value), 40);
+    });
 
     document.addEventListener('keydown', (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
@@ -618,8 +634,9 @@
         if (searchModal.classList.contains('open')) closeSearch();
         else openSearch();
       } else if (e.key === 'Escape') {
+        if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open')) return;
         if (searchModal.classList.contains('open')) closeSearch();
-        else closePresetsDrawer();
+        else if (presetStrip && presetStrip.classList.contains('atelier-presets-open')) closePresetsDrawer();
       }
     });
   }

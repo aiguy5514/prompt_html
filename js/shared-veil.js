@@ -101,12 +101,14 @@ function sanitizeMakeupForVeil(makeupText, tier){
   if(['65_70', '80_85', '95_100'].includes(tier)){
     let out = makeupText
       .replace(/\b(?:winged black eyeliner|winged eyeliner|dramatic eyeliner|smoky eye shadow|smoky eyeshadow|smoky eyes|kohl-rimmed eyes|kohl-lined eyes|mascara|defined dark eyebrows|sculpted brows|feathered brow emphasis|fluttery false eyelashes|false eyelashes|eyelashes)\b/gi, 'subtle skin-matched finish')
-      .replace(/\b(?:[\w-]+\s+)?(?:eyeshadow|eyeliner|eyelids?|eye\s+makeup|eye\s+accent|cat-eye|eyebrows?)\b/gi, 'subtle skin-matched finish');
+      .replace(/\b(?:[\w-]+\s+)?(?:eyeshadow|eyeliner|eyelids?|eye\s+makeup|eye\s+accent|cat-eye|eyebrows?)\b/gi, 'subtle skin-matched finish')
+      .replace(/subtle skin-matched finish(?:\s*(?:,|with|and|&|\/)\s*subtle skin-matched finish)+/gi, 'subtle skin-matched finish');
     if(tier === '95_100'){
       out = out
-        .replace(/\b(?:[\w-]+\s+){0,2}(?:lipstick|lip\s+tint|lip\s+gloss|lip\s+stain|lip\s+balm|lip\s+color|lips?)\b/gi, 'hidden behind full hair veil');
+        .replace(/\b(?:[\w-]+\s+){0,2}(?:lipstick|lip\s+tint|lip\s+gloss|lip\s+stain|lip\s+balm|lip\s+color|lips?)\b/gi, 'hidden behind full hair veil')
+        .replace(/hidden behind full hair veil(?:\s*(?:,|with|and|&|\/)\s*hidden behind full hair veil)+/gi, 'hidden behind full hair veil');
     }
-    return out;
+    return out.replace(/ {2,}/g, ' ').trim();
   } else if(['40_45', '50'].includes(tier)){
     return makeupText + ' (makeup applied and visible exclusively on her single uncovered eye, with covered eye fully veiled)';
   }
@@ -148,11 +150,13 @@ function sanitizeHiddenFaceText(text, hideEyes, veilTier, obfuscMode){
       .replace(/\b(?:heavy-lidded|wide-eyed|misty-eyed)\b/gi, 'serene')
       .replace(/\b(?:eyelids?|wink(?:ing)?)\b/gi, 'serene poise')
       .replace(/\b(?:peeking|glancing|gazing|eyeing)\b/gi, 'angled calmly')
-      .replace(/(?<!-)\b(?:one\s+)?eyes?\b(?!-)/gi, 'facial composure')
-      .replace(/(?<!-)\b(?:eyebrows?|brows?)\b(?!-)/gi, 'upper-face veil')
+      .replace(/(?<!-)\b(?:one\s+)?eyes?\b(?!-)/gi, 'serene composure')
+      .replace(/(?<!-)\b(?:eyebrows?|brows?)\b(?!-)/gi, 'veiled upper brow area')
       .replace(/\bgaze\b/gi, 'poise');
     if(veilTier === '95_100' || obfuscMode === 'turned_away' || obfuscMode === 'chiaroscuro_shadow'){
-      out = out.replace(/\b(?:neutral\s+closed\s+lips|closed\s+mouth|lips|mouth|toothy\s+laugh|laughing|laugh|giggle|smiling|smile|smirk|grin)\b/gi, 'veiled stillness');
+      out = out
+        .replace(/\b(?:neutral\s+closed\s+lips|closed\s+mouth|lips|mouth|toothy\s+laugh|laughing|laugh|giggle|smiling|smile|smirk|grin)\b/gi, 'veiled stillness')
+        .replace(/veiled stillness(?:\s*(?:,|with|and)\s*veiled stillness)+/gi, 'veiled stillness');
     }
   } else if(partialVeil){
     out = out
@@ -209,24 +213,27 @@ function dedupeNegatives(arr){
 
 function estimateTokens(text){
   if(!text) return 0;
-  const words = text.trim().split(/\s+/).filter(Boolean).length;
-  const chars = text.length;
+  const trimmed = String(text).trim();
+  if(!trimmed) return 0;
+  const words = trimmed.split(/\s+/).filter(Boolean).length;
+  const chars = trimmed.length;
   // Blended estimate: ~1.3 tokens per word or ~3.8 chars per token
   return Math.max(1, Math.round((words * 1.25 + chars / 4.0) / 2));
 }
 
 function extractPositivePrompt(fullText){
   if(!fullText) return '';
-  return fullText
-    .replace(/\n*(?:AVOID \/ NEGATIVE GUIDANCE:?|Avoid:)\s*[\s\S]*?(?=\n(?:OUTPUT INSTRUCTIONS|OUTPUT|COLOR HARMONY|FINAL FACE-NOVELTY CHECK:)\b|\n*(?:REFERENCE-IMAGE EDIT|Shot \d+|------------------------------------------------)|$)/g, '')
+  return String(fullText)
+    .replace(/\n*^[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE:?|Avoid:)[ \t]*[\s\S]*?(?=\n^[ \t]*(?:OUTPUT INSTRUCTIONS|OUTPUT|COLOR HARMONY|FINAL FACE-NOVELTY CHECK:)\b|\n*(?:REFERENCE-IMAGE EDIT|Shot \d+|------------------------------------------------)|(?![\s\S]))/gim, '')
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 }
 
 function extractNegativePrompt(fullText){
   if(!fullText) return '';
-  const m = fullText.match(/(?:AVOID \/ NEGATIVE GUIDANCE:?|Avoid:)\s*[\s\S]*?(?=\n(?:OUTPUT INSTRUCTIONS|OUTPUT|COLOR HARMONY|FINAL FACE-NOVELTY CHECK:)\b|\n*(?:REFERENCE-IMAGE EDIT|Shot \d+|------------------------------------------------)|$)/);
-  return m ? m[0].trim() : '';
+  const re = /^[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE:?|Avoid:)[ \t]*[\s\S]*?(?=\n^[ \t]*(?:OUTPUT INSTRUCTIONS|OUTPUT|COLOR HARMONY|FINAL FACE-NOVELTY CHECK:)\b|\n*(?:REFERENCE-IMAGE EDIT|Shot \d+|------------------------------------------------)|(?![\s\S]))/gim;
+  const matches = String(fullText).match(re);
+  return matches ? matches.map(m => m.trim()).filter(Boolean).join('\n\n') : '';
 }
 
 function buildObfuscClause(mode, hairArch, context = {}){
@@ -290,6 +297,7 @@ function sanitizeForAiFace(text){
   return String(text)
     .replace(/\b(?:spontaneous\s+)?(?:candid\s+)?(?:genuine\s+)?(?:open,?\s+relaxed\s+smile\s+with\s+naturally\s+rendered\s+teeth|half-laugh|half-smile|half-smirk|subtle\s+self-assured\s+smile|subtle\s+candid\s+smile|subtle\s+smile|self-assured\s+smile|playful\s+lip-bite|lip-bite|parted\s+lips|smiling|smile|smirk|grin|laughter|laughing|laugh|giggle|gasp|beaming\s+happiness|beaming|wink)\b/gi, 'calm composed poise with neutral closed lips')
     .replace(/\b(?:with\s+)?(?:naturally\s+rendered\s+|visible\s+)?teeth\b/gi, 'neutral closed lips')
+    .replace(/calm composed poise with neutral closed lips(?:\s*(?:,|with|and)\s*(?:calm composed poise with )?neutral closed lips)+/gi, 'calm composed poise with neutral closed lips')
     .replace(/ {2,}/g, ' ')
     .trim();
 }
@@ -297,14 +305,14 @@ function sanitizeForAiFace(text){
 function neutralizeHeritageForAiFace(text){
   if(!text) return text;
   return String(text)
-    .replace(/\b(?:authentic\s+|natural\s+|warm\s+|golden\s+)*(?:South Asian|Indian)\s+(?:heritage|skin\s+undertones?|skin\s+tones?|dermal\s+undertones?|hair\s+texture|hair\s+color|features?)\b/gi, 'natural photorealistic features')
-    .replace(/\bIndian\b/gi, 'natural')
+    .replace(/\b(an)\s+(?:(?:authentic|natural|warm|golden)\s+)*(?:South Asian|Indian)\s+(woman|women|female|girl|model|subject|person)\b/gi, (_, art, noun) => `${art.charAt(0) === 'A' ? 'A' : 'a'} ${noun}`)
+    .replace(/\b(?:authentic\s+|natural\s+|warm\s+|golden\s+)*(?:South Asian|Indian)\s+(?:heritage|skin\s+undertones?|skin\s+tones?|dermal\s+undertones?|hair\s+texture|hair\s+color|complexion|features?|woman|women|female|girl|model|face|facial\s+features?|subject|person)\b/gi, (m) => {
+      if (/\b(?:woman|women|female|girl|model|subject|person)\b/i.test(m)) return m.replace(/\b(?:South Asian|Indian)\s+/i, '');
+      return 'natural photorealistic features';
+    })
     .replace(/ {2,}/g, ' ')
     .trim();
 }
-
-global.sanitizeForAiFace = sanitizeForAiFace;
-global.neutralizeHeritageForAiFace = neutralizeHeritageForAiFace;
 
 global.AfterglowVeil = {
   parseVeilTier,

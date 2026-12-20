@@ -618,7 +618,7 @@ await wait(60);
 const sInp = document.getElementById('atelierSearchInput');
 sInp.value = 'Color grade';
 sInp.dispatchEvent(new Event('input', { bubbles: true }));
-await wait(60);
+await wait(120);
 const fieldHit = document.querySelector('#atelierSearchResults .atelier-search-hit[data-kind="field"]');
 out.cmdKFoundFineTune = !!fieldHit && fieldHit.textContent.includes('Color grade');
 fieldHit?.click();
@@ -630,7 +630,9 @@ document.getElementById('atelierStudioSwitchBtn')?.click();
 await wait(50);
 const pop = document.getElementById('atelierStudioPopover');
 const popLinks = pop ? pop.querySelectorAll('a.atelier-studio-item').length : 0;
-out.switcherOk = !!pop?.classList.contains('open') && popLinks === 12;
+const popRect = pop ? pop.getBoundingClientRect() : null;
+const hitEl = popRect ? document.elementFromPoint(popRect.left + 20, popRect.top + 20) : null;
+out.switcherOk = !!pop?.classList.contains('open') && popLinks === 12 && !!popRect && popRect.height > 100 && !!hitEl && pop.contains(hitEl);
 document.getElementById('atelierStudioSwitchBtn')?.click();
 
 // Theme toggle

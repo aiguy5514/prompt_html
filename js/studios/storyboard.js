@@ -387,8 +387,8 @@
       '',
       'AVOID / NEGATIVE GUIDANCE:',
       dedupeNegatives([...globalCtx.getNegatives(det), ...(globalCtx.bustNegs || [])]).map(n => '• ' + n).join('\n')
-    ].filter(Boolean);
-    return lines.join('\n').replace(/\n{3,}/g, '\n\n');
+    ].filter(x => x !== null && x !== undefined);
+    return lines.join('\n').replace(/\n{3,}/g, '\n\n').trim();
   }
 
   function renderFilmstrip(resolved, ctx) {
@@ -398,6 +398,9 @@
     resolved.forEach((d, idx) => {
       const box = document.createElement('div');
       box.className = 'sb-film-box' + (activeShotTab === String(d.idx) ? ' active' : '');
+      box.setAttribute('role', 'button');
+      box.setAttribute('tabindex', '0');
+      box.setAttribute('aria-pressed', String(activeShotTab === String(d.idx)));
       const cropLabel = d.crop.label.split(' ')[0] || `Shot 0${d.idx}`;
       box.innerHTML = `
         <div class="sb-film-head">
@@ -414,6 +417,14 @@
         if (e.target.closest('.sb-film-swap-btn')) return;
         activeShotTab = String(d.idx);
         ctx.buildPrompt();
+      });
+      box.addEventListener('keydown', (e) => {
+        if (e.target.closest('.sb-film-swap-btn')) return;
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          activeShotTab = String(d.idx);
+          ctx.buildPrompt();
+        }
       });
       box.querySelector('[data-swap="prev"]')?.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -663,9 +674,9 @@
             </div>
             ${(sbOverlapHair || sbOverlapOutfit || sbOverlapGlasses) && root.AfterglowCollages ? `
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
-                ${sbOverlapHair ? `<div><label for="sbGridUploadedHairSel" class="sb-label">Uploaded Haircut:</label><div class="select-wrap"><select id="sbGridUploadedHairSel" class="director-preset-select">${Object.entries(root.AfterglowCollages.COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${k}" ${sbHairKey === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></div></div>` : ''}
-                ${sbOverlapOutfit ? `<div><label for="sbGridUploadedOutfitSel" class="sb-label">Uploaded Outfit:</label><div class="select-wrap"><select id="sbGridUploadedOutfitSel" class="director-preset-select">${Object.entries(root.AfterglowCollages.COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${k}" ${sbOutfitKey === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></div></div>` : ''}
-                ${sbOverlapGlasses ? `<div><label for="sbGridUploadedGlassesSel" class="sb-label">Glasses / Eyewear:</label><div class="select-wrap"><select id="sbGridUploadedGlassesSel" class="director-preset-select">${Object.entries(root.AfterglowCollages.COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${k}" ${sbGlassesKey === k ? 'selected' : ''}>${v.label}</option>`).join('')}</select></div></div>` : ''}
+                ${sbOverlapHair && root.AfterglowCollages.COLLAGE_UPLOADED_HAIRS ? `<div><label for="sbGridUploadedHairSel" class="sb-label">Uploaded Haircut:</label><div class="select-wrap"><select id="sbGridUploadedHairSel" class="director-preset-select">${Object.entries(root.AfterglowCollages.COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${ctx.escapeHtml(k)}" ${sbHairKey === k ? 'selected' : ''}>${ctx.escapeHtml(v?.label || k)}</option>`).join('')}</select></div></div>` : ''}
+                ${sbOverlapOutfit && root.AfterglowCollages.COLLAGE_UPLOADED_OUTFITS ? `<div><label for="sbGridUploadedOutfitSel" class="sb-label">Uploaded Outfit:</label><div class="select-wrap"><select id="sbGridUploadedOutfitSel" class="director-preset-select">${Object.entries(root.AfterglowCollages.COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${ctx.escapeHtml(k)}" ${sbOutfitKey === k ? 'selected' : ''}>${ctx.escapeHtml(v?.label || k)}</option>`).join('')}</select></div></div>` : ''}
+                ${sbOverlapGlasses && root.AfterglowCollages.COLLAGE_UPLOADED_GLASSES ? `<div><label for="sbGridUploadedGlassesSel" class="sb-label">Glasses / Eyewear:</label><div class="select-wrap"><select id="sbGridUploadedGlassesSel" class="director-preset-select">${Object.entries(root.AfterglowCollages.COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${ctx.escapeHtml(k)}" ${sbGlassesKey === k ? 'selected' : ''}>${ctx.escapeHtml(v?.label || k)}</option>`).join('')}</select></div></div>` : ''}
               </div>` : ''}
           ` : ''}
         `;
@@ -727,6 +738,16 @@
       frameCount = 4;
       outputMode = 'pack';
       activeShotTab = 'all';
+      sbHideBust = false;
+      sbLockHair = true;
+      sbLockOutfit = true;
+      sbOverlapHair = false;
+      sbOverlapOutfit = false;
+      sbOverlapGlasses = false;
+      sbHairKey = 'butterfly';
+      sbOutfitKey = 'charcoal_zip';
+      sbGlassesKey = 'clear_frames';
+      sbChecks = { strictIdentity: true, sameOutfit: true, sameVenue: true, realisticHands: true, naturalSkin: true };
       frames = [
         makeFrame(2, 0, 1, 0, 0, 0, ''), makeFrame(3, 1, 10, 0, 0, 0, ''),
         makeFrame(4, 2, 12, 0, 0, 0, ''), makeFrame(1, 1, 16, 0, 0, 0, ''),
@@ -888,7 +909,7 @@
           ? `${refDirectives?.headerPrefix || 'AI-GENERATED FACE WITH SELECTIVE REFERENCE TRANSFER'} — UNIFIED ${layoutName} (${frameCount} CONTINUOUS SHOTS)`
           : `REFERENCE-IMAGE EDIT — UNIFIED ${layoutName} (${frameCount} CONTINUOUS SHOTS)`;
         const protagonistBullet = isAiFace
-          ? `• Protagonist: ${refDirectives.primaryBullets[0]} (${effSbHairCol}; cut: ${effSbHair}).`
+          ? `• Protagonist: ${refDirectives?.primaryBullets?.[0] || 'Render a distinct autonomous adult woman'} (${effSbHairCol}; cut: ${effSbHair}).`
           : `• Protagonist: Identical adult Indian woman from supplied reference image (${effSbHairCol}; cut: ${effSbHair}).`;
         const gExtraBullets = (!isAiFace && refDirectives?.hasAnyFeature && root.AfterglowRefPicker?.getSelectiveRefBullets)
           ? root.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'makeup', 'accessories', 'pose'], sbEx)
@@ -983,11 +1004,20 @@
         api.buildPrompt();
         api.toast('✦ Switched to Unified Collage Grid Prompt');
       });
+      let prevStrictId = sbChecks.strictIdentity;
       if (root.AfterglowRefPicker?.getFaceMode?.() === 'ai_generated') {
         sbChecks.strictIdentity = false;
       }
+      let wasAiFace = root.AfterglowRefPicker?.getFaceMode?.() === 'ai_generated';
       root.AfterglowRefPicker?.addListener?.((st) => {
-        if (st && st.faceMode === 'ai_generated') sbChecks.strictIdentity = false;
+        const isNowAi = !!(st && st.faceMode === 'ai_generated');
+        if (isNowAi && !wasAiFace) {
+          prevStrictId = sbChecks.strictIdentity;
+          sbChecks.strictIdentity = false;
+        } else if (!isNowAi && wasAiFace) {
+          sbChecks.strictIdentity = prevStrictId;
+        }
+        wasAiFace = isNowAi;
       });
       api.saveCustomStoryPreset = (name) => api.saveCustomPreset(name);
       api.exportStories = (optName) => api.exportPresets(optName);

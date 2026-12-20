@@ -51,7 +51,7 @@ s1_out = run_test('romance.html', """
 const before = document.getElementById('prompt').value;
 document.getElementById('shuffleLooks').click();
 const after = document.getElementById('prompt').value;
-ok('s1', true, JSON.stringify({ changed: before !== after }));
+ok('s1', before !== after, JSON.stringify({ changed: before !== after }));
 """)
 s1_ok = has_shuffle_listener and all(x['ok'] for x in s1_out)
 record('studio_auditor', '1', 'Wired #shuffleLooks Button in romance (studio-engine.js)',
@@ -242,7 +242,7 @@ const famOk = ['standing', 'beauty', 'motion', 'leaning', 'candid', 'seated', 'w
 ok('pose_check', false, JSON.stringify({
     totalPoses,
     allLabel,
-    matches: totalPoses >= 298 && famOk && !!allLabel
+    matches: totalPoses >= 298 && famOk && allLabel.includes(String(totalPoses))
 }));
 """
 out_pose = run_test('photoshoot.html', pose_js)
@@ -460,7 +460,11 @@ ok('c6', false, JSON.stringify({ sanitized80, sanitized50 }));
 """
 out_c6 = run_test('photoshoot.html', c6_js)
 c6_data = json.loads(out_c6[1]['detail'])
-c6_ok = ('eyelashes' not in c6_data['sanitized80'] and 'uncovered eye' in c6_data['sanitized50'])
+c6_ok = (
+    'eyelashes' not in c6_data['sanitized80']
+    and c6_data['sanitized80'].lower().count('subtle skin-matched finish') == 1
+    and 'uncovered eye' in c6_data['sanitized50']
+)
 record('core_auditor', '6', 'Makeup Sanitization in Deep & Partial Veil',
        'PASS' if c6_ok else 'FAIL',
        f"80% strips false eyelashes: '{c6_data['sanitized80']}'; 50% specifies uncovered eye: '{c6_data['sanitized50']}'.")

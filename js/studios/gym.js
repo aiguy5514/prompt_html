@@ -165,11 +165,11 @@
   ];
 
   const starterPresets = [
-    { id: 'gym_pilates_sunlight', title: 'Morning Reformer Pilates', badge: 'Pilates', desc: 'White oak studio, cream ribbed set & soft linen daylight', ratio: '3:4', hairMoisture: 'dry', set: { gymVenue: 'Reformer Pilates', gymMovement: 'Reformer carriage', gymEquipment: 'Pilates Reformer', gymLighting: 'Morning window' } },
-    { id: 'gym_barbell_grit', title: 'Raw Barbell Warehouse', badge: 'Strength', desc: 'Chalk haze, matte black rack, wrist wraps & side sunbeam', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'Raw warehouse', gymMovement: 'wrist wraps', gymEquipment: 'Olympic barbell', gymSweatState: 'Active Working Sweat' } },
+    { id: 'gym_pilates_sunlight', title: 'Morning Reformer Pilates', badge: 'Pilates', desc: 'White oak studio, cream ribbed set & soft linen daylight', ratio: '3:4', hairMoisture: 'dry', set: { gymVenue: 'Reformer Pilates', gymMovement: 'Reformer carriage', gymEquipment: 'Pilates Reformer', gymLighting: 'Soft natural window light' } },
+    { id: 'gym_barbell_grit', title: 'Raw Barbell Warehouse', badge: 'Strength', desc: 'Chalk haze, matte black rack, wrist wraps & side sunbeam', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'Raw warehouse', gymMovement: 'wrist wraps', gymEquipment: 'Calibrated matte steel barbell', gymSweatState: 'Active Working Sweat' } },
     { id: 'gym_boxing_ring', title: 'Championship Heavy Bag', badge: 'Combat', desc: 'Wrapped fists, flying ponytail & moody ring side-light', ratio: '4:5', hairMoisture: 'wet', set: { gymVenue: 'boxing gym', gymMovement: 'punching bag', gymEquipment: 'punching bag', gymSweatState: 'Intense Peak' } },
     { id: 'gym_turf_sled', title: 'Astro-Turf Sled Sprint', badge: 'Conditioning', desc: 'Explosive drive down sprint lane under overhead club lights', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'astro-turf', gymMovement: 'conditioning sled', gymSweatState: 'Active Working Sweat' } },
-    { id: 'gym_rooftop_dawn', title: 'Golden Rooftop Stretch', badge: 'Outdoor', desc: 'Early-morning city skyline cooldown with crisp dawn glow', ratio: '4:5', hairMoisture: 'dry', set: { gymVenue: 'Rooftop open-air', gymMovement: 'towel draped', gymLighting: 'Golden hour' } },
+    { id: 'gym_rooftop_dawn', title: 'Golden Rooftop Stretch', badge: 'Outdoor', desc: 'Early-morning city skyline cooldown with crisp dawn glow', ratio: '4:5', hairMoisture: 'dry', set: { gymVenue: 'Rooftop open-air', gymMovement: 'towel draped', gymLighting: 'Golden-hour side light' } },
     { id: 'gym_bench_recovery', title: 'Between-Set Bench Rest', badge: 'Candid', desc: 'Authentic breathing pause seated on leather bench in brick loft', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'brick loft', gymMovement: 'Seated on flat bench', gymSweatState: 'Active Working Sweat' } },
     { id: 'gym_sprint_track', title: 'Dawn Crimson Sprint Track', badge: 'Track', desc: 'Outdoor 400m tartan lane bathed in cool misty sunrise', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'tartan outdoor', gymMovement: 'concrete pillar', gymLighting: 'Overcast' } },
     { id: 'gym_travertine_lounge', title: 'Travertine Cooldown Nook', badge: 'Recovery', desc: 'Calm post-training hydration against warm stone walls', ratio: '3:4', hairMoisture: 'dry', set: { gymVenue: 'travertine', gymMovement: 'concrete pillar', gymSweatState: 'Light Warm-Up' } }
@@ -194,7 +194,7 @@
       ? window.AfterglowCollages.getOverlapOverrides({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey)
       : {};
 
-    const hairLabel = ov.hairLabel || values.gymHair?.label || '';
+    const hairLabel = ov.hairLabel || (rp?.isFeatureInherited('haircut') ? '📷 From Ref Photo' : (values.gymHair?.label || ''));
     let hairText = ov.hairDesc
       ? `${ov.hairLabel} (${ov.hairDesc})`
       : (rp?.isFeatureInherited('haircut')
@@ -274,7 +274,12 @@
     if (getCustomDirection().trim()) lines.push('', `Additional Creative Direction: ${getCustomDirection().trim()}`);
     if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
 
-    const negs = ['waxy plastic skin, fake airbrushed abs, warped gym weights, bent barbells, extra fingers, distorted footwear, CGI render look'];
+    const negs = ['waxy plastic skin, fake airbrushed abs, extra fingers, distorted footwear, CGI render look'];
+    if (checkState.identity && !isAiFace) lines.push('• Identity Preservation: Keep exact facial identity and authentic athletic proportions from the reference photo.');
+    if (checkState.skinTexture) lines.push('• Sweat & Skin Texture: Retain authentic skin micro-pores, natural exertion flush, and realistic muscle definition.');
+    if (checkState.straightGear) { lines.push('• Equipment Geometry Lock: Render straight true-axis barbells, uniform circular plates, and rigid gym framing.'); negs.push('warped gym weights, bent barbells'); }
+    if (checkState.hairPhysics) lines.push('• Sweat Hair Physics: Natural humidity weight, baby hairs, and realistic athletic motion.');
+    if (checkState.noWatermark) negs.push('brand logos, watermarks, text overlays');
     if (refDir?.negativeAdditions) negs.push(...refDir.negativeAdditions);
     if (hairMoisture === 'wet') negs.push('dry hair, fluffy blown-out dry volume');
     else if (hairMoisture === 'damp') negs.push('bone-dry crisp hair');

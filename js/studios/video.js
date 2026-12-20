@@ -699,11 +699,20 @@
         api.buildPrompt();
         api.toast('⚡ Switched to Compact Cinema Motion Prose');
       });
-      if (root.AfterglowRefPicker?.getFaceMode?.() === 'ai_generated') {
+      let prevNoMorph = ctx.checkState.noMorph;
+      let wasAiFace = root.AfterglowRefPicker?.getFaceMode?.() === 'ai_generated';
+      if (wasAiFace) {
         ctx.checkState.noMorph = false;
       }
       root.AfterglowRefPicker?.addListener?.((st) => {
-        if (st && st.faceMode === 'ai_generated') ctx.checkState.noMorph = false;
+        const isNowAi = !!(st && st.faceMode === 'ai_generated');
+        if (isNowAi && !wasAiFace) {
+          prevNoMorph = ctx.checkState.noMorph;
+          ctx.checkState.noMorph = false;
+        } else if (!isNowAi && wasAiFace) {
+          ctx.checkState.noMorph = prevNoMorph;
+        }
+        wasAiFace = isNowAi;
       });
       api.saveCustomVidPreset = (name) => api.saveCustomPreset(name);
       api.exportVidPresets = (optName) => api.exportPresets(optName);

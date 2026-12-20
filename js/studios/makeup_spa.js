@@ -4,7 +4,7 @@
   const V = window.AfterglowVeil;
   const R = window.AfterglowRealism;
   const { O, expandOpts, HAIR_FAMILIES, hair, hairFaceCoverageOpts, TOP_FAMILIES, topPieces, BOTTOM_FAMILIES, bottomPieces, midriffStylings, faceObfuscModeOpts } = D;
-  const { parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeMakeupForVeil, sanitizeHiddenFaceText, dedupeNegatives, buildObfuscClause, getObfuscNegatives, extractPositivePrompt, extractNegativePrompt, sanitizeForAiFace, neutralizeHeritageForAiFace } = V;
+  const { parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeMakeupForVeil, sanitizeHiddenFaceText, dedupeNegatives, buildObfuscClause, getObfuscNegatives, sanitizeForAiFace, neutralizeHeritageForAiFace } = V;
 
   const CATS = {
     vanity: '🪞 Vanity & Bulbs', macro: '🔍 Macro & Close-Up', portrait: '👤 Eye-Level & Portraits', spa: '🧖 Spa Table & Reclining', wide: '🎬 Wide & Backstage',
@@ -269,7 +269,7 @@
     prepAtmosphere: { label: 'Room Atmosphere & Rhythm', opts: prepAtmospheres, def: 0, section: 'prepVenueSec', group: 'Setting & Environment', fineTune: true },
     prepSteamDensity: { label: 'Room Humidity & Mist Density', opts: prepSteamDensities, def: 0, section: 'prepVenueSec', group: 'Setting & Environment', fineTune: true },
 
-    prepHairCategory: { label: 'Haircut Family Filter (319+ styles)', opts: HAIR_FAMILIES, def: 0, section: 'prepHairWardrobeSec', group: 'Haircut, Prep Clips & Moisture', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = hair.find(x => x.cat === o.text); if (m) ctx.values.prepHair = m; } } },
+    prepHairCategory: { label: `Haircut Family Filter (${hair.length}+ styles)`, opts: HAIR_FAMILIES, def: 0, section: 'prepHairWardrobeSec', group: 'Haircut, Prep Clips & Moisture', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = hair.find(x => x.cat === o.text); if (m) ctx.values.prepHair = m; } } },
     prepHair: { label: 'Chosen Haircut Silhouette', opts: hair, def: 0, section: 'prepHairWardrobeSec', group: 'Haircut, Prep Clips & Moisture', categoryField: 'prepHairCategory', fullWidth: true },
     prepHairHold: { label: 'Hair Clips, Headbands & Restraint', opts: prepHairHolds, def: 0, section: 'prepHairWardrobeSec', group: 'Haircut, Prep Clips & Moisture' },
     prepHairFaceCoverage: { label: '% of face behind hair (veil coverage)', opts: hairFaceCoverageOpts, def: 0, section: 'prepHairWardrobeSec', group: 'Haircut, Prep Clips & Moisture' },

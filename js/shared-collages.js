@@ -108,8 +108,10 @@
       ["tattoo_six_pack_10","📸 6-Panel Black & White Ink Sheet (2×3)",["Panel 1: Wide studio frame.","Panel 2: Gloved hand macro.","Panel 3: Intense eye focus.","Panel 4: Soap foam wipe.","Panel 5: Side profile hair.","Panel 6: Classic closing frame."],null,1],
       ["tattoo_six_pack_11","🌸 6-Panel Floral Botanical Ink Arc (2×3)",["Panel 1: Stem stencil align.","Panel 2: Petal linework.","Panel 3: Whip-shading detail.","Panel 4: Balm gloss.","Panel 5: Shoulder turn.","Panel 6: Soft smile."],null,1]
     ],
+    "👥 2-Person: Artist & Client Session": [
+      ["tattoo_sternum_rib_2x2","🖋️ Ribcage & Sternum Fine-Line Ink Session (2×2)",["Purple thermal stencil alignment along the ribs and collarbone in soft studio light.","Artist gloved hand steadying skin while tracing fine-line botanical detail.","Close-up wiping fresh ink sheen with damp cotton pad and calm eye contact.","Finished crisp ink reveal with relaxed arm-lift pose and soft studio smile."]]
+    ],
     "💋 Solo Ink & Studio": [
-      ["tattoo_sternum_rib_2x2","🖋️ Ribcage & Sternum Fine-Line Ink Session (2×2)",["Purple thermal stencil alignment along the ribs and collarbone in soft studio light.","Artist gloved hand steadying skin while tracing fine-line botanical detail.","Close-up wiping fresh ink sheen with damp cotton pad and calm eye contact.","Finished crisp ink reveal with relaxed arm-lift pose and soft studio smile."]],
       ["tattoo_nape_spine_2x2","🦋 Nape & Spine Micro-Tattoo Reveal (2×2)",["Hair swept up in a messy claw clip exposing bare nape and upper spine for placement.","Over-the-shoulder close-up of delicate needle linework along the cervical spine.","Hand-held vanity mirror check turning head toward shoulder with pleased expression.","Editorial back-turned portrait with loose tendrils framing the finished spine tattoo."]]
     ],
     "🎞️ 1×3 Triptych (3 Panels)": [
@@ -440,7 +442,7 @@
       ["trans_solo_pack_11","🎀 Messy Bun to Blown-Out Curtain Bangs (2×2)",["Panel 1 (Top-Left · BEFORE): Hair pulled back in loose bun.","Panel 2 (Top-Right · RELEASE): Shaking hair down over shoulders.","Panel 3 (Bottom-Left · BANGS): Bouncy cheekbone curtain bangs.","Panel 4 (Bottom-Right · AFTER): Coy 3/4 over-shoulder glance."],null,1],
       ["trans_solo_pack_12","✨ Subtle Day to Metallic Night Shimmer (2×2)",["Panel 1 (Top-Left · BEFORE): Soft matte daytime skin.","Panel 2 (Top-Right · OIL): Shimmer body oil on collarbone.","Panel 3 (Bottom-Left · HIGHLIGHT): Cheekbone metallic glow.","Panel 4 (Bottom-Right · AFTER): Glamorous night wink."],null,1],
       ["trans_solo_long_to_pixie_2x2","✂️ Waist-Length Hair to Gamine Pixie Cut (2×2)",["Panel 1 (Top-Left · BEFORE): Long waist-length hair parted naturally before the transformation begins.","Panel 2 (Top-Right · MID): Wet sectioned hair draped in a crisp salon cape as scissors take off the bulk length.","Panel 3 (Bottom-Left · MID): Delicate razor feathering around the ears and nape with bare neck exposed.","Panel 4 (Bottom-Right · AFTER): Confident final reveal sporting a feathery gamine pixie and glowing smile."],null,1],
-      ["trans_solo_long_to_kitty_2x2","🐱 Flat Long Hair to Feathered Kitty Cut & Bangs (2×2)",["Panel 1 (Top-Left · BEFORE): Heavy unlayered one-length long hair framing the face without bangs.","Panel 2 (Top-Right · MID): Barber/stylist combing front section forward and snipping lash-grazing Birkin bangs.","Panel 3 (Bottom-Left · MID): Round-brush blowout lifting airy U-shaped collarbone layers.","Panel 4 (Bottom-Right · AFTER): Radiant finished kitty cut bouncing effortlessly around the collarbones."],null,1],
+      ["trans_solo_long_to_kitty_2x2","🐱 Flat Long Hair to Feathered Kitty Cut & Bangs (2×2)",["Panel 1 (Top-Left · BEFORE): Heavy unlayered one-length long hair framing the face without bangs.","Panel 2 (Top-Right · MID): Freshly cut front section brushed forward into lash-grazing Birkin bangs.","Panel 3 (Bottom-Left · MID): Round-brush blowout lifting airy U-shaped collarbone layers.","Panel 4 (Bottom-Right · AFTER): Radiant finished kitty cut bouncing effortlessly around the collarbones."],null,1],
       ["trans_nape_taper_bob_2x2","⚡ Overgrown Back Hair to Crisp Tapered Nape Bob (2×2)",["Panel 1 (Top-Left · BEFORE): Overgrown unshaped back hair covering the entire neck and upper shoulders.","Panel 2 (Top-Right · MID): Upper hair pinned high with alligator clamps while right hand wraps cordless clipper barrel (rear end toward wrist, guard flat against hairline) buzzing a tapered nape.","Panel 3 (Bottom-Left · MID): Right hand gripping opened folding straight razor at shank (solid blade 25°–30° flat against warm lather) while left fingertips brace clean neck skin above hairline.","Panel 4 (Bottom-Right · AFTER): Crisp stacked nape-hugging bob revealed with bare neck, clean cape, and soft over-shoulder smile (zero tools)."],null,1],
       ["trans_hidden_triangle_nape_2x2","🔺 Long Hair to Hidden Triangle Nape Undercut (2×2)",["Panel 1 (Top-Left · BEFORE): Smooth unclipped long back hair resting naturally past the shoulder blades.","Panel 2 (Top-Right · MID): Hair gathered high into a topknot clip exposing the bare lower nape for sectioning.","Panel 3 (Bottom-Left · MID): Detail trimmers carving a sharp geometric triangle undercut into the lower nape.","Panel 4 (Bottom-Right · AFTER): Clean handheld mirror check admiring the crisp triangle nape undercut."],null,1]
     ],
@@ -1062,6 +1064,39 @@
           g.style.display = anyVis ? '' : 'none';
         });
       });
+      sInp?.addEventListener('keydown', (e) => {
+        const vis = optBtns.filter(b => b.style.display !== 'none');
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          e.stopPropagation();
+          customSel.classList.remove('open');
+          trig?.setAttribute('aria-expanded', 'false');
+          trig?.focus();
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          if (!vis.length) return;
+          const cur = vis.findIndex(b => b.classList.contains('kbd-active'));
+          const next = e.key === 'ArrowDown' ? (cur < 0 ? 0 : Math.min(vis.length - 1, cur + 1)) : (cur <= 0 ? 0 : cur - 1);
+          vis.forEach(b => b.classList.remove('kbd-active'));
+          vis[next].classList.add('kbd-active');
+          vis[next].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          (vis.find(b => b.classList.contains('kbd-active')) || vis[0])?.click();
+        }
+      });
+      if (!window.__agCollageSelCloseBound) {
+        window.__agCollageSelCloseBound = true;
+        document.addEventListener('click', (e) => {
+          if (!e.target.closest?.('#studioCollageCustomSel')) {
+            const open = document.querySelector('#studioCollageCustomSel.open');
+            if (open) {
+              open.classList.remove('open');
+              open.querySelector('.select-trigger')?.setAttribute('aria-expanded', 'false');
+            }
+          }
+        });
+      }
       optBtns.forEach(b => {
         b.addEventListener('click', (e) => {
           e.stopPropagation();

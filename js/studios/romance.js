@@ -114,12 +114,12 @@
   ];
 
   const starterPresets = [
-    { id: 'rom_coastal_pillion', title: 'Coastal Highway Pillion', badge: 'Bike', desc: 'Sunset cliffs, windblown hair & leather pillion ride', ratio: '3:4', hairMoisture: 'dry', set: { romanceSetting: 'Coastal cliffside', romanceDynamic: 'Riding pillion', romanceHelmetMode: 'Windblown hair', romanceLighting: 'Golden hour' } },
-    { id: 'rom_diner_stop', title: 'Retro Diner Helmet Stop', badge: 'Bike Stop', desc: 'Bareheaded by chrome cruiser with helmets on mirrors', ratio: '3:4', hairMoisture: 'dry', set: { romanceSetting: 'Roadside retro', romanceDynamic: 'Leaning shoulder', romanceHelmetMode: 'Helmets resting', romanceLighting: 'Warm tungsten' } },
-    { id: 'rom_monsoon_umbrella', title: 'Monsoon Shared Umbrella', badge: 'Rain Date', desc: 'Damp city twilight, shared clear umbrella & warm cafe spill', ratio: '4:5', hairMoisture: 'damp', set: { romanceSetting: 'Rain-slicked cobbled', romanceDynamic: 'Walking side', romanceLighting: 'Neon rain' } },
-    { id: 'rom_rooftop_bistro', title: 'Candlelit Rooftop Bistro', badge: 'Date', desc: 'Warm candlelight across linen table with soft bokeh city lights', ratio: '3:4', hairMoisture: 'dry', set: { romanceSetting: 'Candlelit rooftop', romanceDynamic: 'Across table', romanceLighting: 'Candlelight' } },
-    { id: 'rom_espresso_corner', title: 'Morning Espresso Corner', badge: 'Candid', desc: 'Sunlit sidewalk cafe, quiet laughter & relaxed separates', ratio: '4:5', hairMoisture: 'dry', set: { romanceSetting: 'Sunlit Parisian', romanceDynamic: 'Morning coffee', romanceLighting: 'Morning window' } },
-    { id: 'rom_hill_station_mist', title: 'Misty Hill Station Turn', badge: 'Touring', desc: 'Cool mountain hairpins, damp air & intertwined hands', ratio: '3:4', hairMoisture: 'damp', set: { romanceSetting: 'Misty mountain', romanceDynamic: 'Standing beside', romanceLighting: 'Overcast' } }
+    { id: 'rom_coastal_pillion', title: 'Coastal Highway Pillion', badge: 'Bike', desc: 'Sunset cliffs, windblown hair & leather pillion ride', ratio: '3:4', hairMoisture: 'dry', set: { romanceSetting: 'Coastal cliffside turnoff', romanceDynamic: 'Pillion motorcycle embrace', romanceHelmetMode: 'Windblown hair', romanceLighting: 'Golden-hour side light' } },
+    { id: 'rom_diner_stop', title: 'Retro Diner Helmet Stop', badge: 'Bike Stop', desc: 'Bareheaded by chrome cruiser with helmets on mirrors', ratio: '3:4', hairMoisture: 'dry', set: { romanceSetting: 'Roadside retro diner stop', romanceDynamic: 'Chin resting softly on his shoulder', romanceHelmetMode: 'Helmets resting', romanceLighting: 'Dim warm tungsten' } },
+    { id: 'rom_monsoon_umbrella', title: 'Monsoon Shared Umbrella', badge: 'Rain Date', desc: 'Damp city twilight, shared clear umbrella & warm cafe spill', ratio: '4:5', hairMoisture: 'damp', set: { romanceSetting: 'Rainy cobblestone street stroll', romanceDynamic: 'Sharing one clear umbrella', romanceLighting: 'Neon noir rain reflections on wet pavement' } },
+    { id: 'rom_rooftop_bistro', title: 'Candlelit Rooftop Bistro', badge: 'Date', desc: 'Warm candlelight across linen table with soft city lights', ratio: '3:4', hairMoisture: 'dry', set: { romanceSetting: 'Candlelight rustic bistro dinner', romanceDynamic: 'Candlelit across-table toast', romanceLighting: 'Dim warm tungsten' } },
+    { id: 'rom_espresso_corner', title: 'Morning Espresso Corner', badge: 'Candid', desc: 'Sunlit sidewalk cafe, quiet laughter & relaxed separates', ratio: '4:5', hairMoisture: 'dry', set: { romanceSetting: 'Sunday morning farmers market', romanceDynamic: 'Morning espresso counter', romanceLighting: 'Soft natural window light' } },
+    { id: 'rom_hill_station_mist', title: 'Misty Hill Station Turn', badge: 'Touring', desc: 'Cool mountain hairpins, damp air & intertwined hands', ratio: '3:4', hairMoisture: 'damp', set: { romanceSetting: 'Scenic mountain highway rest stop', romanceDynamic: 'Rooftop terrace twilight standing arm-in-arm', romanceLighting: 'Overcast daylight' } }
   ];
 
   function buildPrompt(ctx) {
@@ -140,7 +140,7 @@
       ? window.AfterglowCollages.getOverlapOverrides({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey)
       : {};
 
-    const hairLabel = ov.hairLabel || values.romanceHair?.label || '';
+    const hairLabel = ov.hairLabel || (rp?.isFeatureInherited('haircut') ? '📷 From Ref Photo' : (values.romanceHair?.label || ''));
     let hairText = ov.hairDesc
       ? `${ov.hairLabel} (${ov.hairDesc})`
       : (rp?.isFeatureInherited('haircut')
@@ -167,7 +167,7 @@
 
     let makeupText = rp?.isFeatureInherited('makeup')
       ? rp.getInheritedFieldText('makeup')
-      : sanitizeMakeupForVeil(cleanAi(values.romanceMakeup?.text || 'soft natural luminous makeup'), veilTier, isAiFace);
+      : sanitizeMakeupForVeil(cleanAi(values.romanceMakeup?.text || 'soft natural luminous makeup'), veilTier);
 
     const exprText = isAiFace
       ? 'calm composed natural closeness with soft neutral lips and unforced gaze'
@@ -252,6 +252,12 @@
     const negs = [
       'fused bodies, phantom limbs, missing partner, third wheel, extra arms, distorted hands, plastic doll skin, CGI smoothness, uncanny valley'
     ];
+    if (checkState.identity && !isAiFace) lines.push('• Identity Preservation: Preserve her exact reference facial identity, natural features, and realistic proportions.');
+    if (checkState.duo) lines.push('• Two-Person Separation Lock: Maintain anatomically distinct bodies, connected limbs, and realistic relative scale.');
+    if (checkState.skinTexture) lines.push('• Skin & Film Realism: Natural micro-pores, subtle film grain, and unretouched skin variation.');
+    if (checkState.hairPhysics) lines.push('• Wind & Moisture Hair Physics: Natural strand movement matching breeze and ambient humidity.');
+    if (checkState.authenticFabric) lines.push('• Tactile Fabric Drape: Authentic creases, weight, and natural sheen across leather, linen, and denim.');
+    if (checkState.noWatermark) negs.push('watermarks, text overlays, captions, logos');
     if (refDir?.negativeAdditions) negs.push(...refDir.negativeAdditions);
     if (hairMoisture === 'wet') negs.push('dry hair, fluffy blown-out dryness');
     else if (hairMoisture === 'damp') negs.push('bone-dry hair');

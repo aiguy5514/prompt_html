@@ -29,7 +29,7 @@
   const {
     parseVeilTier, detectHairArchitecture, getVeilRule,
     sanitizeHairForVeil, sanitizeMakeupForVeil, sanitizeHiddenFaceText,
-    sanitizeForAiFace, dedupeNegatives, estimateTokens,
+    sanitizeForAiFace, dedupeNegatives,
     buildObfuscClause, getObfuscNegatives
   } = root.AfterglowVeil;
 
@@ -182,10 +182,30 @@
 
   function syncPsCustomPanelsFromPack(packKey) {
     const hints = PACK_PANEL_PAIR_HINTS[packKey];
-    if (!hints) return;
-    for (let i = 0; i < 6; i++) {
-      const pair = hints[i % hints.length];
-      psCustomPanels[i] = { poseIdx: findOptIdx(pose, pair[0], i), exprIdx: findOptIdx(expression, pair[1], i) };
+    if (hints) {
+      for (let i = 0; i < 6; i++) {
+        const pair = hints[i % hints.length];
+        psCustomPanels[i] = { poseIdx: findOptIdx(pose, pair[0], i), exprIdx: findOptIdx(expression, pair[1], i) };
+      }
+      return;
+    }
+    const pack = COLLAGE_POSE_PACKS[packKey];
+    if (pack && Array.isArray(pack.panels) && pack.panels.length) {
+      for (let i = 0; i < 6; i++) {
+        const line = (pack.panels[i % pack.panels.length] || '').toLowerCase();
+        const words = line.split(/[^a-z0-9]+/).filter(w => w.length >= 4);
+        const matchBest = (arr, fallbackIdx) => {
+          let bestIdx = fallbackIdx % arr.length;
+          let bestScore = 0;
+          arr.forEach((o, idx) => {
+            const hay = `${o.label || ''} ${o.text || ''}`.toLowerCase();
+            const score = words.reduce((acc, w) => acc + (hay.includes(w) ? 1 : 0), 0);
+            if (score > bestScore) { bestScore = score; bestIdx = idx; }
+          });
+          return bestIdx;
+        };
+        psCustomPanels[i] = { poseIdx: matchBest(pose, i), exprIdx: matchBest(expression, i) };
+      }
     }
   }
 
@@ -212,16 +232,6 @@
     return String(t)
       .replace(/mirrors/gi, 'studio panels')
       .replace(/\bmirror\b/gi, 'panel');
-  }
-
-  function isPonySelected(ctx) {
-    const h = (ctx.values.hair?.label || '').toLowerCase();
-    return h.includes('pony') || h.includes('ponytail') || Boolean((ctx.values.ponyTailEnd?.text) || (ctx.values.ponyTailFall?.text) || (ctx.values.ponyBaseHeight?.text));
-  }
-
-  function isSideSweepSelected(ctx) {
-    const h = (ctx.values.hair?.label || '').toLowerCase();
-    return h.includes('side-swept') || h.includes('swept to one side') || h.includes('side sweep') || h.includes('one shoulder') || h.includes('side waves') || h.includes('side-part layers') || h.includes('swept-back') || Boolean((ctx.values.sideSweepSide?.text) || (ctx.values.sideSweepFlip?.text) || (ctx.values.sideSweepEnd?.text) || (ctx.values.sideSweepFinish?.text));
   }
 
   function getFullHairDescription(ctx) {
@@ -1215,6 +1225,20 @@
     onReset(ctx) {
       preserveHairTexture = true;
       styleRef = null;
+      freeSeriesCount = 4;
+      psCollagePack = 'auto';
+      psCollageLockHair = true;
+      psCollageLockOutfit = true;
+      psCollageOverlapHair = false;
+      psCollageOverlapOutfit = false;
+      psCollageOverlapGlasses = false;
+      psCollageGridLayout = '2x2';
+      psCollageHideBust = false;
+      psCollagePresetHairKey = 'butterfly';
+      psCollagePresetOutfitKey = 'charcoal_zip';
+      psCollagePresetGlassesKey = 'clear_frames';
+      window._psCollageCat = '__all__';
+      Object.keys(transferToggles).forEach(k => { transferToggles[k] = false; });
       ctx.setLookbookMode(false, 'all');
       syncLookbookUi(ctx);
     },
@@ -1597,6 +1621,7 @@
         const psSelHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
         lines.push('', 'COLLAGE PANEL CHOREOGRAPHY');
         if (psCollageLockHair) lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelHairName}.`);
+        if (psCollageLockOutfit) lines.push(`OUTFIT LOCK ACROSS ALL PANELS: Every single panel must keep the exact same wardrobe/outfit styling without unrequested swaps.`);
         if (psCollagePack !== 'custom' && pack && pack.panels.length) pack.panels.slice(0, panelCount).forEach(p => lines.push(sanitizeHiddenFaceText(p, hideEyes, psTier, psObfuscMode)));
         else {
           for (let i = 0; i < panelCount; i++) {

@@ -203,7 +203,7 @@
       ? window.AfterglowCollages.getOverlapOverrides({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey)
       : {};
 
-    const hairLabel = ov.hairLabel || values.beachHair?.label || '';
+    const hairLabel = ov.hairLabel || (rp?.isFeatureInherited('haircut') ? '📷 From Ref Photo' : (values.beachHair?.label || ''));
     let hairText = ov.hairDesc
       ? `${ov.hairLabel} (${ov.hairDesc})`
       : (rp?.isFeatureInherited('haircut')
@@ -275,7 +275,12 @@
     if (getCustomDirection().trim()) lines.push('', `Additional Creative Direction: ${getCustomDirection().trim()}`);
     if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
 
-    const negs = ['plastic bronze spray tan, waxy CGI skin, artificial neon ocean water, distorted hands or feet, six toes, warped horizon line, floating swimwear'];
+    const negs = ['plastic bronze spray tan, waxy CGI skin, artificial neon ocean water, distorted hands or feet, six toes, floating swimwear'];
+    if (checkState.identity && !isAiFace) lines.push('• Identity Preservation: Keep exact facial identity, bone structure, and natural body proportions from the reference photo.');
+    if (checkState.waterSkin) lines.push('• Real Water Caustics: Natural sunlight refractions and glistening skin droplets with visible micro-pores.');
+    if (checkState.horizon) { lines.push('• Horizon & Shadow Lock: Keep ocean/pool horizon strictly level with physically coherent sun shadows.'); negs.push('warped horizon line, tilted ocean'); }
+    if (checkState.hairPhysics) lines.push('• Hair Physics Lock: Authentic salt-mist weight, wet strand separation, and natural coastal wind motion.');
+    if (checkState.noWatermark) negs.push('watermarks, resort signage, text overlays, brand logos');
     if (refDir?.negativeAdditions) negs.push(...refDir.negativeAdditions);
     if (hairMoisture === 'wet') negs.push('dry hair, fluffy blown-out dry volume');
     else if (hairMoisture === 'damp') negs.push('bone-dry crisp hair');
@@ -363,7 +368,7 @@
     deserializeState: (o) => { if (o.col) Object.assign(col, o.col); },
     onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'beach_solo_infinity_edge_2x2', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
     renderSpecialSection: (secId, host, ctx) => {
-      if (secId === 'finish' || secId === 'beachCameraSec') mountCollageIfNeeded(host, ctx);
+      if (secId === 'finish') mountCollageIfNeeded(host, ctx);
     },
     buildPrompt,
     onInit: (api, ctx) => {

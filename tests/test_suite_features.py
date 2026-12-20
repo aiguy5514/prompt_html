@@ -26,7 +26,7 @@ def check_static():
         for mod in ('js/shared-linter.js', 'js/shared-synergy.js', 'js/shared-handoff.js', 'js/shared-vault.js', 'js/shared-shell.js'):
             if f'src="{mod}"' not in html:
                 failures.append(f'{s}: missing {mod}')
-        if s != 'image_doctor.html' and 'src="js/shared-realism.js"' not in html:
+        if 'src="js/shared-realism.js"' not in html:
             failures.append(f'{s}: missing js/shared-realism.js')
 
     with open(os.path.join(ROOT, 'index.html'), 'r', encoding='utf-8') as f:

@@ -23,6 +23,22 @@
     { file: 'image_doctor.html', label: '🔬 Image Doctor' }
   ];
 
+  function escapeHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escSel(v) {
+    const s = String(v ?? '');
+    return (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+      ? CSS.escape(s)
+      : s.replace(/["\\]/g, '\\$&');
+  }
+
   function getCurrentPageFile() {
     return (location.pathname.split('/').pop() || 'photoshoot.html').split('?')[0];
   }
@@ -51,7 +67,8 @@
       const sel = field.querySelector('select');
       let val = '';
       if (trigger) {
-        val = trigger.textContent.replace(/[▾▼]$/, '').trim();
+        const cur = trigger.querySelector('.current');
+        val = (cur ? cur.textContent : trigger.textContent).replace(/[▾▼⌄]$/, '').trim();
       } else if (sel && sel.selectedIndex >= 0) {
         val = (sel.options[sel.selectedIndex]?.textContent || sel.value || '').trim();
       }
@@ -76,21 +93,6 @@
         if (Object.keys(out).length) return out;
       } catch (e) {}
     }
-    if (!root.AfterglowStudio) return {};
-    try {
-      const mode = typeof root.AfterglowStudio.getMode === 'function' ? root.AfterglowStudio.getMode() : 'photoshoot';
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.includes('afterglow') && (k.includes(mode) || k.includes('studio'))) {
-          const raw = localStorage.getItem(k);
-          if (!raw || raw[0] !== '{') continue;
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.v && typeof parsed.v === 'object') {
-            return parsed.v;
-          }
-        }
-      }
-    } catch (e) {}
     return {};
   }
 
@@ -196,14 +198,16 @@
     const banner = document.createElement('div');
     banner.className = 'ag-handoff-banner';
     banner.id = 'agHandoffBanner';
+    banner.setAttribute('role', 'status');
+    banner.setAttribute('aria-live', 'polite');
     banner.innerHTML = `
       <div>
-        <strong>↗ Loaded look from ${sourceLabel}</strong>
+        <strong>↗ Loaded look from ${escapeHtml(sourceLabel)}</strong>
         <span>${appliedCount ? `Matched ${appliedCount} setting(s) and carried over your notes.` : 'Carried over your look notes, ratio, and exclusions.'}</span>
       </div>
       <div class="ag-handoff-banner-actions">
         <button type="button" class="btn btn-quiet btn-small" id="agHandoffUndoBtn">Undo</button>
-        <button type="button" class="btn btn-quiet btn-small" id="agHandoffCloseBtn">✕</button>
+        <button type="button" class="btn btn-quiet btn-small" id="agHandoffCloseBtn" aria-label="Dismiss handoff banner">✕</button>
       </div>
     `;
     builder.insertBefore(banner, builder.firstChild);
@@ -237,8 +241,9 @@
 
     // Clean hash so manual reloads don't re-trigger
     try {
-      const cleanHash = location.hash.replace(/#?handoff=1&?/, '').replace(/^&/, '');
-      history.replaceState(null, '', location.pathname + location.search + (cleanHash ? '#' + cleanHash : ''));
+      const rawHash = location.hash.replace(/^#/, '');
+      const parts = rawHash.split('&').filter(p => p && p !== 'handoff=1');
+      history.replaceState(null, '', location.pathname + location.search + (parts.length ? '#' + parts.join('&') : ''));
     } catch (e) {}
 
     if (!payload || !payload.timestamp || (Date.now() - payload.timestamp > MAX_AGE_MS)) return;
@@ -250,12 +255,15 @@
     const prevCustom = customEl ? customEl.value : (activeApi?.ctx?.getCustomDirection?.() || '');
     const prevNeg = negEl ? negEl.value : (activeApi?.ctx?.getExtraNegative?.() || '');
     const prevRatio = document.querySelector('.ratio-chip.active')?.dataset?.ratio || '';
+    const prevEngineValues = activeApi && typeof activeApi.getValues === 'function'
+      ? { ...(activeApi.getValues() || {}) }
+      : null;
 
     let appliedCount = 0;
 
     // 1. Match aspect ratio
     if (payload.aspectRatio) {
-      const chip = document.querySelector(`.ratio-chip[data-ratio="${payload.aspectRatio}"]`);
+      const chip = document.querySelector(`.ratio-chip[data-ratio="${escSel(payload.aspectRatio)}"]`);
       if (chip) {
         chip.click();
         appliedCount++;
@@ -269,6 +277,7 @@
     const unmappedSummary = [];
     const engineFields = activeApi && typeof activeApi.getFields === 'function' ? activeApi.getFields() : null;
     const enginePatch = {};
+    const matchedTargets = new Set();
 
     const categoryFilterIds = new Set();
     if (engineFields) {
@@ -311,15 +320,24 @@
         if (csId && isCategoryFilterField(csId)) return false;
         const lbl = f.querySelector('.label-row label, :scope > label')?.textContent?.toLowerCase() || '';
         if (!lbl || /category|family/i.test(lbl)) return false;
-        return lbl === kLow || lbl.includes(kLow) || kLow.includes(lbl);
+        return lbl === kLow || (kLow.length >= 3 && lbl.length >= 3 && (lbl.includes(kLow) || kLow.includes(lbl)));
       });
-      if (targetField && fuzzyMatchOption(targetField, val)) {
-        openAncestorDetails(targetField);
-        appliedCount++;
-      } else if (engineFields && typeof activeApi.setValues === 'function') {
+      if (targetField) {
+        const tfKey = targetField.querySelector('.custom-select')?.dataset?.id || targetField.dataset?.fieldId || targetField.querySelector('label')?.textContent || '';
+        if (matchedTargets.has(tfKey)) return;
+        if (fuzzyMatchOption(targetField, val)) {
+          matchedTargets.add(tfKey);
+          openAncestorDetails(targetField);
+          appliedCount++;
+          return;
+        }
+      }
+      if (engineFields && typeof activeApi.setValues === 'function') {
         const matchedFid = findEngineFieldMatch(kLow);
+        if (matchedFid && matchedTargets.has(matchedFid)) return;
         const matchedOpt = matchedFid ? findRealOptMatch(engineFields[matchedFid].opts, val) : null;
         if (matchedFid && matchedOpt) {
+          matchedTargets.add(matchedFid);
           enginePatch[matchedFid] = matchedOpt;
           appliedCount++;
         } else if (portableKeys.some(pk => kLow.includes(pk))) {
@@ -372,6 +390,10 @@
 
     showHandoffBanner(payload.sourceLabel || 'previous studio', appliedCount, () => {
       let undoBuild = false;
+      if (prevEngineValues && activeApi && typeof activeApi.setValues === 'function') {
+        activeApi.setValues(prevEngineValues);
+        undoBuild = true;
+      }
       if (customEl) {
         customEl.value = prevCustom;
         customEl.dispatchEvent(new Event('input', { bubbles: true }));
@@ -390,7 +412,7 @@
         activeApi.buildPrompt();
       }
       if (prevRatio) {
-        document.querySelector(`.ratio-chip[data-ratio="${prevRatio}"]`)?.click();
+        document.querySelector(`.ratio-chip[data-ratio="${escSel(prevRatio)}"]`)?.click();
       }
     });
   }
