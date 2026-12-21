@@ -162,16 +162,20 @@
   ]);
 
   const prepPractitioners = expandOpts([
-    ['Solo protagonist only (model prepping herself — zero crew)', 'Strictly solitary solo female model prepping herself at the vanity or spa bed with zero makeup artists, aestheticians, or extra hands anywhere in frame'],
-    ['Male makeup artist attending beside chair (solitary female model rule)', 'A focused male makeup artist (groomed, dark minimalist studio apparel, fully connected arms) stands neatly beside the makeup chair attending to our solitary female model'],
-    ['Male holistic spa facialist / aesthetician (solitary female model rule)', 'A calm, professional male holistic aesthetician (neutral linen spa tunic, clean steady hands fully connected to arms) conducts the facial treatment beside our solitary female protagonist']
+    ['Solo protagonist only (model prepping herself — zero crew)', 'Strictly solitary solo female model prepping herself at the vanity or spa bed with zero makeup artists, aestheticians, or extra hands anywhere in frame', 'solo'],
+    ['Male makeup artist attending beside chair (solitary female model rule)', 'A focused male makeup artist (groomed, dark minimalist studio apparel, fully connected arms) stands neatly beside the makeup chair attending to our solitary female model', 'duo'],
+    ['Male holistic spa facialist / aesthetician (solitary female model rule)', 'A calm, professional male holistic aesthetician (neutral linen spa tunic, clean steady hands fully connected to arms) conducts the facial treatment beside our solitary female protagonist', 'duo'],
+    ['Female bridal/editorial makeup artist leaning gently beside vanity', 'A poised female makeup artist in clean matte black studio attire leaning attentively beside the vanity chair detailing finish touches', 'duo'],
+    ['Partner seated behind her watching softly in vanity mirror', 'Her partner standing quietly behind the chair resting hands softly on her shoulders while observing in warm vanity reflection', 'duo']
   ]);
 
   const prepSkinFinishes = expandOpts([
-    ['Glass-skin dewy serum luminescence + visible real micro-pores', 'high-hydration glass-skin luminescence coated softly in translucent serum glow while preserving authentic facial pores, fine peach fuzz, and natural texture'],
-    ['Fresh clean steam-flushed bare skin (zero foundation)', 'fresh bare un-made-up post-steam skin glowing softly with healthy warm rose flush across cheekbones, real pores, and zero heavy foundation'],
-    ['Satin velvet editorial skin (lightweight breathability)', 'refined natural satin-velvet skin finish that evens tone gently while retaining delicate undereye creases, pores, and authentic freckles'],
-    ['Crisp candlelit oil-glazed decolletage & dewy cheeks', 'subtle hydrated sheen catching warm light along collarbone hollows, brow bone, and upper cheekbones with completely natural texture']
+    ['Glass-skin dewy serum luminescence + visible real micro-pores', 'high-hydration glass-skin luminescence coated softly in translucent serum glow while preserving authentic facial pores, fine peach fuzz, and natural texture', 'dewy'],
+    ['Fresh clean steam-flushed bare skin (zero foundation)', 'fresh bare un-made-up post-steam skin glowing softly with healthy warm rose flush across cheekbones, real pores, and zero heavy foundation', 'natural'],
+    ['Satin velvet editorial skin (lightweight breathability)', 'refined natural satin-velvet skin finish that evens tone gently while retaining delicate undereye creases, pores, and authentic freckles', 'matte'],
+    ['Crisp candlelit oil-glazed decolletage & dewy cheeks', 'subtle hydrated sheen catching warm light along collarbone hollows, brow bone, and upper cheekbones with completely natural texture', 'dewy'],
+    ['Sun-kissed sheer bronzing balm with freckled warmth', 'sheer luminous cream bronzer dusted across cheekbones and nose bridge leaving authentic skin freckles visible', 'natural'],
+    ['Cooling botanical hydro-gel mask translucent sheen', 'fresh glassy skincare moisture film glistening delicately across cheekbones before blot and serum press', 'dewy']
   ]);
 
   const prepPoses = expandOpts([
@@ -188,7 +192,9 @@
     ['😌 Serene Bliss · Contemplative serene gaze slightly past the lens', 'a gentle, contemplative gaze angled slightly away from the lens with soft natural facial asymmetry', 'serene'],
     ['🎯 Calm Poise · Calm poised stillness holding steady during precision liner', 'calm, composed focus holding her facial muscles comfortably still with quiet effortless grace', 'poised'],
     ['😊 Candid Smile · Soft candid post-prep half-smile & warm eyes', 'an authentic, understated closed-lip half-smile with warm, unforced natural eyes and relaxed cheeks', 'smile'],
-    ['😊 Candid Smile · Tiny amused behind-the-scenes smirk', 'a playful tiny smirk during an unscripted backstage pause between makeup steps', 'smile']
+    ['😊 Candid Smile · Tiny amused behind-the-scenes smirk', 'a playful tiny smirk during an unscripted backstage pause between makeup steps', 'smile'],
+    ['🔥 Sultry Gaze · Heavy-lidded vanity mirror check with parted lips', 'magnetic calm confidence gazing into warm mirror bulbs with softly parted hydrated lips', 'serene'],
+    ['😌 Serene Bliss · Peaceful sigh as warm steam mist drifts across skin', 'softly parted breath and dropped shoulders soaking in warm spa stillness', 'serene']
   ]);
 
   const prepLipLooks = expandOpts([
@@ -196,14 +202,18 @@
     ['💄 Satin Tint · Muted rosewood velvet satin lip', 'softly diffused rosewood satin pigment pressed organically into natural lip lines', 'tint'],
     ['💄 Satin Tint · Warm chai-terracotta sheer blurred stain', 'modern blurred chai-terracotta stain softened seamlessly at the outer lip border', 'tint'],
     ['💋 Crimson Silk · Classic editorial crimson silk lip', 'crisp, richly pigmented deep crimson lipstick with natural skin contrast', 'bold'],
-    ['✨ Bare Lips · Bare hydrated lips cleanly prepped', 'completely natural bare hydrated lips with organic lip grain and gentle sheen', 'bare']
+    ['✨ Bare Lips · Bare hydrated lips cleanly prepped', 'completely natural bare hydrated lips with organic lip grain and gentle sheen', 'bare'],
+    ['💎 Hydrated Gloss · Tinted espresso-berry glass lip oil', 'translucent sheer plum-brown gloss catching soft candlelit highlights', 'glass'],
+    ['💋 Deep Berry · Smoked oxblood satin evening lip', 'rich muted oxblood lip gently blotted along edges for timeless nocturnal polish', 'bold']
   ]);
 
   const prepEyeLooks = expandOpts([
     ['👁️ Curled & Glossed · Clean bare curled lashes (fresh skincare focus)', 'freshly curled natural bare eyelashes and naturally brushed un-penciled brows', 'clean'],
     ['👁️ Curled & Glossed · Warm bronzed lid gloss & lifted fluffy brows', 'translucent warm bronze balm across the eyelids paired with airy soap-brushed brows', 'clean'],
     ['🖋️ Liner & Kohl · Razor-thin jet-black winged tightliner', 'a delicate, razor-sharp winged black eyeliner accenting natural eye contour without heavy shadow', 'liner'],
-    ['🖋️ Liner & Kohl · Soft smudged kohl waterline editorial gleam', 'understated charcoal-brown smudged kohl softly framing the upper lash line', 'liner']
+    ['🖋️ Liner & Kohl · Soft smudged kohl waterline editorial gleam', 'understated charcoal-brown smudged kohl softly framing the upper lash line', 'liner'],
+    ['✨ Shimmer & Glow · Pearl champagne inner-corner highlight & wispy lash', 'delicate luminous champagne shimmer catching soft studio light at inner corners', 'shimmer'],
+    ['🎨 Soft Smoke · Espresso halo shadow crease with feathered outer tail', 'diffused warm taupe-espresso eyeshadow elongating the eye shape organically', 'smoky']
   ]);
 
   const prepCameras = expandOpts([

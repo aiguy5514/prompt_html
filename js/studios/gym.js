@@ -21,12 +21,12 @@
   };
 
   const gymVenueCategories = [
-    O('✦ All Athletic Venues (15 options)', 'all'),
-    O('🏋️ Iron & Strength Clubs (4 options)', 'strength'),
-    O('🧘 Pilates & Barre Studios (3 options)', 'pilates'),
-    O('🥊 Boxing & Turf Arenas (3 options)', 'combat'),
-    O('🌅 Rooftop & Outdoor Tracks (3 options)', 'outdoor'),
-    O('🪞 Locker Rooms & Recovery Lounges (2 options)', 'mirror')
+    O('✦ All Athletic Venues (21 options)', 'all'),
+    O('🏋️ Iron & Strength Clubs (5 options)', 'strength'),
+    O('🧘 Pilates & Barre Studios (5 options)', 'pilates'),
+    O('🥊 Boxing & Turf Arenas (4 options)', 'combat'),
+    O('🌅 Rooftop & Outdoor Tracks (4 options)', 'outdoor'),
+    O('🪞 Locker Rooms & Recovery Lounges (3 options)', 'mirror')
   ];
 
   const gymVenues = expandOpts([
@@ -44,21 +44,30 @@
     ['Red tartan outdoor sprint track surrounded by mist & stadium bleachers', 'an outdoor 400m crimson tartan running track bathed in crisp golden dawn mist with blurred stadium seating behind', 'outdoor'],
     ['Concrete urban calisthenics park beneath palm trees in late afternoon sun', 'an outdoor architectural concrete calisthenics park bordered by sunlit palm fronds and warm afternoon shadows', 'outdoor'],
     ['Minimalist luxury athletic club stretching lounge with dark travertine stone', 'a quiet post-workout recovery lounge clad in warm travertine stone, plush dark towels, and subtle frosted glass', 'mirror'],
-    ['Boutique marble locker bench alcove (clean wall backdrop, zero cluttered crowds)', 'a calm private marble athletic club dressing bench nook with warm wood lockers, crisp towels, and directional sconce glow', 'mirror']
+    ['Boutique marble locker bench alcove (clean wall backdrop, zero cluttered crowds)', 'a calm private marble athletic club dressing bench nook with warm wood lockers, crisp towels, and directional sconce glow', 'mirror'],
+    ['Sleek subterranean concrete Olympic lifting platform bay', 'a minimalist underground strength sanctuary with inlaid maple lifting platforms, matte black racks, and warm spot lighting', 'strength'],
+    ['Sun-bleached Mediterranean courtyard yoga & mobility terrace', 'a quiet warm stone villa courtyard framed by olive branches and rolled cork mats in crisp morning rays', 'pilates'],
+    ['Architectural glass-walled indoor heated sculpt studio', 'a serene sunlit movement loft with misty glass panes, warm oak floors, and subtle architectural cove lighting', 'pilates'],
+    ['Moody Muay Thai & heavy-bag timber dojo with chalk dust', 'an atmospheric combat studio lined with matte canvas bags, dark cedar wall slats, and sharp shafted side light', 'combat'],
+    ['Coastal cliffside morning stair-run & stretching deck', 'an open-air travertine stair walkway overlooking sparkling dawn ocean mist with calm breezes', 'outdoor'],
+    ['Nordic cedar sauna recovery alcove & cold-plunge stone lounge', 'a warm minimalist cedar recovery suite glowing softly beside brushed slate walls and plush linen towels', 'mirror']
   ]);
 
   const gymAtmospheres = expandOpts([
     ['🔥 Focused athletic grit & quiet determination', 'intense single-minded athletic concentration with unscripted raw physical energy', 'peak'],
     ['☀️ Fresh sunlit morning workout momentum', 'energized early-morning training rhythm soaked in crisp directional sunlight', 'warmup'],
     ['💧 Quiet post-session exhaustion & recovery glow', 'deeply grounded post-workout recovery stillness with visible breath and flushed warmth', 'recovery'],
-    ['🎬 Editorial sportswear campaign poise', 'authentic high-fashion sportswear lookbook presence captured candidly between sets', 'peak']
+    ['🎬 Editorial sportswear campaign poise', 'authentic high-fashion sportswear lookbook presence captured candidly between sets', 'peak'],
+    ['🧘 Zen mindful breath & sculptural alignment', 'serene unhurried core-focused calm bathed in soft diffused architectural daylight', 'warmup'],
+    ['⚡ Raw high-tempo conditioning intensity', 'kinetic sweat-driven burst of athletic power framed in dramatic directional light', 'peak']
   ]);
 
   const gymArchitectures = expandOpts([
-    ['Raw poured concrete, dark matte steel & rubber grain', 'raw concrete columns, brushed black steel beams, and textured black vulcanized rubber floor mats'],
-    ['Warm pale oak, travertine plaster & diffused glass', 'smooth warm oak surfaces, matte lime plaster walls, and soft translucent glass panels'],
-    ['Weathered industrial red brick & tall factory panes', 'aged painted brick masonry, black iron window mullions, and worn hardwood planks'],
-    ['Dark moody basalt & architectural linear lighting', 'matte charcoal acoustic panels and crisp directional overhead lighting strips']
+    ['Raw poured concrete, dark matte steel & rubber grain', 'raw concrete columns, brushed black steel beams, and textured black vulcanized rubber floor mats', 'industrial'],
+    ['Warm pale oak, travertine plaster & diffused glass', 'smooth warm oak surfaces, matte lime plaster walls, and soft translucent glass panels', 'luxury'],
+    ['Weathered industrial red brick & tall factory panes', 'aged painted brick masonry, black iron window mullions, and worn hardwood planks', 'industrial'],
+    ['Dark moody basalt & architectural linear lighting', 'matte charcoal acoustic panels and crisp directional overhead lighting strips', 'moody'],
+    ['Inlaid maple lifting platform & brushed brass racks', 'sleek warm timber platform flooring paired with dark matte iron and understated brass details', 'luxury']
   ]);
 
   const gymPhases = expandOpts([
@@ -78,29 +87,39 @@
     ['Pushing weighted conditioning sled down dark turf lane', 'leaning diagonally into heavy sled handles, driving powerfully forward down the turf sprint lane', 'peak'],
     ['Overhead triceps or shoulder stretch with towel draped around neck', 'standing relaxed post-workout, reaching smoothly into an upper-body stretch with a small cotton gym towel draped over one shoulder', 'recovery'],
     ['Leaning casually against concrete pillar sipping from matte flask', 'leaning effortlessly against a cool concrete gym pillar with one hand resting on a matte metal water bottle', 'recovery'],
-    ['Standing side-angle kettlebell swing finish / lock-out', 'at the crisp top lockout of a heavy kettlebell swing with grounded bare feet or flat training shoes', 'peak']
+    ['Standing side-angle kettlebell swing finish / lock-out', 'at the crisp top lockout of a heavy kettlebell swing with grounded bare feet or flat training shoes', 'peak'],
+    ['Hip-thrust / glute bridge setup leaning shoulder blades on padded bench', 'paused focused before a loaded barbell bridge beside a matte bench, hands checking bar balance', 'peak'],
+    ['Overhead barbell rack pause tightening ponytail or brushing sweat', 'standing calmly beneath steel rack uprights between sets brushing damp temple strands upward', 'recovery'],
+    ['Side-plank oblique sculpt hold on sunlit cork mat', 'holding a crisp elongated side plank on a minimalist mat with calm focused breath', 'warmup'],
+    ['Walking lunges down sunlit turf lane with light dumbbells', 'mid-stride controlled walking lunge capturing dynamic leg line and authentic balance', 'peak'],
+    ['Seated cross-legged cooldown breathing with forearms resting on knees', 'quiet post-session calm seated on mat with softened shoulders and flushed glowing skin', 'recovery']
   ]);
 
   const gymEquipments = expandOpts([
-    ['Calibrated matte steel barbell & knurled plates', 'matte steel Olympic barbell loaded with calibrated black bumper plates'],
-    ['Knurled chrome & rubber hex dumbbells', 'pair of knurled steel dumbbells resting ready beside her'],
-    ['Heavy stitched black leather punching bag & hand wraps', 'suspended vintage black leather heavy bag and neatly wrapped cotton boxing hand wraps'],
-    ['Light-oak Pilates Reformer carriage & resistance straps', 'minimalist light-oak Pilates Reformer carriage with soft cream resistance loops'],
-    ['Cast-iron competition kettlebells & chalk bowl', 'matte black cast-iron kettlebells and a dusty white gymnastic chalk stand'],
-    ['Minimalist equipment — pure bodyweight, cork mat & water bottle', 'clean unobstructed floor space with a dark cork mat and brushed aluminum water flask']
+    ['Calibrated matte steel barbell & knurled plates', 'matte steel Olympic barbell loaded with calibrated black bumper plates', 'strength'],
+    ['Knurled chrome & rubber hex dumbbells', 'pair of knurled steel dumbbells resting ready beside her', 'strength'],
+    ['Heavy stitched black leather punching bag & hand wraps', 'suspended vintage black leather heavy bag and neatly wrapped cotton boxing hand wraps', 'combat'],
+    ['Light-oak Pilates Reformer carriage & resistance straps', 'minimalist light-oak Pilates Reformer carriage with soft cream resistance loops', 'pilates'],
+    ['Cast-iron competition kettlebells & chalk bowl', 'matte black cast-iron kettlebells and a dusty white gymnastic chalk stand', 'strength'],
+    ['Minimalist equipment — pure bodyweight, cork mat & water bottle', 'clean unobstructed floor space with a dark cork mat and brushed aluminum water flask', 'pilates'],
+    ['Fabric resistance glute band & smooth wooden yoga blocks', 'neutral linen-toned booty band and natural cork mobility blocks resting nearby', 'pilates'],
+    ['Weighted battle ropes & wooden plyometric jump box', 'heavy braided black conditioning ropes coiled beside a scuffed birch plyo box', 'combat']
   ]);
 
   const gymHairRestraints = expandOpts([
-    ['✦ Natural Open Hair (Pure chosen haircut)', 'hair worn loose and open exactly matching the selected haircut silhouette as movement and sweat add organic strands'],
-    ['🎀 High Athletic Ponytail / Slicked Crown', 'hair pulled smoothly back into a functional athletic ponytail keeping stray lengths lifted off the neck while matching selected texture'],
-    ['📎 Sweatband / Minimalist Matte Hair Clip', 'a thin matte fabric athletic headband keeping front wisps cleanly off her forehead while preserving her chosen haircut shape'],
-    ['🧶 Messy Post-Set Claw-Clip / Low Twist', 'hair swept casually up in a quick functional workout twist with loose damp tendrils escaping at the temples and nape']
+    ['✦ Natural Open Hair (Pure chosen haircut)', 'hair worn loose and open exactly matching the selected haircut silhouette as movement and sweat add organic strands', 'open'],
+    ['🎀 High Athletic Ponytail / Slicked Crown', 'hair pulled smoothly back into a functional athletic ponytail keeping stray lengths lifted off the neck while matching selected texture', 'up'],
+    ['📎 Sweatband / Minimalist Matte Hair Clip', 'a thin matte fabric athletic headband keeping front wisps cleanly off her forehead while preserving her chosen haircut shape', 'accessory'],
+    ['🧶 Messy Post-Set Claw-Clip / Low Twist', 'hair swept casually up in a quick functional workout twist with loose damp tendrils escaping at the temples and nape', 'up'],
+    ['🤍 Low Slicked Dancer Bun with Soft Wisps', 'sleek low sculpted bun at the nape accented by delicate damp baby hairs framing cheekbones', 'up'],
+    ['🖤 Thin Matte Elastic Scrunchie Half-Up', 'top crown pulled lightly back with minimalist matte scrunchie leaving natural lengths free down shoulders', 'accessory']
   ]);
 
   const gymSweatStates = expandOpts([
-    ['✨ Light Warm-Up Flush · Natural rosy skin glow', 'fresh subtle warm-up skin warmth with light healthy satin sheen across collarbones and cheekbones'],
-    ['💧 Active Working Sweat · Glistening beads & flushed cheeks', 'authentic glistening perspiration beads along collarbones, shoulders, temples, and mid-back with real skin micro-pores'],
-    ['🔥 Intense Peak Drench · Depleted glistening post-cardio sheen', 'heavy post-cardio moisture sheen across skin and hairline, fine damp baby hairs clinging naturally to temples and neck']
+    ['✨ Light Warm-Up Flush · Natural rosy skin glow', 'fresh subtle warm-up skin warmth with light healthy satin sheen across collarbones and cheekbones', 'light'],
+    ['💧 Active Working Sweat · Glistening beads & flushed cheeks', 'authentic glistening perspiration beads along collarbones, shoulders, temples, and mid-back with real skin micro-pores', 'active'],
+    ['🔥 Intense Peak Drench · Depleted glistening post-cardio sheen', 'heavy post-cardio moisture sheen across skin and hairline, fine damp baby hairs clinging naturally to temples and neck', 'heavy'],
+    ['🌿 Post-Shower Fresh Recovery Dew · Clean matte glow', 'cooled freshly rinsed healthy skin with calm natural warmth and zero harsh shine', 'light']
   ]);
 
   const gymOutfits = outfit.filter(o => o.cat === 'gym');

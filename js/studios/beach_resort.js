@@ -21,10 +21,10 @@
   };
 
   const beachVenueCategories = [
-    O('✦ All Coastal & Resort Venues (15 options)', 'all'),
-    O('🌊 Tropical Beaches, Coves & Cliffs (6 options)', 'ocean'),
-    O('🏊 Infinity Pools, Villas & Cabanas (6 options)', 'pool'),
-    O('⛵ Yacht Decks, Wooden Jetties & Piers (3 options)', 'yacht')
+    O('✦ All Coastal & Resort Venues (21 options)', 'all'),
+    O('🌊 Tropical Beaches, Coves & Cliffs (8 options)', 'ocean'),
+    O('🏊 Infinity Pools, Villas & Cabanas (8 options)', 'pool'),
+    O('⛵ Yacht Decks, Wooden Jetties & Piers (5 options)', 'yacht')
   ];
 
   const beachVenues = expandOpts([
@@ -42,44 +42,59 @@
     ['Minimalist Balinese jungle villa edge pool surrounded by frangipani', 'a tranquil stone edge pool nestled among lush tropical palms and floating white frangipani petals', 'pool'],
     ['Private teak superyacht sun deck anchored in calm emerald bay', 'the warm oiled teak foredeck of a luxury yacht anchored in a calm bay with stainless rails and shimmering water reflections', 'yacht'],
     ['Weathered cedarwood lake/sea jetty stretching into glassy dusk water', 'a sun-bleached wooden boardwalk pier extending over still glassy dusk water with warm golden sky reflections', 'yacht'],
-    ['Classic varnished mahogany Riva cruiser stern on calm coastal water', 'the polished mahogany stern bench of a vintage coastal runabout boat idling across sun-dappled blue water', 'yacht']
+    ['Classic varnished mahogany Riva cruiser stern on calm coastal water', 'the polished mahogany stern bench of a vintage coastal runabout boat idling across sun-dappled blue water', 'yacht'],
+    ['Santorini caldera white-marble plunge pool at violet dusk', 'a curved whitewashed Santorini cliffside plunge pool reflecting deep sapphire sea and soft sunset glow', 'pool'],
+    ['Minimalist Tulum jungle cenote deck framed by limestone roots', 'an organic dark-timber deck perched above crystal-clear emerald cenote water dappled with sunlit canopy rays', 'ocean'],
+    ['Secluded pink-sand Caribbean cove framed by calm glassy shallows', 'a soft blush-coral tropical beach curving gently beside crystalline waist-deep turquoise ripples', 'ocean'],
+    ['Mediterranean olive-grove stone pool terrace in late afternoon light', 'a warm limestone villa pool tucked beneath silver-green olive trees and fluttering white linen sunbeds', 'pool'],
+    ['Sleek catamaran trampoline net suspended above glittering reef water', 'stretched white catamaran bow netting skimming gently over sunlit clear azure ocean swell', 'yacht'],
+    ['Candlelit private wooden pontoon pier drifting into calm lagoon dusk', 'a quiet lantern-lit teak dock stretching across mirror-still amber twilight lagoon water', 'yacht']
   ]);
 
   const beachTimes = expandOpts([
-    ['🌅 Golden Hour · Warm honey sunlight & long amber highlights', 'low late-afternoon golden-hour sun casting honeyed warmth across damp skin and water sparkles'],
-    ['☀️ High Noon · Crisp Mediterranean bright sun & turquoise caustics', 'bright crisp coastal daylight illuminating crystal water clarity and sharp sun shadows'],
-    ['🌇 Rose-Amber Sunset · Soft peach horizon & warm reflection', 'glowing sunset horizon bathing the shoreline in soft rose-amber warmth and twilight shimmer'],
-    ['🌤️ Misty Coastal Dawn · Cool pastel sky & calm morning stillness', 'soft diffused early-morning coastal light with gentle pastel ocean mist']
+    ['🌅 Golden Hour · Warm honey sunlight & long amber highlights', 'low late-afternoon golden-hour sun casting honeyed warmth across damp skin and water sparkles', 'golden'],
+    ['☀️ High Noon · Crisp Mediterranean bright sun & turquoise caustics', 'bright crisp coastal daylight illuminating crystal water clarity and sharp sun shadows', 'day'],
+    ['🌇 Rose-Amber Sunset · Soft peach horizon & warm reflection', 'glowing sunset horizon bathing the shoreline in soft rose-amber warmth and twilight shimmer', 'golden'],
+    ['🌤️ Misty Coastal Dawn · Cool pastel sky & calm morning stillness', 'soft diffused early-morning coastal light with gentle pastel ocean mist', 'morning'],
+    ['🌙 Blue-Hour Twilight · Lantern glow & deep indigo sea', 'deep cobalt post-sunset sky contrasted softly by warm pool lights and lantern reflections', 'night'],
+    ['☁️ Soft Overcast Breeze · Milky coastal light & velvety skin tones', 'even cloud-diffused ocean skylight delivering flattering shadowless warmth', 'day']
   ]);
 
   const beachActions = expandOpts([
-    ['Emerging up pool ladder or ocean shallows slicking damp hair back', 'stepping gracefully out of glistening water, one hand brushing damp salt-kissed strands away from her neck'],
-    ['Lounging casually sideways on linen daybed propped on one elbow', 'reclining effortlessly on a sunlit textured linen sunbed, legs relaxed, looking calmly toward the sea or camera'],
-    ['Walking barefoot along wet shoreline tide edge with gentle hip sway', 'walking barefoot right along the wet glistening waterline as gentle white surf foams around her ankles'],
-    ['Seated on infinity pool rim dangling feet into cool turquoise water', 'seated casually on the warm travertine pool coping with her calves submerged in shimmering water'],
-    ['Leaning against weathered teak yacht railing facing sea breeze', 'leaning relaxed against smooth teak boat rails as ocean wind lifts loose wisps of hair'],
-    ['Walking slowly down stone steps carrying woven raffia tote', 'descending sun-warmed coastal stone steps with natural relaxed stride and straw sun bag resting lightly on her shoulder'],
-    ['Seated cross-legged on sand towel shielding eyes gently from sun', 'seated relaxed on a thick striped cotton beach towel squinting softly against golden coastal sunbeams']
+    ['Emerging up pool ladder or ocean shallows slicking damp hair back', 'stepping gracefully out of glistening water, one hand brushing damp salt-kissed strands away from her neck', 'water'],
+    ['Lounging casually sideways on linen daybed propped on one elbow', 'reclining effortlessly on a sunlit textured linen sunbed, legs relaxed, looking calmly toward the sea or camera', 'lounging'],
+    ['Walking barefoot along wet shoreline tide edge with gentle hip sway', 'walking barefoot right along the wet glistening waterline as gentle white surf foams around her ankles', 'walking'],
+    ['Seated on infinity pool rim dangling feet into cool turquoise water', 'seated casually on the warm travertine pool coping with her calves submerged in shimmering water', 'water'],
+    ['Leaning against weathered teak yacht railing facing sea breeze', 'leaning relaxed against smooth teak boat rails as ocean wind lifts loose wisps of hair', 'yacht'],
+    ['Walking slowly down stone steps carrying woven raffia tote', 'descending sun-warmed coastal stone steps with natural relaxed stride and straw sun bag resting lightly on her shoulder', 'walking'],
+    ['Seated cross-legged on sand towel shielding eyes gently from sun', 'seated relaxed on a thick striped cotton beach towel squinting softly against golden coastal sunbeams', 'lounging'],
+    ['Floating effortlessly on back in calm translucent shallows', 'floating serenely in crystal pool or cove water with sunlit ripples fanning around her shoulders', 'water'],
+    ['Standing beneath open outdoor stone beach shower rinsing salt', 'tilting chin softly upward beneath a warm outdoor teak/stone rain shower catching glistening sunlit water beads', 'water'],
+    ['Perched sideways on wooden yacht bow cushions with knee drawn up', 'lounging gracefully on crisp cream boat cushions watching glittering wake trail behind', 'yacht'],
+    ['Pausing mid-stride looking back over shoulder in sea breeze', 'glancing back softly over one bare shoulder as damp breeze sweeps airy fabric past her legs', 'walking']
   ]);
 
   const beachVibes = expandOpts([
-    ['🌊 Effortless sun-soaked Mediterranean summer leisure', 'unhurried sun-drenched Riviera editorial calm with authentic candid ease'],
-    ['💧 Fresh out-of-water crisp salt-air vitality', 'invigorated fresh-from-the-swim natural energy with wet skin droplets'],
-    ['✨ Warm golden-hour barefoot luxury aesthetic', 'quietly opulent barefoot coastal lifestyle warmth captured on 35mm film']
+    ['🌊 Effortless sun-soaked Mediterranean summer leisure', 'unhurried sun-drenched Riviera editorial calm with authentic candid ease', 'editorial'],
+    ['💧 Fresh out-of-water crisp salt-air vitality', 'invigorated fresh-from-the-swim natural energy with wet skin droplets', 'fresh'],
+    ['✨ Warm golden-hour barefoot luxury aesthetic', 'quietly opulent barefoot coastal lifestyle warmth captured on 35mm film', 'luxury'],
+    ['🌙 Moody candlelit resort twilight allure', 'quiet nocturnal coastal sensuality lit softly by warm sconces and ocean breeze', 'moody'],
+    ['🎞️ Sun-bleached vintage 1970s Capri postcard feel', 'nostalgic warm analog beach film aesthetic with effortless unposed charm', 'vintage']
   ]);
 
   const beachSkinStates = expandOpts([
-    ['💧 Fresh Out-of-Water · Glistening droplets & sunlit salt sheen', 'glistening water droplets beading naturally on sun-kissed shoulders, collarbones, and calves with authentic unretouched pores'],
-    ['☀️ Sun-Warm Satin · Natural bronzed radiance & fine beach sand dust', 'warm sun-kissed natural skin glow with fine sand grains clinging lightly to ankles and forearms'],
-    ['✨ Dry Dewy Coastal · Healthy hydrated skin under gentle sea breeze', 'natural breathable bare-skin radiance with zero heavy makeup sheen']
+    ['💧 Fresh Out-of-Water · Glistening droplets & sunlit salt sheen', 'glistening water droplets beading naturally on sun-kissed shoulders, collarbones, and calves with authentic unretouched pores', 'wet'],
+    ['☀️ Sun-Warm Satin · Natural bronzed radiance & fine beach sand dust', 'warm sun-kissed natural skin glow with fine sand grains clinging lightly to ankles and forearms', 'sunlit'],
+    ['✨ Dry Dewy Coastal · Healthy hydrated skin under gentle sea breeze', 'natural breathable bare-skin radiance with zero heavy makeup sheen', 'dry'],
+    ['🌊 Sea-Mist Shimmer · Fine damp salt spray across shoulders', 'delicate damp sea-mist gleam across collarbones and cheeks in brisk ocean breeze', 'wet']
   ]);
 
   const beachOutfitCategories = [
-    O('✦ All Swim & Resortwear (30 options)', 'all'),
-    O('👙 Sculpted Bikinis & Two-Pieces (10 options)', 'bikini'),
-    O('🩱 Minimalist One-Piece Swimsuits (7 options)', 'onepiece'),
-    O('👗 Flowing Resort Dresses & Sarongs (7 options)', 'resort'),
-    O('🤍 Breezy Coastal Linen & Crochet (6 options)', 'linen')
+    O('✦ All Swim & Resortwear (38 options)', 'all'),
+    O('👙 Sculpted Bikinis & Two-Pieces (12 options)', 'bikini'),
+    O('🩱 Minimalist One-Piece Swimsuits (9 options)', 'onepiece'),
+    O('👗 Flowing Resort Dresses & Sarongs (9 options)', 'resort'),
+    O('🤍 Breezy Coastal Linen & Crochet (8 options)', 'linen')
   ];
 
   const beachOutfits = expandOpts([
@@ -112,14 +127,25 @@
     ['Sand-beige open-weave knit cardigan slipped off shoulder over swim', 'a relaxed sand-toned open-stitch knit sweater falling casually off one shoulder over swimwear', 'linen'],
     ['Crisp white tailored linen waistcoat & wide resort shorts', 'a tailored sleeveless white linen vest worn bare-armed with matching wide coastal linen shorts', 'linen'],
     ['Sheer taupe mesh kimono cover-up drifting softly in sea wind', 'a gossamer taupe beach kimono drifting effortlessly behind her in salty ocean breeze', 'linen'],
-    ['Oatmeal organic cotton terry resort polo & relaxed drawcord shorts', 'a plush oatmeal cotton terry sleeveless resort polo paired with breezy high-cut terry shorts', 'linen']
+    ['Oatmeal organic cotton terry resort polo & relaxed drawcord shorts', 'a plush oatmeal cotton terry sleeveless resort polo paired with breezy high-cut terry shorts', 'linen'],
+    ['Champagne shimmer ribbed string bikini with delicate pearl tips', 'a softly luminous champagne-gold fine ribbed triangle bikini finished with subtle freshwater pearl tie ends', 'bikini'],
+    ['Matte sage-green balconette bikini with sleek mid-cut bottoms', 'a sculpted muted sage underwire balconette bikini top with clean high-leg Riviera bottoms', 'bikini'],
+    ['Glossy obsidian neoprene zip-front athletic one-piece', 'a sleek minimalist black zip-front neoprene surf swimsuit contoured smoothly along shoulders', 'onepiece'],
+    ['Soft coral ruched sweetheart one-piece maillot', 'a sun-warmed muted coral stretch swimsuit with delicate sweetheart bust ruching and open back', 'onepiece'],
+    ['Sheer midnight-black chiffon halter kaftan catching ocean breeze', 'a weightless translucent black chiffon resort kaftan billowing effortlessly behind her in sea wind', 'resort'],
+    ['Ivory satin tie-front wrap midi skirt over matching triangle top', 'a flowing bias-cut ivory satin beach skirt tied lightly at the hip over tonal swimwear', 'resort'],
+    ['Breezy terracotta striped linen palazzo pants & crisp bralette', 'wide flowing terracotta-and-cream striped flax trousers worn effortlessly with a sleek neutral bikini top', 'linen'],
+    ['Natural raw-silk airy beach shirt knotted loosely at waist', 'a delicate sun-washed ivory silk shirt knotted gently at the midriff with sleeves pushed above elbows', 'linen']
   ]);
 
   const beachAccessories = expandOpts([
-    ['Minimalist 18k gold hoop earrings & delicate ankle chain', 'thin minimalist 18k gold hoops and a fine gold anklet catching sunlit sparkles'],
-    ['Woven raffia sun tote & tortoiseshell cat-eye sunglasses perched on head', 'a structured woven raffia beach tote and tortoiseshell sunglasses pushed casually onto crown or held in hand'],
-    ['No sunglasses / bare natural sunlit jewelry only', 'minimal dainty gold studs and bare sun-kissed skin without eyewear obstructing gaze'],
-    ['Sheer cream silk head scarf / bandana knotted beneath damp nape', 'a soft cream silk square scarf tied lightly behind the nape leaving wispy damp bangs visible']
+    ['Minimalist 18k gold hoop earrings & delicate ankle chain', 'thin minimalist 18k gold hoops and a fine gold anklet catching sunlit sparkles', 'jewelry'],
+    ['Woven raffia sun tote & tortoiseshell cat-eye sunglasses perched on head', 'a structured woven raffia beach tote and tortoiseshell sunglasses pushed casually onto crown or held in hand', 'props'],
+    ['No sunglasses / bare natural sunlit jewelry only', 'minimal dainty gold studs and bare sun-kissed skin without eyewear obstructing gaze', 'minimal'],
+    ['Sheer cream silk head scarf / bandana knotted beneath damp nape', 'a soft cream silk square scarf tied lightly behind the nape leaving wispy damp bangs visible', 'scarves'],
+    ['Wide-brim natural straw sun hat held lightly against breeze', 'an airy woven wide-brim straw hat angled playfully casting soft lacework sun shadows', 'props'],
+    ['Stacked slim gold waterproof bangles & subtle body chain', 'delicate glistening gold cuffs catching bright coastal reflection against bare sun-kissed skin', 'jewelry'],
+    ['Vintage silver shell-pendant cord necklace', 'an artisanal minimal silver pendant resting gracefully at the collarbone hollow', 'jewelry']
   ]);
 
   const beachOutputFormats = [

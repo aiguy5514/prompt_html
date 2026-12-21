@@ -2951,6 +2951,614 @@ function getItemCategory(id, item) {
   return 'all';
 }
 
+// === GLOBAL EXPANSION & CATEGORIZATION ===
+// Adds rich new options across every shared dataset and assigns clear categories
+// so the existing dropdown UI displays category chips & grouped headers everywhere.
+(function expandAndCategorizeDatasets() {
+  const catByRules = (arr, rules, fallback) => {
+    arr.forEach(item => {
+      if (!item || (item.cat && item.cat !== 'General' && item.cat !== 'all')) return;
+      const s = `${item.label || ''} ${item.text || ''}`.toLowerCase();
+      for (const [rx, cat] of rules) {
+        if (rx.test(s)) { item.cat = cat; return; }
+      }
+      if (fallback) item.cat = fallback;
+    });
+  };
+  const addC = (target, items) => addOptions(target, items.map(([label, text, cat]) => O(label, text, '', cat)));
+
+  // Romance: Bike Scenes, Date Venues, Couple Interactions
+  addC(bikeScenes, [
+    ['Hilltop lighthouse hairpin overlooking twilight ocean', 'a winding coastal lighthouse road at dusk with sweeping ocean cliff views behind the parked bike', 'coastal'],
+    ['Forest canopy tunnel road dappled with morning sun', 'a peaceful tree-lined mountain highway where golden sunbeams pierce morning mist across damp asphalt', 'mountain'],
+    ['Desert canyon highway straightaway under amber sky', 'an expansive open desert highway flanked by warm ochre rock mesas glowing at golden hour', 'highway'],
+    ['Harbor pier boardwalk parked beside glowing ferry lights', 'a breezy waterfront promenade beside moored boats and shimmering evening harbor reflections', 'coastal'],
+    ['Pine-scented switchback overlook with misty valley below', 'a high-altitude mountain viewpoint lined with cedar pines overlooking layered cloud-draped valleys', 'mountain'],
+    ['Neon downtown avenue after light evening drizzle', 'a sleek urban avenue slick with rain reflections, headlights, and warm storefront bokeh beside a parked cruiser', 'urban']
+  ]);
+  catByRules(bikeScenes, [
+    [/coast|beach|cliff|ocean|harbor|sea/i, 'coastal'],
+    [/mountain|hill|valley|forest|ghat|mist/i, 'mountain'],
+    [/city|street|urban|neon|diner/i, 'urban']
+  ], 'highway');
+
+  addC(dateVenues, [
+    ['Botanical conservatory café surrounded by glass & ferns', 'a sunlit glasshouse café tucked among hanging ferns, warm terracotta tiles, and marble bistro tables', 'cafe'],
+    ['Vinyl listening bar with warm wood shelving & low lamps', 'an intimate timber-clad vinyl listening lounge glowing with soft amber tube-amp warmth and moody shadows', 'nightlife'],
+    ['Art gallery courtyard sculpture garden at dusk', 'a refined museum courtyard lined with stone arches, warm uplighting, and quiet twilight serenity', 'evening'],
+    ['Lakeside wooden boathouse deck with string lights', 'a tranquil cedar boathouse pier reflecting warm bistro bulb garlands across glassy dusk water', 'outdoor'],
+    ['Late-night gelato window on cobbled old-town lane', 'a charming stone old-town street glowing with warm awning spill and relaxed European night ambience', 'casual'],
+    ['Modern rooftop greenhouse bar overlooking skyline', 'a sleek elevated glass-roofed cocktail lounge overlooking softly defocused city twilight towers', 'nightlife']
+  ]);
+  catByRules(dateVenues, [
+    [/cafe|café|coffee|market|bakery|brunch/i, 'cafe'],
+    [/bistro|dinner|candle|restaurant|rooftop/i, 'evening'],
+    [/bar|jazz|lounge|club|vinyl/i, 'nightlife'],
+    [/rain|street|park|garden|beach|lake/i, 'outdoor']
+  ], 'casual');
+
+  addC(coupleInteractions, [
+    ['Slow kitchen sway barefoot in morning light', 'standing close in a sunlit kitchen gently swaying together with easy unhurried affection', 'intimate'],
+    ['Her chin tilted up as he tucks hair gently behind her ear', 'standing inches apart while he tenderly brushes a stray strand behind her ear, eyes meeting warmly', 'intimate'],
+    ['Walking ahead playfully glancing back holding his hand', 'leading him half a step forward along a warm lane while glancing back over her shoulder with a bright laugh', 'casual'],
+    ['Resting forehead against his shoulder mid-laugh', 'leaning softly against his shoulder mid-laugh in unscripted candid closeness', 'casual'],
+    ['His hands cradling her waist by a sunlit window', 'framed softly by window light as his hands settle warmly on her waist and she leans back comfortably', 'intimate'],
+    ['Sharing earphones seated close against stone wall', 'seated side-by-side sharing wired earphones with relaxed heads leaning gently together', 'casual'],
+    ['Clinking glasses across dim amber booth shadows', 'leaning across a cozy booth to clink glasses with teasing eye contact and warm candlelight', 'date'],
+    ['Matching stride arm-in-arm down evening pavement', 'walking in easy unhurried rhythm arm-in-arm beneath glowing evening streetlights', 'date']
+  ]);
+
+  // Hair & Beauty expansions
+  addC(hairColor, [
+    ['Honey-caramel ribbon balayage', 'rich dark base woven with sunlit honey-caramel hand-painted ribbons', 'dimensional'],
+    ['Smoky espresso mushroom brown', 'cool-toned ash-brown espresso with subtle muted sheen and soft shadow root', 'brunette'],
+    ['Burnished copper-auburn gloss', 'warm spiced copper-auburn catching sunlit amber fire along mid-lengths', 'red'],
+    ['Toasted almond beige blonde', 'soft lived-in beige blonde melted seamlessly into a darker natural root', 'blonde'],
+    ['Blue-black midnight ink gloss', 'ultra-deep obsidian blue-black with cool mirror-like specular reflections', 'dark'],
+    ['Cinnamon-spiced mocha brunette', 'warm velvety chocolate brown kissed with delicate cinnamon undertones', 'brunette']
+  ]);
+  catByRules(hairColor, [
+    [/blonde|champagne|vanilla|butter|platinum|sandy|honey/i, 'blonde'],
+    [/red|copper|auburn|ginger|mahogany|burgundy|wine|cherry/i, 'red'],
+    [/balayage|highlight|ombre|sombre|ribbon|dimension|melt|money/i, 'dimensional'],
+    [/black|espresso|obsidian|raven|jet/i, 'dark']
+  ], 'brunette');
+
+  addC(hairFinish, [
+    ['Lived-in coastal salt-spray texture', 'effortless airy matte salt-textured separation with soft piecey bends', 'textured'],
+    ['Liquid glass mirror-gloss press', 'ultra-smooth high-gloss glass-hair sheen reflecting clean ribbon highlights', 'glossy'],
+    ['Soft brushed-out 90s blowout bounce', 'plush airy round-brush volume with velvety feathered ends curving inward', 'voluminous'],
+    ['Dewy semi-damp sleek comb-through', 'lightly misted sleek strands retaining defined natural separation and cool sheen', 'wet'],
+    ['Cloud-soft diffused air-dried waves', 'weightless frizz-controlled air-dried natural bends with tactile softness', 'natural']
+  ]);
+  catByRules(hairFinish, [
+    [/wet|damp|slick|hydro|drenched/i, 'wet'],
+    [/gloss|glass|mirror|silk|shine|sleek/i, 'glossy'],
+    [/volume|blowout|bounc|lift|fluffy/i, 'voluminous'],
+    [/messy|tousl|gritty|matte|texture|salt|piecey/i, 'textured']
+  ], 'natural');
+
+  addC(fringeDetail, [
+    ['Micro-textured eyebrow-skimming fringe', 'delicate piecey strands lightly skimming above the brows with airy spacing', 'wispy'],
+    ['Dramatic cheekbone-carving curtain sweep', 'long sweeping curtain layers parting softly around the cheekbones', 'curtain'],
+    ['Bottleneck sculpted mid-face bangs', 'tapered narrower center wisps fanning wider toward the outer brow bone', 'curtain'],
+    ['Retro arched baby fringe', 'short softly curved baby bangs framing the forehead with editorial precision', 'short'],
+    ['Featherlight Korean see-through fringe', 'translucent ultra-fine see-through wisps revealing natural forehead skin underneath', 'wispy']
+  ]);
+  catByRules(fringeDetail, [
+    [/curtain|sweep|side|part/i, 'curtain'],
+    [/wisp|see-through|airy|feather|light/i, 'wispy'],
+    [/micro|baby|short|choppy/i, 'short'],
+    [/blunt|full|thick|heavy/i, 'blunt']
+  ], 'layered');
+
+  addC(parting, [
+    ['Slightly off-center soft natural fall', 'an understated off-center organic part letting volume lift naturally on one side', 'center'],
+    ['Crisp razor-straight editorial middle part', 'a clean precise middle part emphasizing balanced facial symmetry', 'center'],
+    ['Deep glamorous 70/30 side flip', 'a dramatic low side part sweeping lush fullness across the opposite temple', 'side'],
+    ['Rootless tousled zig-zag casual part', 'an effortless uncombed organic part with soft root movement', 'natural']
+  ]);
+  catByRules(parting, [
+    [/side|flip|deep/i, 'side'],
+    [/middle|center|symmetr/i, 'center']
+  ], 'natural');
+
+  addC(hairVolume, [
+    ['Sculpted root lift with tapered airy ends', 'buoyant crown volume tapering lightly into soft wispy ends', 'high'],
+    ['Flat sleek sculptural crown hugging skull', 'clean low-profile sleek crown geometry directing focus to jawline and cut', 'sleek'],
+    ['Soft organic mid-length fullness', 'balanced natural movement from cheek level through the ends without stiffness', 'natural']
+  ]);
+  catByRules(hairVolume, [
+    [/high|big|bold|blowout|mega|lift|full/i, 'high'],
+    [/sleek|flat|low|smooth|close/i, 'sleek']
+  ], 'natural');
+
+  addC(hairAccessories, [
+    ['Minimalist brushed-gold architectural cuff', 'a slim curved brushed-gold cuff cradling the ponytail or half-up base', 'metal'],
+    ['Tortoiseshell French acetate claw clip', 'a refined medium tortoiseshell acetate claw clip holding soft volume cleanly', 'clips'],
+    ['Black velvet slender ribbon bow', 'a narrow matte black velvet ribbon tied softly with trailing ends', 'ribbons'],
+    ['Pearl-studded minimal bobby pin duo', 'two slender understated freshwater pearl pins tucked neatly behind one ear', 'clips'],
+    ['Silk satin bandana folded narrow headband', 'a slim printed silk twill scarf tied cleanly beneath the nape', 'scarves']
+  ]);
+  catByRules(hairAccessories, [
+    [/ribbon|bow|velvet/i, 'ribbons'],
+    [/clip|pin|barrette|comb/i, 'clips'],
+    [/scarf|bandana|headband|wrap/i, 'scarves'],
+    [/gold|silver|metal|chain|cuff|pearl/i, 'metal']
+  ], 'everyday');
+
+  addC(hairTexture, [
+    ['Silky glass-straight with zero bend', 'ultra-straight fine strands catching clean specular sheen', 'straight'],
+    ['Beachy S-wave natural bend', 'loose effortless S-shaped bends with lived-in air-dried charm', 'wavy'],
+    ['Defined springy spiral curls', 'hydrated bouncy spiral curls with rich natural definition', 'curly'],
+    ['Coarse high-volume lush density', 'thick tactile high-density strands holding bold sculpted shapes effortlessly', 'dense']
+  ]);
+  catByRules(hairTexture, [
+    [/straight|sleek|smooth|fine/i, 'straight'],
+    [/wave|wavy|bend/i, 'wavy'],
+    [/curl|coil|afro|ringlet/i, 'curly']
+  ], 'natural');
+
+  addC(hairColorTechnique, [
+    ['Seamless shadow-root color melt', 'soft diffused dark root melting invisibly into lighter mid-lengths', 'dimensional'],
+    ['Fine sunlit babylights around hairline', 'micro-fine hand-woven face-framing highlights catching natural sun', 'highlights'],
+    ['Single-process rich gloss glaze', 'uniform translucent color glaze boosting mirror depth and softness', 'solid']
+  ]);
+  catByRules(hairColorTechnique, [
+    [/balayage|melt|ombre|root/i, 'dimensional'],
+    [/highlight|babylight|foil|streak/i, 'highlights']
+  ], 'solid');
+
+  addC(hairLength, [
+    ['Nape-grazing crisp French length', 'tailored short length kissing cleanly along the upper nape and jaw', 'short'],
+    ['Collarbone skimming effortless lob', 'versatile collarbone-grazing length framing shoulders cleanly', 'medium'],
+    ['Waist-skimming cascading luxury length', 'long fluid length draping cleanly past mid-back with soft layered ends', 'long']
+  ]);
+  catByRules(hairLength, [
+    [/pixie|short|chin|crop|ear|jaw/i, 'short'],
+    [/mid|shoulder|collar|lob|chest/i, 'medium']
+  ], 'long');
+
+  // Wardrobe & Styling expansions
+  addC(neckline, [
+    ['Draped asymmetrical single-shoulder fold', 'a refined off-balance single-shoulder drape exposing one bare collarbone', 'open'],
+    ['Minimalist high mock-neck tailored rib', 'a clean sculpted mock neckline elongating posture with editorial poise', 'high'],
+    ['Deep plunging cowl satin neckline', 'a fluid soft-draping cowl neckline catching delicate ambient light', 'open'],
+    ['Crisp square-cut Renaissance bustline', 'a clean architectural square neckline framing the collarbone cleanly', 'classic'],
+    ['Open shirt-collar undone top two buttons', 'a crisp relaxed collar worn casually unbuttoned at the throat', 'classic']
+  ]);
+  catByRules(neckline, [
+    [/high|turtle|mock|crew|boat/i, 'high'],
+    [/plunge|deep|v-|scoop|off-shoulder|strap|halter|cowl|asym/i, 'open']
+  ], 'classic');
+
+  addC(sleeves, [
+    ['Extra-long wrist-grazing thumbhole sleeves', 'sleek elongated sleeves extending softly over the backs of hands', 'long'],
+    ['Tailored rolled-forearm crisp cuffs', 'structured sleeves folded casually just below the elbow', 'short'],
+    ['Airy sheer organza lantern sleeves', 'delicate translucent blouson sleeves catching soft backlight', 'statement']
+  ]);
+  catByRules(sleeves, [
+    [/sleeveless|tank|strap|spaghetti|tube|cap/i, 'sleeveless'],
+    [/puff|bell|balloon|lantern|cape|flutter|sheer/i, 'statement'],
+    [/long|full|wrist/i, 'long']
+  ], 'short');
+
+  addC(fabric, [
+    ['Liquid 22-momme hammered champagne silk', 'fluid heavy-drape silk with soft muted sheen and natural wrinkle play', 'luxury'],
+    ['Brushed organic Belgian heavy flax linen', 'tactile breathable slub linen with crisp effortless warm-weather drape', 'natural'],
+    ['Structured matte Japanese double-knit jersey', 'clean architectural matte jersey holding sharp refined silhouette lines', 'structured'],
+    ['Supple distressed lambskin leather', 'soft buttery matte-sheen leather creasing authentically at the elbows', 'structured'],
+    ['Airy sheer hand-knit mohair openwork', 'delicate fuzzy translucent knit catching warm diffused rim light', 'textured']
+  ]);
+  catByRules(fabric, [
+    [/silk|satin|velvet|cashmere|lace|chiffon|organza/i, 'luxury'],
+    [/linen|cotton|poplin|chambray|denim|jersey/i, 'natural'],
+    [/leather|suede|vinyl|latex|wool|tweed|tailor/i, 'structured']
+  ], 'textured');
+
+  addC(palette, [
+    ['Warm espresso, oatmeal & brushed gold', 'grounded tonal palette blending rich espresso brown, soft oat cream, and tiny gold accents', 'neutral'],
+    ['Monochrome slate charcoal & alabaster', 'refined high-contrast monochrome pairing charcoal wool with crisp ivory', 'monochrome'],
+    ['Mediterranean terracotta, olive & sand', 'sun-warmed earthy coastal tones echoing clay plaster, sage, and linen', 'warm'],
+    ['Deep midnight navy, silver & ice blue', 'cool nocturnal palette layered in ink navy, muted steel, and cool highlights', 'cool'],
+    ['Burgundy oxblood, blush & warm taupe', 'editorial evening tones anchoring wine oxblood against soft neutral skin', 'warm']
+  ]);
+  catByRules(palette, [
+    [/black|white|grey|gray|charcoal|mono|ivory|silver/i, 'monochrome'],
+    [/blue|teal|navy|cyan|ice|cool|green|emerald|sage/i, 'cool'],
+    [/beige|cream|oat|taupe|sand|camel|neutral|earth|brown/i, 'neutral']
+  ], 'warm');
+
+  addC(accentColors, [
+    ['Oxblood cherry leather pop', 'a subtle deep oxblood red accent grounding neutral tailoring', 'rich'],
+    ['Champagne brushed-brass highlight', 'delicate muted champagne-gold hardware catching warm specular highlights', 'metallic'],
+    ['Muted sage eucalyptus tint', 'calm desaturated sage green softening earthy neutral tones', 'soft'],
+    ['Electric cobalt micro-detail', 'a sharp editorial pop of cobalt against monochrome styling', 'bold']
+  ]);
+  catByRules(accentColors, [
+    [/gold|silver|brass|chrome|copper|bronze|metal/i, 'metallic'],
+    [/pastel|blush|soft|muted|cream|lilac|sage/i, 'soft'],
+    [/red|cobalt|bright|neon|vivid|electric/i, 'bold']
+  ], 'rich');
+
+  addC(footwear, [
+    ['Pointed-toe espresso leather kitten heels', 'sleek low pointed-toe leather heels giving effortless tailored polish', 'heels'],
+    ['Minimalist strappy black satin evening sandals', 'ultra-fine minimalist ankle-strap heels elongating the ankle cleanly', 'heels'],
+    ['Worn-in retro off-white suede sneakers', 'authentic low-profile suede trainers adding relaxed off-duty contrast', 'casual'],
+    ['Chunky lug-sole matte black chelsea boots', 'grounded architectural leather ankle boots with subtle matte sheen', 'boots'],
+    ['Woven tan leather fisherman flat sandals', 'breezy artisanal leather flats suited for warm coastal and café scenes', 'flats']
+  ]);
+  catByRules(footwear, [
+    [/heel|stiletto|pump|slingback|mule/i, 'heels'],
+    [/boot|chelsea|combat/i, 'boots'],
+    [/sneaker|trainer|running|tennis/i, 'casual']
+  ], 'flats');
+
+  addC(layering, [
+    ['Oversized wool trench draped effortlessly on shoulders', 'a long tailored trench resting casually over the shoulders without arms in sleeves', 'outerwear'],
+    ['Cropped boxy leather moto jacket over slip', 'a structured matte leather jacket contrasting delicate silk textures underneath', 'outerwear'],
+    ['Fine cashmere sweater knotted loosely over shoulders', 'a relaxed preppy knit draped across the collarbone for effortless polish', 'knits'],
+    ['Crisp open poplin shirt over fitted ribbed tank', 'an airy unbuttoned cotton overshirt framing minimal base layers', 'shirts']
+  ]);
+  catByRules(layering, [
+    [/coat|trench|blazer|jacket|bomber|leather/i, 'outerwear'],
+    [/sweater|cardigan|knit|vest|shawl/i, 'knits']
+  ], 'shirts');
+
+  addC(garmentDetail, [
+    ['Hand-stitched tonal topstitching & horn buttons', 'refined artisanal topstitching paired with muted marbled horn buttons', 'tailoring'],
+    ['Delicate eyelash lace trim peeking at hem', 'subtle tonal lace edging catching delicate directional light', 'delicate'],
+    ['Architectural asymmetrical waist knot drape', 'sculpted knotted fabric gather creating crisp directional folds', 'drape']
+  ]);
+  catByRules(garmentDetail, [
+    [/lace|embroid|bead|sequin|pearl|ruffle|sheer/i, 'delicate'],
+    [/drape|pleat|ruched|twist|knot|gather|wrap/i, 'drape']
+  ], 'tailoring');
+
+  addC(eyewear, [
+    ['Slim rimless titanium optical frames', 'minimalist featherlight rimless metal eyeglasses catching faint clean glint', 'optical'],
+    ['Amber tortoiseshell oval sunglasses', 'vintage-inspired narrow oval tortoiseshell sunglasses perched softly on nose', 'sun'],
+    ['Matte black sculpted cat-eye sun shades', 'sharp editorial cat-eye sunglasses adding crisp confident attitude', 'sun'],
+    ['Warm rose-tinted 70s aviator wire frames', 'thin gold wire aviators with lightly translucent rose-amber lenses', 'sun']
+  ]);
+  catByRules(eyewear, [
+    [/sunglass|shade|tinted|aviator|cat-eye/i, 'sun']
+  ], 'optical');
+
+  addC(bag, [
+    ['Structured mini burgundy box clutch', 'a compact glossy oxblood structured bag carried casually in hand', 'evening'],
+    ['Slouchy espresso suede shoulder hobo', 'a soft oversized suede bag draped comfortably beneath one arm', 'everyday'],
+    ['Woven natural raffia market tote', 'an artisanal straw tote adding warm sunlit weekend texture', 'casual'],
+    ['Quilted chain-strap evening pochette', 'a petite leather shoulder bag with delicate muted chain strap', 'evening']
+  ]);
+  catByRules(bag, [
+    [/clutch|mini|evening|pochette/i, 'evening'],
+    [/tote|canvas|raffia|straw|basket|beach/i, 'casual']
+  ], 'everyday');
+
+  // Beauty & Face expansions
+  addC(nailStyle, [
+    ['Sheer milky-pink clean glazed almond', 'delicate translucent milky-pink short-almond nails with mirror gloss', 'natural'],
+    ['Classic deep cherry-noir glossy short square', 'rich dark oxblood-black lacquered short square nails', 'bold'],
+    ['Bare buffed natural cuticle-oiled nails', 'ultra-clean unpolished natural nails gleaming softly with healthy sheen', 'natural'],
+    ['Micro-tip minimalist French manicure', 'hairline crisp white tip over sheer warm beige base', 'classic']
+  ]);
+  catByRules(nailStyle, [
+    [/red|noir|black|dark|bold|chrome|emerald|burgundy/i, 'bold'],
+    [/french|classic|pearl/i, 'classic']
+  ], 'natural');
+
+  addC(lipLook, [
+    ['Blurred rosewood satin tint', 'softly blotted muted rosewood stain with natural hydrated lip texture', 'natural'],
+    ['High-gloss clear glass balm over natural tone', 'plush transparent lip oil catching clean specular highlights', 'gloss'],
+    ['Velvet espresso-brick editorial matte', 'rich deep terracotta-brick matte lip with crisp soft-edged contour', 'bold'],
+    ['Warm honey-nude lined pout', 'subtle neutral liner blended softly into creamy satin nude pigment', 'natural']
+  ]);
+  catByRules(lipLook, [
+    [/gloss|oil|shine|balm|wet|plump/i, 'gloss'],
+    [/red|berry|plum|wine|dark|bold|brick|burgundy/i, 'bold']
+  ], 'natural');
+
+  addC(eyeLook, [
+    ['Smoked espresso tightline & lifted lashes', 'softly smudged dark brown pencil along upper lash line with wispy separated lashes', 'smoky'],
+    ['Clean sunlit bare eyelid with curled lashes', 'minimalist unshadowed eyelid highlighting natural crease and crisp curled lashes', 'natural'],
+    ['Sharp winged carbon-black kitten liner', 'clean precision flicked eyeliner subtly elongating the outer eye corner', 'liner'],
+    ['Champagne micro-shimmer inner corner pop', 'delicate pearlescent champagne shimmer catching ambient light inside inner corners', 'shimmer']
+  ]);
+  catByRules(eyeLook, [
+    [/liner|wing|cat-eye|graphic|flick/i, 'liner'],
+    [/smoke|smoky|smudge|kohl|dark/i, 'smoky'],
+    [/shimmer|glitter|gold|champagne|gloss/i, 'shimmer']
+  ], 'natural');
+
+  addC(browStyle, [
+    ['Feathered brushed-up soap brows', 'softly laminated feathery hairs lifting upward with visible natural skin beneath', 'feathered'],
+    ['Crisp sculpted soft-arch natural fill', 'clean refined arch balanced delicately with subtle hair-like strokes', 'sculpted'],
+    ['Undone effortless straight Korean brow', 'soft low-arch straight brow lending calm youthful editorial balance', 'natural']
+  ]);
+  catByRules(browStyle, [
+    [/feather|soap|lamina|fluff|bushy/i, 'feathered'],
+    [/sculpt|arch|sharp|defined|bold/i, 'sculpted']
+  ], 'natural');
+
+  addC(complexion, [
+    ['Fresh glass-skin dewy hydration with visible pores', 'authentic hydrated luminous skin retaining real micro-pores and natural sheen', 'dewy'],
+    ['Soft velvet-matte editorial finish', 'balanced shine-controlled skin finish keeping natural texture alive', 'matte'],
+    ['Sun-kissed freckled warmth with minimal concealer', 'warm healthy flush across nose bridge revealing authentic natural freckles', 'natural']
+  ]);
+  catByRules(complexion, [
+    [/dewy|glow|glass|wet|luminous|radiant/i, 'dewy'],
+    [/matte|velvet|powder|satin/i, 'matte']
+  ], 'natural');
+
+  // Pose, Attitude & Interaction expansions
+  addC(stance, [
+    ['Relaxed S-curve hip shift leaning weight back', 'effortless contrapposto weight shift creating natural graceful S-line posture', 'relaxed'],
+    ['Grounded wide-shoulder power stance', 'poised balanced athletic stance exuding calm editorial confidence', 'confident'],
+    ['Mid-pivot diagonal step turning torso 3/4', 'angled mid-turn stance introducing subtle dynamic flow', 'dynamic']
+  ]);
+  catByRules(stance, [
+    [/walk|step|stride|turn|pivot|motion|dynamic/i, 'dynamic'],
+    [/power|strong|tall|straight|confident|wide/i, 'confident']
+  ], 'relaxed');
+
+  addC(gaze, [
+    ['Unflinching calm direct eye contact with lens', 'steady quiet direct gaze holding effortless magnetic presence', 'direct'],
+    ['Soft downward reflection through lowered lashes', 'introspective eyes lowered gently toward ground or hand with calm poise', 'away'],
+    ['Playful side-eye glance over outer cheekbone', 'coy sideways gaze tracking toward camera past angled shoulder', 'direct']
+  ]);
+  catByRules(gaze, [
+    [/away|window|distance|down|off-camera|horizon|side/i, 'away']
+  ], 'direct');
+
+  addC(motion, [
+    ['Hair whipping softly mid-turn in gentle breeze', 'subtle kinetic hair lift trailing gracefully behind a relaxed head turn', 'hair'],
+    ['Slow unhurried walk with slight shutter blur', 'gentle authentic walking stride with micro-motion softness at hem and hands', 'walking'],
+    ['Candid stillness between two effortless breaths', 'grounded quiet micro-stillness capturing raw natural calm', 'still']
+  ]);
+  catByRules(motion, [
+    [/hair|wind|breeze|toss|sweep/i, 'hair'],
+    [/walk|stride|run|step|turn|spin/i, 'walking']
+  ], 'still');
+
+  addC(interaction, [
+    ['Resting fingertips lightly on coffee cup rim', 'casual unposed fingers wrapped softly around warm ceramic mug', 'props'],
+    ['Tracing neckline or collarbone absentmindedly', 'delicate relaxed hand drifting along bare collarbone', 'self'],
+    ['Adjusting sunglasses temple mid-glance', 'one hand lightly touching eyewear frame edge while smiling softly', 'props']
+  ]);
+  catByRules(interaction, [
+    [/cup|glass|book|phone|bag|chair|wall|railing|table|glass|sunglass|mug/i, 'props']
+  ], 'self');
+
+  // Camera, Atmosphere & Film expansions
+  addC(style, [
+    ['Editorial 35mm Kodak Portra 400 candid', 'authentic analog medium-grain film aesthetic with warm skin fidelity and soft highlights', 'film'],
+    ['Crisp minimalist Scandinavian lookbook', 'clean architectural modern fashion photography with restrained palette and sharp clarity', 'editorial'],
+    ['High-contrast black-and-white Leica monochrome', 'timeless silver-gelatin monochrome tonal range with rich deep shadows', 'monochrome'],
+    ['Direct-flash indie magazine afterparty', 'energetic unapologetic on-camera flash aesthetic with crisp shadows and spontaneous charm', 'editorial']
+  ]);
+  catByRules(style, [
+    [/film|analog|35mm|kodak|portra|cinematic|vintage|retro/i, 'film'],
+    [/black|white|mono|b&w/i, 'monochrome']
+  ], 'editorial');
+
+  addC(mood, [
+    ['Effortless sunlit quiet luxury calm', 'understated serene warmth filled with unhurried ease', 'warm'],
+    ['Magnetic moody after-dark tension', 'deep intimate nocturnal allure sculpted by pools of soft shadow', 'moody'],
+    ['Playful spontaneous candid electricity', 'bright unscripted joy bursting with relaxed authentic warmth', 'bright']
+  ]);
+  catByRules(mood, [
+    [/dark|moody|noir|drama|myster|sultry|brood/i, 'moody'],
+    [/bright|happy|joy|playful|fresh|clean|light/i, 'bright']
+  ], 'warm');
+
+  addC(grade, [
+    ['Warm creamy amber shadows with muted greens', 'balanced filmic grade preserving glowing lifelike skin tones and gentle highlight roll-off', 'warm'],
+    ['Cool cinematic slate blues & crisp whites', 'refined Nordic desaturated cool grade with clean natural skin contrast', 'cool'],
+    ['Rich high-contrast classic monochrome', 'silky silver-gelatin contrast retaining deep blacks and delicate midtone skin texture', 'mono']
+  ]);
+  catByRules(grade, [
+    [/cool|blue|cyan|slate|teal|cold/i, 'cool'],
+    [/black|white|mono|b&w|silver/i, 'mono']
+  ], 'warm');
+
+  addC(timeOfDay, [
+    ['Soft misty blue-hour dawn', 'delicate cool pastel early-morning sky casting tranquil shadowless light', 'morning'],
+    ['Late honey golden hour', 'low angled amber sun wrapping hair edges in glowing translucent warmth', 'golden'],
+    ['Midnight sodium & neon street glow', 'atmospheric nocturnal city darkness punctuated by warm amber and cool neon pools', 'night']
+  ]);
+  catByRules(timeOfDay, [
+    [/dawn|morning|early/i, 'morning'],
+    [/golden|sunset|dusk|late|amber/i, 'golden'],
+    [/night|midnight|evening|blue hour/i, 'night']
+  ], 'day');
+
+  addC(weather, [
+    ['Light post-rain mist & glistening stone', 'fresh humid air leaving faint sheen across pavement and lush foliage', 'wet'],
+    ['Soft bright overcast sky diffuser', 'cloud-softened giant skylight eliminating harsh shadows for flattering skin', 'soft'],
+    ['Crisp coastal breeze lifting loose hair', 'fresh moving ocean air catching airy fabrics and fine stray wisps', 'windy']
+  ]);
+  catByRules(weather, [
+    [/rain|wet|mist|fog|storm|drizzle/i, 'wet'],
+    [/wind|breeze|gust/i, 'windy'],
+    [/sun|clear|bright|hot|dry/i, 'clear']
+  ], 'soft');
+
+  addC(depth, [
+    ['Creamy f/1.4 razor-shallow bokeh', 'subject locked in crisp optical sharpness while background melts into velvety orbs', 'shallow'],
+    ['Balanced f/4 editorial context depth', 'subject sharply separated while surrounding architecture remains tastefully legible', 'balanced'],
+    ['Deep f/11 crisp environmental storytelling', 'expansive sharp focus capturing both subject and rich surrounding setting clearly', 'deep']
+  ]);
+  catByRules(depth, [
+    [/shallow|blur|bokeh|1\.2|1\.4|1\.8|2\.0/i, 'shallow'],
+    [/deep|sharp|wide|8|11|16/i, 'deep']
+  ], 'balanced');
+
+  addC(focusDetail, [
+    ['Razor eye-catchlight & natural micro-pores', 'pin-sharp iris catchlights paired with unretouched authentic skin texture', 'face'],
+    ['Fine individual sunlit hair strands', 'crisp luminous edge definition resolving delicate flyaways and layered ends', 'hair'],
+    ['Tactile fabric weave & matte skin contrast', 'rich macro material detail across silk, linen, leather, and bare skin', 'texture']
+  ]);
+  catByRules(focusDetail, [
+    [/hair|strand|flyaway/i, 'hair'],
+    [/fabric|weave|metal|jewelry|texture|detail/i, 'texture']
+  ], 'face');
+
+  addC(filmFeel, [
+    ['Fine organic Kodak Portra 400 grain', 'subtle authentic photochemical grain adding warmth and tactile realism', 'color'],
+    ['Subtle Cinestill 800T halation glow', 'delicate soft red halation around practical lamps and night highlights', 'night'],
+    ['Crisp classic Ilford HP5 monochrome grain', 'expressive tactile black-and-white film grain preserving rich midtones', 'mono']
+  ]);
+  catByRules(filmFeel, [
+    [/b&w|mono|ilford|tri-x|hp5/i, 'mono'],
+    [/night|800|tungsten|halation|neon/i, 'night']
+  ], 'color');
+
+  addC(shotEnergy, [
+    ['Quiet meditative stillness', 'calm hushed unhurried atmosphere suspended between breaths', 'calm'],
+    ['Spontaneous kinetic mid-laugh burst', 'lively authentic movement glowing with genuine unscripted energy', 'dynamic'],
+    ['Poised slow-burn editorial tension', 'confident controlled magnetism radiating quiet intentional power', 'editorial']
+  ]);
+  catByRules(shotEnergy, [
+    [/calm|quiet|still|soft|serene|gentle/i, 'calm'],
+    [/dynamic|fast|energy|motion|active|laugh|burst/i, 'dynamic']
+  ], 'editorial');
+
+  addC(setProps, [
+    ['Half-empty ceramic espresso cup & linen napkin', 'subtle lived-in café tabletop accents anchoring candid realism', 'cafe'],
+    ['Open hardbound art monograph & reading glasses', 'quiet intellectual lifestyle props resting casually nearby', 'home'],
+    ['Vintage vinyl sleeve & low glowing amber lamp', 'warm analog evening interior props creating nostalgic depth', 'nightlife']
+  ]);
+  catByRules(setProps, [
+    [/coffee|espresso|tea|cup|glass|wine|cocktail|mug/i, 'cafe'],
+    [/lamp|candle|neon|record|vinyl|bar/i, 'nightlife']
+  ], 'home');
+
+  addC(placeDetail, [
+    ['Sun-baked lime plaster with delicate shadow patterns', 'tactile matte plaster walls catching dappled branch shadows', 'interior'],
+    ['Worn Parisian limestone & wrought-iron balustrade', 'authentic European stonework glowing softly with warm afternoon light', 'exterior'],
+    ['Wet dark cobblestones reflecting warm café windows', 'rain-slicked historic street texture echoing amber evening spill', 'exterior']
+  ]);
+  catByRules(placeDetail, [
+    [/street|stone|garden|wall|window|balcony|roof|beach|road|sky/i, 'exterior']
+  ], 'interior');
+
+  addC(sceneActivity, [
+    ['Quiet morning espresso pause before leaving', 'unhurried everyday transitional stillness filled with natural warmth', 'daily'],
+    ['Stepping out mid-stride toward evening lights', 'authentic moving editorial beat caught organically in passing', 'motion'],
+    ['Leaning back between soft laughs in warm glow', 'intimate unscripted downtime radiating authentic human ease', 'candid']
+  ]);
+  catByRules(sceneActivity, [
+    [/walk|stride|step|run|move|drive|ride/i, 'motion'],
+    [/laugh|smile|talk|chat|relax|sit|lean/i, 'candid']
+  ], 'daily');
+
+  addC(locale, [
+    ['Old-world Milan / Lake Como stone villa', 'refined Italian architectural heritage glowing with warm terracotta and cypress shadows', 'europe'],
+    ['Quiet Tokyo Nakameguro backstreet café', 'minimalist Japanese cedar, concrete, and soft daylight calm', 'asia'],
+    ['Heritage Mumbai Bandra / Colaba art-deco balcony', 'authentic South Asian coastal breeze, louvered shutters, and warm plaster charm', 'asia'],
+    ['Lower Manhattan SoHo cast-iron loft', 'iconic sunlit industrial loft windows and warm exposed brick texture', 'americas']
+  ]);
+  catByRules(locale, [
+    [/paris|milan|rome|london|europe|amalfi|riviera|greece|santorini|como/i, 'europe'],
+    [/tokyo|kyoto|seoul|mumbai|delhi|goa|jaipur|bali|asia|india/i, 'asia']
+  ], 'americas');
+
+  addC(season, [
+    ['Crisp golden autumn afternoon', 'warm muted foliage light with comfortable layered sweater atmosphere', 'cool'],
+    ['Humid monsoon-washed green twilight', 'deep saturated foliage, fresh damp air, and shimmering stone', 'wet'],
+    ['Sun-bleached effortless Mediterranean summer', 'bright honey sun, warm bare skin, and airy linen textures', 'warm']
+  ]);
+  catByRules(season, [
+    [/winter|autumn|fall|cold|snow|cool/i, 'cool'],
+    [/rain|monsoon|wet/i, 'wet']
+  ], 'warm');
+
+  addC(styleEra, [
+    ['Late-90s minimalist Calvin-style editorial', 'restrained monochrome elegance, clean slip silhouettes, and honest film grain', '90s'],
+    ['Sunlit 1970s Riviera analog nostalgia', 'warm honey tones, relaxed breezy tailoring, and effortless natural movement', 'vintage'],
+    ['Contemporary quiet-luxury modern lookbook', 'sharp sculptural minimalism bathed in soft architectural daylight', 'modern']
+  ]);
+  catByRules(styleEra, [
+    [/90s|y2k|2000/i, '90s'],
+    [/70s|60s|80s|50s|vintage|retro/i, 'vintage']
+  ], 'modern');
+
+  // Lens, Composition, Framing categories
+  addC(lens, [
+    ['35mm Leica Summilux f/1.4 · Intimate environmental', 'authentic documentary 35mm perspective balancing subject and setting naturally', 'prime'],
+    ['85mm Zeiss Otus f/1.4 · Creamy portrait compression', 'flattering telephoto compression wrapping features in velvety soft bokeh', 'portrait'],
+    ['105mm macro f/2.8 · Ultra-sharp beauty & texture', 'clinical beauty macro rendering iris detail, fine strands, and real micro-pores', 'portrait']
+  ]);
+  catByRules(lens, [
+    [/24|28|35|wide/i, 'prime'],
+    [/70|85|90|105|135|macro|tele|portrait/i, 'portrait']
+  ], 'standard');
+
+  addC(composition, [
+    ['Asymmetric negative-space editorial balance', 'subject anchored off-center allowing quiet architectural breathing room', 'editorial'],
+    ['Intimate doorway / curtain frame-within-a-frame', 'natural foreground architectural edges gently cradling the subject', 'creative'],
+    ['Balanced dead-center symmetrical poise', 'poised centered geometry emphasizing quiet intentional confidence', 'classic']
+  ]);
+  catByRules(composition, [
+    [/center|symmetr|rule of thirds/i, 'classic'],
+    [/frame|leading|diagonal|layer|depth/i, 'creative']
+  ], 'editorial');
+
+  addC(framing, [
+    ['Tight collarbone-up intimate beauty crop', 'razor-close editorial portrait filling frame with face, jawline, and hair movement', 'close'],
+    ['Dynamic knee-up three-quarter fashion frame', 'flattering three-quarter editorial framing showcasing garment flow and stance', 'medium'],
+    ['Wide full-length architectural silhouette', 'expansive head-to-toe framing anchoring posture inside rich environment', 'full']
+  ]);
+
+  addC(outfitFit, [
+    ['Sculpted second-skin tailored fit', 'clean close-cut lines skimming natural body contours effortlessly', 'fitted'],
+    ['Architectural boxy oversized drape', 'relaxed deliberately oversized tailoring creating chic airy volume', 'relaxed']
+  ]);
+  catByRules(outfitFit, [
+    [/tight|fitted|slim|bodycon|sculpt/i, 'fitted']
+  ], 'relaxed');
+
+  // Categorize the remaining 6 shared datasets so zero major dropdowns are flat
+  catByRules(midriffStylings, [
+    [/bare|exposed|crop|open|cutout|bikini|low-rise|navel/i, 'exposed'],
+    [/tuck|high|cover|full|drape|belt/i, 'covered']
+  ], 'balanced');
+
+  catByRules(accessories, [
+    [/earring|hoop|stud|drop|jhumka|cuff/i, 'earrings'],
+    [/necklace|chain|pendant|choker|pearl|collar|lariat/i, 'necklaces'],
+    [/ring|bracelet|bangle|watch|anklet|wrist/i, 'wrist_hands'],
+    [/glass|sunglass|shade|eyewear|frame/i, 'eyewear'],
+    [/bag|clutch|tote|scarf|hat|belt|clip|head/i, 'extras']
+  ], 'minimal');
+
+  catByRules(makeup, [
+    [/bare|no makeup|minimal|clean|fresh|natural|dewy|glass/i, 'natural'],
+    [/smoky|smokey|wing|liner|kohl|cat-eye|bold|dramatic|red|crimson|berry|dark|goth/i, 'bold'],
+    [/glam|evening|luminous|glow|shimmer|bronze|gold|satin|soft glam/i, 'glam']
+  ], 'editorial');
+
+  catByRules(expression, [
+    [/smile|laugh|grin|happy|joy|warm|cheer|beam|shy amused/i, 'smiling'],
+    [/sultry|alluring|flirty|wink|lip-bite|smirk|coy|teas|seduc|pout|half-lidded|playful/i, 'flirty'],
+    [/serene|calm|peace|dream|soft|tender|gentle|quiet|contemplat|distant/i, 'serene'],
+    [/fierce|bold|intense|direct|confident|poise|serious|neutral|aloof|cool|stoic/i, 'editorial']
+  ], 'candid');
+
+  catByRules(gesture, [
+    [/hair|ear|crown|strand|tuck|brush|sweep/i, 'hair'],
+    [/chin|cheek|lip|face|neck|collarbone|throat|shoulder/i, 'face_neck'],
+    [/hip|waist|pocket|lapel|sleeve|cuff|arm|fold/i, 'body']
+  ], 'hands');
+
+  catByRules(ponyStyle, [
+    [/high|snatch|barbie|power|lift/i, 'high'],
+    [/low|nape|sleek|chignon|wrapped/i, 'low'],
+    [/half|bubble|braid|twist|messy|tousl|textured/i, 'textured']
+  ], 'mid');
+})();
+
 // Dynamically synchronize every *_FAMILIES label count with actual dataset entries
 (function syncFamilyCounts(){
   const pairs = [

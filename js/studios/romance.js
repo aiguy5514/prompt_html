@@ -22,9 +22,11 @@
   };
 
   const helmetModeOpts = [
-    { id: 'none', label: '💨 Windblown hair (No helmet on head)', text: 'bareheaded with natural windblown hair flowing freely in the breeze' },
-    { id: 'resting', label: '🛵 Helmets resting on bike mirrors (Scenic stop / Diner)', text: 'helmets resting securely on handlebar mirrors while both riders stand bareheaded' },
-    { id: 'open_face', label: '🪖 Retro open-face helmet with front hair bangs exposed', text: 'wearing a cream open-face retro 3/4 helmet with front bangs and side hair flowing naturally underneath' }
+    { id: 'none', label: '💨 Windblown hair (No helmet on head)', text: 'bareheaded with natural windblown hair flowing freely in the breeze', cat: 'open' },
+    { id: 'resting', label: '🛵 Helmets resting on bike mirrors (Scenic stop / Diner)', text: 'helmets resting securely on handlebar mirrors while both riders stand bareheaded', cat: 'stopped' },
+    { id: 'open_face', label: '🪖 Retro open-face helmet with front hair bangs exposed', text: 'wearing a cream open-face retro 3/4 helmet with front bangs and side hair flowing naturally underneath', cat: 'riding' },
+    { id: 'carried', label: '✋ Holding helmet lightly against hip standing beside bike', text: 'standing beside the parked bike cradling a matte retro helmet loosely against her hip', cat: 'stopped' },
+    { id: 'tinted_visor', label: '🕶️ Tinted visor pushed up revealing eyes & hair wisps', text: 'wearing a matte jet-black helmet with clear/tinted visor flipped upward showing warm eyes and loose hair wisps', cat: 'riding' }
   ];
 
   const allDynamicOpts = [
@@ -44,7 +46,13 @@
     ['Morning espresso counter leaning in close over croissants', 'perched beside a sunlit cafe counter leaning close together over porcelain espresso cups in easy morning banter', 'date'],
     ['Rooftop terrace twilight standing arm-in-arm facing city glow', 'standing side-by-side at a warm rooftop balustrade, his arm draped gently around her shoulders overlooking dusk skyline lights', 'date'],
     ['Dim velvet jazz booth whispering playfully behind cocktail glass', 'tucked close inside a warm velvet corner booth leaning in to whisper over candlelight and vintage glassware', 'date'],
-    ['Late-night corner bookstore aisle browsing shoulder-to-shoulder', 'standing close beside tall wooden shelves sharing a quiet look while flipping through an art monograph together', 'date']
+    ['Late-night corner bookstore aisle browsing shoulder-to-shoulder', 'standing close beside tall wooden shelves sharing a quiet look while flipping through an art monograph together', 'date'],
+    ['Sunset coastal cliff pullover leaning together against parked bike', 'resting shoulder-to-shoulder against the warm fuel tank watching rose-gold horizon light spill over ocean cliffs', 'bike'],
+    ['Slow golden-hour highway lean with arms wrapped warmly around waist', 'seated pillion leaning close into his back with wind lifting loose strands in crisp sunset rim light', 'bike'],
+    ['Midnight empty parking-lot headlights slow dance', 'swaying close together in soft golden twin headlight beams after a late evening ride', 'intimate'],
+    ['Sunday balcony brunch sharing warm pastries in breezy linen', 'seated side-by-side at a sunlit wrought-iron balcony table laughing softly over coffee and morning light', 'casual'],
+    ['Rain-speckled car passenger window hand-hold at dusk', 'quiet drive-home moment with his hand resting lightly over hers near warm dashboard amber glow', 'intimate'],
+    ['Quiet riverside park bench forehead-to-temple pause', 'sitting tucked into his side overlooking glistening evening water ripples with effortless calm warmth', 'casual']
   ]);
 
   const dynamicOpts = [

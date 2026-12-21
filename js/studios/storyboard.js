@@ -198,10 +198,12 @@
 
   const sbFrameVeilOverrides = [O('Inherit Global Veil % (follow global setting)', 'inherit'), ...hairFaceCoverageOpts];
   const sbFrameMoistureOverrides = [
-    O('Inherit Global Moisture', 'inherit'),
-    O('💨 Dry & Blown-out', 'dry'),
-    O('💦 Damp / Spray-Misted', 'damp'),
-    O('🌊 Soaked / Wet-Look', 'wet')
+    O('Inherit Global Moisture', 'inherit', '', 'inherit'),
+    O('💨 Dry & Blown-out', 'dry', '', 'dry'),
+    O('💦 Damp / Spray-Misted', 'damp', '', 'damp'),
+    O('🌊 Soaked / Wet-Look', 'wet', '', 'wet'),
+    O('✨ Steam-Kissed / Light Dew', 'steam_dew', 'delicate soft bath/spa steam moisture clinging gently to hairline wisps', 'damp'),
+    O('🌧️ Rain-Drenched / Coastal Mist', 'rain_drenched', 'fresh windblown outdoor droplets beading lightly across ends and skin', 'wet')
   ];
   const sbFrameLightTwists = expandOpts([
     ['✦ Inherit · Follow Global Lighting Setup', '', 'inherit'],
@@ -222,7 +224,9 @@
     ['🔭 85mm f/1.4 · Telephoto Portrait (Creamy Bokeh)', '85mm f/1.4 telephoto portrait lens with shallow optical depth of field and soft background blur', 'telephoto'],
     ['📐 35mm f/2.0 · Environmental Prime', '35mm wide-angle prime lens capturing contextual architectural depth', 'wide'],
     ['👁️ 50mm f/1.2 · Natural Human Eye Prime', '50mm standard prime with organic human-eye perspective and gentle vignette', 'standard'],
-    ['🔍 100mm f/2.8 · Macro Close-Up', '100mm f/2.8 dedicated macro lens resolving razor-sharp micro-pores, single-needle ink, and droplet textures', 'macro']
+    ['🔍 100mm f/2.8 · Macro Close-Up', '100mm f/2.8 dedicated macro lens resolving razor-sharp micro-pores, single-needle ink, and droplet textures', 'macro'],
+    ['🎞️ 40mm Anamorphic f/2.0 · Cinema Wide', '40mm anamorphic prime delivering oval bokeh, crisp center sharpness, and intimate cinematic width', 'wide'],
+    ['🌟 135mm f/2.0 · Ultra-Compressed Portrait', '135mm telephoto lens melting distant backgrounds into silky abstract color planes', 'telephoto']
   ]);
 
   const makeFrame = (cropIdx, angleIdx, actIdx, veilIdx, moistIdx, lightIdx, note = '', lensIdx = 0) =>

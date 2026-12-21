@@ -207,7 +207,10 @@
     ['🍒 Mahogany · Deep mahogany auburn', 'rich dark mahogany-auburn hair with warm cherry-wood depth in sunlight', 'red'],
     ['🌹 Rosewood · Subtle rosewood-tinted brunette', 'dark brunette hair infused with a restrained, sophisticated rosewood-berry sheen', 'fashion'],
     ['🩶 Silver Ash · Smokey silver-ash balayage', 'cool smokey silver-ash ribbons blended seamlessly from natural dark roots', 'balayage'],
-    ['☀️ Bronze · Sun-lit warm bronze highlights', 'warm sun-kissed bronze micro-highlights woven organically through dark brown lengths', 'balayage']
+    ['☀️ Bronze · Sun-lit warm bronze highlights', 'warm sun-kissed bronze micro-highlights woven organically through dark brown lengths', 'balayage'],
+    ['🔥 Copper Flame · Spiced Venetian copper gloss', 'luminous warm spiced copper hair catching bright amber fire along waves', 'red'],
+    ['🍯 Honey Butter · Soft warm honey-butter blonde', 'creamy sunlit butter-blonde with delicate natural shadow root depth', 'blonde'],
+    ['💜 Plum Velvet · Subtle dark plum-espresso tint', 'deep espresso base glazed delicately with cool plum velvet sheen under light', 'fashion']
   ]);
 
   const hairLengthOpts = expandOpts([
@@ -228,7 +231,9 @@
     ['🌟 Hollywood · Glossy Hollywood glamour waves', 'sculpted, uniform glossy Hollywood waves with continuous undulating ridges', 'waves'],
     ['🌀 Curls · Defined bouncy corkscrew curls', 'defined, bouncy corkscrew curls with elastic spring and zero frizz', 'curls'],
     ['💨 Piecey · Airy piecey textured strands', 'piecey, textured strands with defined separation and light movement', 'texture'],
-    ['🏖️ Beachy · Textured beachy crimp', 'textured beach-blown crimp with subtle organic volume', 'texture']
+    ['🏖️ Beachy · Textured beachy crimp', 'textured beach-blown crimp with subtle organic volume', 'texture'],
+    ['🔥 Blowout · Plush 90s rounded blowout bends', 'voluminous round-brush ends curving softly inward with airy salon bounce', 'waves'],
+    ['🌀 Coils · Defined tight coily volume', 'rich springy natural coils with hydrated dimensional texture', 'curls']
   ]);
 
   const hairFinishOpts = expandOpts([
@@ -237,7 +242,9 @@
     ['✨ Glossy · Glossy editorial shine', 'glossy editorial finish with clean light catches and zero plastic sheen', 'shine'],
     ['☁️ Soft Matte · Touchably soft natural matte', 'touchably soft natural finish with organic hair fiber texture', 'matte'],
     ['🍃 Wind-Blown · Subtle wind-blown movement', 'subtle wind-touched movement with delicate micro-flyaways catching light', 'motion'],
-    ['🌊 Wet-Look · Wet-look hydro sheen', 'soaked wet-look hair styling with sleek damp separation and glossy moisture sheen', 'wet']
+    ['🌊 Wet-Look · Wet-look hydro sheen', 'soaked wet-look hair styling with sleek damp separation and glossy moisture sheen', 'wet'],
+    ['💧 Damp Mist · Freshly spray-misted salon dampness', 'lightly water-misted smooth damp strands glistening gently under overhead bulbs', 'wet'],
+    ['💎 Glass Press · Ultra-sleek flat-iron mirror finish', 'razor-smooth liquid-glass shine catching clean horizontal light reflections', 'shine']
   ]);
 
   // --- Wardrobe & Styling Datasets ---
@@ -258,7 +265,9 @@
     ['💋 Crimson Lip · Statement bold matte crimson accent', 'statement velvety matte crimson lip accent with clean restrained eye makeup', 'statement'],
     ['☀️ Bronzed · Warm bronzed goddess makeup', 'warm bronzed makeup with sun-kissed terracotta tones and soft golden highlights', 'warm'],
     ['🌸 Rose Monochrome · Fresh rose-petal monochrome makeup', 'fresh rose-petal monochrome flush across cheeks and eyelids', 'monochrome'],
-    ['💧 Glass-Skin · Dewy beauty highlight makeup', 'dewy beauty highlight makeup with radiant high points', 'glow']
+    ['💧 Glass-Skin · Dewy beauty highlight makeup', 'dewy beauty highlight makeup with radiant high points', 'glow'],
+    ['☕ Espresso Latte · Monochromatic warm mocha bronzed glam', 'soft sculpted espresso crease, warm caramel blush, and satin nude lip', 'warm'],
+    ['🖤 Editorial Kohl · Smudged tightline rocker-chic beauty', 'lived-in charcoal kohl gently framing lashes paired with bare hydrated lips', 'glam']
   ]);
 
   const accessoriesOpts = expandOpts([
@@ -270,7 +279,9 @@
     ['🤍 Pearls · Classic single pearl pendant & studs', 'classic luminous single pearl pendant necklace paired with matching pearl stud earrings', 'classic'],
     ['⌚ Steel Watch · Sleek minimalist steel watch', 'sleek minimalist steel wrist watch with understated bracelet styling', 'watches'],
     ['🕶️ Sunglasses · Modern tortoiseshell designer sunglasses', 'modern tortoiseshell designer sunglasses worn cleanly', 'eyewear'],
-    ['✨ Jhumka · Traditional gold jhumka earrings', 'intricately crafted traditional gold jhumka earrings with delicate jingle beads', 'traditional']
+    ['✨ Jhumka · Traditional gold jhumka earrings', 'intricately crafted traditional gold jhumka earrings with delicate jingle beads', 'traditional'],
+    ['👓 Optical Frames · Minimalist slim wire eyeglasses', 'clean lightweight titanium eyeglasses adding refined editorial intellect', 'eyewear'],
+    ['🧣 Silk Scarf · Knotted patterned silk neck scarf', 'petite European silk scarf knotted delicately at the side of the neck', 'classic']
   ]);
 
   const editModeOpts = expandOpts([

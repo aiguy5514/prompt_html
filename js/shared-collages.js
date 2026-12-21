@@ -116,7 +116,11 @@
     ],
     "🎞️ 1×3 Triptych (3 Panels)": [
       ["tat_trip_stencil_ink_reveal","🖋️ Stencil → Fine-Line Needle → Fresh Ink Reveal (1×3)",["Thermal stencil transfer aligned cleanly onto prepped skin with calm anticipation.","Macro close-up of single-needle fine-line tattooing in progress with taut skin stretch.","Freshly wiped finished fine-line tattoo gleaming softly with soothing balm."],"triptych"],
-      ["tat_trip_duo_session","🔥 2-Person: Artist Prep → Close Needle → Eye Contact (1×3)",["Male tattoo artist leaning in to align the stencil while holding her wrist gently.","Intimate close-up of gloved hands tattooing fine-line ink as she bites her lip softly.","Finished ink wipe-down with warm eye contact between artist and model."],"triptych"]
+      ["tat_trip_duo_session","🔥 2-Person: Artist Prep → Close Needle → Eye Contact (1×3)",["Male tattoo artist leaning in to align the stencil while holding her wrist gently.","Intimate close-up of gloved hands tattooing fine-line ink as she bites her lip softly.","Finished ink wipe-down with warm eye contact between artist and model."],"triptych"],
+      ["tat_trip_shoulder_script","✨ Solo: Mirror Check → Shoulder Angle → Ink Closeup (1×3)",["Turning her shoulder toward the studio mirror checking placement line.","Three-quarter seated portrait showcasing crisp dark ink contrast against bare skin.","Macro detail frame of delicate finished blackwork under directional lamp."],"triptych"],
+      ["tat_trip_spine_allure","🔥 Solo: Hair Sweep → Back Arch → Over-Shoulder (1×3)",["Sweeping hair over one shoulder revealing clean upper-back placement.","Graceful seated back arch highlighting fresh spine ink under warm spotlight.","Looking back over her shoulder with calm magnetic poise."],"triptych"],
+      ["tat_trip_couple_matching","💕 2-Person: Sketch Pick → Matching Ink → Hands Together (1×3)",["Couple leaning over studio desk choosing matching minimalist line sketches.","Side-by-side in adjacent chairs holding hands while receiving fine-line tattoos.","Finished matching wrist/forearm tattoos resting gently together in warm light."],"triptych"],
+      ["tat_trip_artist_balm","🛠️ 2-Person: Placement Mark → Ink Work → Soothing Balm (1×3)",["Artist marking placement dots delicately on her collarbone with surgical pen.","Focused gloved tattooing session with warm overhead ring light.","Artist gently smoothing glossy aftercare balm across the finished artwork."],"triptych"]
     ]
   },
   makeup_spa: {
@@ -200,7 +204,11 @@
     ],
     "🎞️ 1×3 Triptych (3 Panels)": [
       ["prep_trip_vanity_glow","💄 Hair Clip Prep → Serum Stroke → Finished Glam (1×3)",["Pinning front hair back with matte alligator clips at the vanity.","Applying hydrating serum and soft brush blend under warm vanity light.","Finished natural glam portrait with luminous skin micro-pores."],"triptych"],
-      ["prep_trip_mua_duo","🔥 2-Person: Chin Tilt → Lip Brush → Mirror Check (1×3)",["Male MUA gently tilting her chin toward the vanity light.","Precision lip/cheek brush stroke with close, focused proximity.","Finished vanity reveal with a confident half-smile."],"triptych"]
+      ["prep_trip_mua_duo","🔥 2-Person: Chin Tilt → Lip Brush → Mirror Check (1×3)",["Male MUA gently tilting her chin toward the vanity light.","Precision lip/cheek brush stroke with close, focused proximity.","Finished vanity reveal with a confident half-smile."],"triptych"],
+      ["prep_trip_spa_steam","💆‍♀️ Solo: Towel Wrap → Facial Mist → Dewy Glow (1×3)",["Seated relaxed in plush spa robe with hair pinned cleanly back.","Fine hydrating mist catching warm backlit steam around her cheekbones.","Close luminous post-facial portrait showing real hydrated skin micro-pores."],"triptych"],
+      ["prep_trip_robe_glam","✨ Solo: Silk Robe Prep → Gloss Touch → Final Glance (1×3)",["Sitting at the marble vanity fastening tiny hoop earrings in silk robe.","Dabbing sheer lip gloss softly while watching herself in warm bulb glow.","Poised final vanity glance with brushed hair and glowing complexion."],"triptych"],
+      ["prep_trip_couple_spa","💕 2-Person: Steam Room → Shoulder Press → Warm Laugh (1×3)",["Couple wrapped in matching linen spa robes inside warm misty lounge.","Partner gently massaging her shoulders as she relaxes with eyes closed.","Candid warm smile sharing herbal tea side-by-side after treatment."],"triptych"],
+      ["prep_trip_mua_backstage","🛠️ 2-Person: Undereye Dab → Cheek Dust → Ready Reveal (1×3)",["Male makeup artist dabbing luminous concealer delicately under her eyes.","Sweeping soft blush brush across her cheekbone under bright daylight mirrors.","Model turning confidently toward the lens in completed editorial glam."],"triptych"]
     ]
   },
   romance: {
@@ -264,7 +272,11 @@
     ],
     "🎞️ 1×3 Triptych (3 Panels)": [
       ["rom_trip_golden_date","💕 Forehead Rest → Whispered Laugh → Slow Embrace (1×3)",["Quiet forehead-to-forehead pause in warm golden-hour light.","Mid-laugh candid moment as he brushes hair from her cheek.","Close warm embrace with natural eye contact."],"triptych"],
-      ["rom_trip_bike_ride","🏍️ Helmet Off → Wind-Swept Ride → Sunset Stop (1×3)",["Leaning against the parked motorcycle as sunset light hits both riders.","Tracking shot of her holding his waist with wind-swept hair.","Intimate roadside stop overlooking the horizon."],"triptych"]
+      ["rom_trip_bike_ride","🏍️ Helmet Off → Wind-Swept Ride → Sunset Stop (1×3)",["Leaning against the parked motorcycle as sunset light hits both riders.","Tracking shot of her holding his waist with wind-swept hair.","Intimate roadside stop overlooking the horizon."],"triptych"],
+      ["rom_trip_rain_city","🌧️ 2-Person: Shared Umbrella → Awning Pause → Wet Street Glow (1×3)",["Walking shoulder-to-shoulder beneath a clear umbrella on rain-slicked cobblestones.","Pausing under a warm cafe awning as he brushes damp hair off her cheek.","Intimate close portrait framed by amber neon reflections in puddles."],"triptych"],
+      ["rom_trip_bistro_night","🕯️ 2-Person: Wine Toast → Across-Table Gaze → Street Walk (1×3)",["Candlelit linen bistro toast with warm effortless smiles.","Quiet lingering look over glassware with fingers lightly touching.","Arm-in-arm late-night walk down a glowing quiet avenue."],"triptych"],
+      ["rom_trip_morning_coffee","☕ 2-Person: Kitchen Pour → Shoulder Lean → Shared Smile (1×3)",["Leaning beside a sunlit marble kitchen counter pouring espresso together.","Her head resting lightly against his shoulder near bright sheer curtains.","Candid morning laugh over warm ceramic mugs in soft window light."],"triptych"],
+      ["rom_trip_rooftop_dusk","🌇 2-Person: Railing View → Waist Hold → City Bokeh (1×3)",["Side-by-side overlooking dusk skyline lights with breeze moving her hair.","His arm wrapped securely at her waist as she glances back over her shoulder.","Close twilight embrace bathed in soft violet-gold horizon glow."],"triptych"]
     ]
   },
   gym: {
@@ -345,7 +357,11 @@
     ],
     "🎞️ 1×3 Triptych (3 Panels)": [
       ["gym_trip_lift_progression","🏋️‍♀️ Setup Grip → Peak Lift → Post-Set Breath (1×3)",["Chalking hands and setting a focused athletic grip before the lift.","Peak isometric exertion mid-rep with authentic posture and gym lighting.","Post-set recovery pause catching breath with natural perspiration sheen."],"triptych"],
-      ["gym_trip_trainer_duo","🔥 2-Person: Coach Cue → Assisted Rep → Fist Bump (1×3)",["Male coach standing beside her adjusting posture before the working set.","Active spotted rep with coach guiding form closely.","Post-set smile and celebratory fist bump between athlete and coach."],"triptych"]
+      ["gym_trip_trainer_duo","🔥 2-Person: Coach Cue → Assisted Rep → Fist Bump (1×3)",["Male coach standing beside her adjusting posture before the working set.","Active spotted rep with coach guiding form closely.","Post-set smile and celebratory fist bump between athlete and coach."],"triptych"],
+      ["gym_trip_pilates_flow","🧘 Solo: Mat Reach → Reformer Hold → Calm Breath (1×3)",["Graceful warm-up stretch lengthening across a sunlit cork mat.","Controlled Reformer carriage plank hold showing poised core tension.","Seated post-session breath catching soft north window light."],"triptych"],
+      ["gym_trip_boxing_round","🥊 Solo: Hand Wrap → Heavy Bag Jab → Post-Round Sweat (1×3)",["Focused close-up wrapping crisp cotton boxing hand wraps before training.","Dynamic jab pivot against swinging dark leather heavy bag.","Leaning against ring ropes catching breath with glistening skin sheen."],"triptych"],
+      ["gym_trip_partner_mirror","📸 2-Person: Warm-Up Banter → Spotter Lift → Mirror Flex (1×3)",["Couple laughing lightly while stretching together near sunlit turf lane.","Focused partner spot during heavy dumbbell press with attentive eye contact.","Post-workout gym mirror check standing close with relaxed confident smiles."],"triptych"],
+      ["gym_trip_coach_stretch","🛠️ 2-Person: Mobility Assist → Sled Drive → Water Break (1×3)",["Male trainer guiding gentle shoulder mobility stretch on matte mat.","High-energy turf sled push with coach pacing and cueing alongside.","Side-by-side cooldown sip from matte flasks smiling warmly."],"triptych"]
     ]
   },
   beach_resort: {
@@ -421,7 +437,11 @@
     ],
     "🎞️ 1×3 Triptych (3 Panels)": [
       ["beach_trip_pool_to_lounger","🏖️ Pool Edge Dip → Wet Hair Sweep → Lounger Sun (1×3)",["Stepping down into clear turquoise infinity pool water.","Sweeping wet hair back over one shoulder with glistening water droplets.","Relaxing on a teak sun lounger in warm coastal light."],"triptych"],
-      ["beach_trip_couple_sunset","🔥 2-Person: Shoreline Walk → Waist Hold → Sunset Kiss (1×3)",["Walking hand-in-hand along wet sunset shoreline.","Him holding her waist in shallow surf as waves lap their ankles.","Close golden-hour forehead-to-forehead embrace."],"triptych"]
+      ["beach_trip_couple_sunset","🔥 2-Person: Shoreline Walk → Waist Hold → Sunset Kiss (1×3)",["Walking hand-in-hand along wet sunset shoreline.","Him holding her waist in shallow surf as waves lap their ankles.","Close golden-hour forehead-to-forehead embrace."],"triptych"],
+      ["beach_trip_yacht_day","⛵ Solo: Deck Lean → Hair Breeze → Ocean Horizon (1×3)",["Leaning relaxed against oiled teak superyacht railings in crisp sea air.","One arm raised holding windblown strands clear of her sunglasses.","Quiet backlit profile overlooking shimmering turquoise horizon."],"triptych"],
+      ["beach_trip_morning_tide","🌅 Solo: Towel Step → Ankle Surf → Salt Glow (1×3)",["Descending warm stone steps onto empty golden dawn sand.","Barefoot splash through translucent gentle shoreline ripples.","Fresh glistening post-swim portrait bathed in soft honey morning light."],"triptych"],
+      ["beach_trip_couple_pool","🏊 2-Person: Pool Edge → Water Play → Cabana Rest (1×3)",["Couple seated on warm travertine infinity pool rim dangling feet in water.","Playful mid-laugh glance splashing calm turquoise droplets in golden light.","Relaxing side-by-side beneath billowing cream linen cabana curtains."],"triptych"],
+      ["beach_trip_couple_yacht","⛵ 2-Person: Bow Seating → Shoulder Lean → Amber Dusk (1×3)",["Seated close on teak yacht bow cushions as emerald coast slides behind.","Her head leaning back lightly on his shoulder watching ocean sparkles.","Warm rose-amber sunset silhouette embrace against glossy evening sea."],"triptych"]
     ]
   },
   transformation: {
@@ -499,7 +519,11 @@
     ],
     "🎞️ 1×3 Triptych (3 Panels)": [
       ["tf_trip_before_cut_after","✨ Before Unstyled → Active Styling → After Reveal (1×3)",["Panel 1 (Left · BEFORE): Unstyled natural baseline look in the same room and lighting.","Panel 2 (Center · PROCESS): Active scissor/brush transformation mid-session.","Panel 3 (Right · AFTER): Finished transformed haircut, glam, and wardrobe reveal."],"triptych",1],
-      ["tf_trip_duo_makeover","🔥 2-Person: Consult → Stylist Detailing → Final Reveal (1×3)",["Panel 1 (Left · BEFORE): Stylist consulting with her on the unstyled baseline.","Panel 2 (Center · PROCESS): Stylist left hand holding a flat ivory barber comb lifting clean hair section while right hand holds separate Japanese shears aligned parallel detailing fresh layers (zero fused tools).","Panel 3 (Right · AFTER): Finished transformation reveal with confident pose (hands free of cutting tools)."],"triptych",1]
+      ["tf_trip_duo_makeover","🔥 2-Person: Consult → Stylist Detailing → Final Reveal (1×3)",["Panel 1 (Left · BEFORE): Stylist consulting with her on the unstyled baseline.","Panel 2 (Center · PROCESS): Stylist left hand holding a flat ivory barber comb lifting clean hair section while right hand holds separate Japanese shears aligned parallel detailing fresh layers (zero fused tools).","Panel 3 (Right · AFTER): Finished transformation reveal with confident pose (hands free of cutting tools)."],"triptych",1],
+      ["tf_trip_bare_to_evening","💄 Solo: Bare Prep → Brush Finish → Evening Glam (1×3)",["Panel 1 (Left · BEFORE): Fresh cleansed bare skin in simple cream silk robe.","Panel 2 (Center · PROCESS): Midway glam application with luminous skin and glossy lips.","Panel 3 (Right · AFTER): Finished tailored evening silhouette with sculpted glow."],"triptych",1],
+      ["tf_trip_damp_to_gloss","💧 Solo: Towel Clip → Round Brush → Silky Blowout (1×3)",["Panel 1 (Left · BEFORE): Damp towel-dried hair pinned up cleanly after wash.","Panel 2 (Center · PROCESS): Active blow-dry smoothing glossy volume with round brush.","Panel 3 (Right · AFTER): Buoyant mirror-gloss finished layers catching warm light."],"triptych",1],
+      ["tf_trip_couple_date_prep","💕 2-Person: Robe Prep → Zip Assist → Ready Reveal (1×3)",["Panel 1 (Left · BEFORE): Relaxed pre-date robe moment laughing together at vanity.","Panel 2 (Center · PROCESS): Partner standing behind helping fasten neckline/jacket.","Panel 3 (Right · AFTER): Dressed to impress arm-in-arm in warm evening glow."],"triptych",1],
+      ["tf_trip_barber_fade","✂️ 2-Person: Cape Sit → Precision Trim → Mirror Spin (1×3)",["Panel 1 (Left · BEFORE): Seated calmly beneath crisp charcoal salon cape.","Panel 2 (Center · PROCESS): Stylist carefully framing front layers with comb and shears separated cleanly.","Panel 3 (Right · AFTER): Finished sculpted cut spun toward mirror with delighted smile."],"triptych",1]
     ]
   }
   });

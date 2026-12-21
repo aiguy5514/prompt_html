@@ -811,33 +811,38 @@
     ['🧘 Private · Quiet last-appointment ambiance', 'a quiet, unhurried atmosphere with shutters half-drawn and calm focus on the final client', 'private'],
     ['👥 Lively · Moderate — 2–3 male customers in background', 'a calm shop atmosphere with two to three male customers in the background waiting area', 'bustle'],
     ['👥 Lively · Bustling — all neighboring chairs occupied by male clients', 'a lively, bustling salon atmosphere with neighboring hydraulic chairs occupied by male clients', 'bustle'],
-    ['👥 Lively · Heavily crowded / Packed — waiting area full of male patrons', 'a packed rush-hour shop with a full waiting area of male patrons and energetic neighborhood buzz', 'bustle']
+    ['👥 Lively · Heavily crowded / Packed — waiting area full of male patrons', 'a packed rush-hour shop with a full waiting area of male patrons and energetic neighborhood buzz', 'bustle'],
+    ['🧘 Private · After-hours locked-door private session', 'closed quiet evening shop with soft exterior neon glow and exclusive private 1-on-1 attention', 'private']
   ]);
 
   const salonQuality = expandOpts([
-    ['Photorealistic 35mm documentary salon photography', 'raw documentary salon photo, natural film grain, authentic skin texture with visible pores, realistic stray hair physics, zero plastic smoothing, zero artificial AI sheen'],
-    ['Cinematic candid portrait with shallow depth of field', 'candid documentary portrait with shallow depth of field softly blurring the background salon stations while keeping the client tack-sharp'],
-    ['High-end fashion editorial documentary', 'polished editorial documentary aesthetic with rich contrast, authentic tonal balance, and believable texture'],
-    ['Vintage 1990s color film snapshot', 'nostalgic 1990s color film aesthetic with slightly warm color cast, gentle grain, and authentic candid imperfections'],
-    ['Gritty street documentary style with deep contrast', 'gritty street documentary photo style with deep shadows, rich contrast, and unvarnished realism'],
-    ['Medium-format portrait clarity', 'exquisite medium-format clarity with lifelike dimensional depth, pin-sharp iris detail, and natural optical falloff'],
-    ['Kodak Portra 400 aesthetic with glowing skin tones', 'warm, natural skin tones inspired by Kodak Portra 400 film, soft highlight roll-off, rich hair shadow detail, and fine organic grain'],
-    ['Fujifilm Superia street documentary color palette', 'vivid authentic street photography tones inspired by Fujifilm Superia, punchy greens and cool blues, and lifelike contrast'],
-    ['Monochrome high-contrast fine art salon photo', 'striking black-and-white documentary photography with deep velvety blacks, luminous silvery midtones, and graphic hair silhouettes'],
-    ['Creamy optical compression with soft background isolation', 'creamy optical background compression rendering salon depth cleanly while keeping the subject crisply defined']
+    ['Photorealistic 35mm documentary salon photography', 'raw documentary salon photo, natural film grain, authentic skin texture with visible pores, realistic stray hair physics, zero plastic smoothing, zero artificial AI sheen', 'documentary'],
+    ['Cinematic candid portrait with shallow depth of field', 'candid documentary portrait with shallow depth of field softly blurring the background salon stations while keeping the client tack-sharp', 'editorial'],
+    ['High-end fashion editorial documentary', 'polished editorial documentary aesthetic with rich contrast, authentic tonal balance, and believable texture', 'editorial'],
+    ['Vintage 1990s color film snapshot', 'nostalgic 1990s color film aesthetic with slightly warm color cast, gentle grain, and authentic candid imperfections', 'film'],
+    ['Gritty street documentary style with deep contrast', 'gritty street documentary photo style with deep shadows, rich contrast, and unvarnished realism', 'documentary'],
+    ['Medium-format portrait clarity', 'exquisite medium-format clarity with lifelike dimensional depth, pin-sharp iris detail, and natural optical falloff', 'editorial'],
+    ['Kodak Portra 400 aesthetic with glowing skin tones', 'warm, natural skin tones inspired by Kodak Portra 400 film, soft highlight roll-off, rich hair shadow detail, and fine organic grain', 'film'],
+    ['Fujifilm Superia street documentary color palette', 'vivid authentic street photography tones inspired by Fujifilm Superia, punchy greens and cool blues, and lifelike contrast', 'film'],
+    ['Monochrome high-contrast fine art salon photo', 'striking black-and-white documentary photography with deep velvety blacks, luminous silvery midtones, and graphic hair silhouettes', 'mono'],
+    ['Creamy optical compression with soft background isolation', 'creamy optical background compression rendering salon depth cleanly while keeping the subject crisply defined', 'editorial'],
+    ['Cinestill 800T nocturnal halation aesthetic', 'rich analog night tungsten film aesthetic with delicate glowing red halation around salon bulbs', 'film'],
+    ['Ilford HP5 raw documentary black-and-white', 'timeless expressive monochrome grain celebrating sculptural hair silhouettes and warm contrast', 'mono']
   ]);
 
   const salonHairTexture = expandOpts([
-    ['🔒 Preserve original reference hair texture', "strictly preserve the client's authentic natural organic hair strand texture, strand thickness, density, and natural behavior from reference"],
-    ['Natural silky-fine Indian hair texture with healthy gloss', 'authentic thick, silky-fine natural Indian hair texture with delicate strand separation and healthy natural gloss'],
-    ['Soft straight-to-subtle-wave hair texture', 'smooth straight-to-gently-curved hair fiber with natural movement and realistic flyaways'],
-    ['Lived-in organic hair strand texture', 'natural lived-in hair strand texture with realistic density and organic movement'],
-    ['Smooth weighted hair strand density', 'smooth weighted hair strand texture with natural cohesive drape'],
-    ['Thick coarse natural Indian hair fiber with density', 'rich voluminous natural coarse Indian hair fiber with authentic dense strands and organic movement'],
-    ['Fine silky sleek hair texture with glass-like sheen', 'ultra-fine silky smooth hair fiber with mirror-like shine and lightweight fluid drape'],
-    ['Natural wavy hair fiber texture', 'natural organic wave definition with clean strand separation and supple elasticity'],
-    ['Soft natural frizz and delicate baby hair flyaways', 'hyper-realistic authentic hair behavior with soft micro-flyaways at the hairline and temples, completely free of artificial smoothing'],
-    ['Rich nourished traditional Indian hair luster', 'deep rich natural luster with thick healthy strand weight and supple shine']
+    ['🔒 Preserve original reference hair texture', "strictly preserve the client's authentic natural organic hair strand texture, strand thickness, density, and natural behavior from reference", 'natural'],
+    ['Natural silky-fine Indian hair texture with healthy gloss', 'authentic thick, silky-fine natural Indian hair texture with delicate strand separation and healthy natural gloss', 'silky'],
+    ['Soft straight-to-subtle-wave hair texture', 'smooth straight-to-gently-curved hair fiber with natural movement and realistic flyaways', 'wavy'],
+    ['Lived-in organic hair strand texture', 'natural lived-in hair strand texture with realistic density and organic movement', 'natural'],
+    ['Smooth weighted hair strand density', 'smooth weighted hair strand texture with natural cohesive drape', 'silky'],
+    ['Thick coarse natural Indian hair fiber with density', 'rich voluminous natural coarse Indian hair fiber with authentic dense strands and organic movement', 'dense'],
+    ['Fine silky sleek hair texture with glass-like sheen', 'ultra-fine silky smooth hair fiber with mirror-like shine and lightweight fluid drape', 'silky'],
+    ['Natural wavy hair fiber texture', 'natural organic wave definition with clean strand separation and supple elasticity', 'wavy'],
+    ['Soft natural frizz and delicate baby hair flyaways', 'hyper-realistic authentic hair behavior with soft micro-flyaways at the hairline and temples, completely free of artificial smoothing', 'natural'],
+    ['Rich nourished traditional Indian hair luster', 'deep rich natural luster with thick healthy strand weight and supple shine', 'dense'],
+    ['Bouncy defined ringlets & springy curl coils', 'hydrated tactile spiral curls holding buoyant natural elastic spring after diffuser styling', 'curly'],
+    ['Crisp freshly blow-dried feathered smoothness', 'weightless salon-blown movement with silky inward-curved feathered ends', 'silky']
   ]);
 
   const salonClipperGuards = expandOpts([

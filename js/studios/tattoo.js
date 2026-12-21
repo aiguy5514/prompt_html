@@ -182,14 +182,19 @@
     ['🎨 Pepper & Shading · Micro-realism with smooth grayscale tonal gradient', 'photorealistic micro-realism technique with ultra-smooth grayscale gradients, subtle drop shadows, and microscopic depth without heavy outlines', 'style_shading'],
     ['🎨 Pepper & Shading · Saturated rich blackwork with bold solid contrast', 'deeply saturated rich blackwork with opaque midnight-black density and sharp graphic silhouette edges', 'style_shading'],
     ['🌈 Editorial Color · Editorial crimson red single-needle line art', 'striking editorial crimson-red ink linework, rendered in ultra-thin single-needle precision for a vivid, modern art look', 'style_color'],
-    ['🌈 Editorial Color · Micro-color pastel wash with watercolor softness', 'delicate black line art accented with translucent watercolor washes of soft blush rose and muted sage green', 'style_color']
+    ['🌈 Editorial Color · Micro-color pastel wash with watercolor softness', 'delicate black line art accented with translucent watercolor washes of soft blush rose and muted sage green', 'style_color'],
+    ['🖋️ Single-Needle · Minimalist continuous one-line geometric art', 'sleek unbroken single-line contour tattoo capturing fluid organic elegance', 'style_fine'],
+    ['🖋️ Single-Needle · Fine botanical etching & vintage woodcut lines', 'classic copperplate botanical line hatching with crisp delicate organic texture', 'style_fine'],
+    ['🎨 Pepper & Shading · Cyber-sigilism sharp organic thorns & flow', 'fluid tapered symmetrical obsidian lines flowing dynamically with body musculature', 'style_shading']
   ]);
 
   const tattooScales = expandOpts([
-    ['Delicate micro-tattoo (1.5 to 2.5 inches)', 'a delicate miniature scale measuring approximately two inches across, designed with subtle minimalism and intimate proportions'],
-    ['Medium anatomical contour (3.5 to 5 inches)', 'a medium-scale composition spanning four inches, flowing organically with the natural curvature and musculature of the body'],
-    ['Elongated vertical run (6 to 8 inches)', 'an elongated vertical design spanning approximately seven inches, tracing an elegant line along the spine or limb'],
-    ['Graceful limb wrap contour', 'a curving composition designed to wrap gracefully around the anatomical curve of the limb or bone']
+    ['Delicate micro-tattoo (1.5 to 2.5 inches)', 'a delicate miniature scale measuring approximately two inches across, designed with subtle minimalism and intimate proportions', 'micro'],
+    ['Medium anatomical contour (3.5 to 5 inches)', 'a medium-scale composition spanning four inches, flowing organically with the natural curvature and musculature of the body', 'medium'],
+    ['Elongated vertical run (6 to 8 inches)', 'an elongated vertical design spanning approximately seven inches, tracing an elegant line along the spine or limb', 'large'],
+    ['Graceful limb wrap contour', 'a curving composition designed to wrap gracefully around the anatomical curve of the limb or bone', 'medium'],
+    ['Statement full-shoulder or upper-back centerpiece (9+ inches)', 'an expansive fine-line editorial centerpiece harmoniously framing shoulders, spine, or ribcage', 'large'],
+    ['Tiny whisper-accent (under 1 inch behind ear or finger)', 'an ultra-petite discreet micro accent nestled gently along collarbone, wrist, or behind the ear', 'micro']
   ]);
 
   const tattooFreshnesses = expandOpts([
@@ -213,7 +218,9 @@
     ['🧤 Gloved Artist · Gloved hand spritzing green-soap wash beside clipped hair sections', 'active session pause: an artist\'s black-gloved hand mists green-soap cleansing spray across the inked skin beside sectioned upper hair locks pinned in salon butterfly clips, blotting droplets with folded clean paper towel', 'fresh_session'],
     ['🧤 Gloved Artist · Applying purple thermal transfer stencil beneath parted neck locks', 'pre-ink placement craft: delicately peeling a crisp purple carbon tattoo stencil paper off prepared smooth skin right below the parted hairline while loose temple strands frame her cheek', 'fresh_session'],
     ['🧤 Gloved Artist · Gloved artist checking symmetry with wooden ruler & surgical marker', 'pre-ink alignment: an artist\'s black nitrile-gloved hand holding a fine purple surgical skin marker checking exact centerline alignment before needle work', 'fresh_session'],
-    ['👤 Solo Model · Arching bare back slightly to showcase fresh spine linework', 'solo studio reveal: turning her back three-quarters toward the lens with hair gathered high in one hand to display crisp fresh spine ink', 'fresh_new']
+    ['👤 Solo Model · Arching bare back slightly to showcase fresh spine linework', 'solo studio reveal: turning her back three-quarters toward the lens with hair gathered high in one hand to display crisp fresh spine ink', 'fresh_new'],
+    ['🧤 Gloved Artist · Gloved artist leaning close comparing stencil photo on tablet', 'consultation check: black-gloved artist holding sketch reference beside the purple stencil on her collarbone discussing exact angle', 'fresh_session'],
+    ['👤 Solo Model · Resting forearm casually along leather armrest admiring detail', 'relaxed solo studio pause leaning chin softly on opposite hand gazing down at fresh fine-line forearm ink', 'fresh_new']
   ]);
 
   const tattooExpressions = expandOpts([

@@ -788,7 +788,7 @@ ok('romance_bike_options_loaded', api.getBikeScenes().length >= 7);
 ok('romance_date_options_loaded', api.getDateVenues().length >= 8);
 ok('romance_couple_options_loaded', api.getCoupleInteractions().length >= 10);
 ok('romance_face_obfusc_field', !!api.getFields().romanceFaceObfuscMode && api.getFields().romanceFaceObfuscMode.opts.length === 10);
-ok('romance_helmet_opts_loaded', api.getHelmetModeOpts().length === 3);
+ok('romance_helmet_opts_loaded', api.getHelmetModeOpts().length >= 5);
 ok('romance_prompt_generated', document.getElementById('prompt').value.length > 100);
 
 // Assert Duo Composition and Anti-Morph Negatives in initial prompt
@@ -963,7 +963,7 @@ GYM_JS = r'''
 const api = window.AfterglowGym;
 ok('gym_api_exposed', !!api);
 const flds = api.getFields();
-ok('gym_options_loaded', flds.gymVenue.opts.length === 15 && flds.gymOutfit.opts.length >= 25 && api.getHair().length >= 319);
+ok('gym_options_loaded', flds.gymVenue.opts.length >= 21 && flds.gymOutfit.opts.length >= 25 && api.getHair().length >= 319);
 ok('gym_starts_in_venue_sec', document.querySelector('.tab.active')?.dataset?.section === 'gymVenueSec');
 ok('gym_starter_presets_count', api.getStarterPresets().length === 8);
 ok('gym_tabs_count', document.querySelectorAll('.tab').length === 6);
@@ -1048,7 +1048,7 @@ BEACH_RESORT_JS = r'''
 const api = window.AfterglowBeachResort;
 ok('beach_api_exposed', !!api);
 const flds = api.getFields();
-ok('beach_options_loaded', flds.beachVenue.opts.length === 15 && flds.beachOutfit.opts.length >= 25 && flds.beachHair.opts.length >= 319);
+ok('beach_options_loaded', flds.beachVenue.opts.length >= 21 && flds.beachOutfit.opts.length >= 25 && flds.beachHair.opts.length >= 319);
 ok('beach_tabs_count', document.querySelectorAll('.tab').length === 6);
 
 document.querySelector('[data-section="beachPhysiqueSec"]').click();

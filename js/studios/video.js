@@ -278,13 +278,15 @@
   ]);
 
   const vidLightingShifts = expandOpts([
-    ['Constant sculpted beauty-dish & warm tungsten consistency', 'rock-steady physical lighting balance preserving exact skin tone and consistent shadow directions across every frame'],
-    ['Gradual golden sunbeam sweep panning subtly across cheek & hair sheen', 'slow natural passing sunlight band warming across her jawline and glossy crown texture mid-shot'],
-    ['Subtle flickering candle & neon sign spill dancing across wet skin speculars', 'organic live practical light shimmer rolling across hydrated pores, serum dewdrops, and dark hair gleam'],
-    ['Behind-the-scenes direct strobe pop followed by warm continuous fill', 'crisp editorial flash shimmer balanced smoothly with ambient tungsten fill lighting'],
-    ['Cloud breaking gently over sunlit window brightening cheekbones smoothly', 'natural exterior overcast daylight opening gradually into warm radiant sunbeam mid-turn'],
-    ['Silhouette shadow transition rotating cleanly out into bright key exposure', 'subject turns seamlessly from moody rim-lit darkness straight into luminous beauty key light'],
-    ['Warm sodium/amber streetlamp wash mixing smoothly with cool rain sky fill', 'contrast of warm tungsten highlights kissing wet cheekbones against cool twilight steel blues']
+    ['Constant sculpted beauty-dish & warm tungsten consistency', 'rock-steady physical lighting balance preserving exact skin tone and consistent shadow directions across every frame', 'steady'],
+    ['Gradual golden sunbeam sweep panning subtly across cheek & hair sheen', 'slow natural passing sunlight band warming across her jawline and glossy crown texture mid-shot', 'natural'],
+    ['Subtle flickering candle & neon sign spill dancing across wet skin speculars', 'organic live practical light shimmer rolling across hydrated pores, serum dewdrops, and dark hair gleam', 'moody'],
+    ['Behind-the-scenes direct strobe pop followed by warm continuous fill', 'crisp editorial flash shimmer balanced smoothly with ambient tungsten fill lighting', 'editorial'],
+    ['Cloud breaking gently over sunlit window brightening cheekbones smoothly', 'natural exterior overcast daylight opening gradually into warm radiant sunbeam mid-turn', 'natural'],
+    ['Silhouette shadow transition rotating cleanly out into bright key exposure', 'subject turns seamlessly from moody rim-lit darkness straight into luminous beauty key light', 'moody'],
+    ['Warm sodium/amber streetlamp wash mixing smoothly with cool rain sky fill', 'contrast of warm tungsten highlights kissing wet cheekbones against cool twilight steel blues', 'moody'],
+    ['Water-pool caustic ripples gliding gently over damp skin', 'shimmering turquoise aquatic light patterns rolling organically across collarbones and shoulders', 'natural'],
+    ['Soft sunset horizon flare blooming cleanly behind moving hair edges', 'delicate warm golden anamorphic lens flare catching fine drifting strands mid-pivot', 'natural']
   ]);
 
   const vidDurations = expandOpts([
@@ -296,9 +298,10 @@
   ]);
 
   const vidAmplitudes = expandOpts([
-    ['Ultra-Subtle (Micro-Motion · 99% Zero Morphing Guarantee)', 'restraint-prioritized micro-motion amplitude: preserve identical facial geometry, hairline, fingers, and garment seams cleanly with gentle realistic inertia'],
-    ['Balanced Editorial (Natural Turn, Breeze & Crisp Tool Mechanics)', 'balanced medium cinema motion amplitude allowing fluid 45–90° head pivots, natural stride, and lifelike hair weight without temporal tearing'],
-    ['Dynamic Kinetic (Expressive Hair Whip, Monsoon Wind & Runway Stride)', 'high-energy kinetic motion physics driving bold hair swings, billowing fabric hems, and crisp splash droplets cleanly']
+    ['Ultra-Subtle (Micro-Motion · 99% Zero Morphing Guarantee)', 'restraint-prioritized micro-motion amplitude: preserve identical facial geometry, hairline, fingers, and garment seams cleanly with gentle realistic inertia', 'subtle'],
+    ['Balanced Editorial (Natural Turn, Breeze & Crisp Tool Mechanics)', 'balanced medium cinema motion amplitude allowing fluid 45–90° head pivots, natural stride, and lifelike hair weight without temporal tearing', 'balanced'],
+    ['Dynamic Kinetic (Expressive Hair Whip, Monsoon Wind & Runway Stride)', 'high-energy kinetic motion physics driving bold hair swings, billowing fabric hems, and crisp splash droplets cleanly', 'dynamic'],
+    ['Hyper-Poised Breathing Portrait (Stillness + Micro Blink)', 'ultra-controlled living-photograph cadence featuring subtle breathing rise, delicate eyelash flutter, and ambient dust motes', 'subtle']
   ]);
 
   const vidStyles = expandOpts([
@@ -315,7 +318,8 @@
     ['4:5 Portrait Editorial Video', 'portrait 4:5 editorial frame'],
     ['3:4 Classic Portrait Video', 'classic 3:4 portrait video aspect'],
     ['1:1 Square Loops', 'balanced 1:1 square frame'],
-    ['2.39:1 Anamorphic Scope', 'wide 2.39:1 anamorphic cinema scope framing']
+    ['2.39:1 Anamorphic Scope', 'wide 2.39:1 anamorphic cinema scope framing', 'wide'],
+    ['21:9 Ultra-Wide Editorial Sequence', 'expansive 21:9 widescreen cinema ratio tailored for dramatic environmental storytelling', 'wide']
   ]);
 
   const vidSpeedCurves = expandOpts([
