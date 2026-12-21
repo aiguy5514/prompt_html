@@ -40,7 +40,7 @@
     ['Moroccan desert-chic courtyard plunge pool with zellige tile rim', 'a warm terracotta plaster villa courtyard with emerald zellige-tiled plunge pool, palm shadows, and lantern glow', 'pool'],
     ['St. Tropez beach club wooden daybeds with crisp navy-striped cushions', 'a chic French Riviera beach club deck with whitewashed timber daybeds, rattan lanterns, and sea sparkle behind', 'pool'],
     ['Minimalist Balinese jungle villa edge pool surrounded by frangipani', 'a tranquil stone edge pool nestled among lush tropical palms and floating white frangipani petals', 'pool'],
-    ['Private teak superyacht sun deck anchored in calm emerald bay', 'the warm oiled teak foredeck of a luxury yacht anchored in a calm bay with stainless rails and shimmering water bokeh', 'yacht'],
+    ['Private teak superyacht sun deck anchored in calm emerald bay', 'the warm oiled teak foredeck of a luxury yacht anchored in a calm bay with stainless rails and shimmering water reflections', 'yacht'],
     ['Weathered cedarwood lake/sea jetty stretching into glassy dusk water', 'a sun-bleached wooden boardwalk pier extending over still glassy dusk water with warm golden sky reflections', 'yacht'],
     ['Classic varnished mahogany Riva cruiser stern on calm coastal water', 'the polished mahogany stern bench of a vintage coastal runabout boat idling across sun-dappled blue water', 'yacht']
   ]);

@@ -42,9 +42,9 @@
   ]);
 
   const vidCameraFamilies = [
-    O('✦ All Camera Movements (32 paths)', 'all'),
-    O('🚂 Push-In, Dolly & Tracking (8 paths)', 'dolly'),
-    O('🔄 Orbit Arcs & Semi-360 Reveals (6 paths)', 'orbit'),
+    O('✦ All Camera Movements (34 paths)', 'all'),
+    O('🚂 Push-In, Dolly & Tracking (9 paths)', 'dolly'),
+    O('🔄 Orbit Arcs & Semi-360 Reveals (7 paths)', 'orbit'),
     O('📹 Handheld, Steadicam & Candid BTS (6 paths)', 'handheld'),
     O('🏗️ Crane, Boom, Tilt & Pedestal (6 paths)', 'crane'),
     O('🎯 Locked Tripod & Rack-Focus Macros (6 paths)', 'macro')
@@ -94,7 +94,7 @@
       ['Slow breath-hold lock centered squarely on 100mm lip/cheekbone glow', 'stationary 100mm beauty frame calibrated so even subtle exhales, eyelid flutters, and mist settling read with hyper-real texture']
     ]),
     O('Smooth 180-degree Steadicam arc around salon chair', 'fluid Steadicam orbit sweeping 180 degrees around the salon chair from back profile to mirror-front reveal', '', 'orbit'),
-    O('Low-angle tracking dolly pushing up along coastal boardwalk', 'low-angle tracking dolly pushing forward as dress hem and hair sway in golden-hour coastal wind', '', 'push')
+    O('Low-angle tracking dolly pushing up along coastal boardwalk', 'low-angle tracking dolly pushing forward as dress hem and hair sway in golden-hour coastal wind', '', 'dolly')
   ];
 
   const vidFramerates = expandOpts([

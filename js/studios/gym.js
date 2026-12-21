@@ -105,9 +105,11 @@
 
   const gymOutfits = outfit.filter(o => o.cat === 'gym');
   const gymFootwearOpts = [
-    ...footwear.filter(f => /sneaker|trainer|barefoot|sock|boot|flat/i.test(f.label)).slice(0, 6),
+    ...footwear.filter(f => /sneaker|trainer|running|barefoot|sock/i.test(f.label)),
     O('🦶 Barefoot / Grippy Pilates Socks', 'barefoot or wearing minimalist matte grippy Pilates studio socks on the mat'),
-    O('👟 Flat Canvas / Metcon Training Sneakers', 'flat-soled neutral cross-training sneakers laced cleanly for heavy lifts')
+    O('👟 Flat Canvas / Metcon Training Sneakers', 'flat-soled neutral cross-training sneakers laced cleanly for heavy lifts'),
+    O('🏃 Lightweight Neutral Running Shoes', 'minimalist neutral athletic running shoes with breathable mesh uppers'),
+    O('🧦 Crew Athletic Training Socks (No Shoes)', 'clean ribbed athletic crew socks for stretching, mobility, or mat work')
   ];
 
   const gymOutputFormats = [

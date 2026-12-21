@@ -93,7 +93,7 @@
     ['💪 Arms & Hands · Inner Forearm & Wrist Crease', 'placed along the smooth inner forearm just two inches above the wrist crease, showing fine skin grain and tendon contours', 'placement_arms'],
     ['💪 Arms & Hands · Outer Bicep & Deltoid Curve', 'anchored on the outer curve of the upper bicep and deltoid, wrapping subtly around the contour of the arm', 'placement_arms'],
     ['💪 Arms & Hands · Hand & Middle Knuckle Micro-Detail', 'delicate miniature single-needle symbols placed cleanly along the top of the middle phalanx of the fingers', 'placement_arms'],
-    ['🦵 Lower Body · Behind the Ear & Mastoid', 'curving delicately along the groove behind the left earlobe and mastoid bone, framed by fine wisps of loose hair', 'placement_limbs'],
+    ['👂 Head · Behind the Ear & Mastoid', 'curving delicately along the groove behind the left earlobe and mastoid bone, framed by fine wisps of loose hair', 'placement_torso'],
     ['🦵 Lower Body · Hip Bone & Iliac Crest', 'resting delicately along the forward crest of the pelvic hip bone, just peeking above the waistband', 'placement_limbs'],
     ['🦵 Lower Body · Upper Thigh & Outer Flank Line', 'positioned along the outer high thigh and flank curve, contouring naturally with the leg silhouette', 'placement_limbs'],
     ['🦵 Lower Body · Outer Ankle & Achilles Tendon', 'wrapping subtly around the outer ankle bone (lateral malleolus) and tracing slightly toward the Achilles tendon', 'placement_limbs']
@@ -123,11 +123,11 @@
   ]);
 
   const tattooMotifCategories = [
-    O('✦ All Motif Families (38 styles)', 'all'), O('🌿 Fine-Line Botanical & Flora (8 options)', 'botanical'),
-    O('🌸 Sacred Geometry & Mandala (5 options)', 'mandala'), O('🌙 Celestial & Cosmic (5 options)', 'celestial'),
-    O('🕉️ Traditional Indian & Devanagari (5 options)', 'indian'), O('🦋 Micro-Realism & Wildlife (5 options)', 'realism'),
-    O('✒️ Delicate Cursive Typography (4 options)', 'typography'), O('〰️ Abstract Single-Line Contour (3 options)', 'abstract'),
-    O('🐍 Sinuous Serpent & Fauna (3 options)', 'serpent')
+    O('✦ All Motif Families (43 styles)', 'all'), O('🌿 Fine-Line Botanical & Flora (8 options)', 'botanical'),
+    O('🌸 Sacred Geometry & Mandala (6 options)', 'mandala'), O('🌙 Celestial & Cosmic (7 options)', 'celestial'),
+    O('🕉️ Traditional Indian & Devanagari (5 options)', 'indian'), O('🦋 Micro-Realism & Wildlife (7 options)', 'realism'),
+    O('✒️ Delicate Cursive Typography (4 options)', 'typography'), O('〰️ Abstract Single-Line Contour (4 options)', 'abstract'),
+    O('🐍 Sinuous Serpent & Fauna (2 options)', 'serpent')
   ];
 
   const tattooMotifs = expandOpts([
@@ -168,12 +168,12 @@
     ['Fluid Oceanic Wave Contour', 'a Japanese-inspired minimalist wave crest curving in fluid unbroken lines with fine spray droplets', 'abstract'],
     ['Sinuous Slender Snake Coiling Anatomically', 'a slender sinuous snake with delicate micro-scaled belly plates and a poised head, coiling gracefully along the bone ridge', 'serpent'],
     ['Coiling Viper with Microscopic Scales', 'a delicate coiling viper silhouette with micro-stippled crosshatch scales and fine flickering tongue detail', 'serpent'],
-    ['Minimalist Hummingbird Line Silhouette', 'a minimalist single-line silhouette of a hummingbird sipping nectar from a delicate petal', 'serpent'],
-    ['Delicate Moth & Crescent Moon Linework', 'a symmetrical fine-line Luna moth resting beneath a thin crescent moon with micro-stippled wing shading', 'botanical'],
-    ['Fine-Line Roman Numerals Spine Run', 'crisp minimalist fine-line Roman numerals aligned vertically along the upper thoracic vertebrae', 'abstract'],
-    ['Micro-Realism Swallow in Mid-Flight', 'a delicate grayscale micro-realism swallow with feathered wingtips soaring along the collarbone curve', 'serpent'],
-    ['Ornamental Mandala Sternum Filigree', 'an intricate symmetrical fine-line ornamental filigree mandala tapering delicately between the ribs', 'abstract'],
-    ['Single-Needle Constellation & Starbursts', 'tiny crisp four-point starbursts connected by razor-thin dotted constellation lines', 'abstract']
+    ['Minimalist Hummingbird Line Silhouette', 'a minimalist single-line silhouette of a hummingbird sipping nectar from a delicate petal', 'realism'],
+    ['Delicate Moth & Crescent Moon Linework', 'a symmetrical fine-line Luna moth resting beneath a thin crescent moon with micro-stippled wing shading', 'celestial'],
+    ['Fine-Line Roman Numerals Vertical Run', 'crisp minimalist fine-line Roman numerals aligned vertically with clean delicate spacing', 'abstract'],
+    ['Micro-Realism Swallow in Mid-Flight', 'a delicate grayscale micro-realism swallow with feathered wingtips rendered in mid-flight', 'realism'],
+    ['Ornamental Mandala Filigree', 'an intricate symmetrical fine-line ornamental filigree mandala tapering delicately to a clean point', 'mandala'],
+    ['Single-Needle Constellation & Starbursts', 'tiny crisp four-point starbursts connected by razor-thin dotted constellation lines', 'celestial']
   ]);
 
   const tattooStyles = expandOpts([
@@ -255,7 +255,7 @@
     ['🙈 Turned Away · Turned sideways in profile looking away from camera', 'standing or seated turned sideways in profile looking away from the camera into the setting, her head turned away so her face is not visible, maintaining her natural hair styling while showcasing her tattoo placement and posture', 'pose_concealed'],
     ['🙈 Turned Away · Reclining sideways on tattoo bench with arm draped overhead & gaze away', 'reclining in lateral profile on the black examination bench with one arm draped gracefully overhead, head turned away into the moody studio backdrop, highlighting flank and ribcage contours', 'pose_concealed'],
     ['🙈 Turned Away · Seated sideways on examination bench with torso twisted away', 'seated sideways on the edge of the leather bench with legs crossed, upper torso twisted subtly away into the setting, displaying collarbone and upper shoulder blade ink', 'pose_concealed'],
-    ['🙈 Turned Away · Leaning sideways against studio brick wall looking away', 'leaning her side shoulder and arm against the exposed loft brick wall, body held in clean lateral profile with head turned away from the camera, highlighting spine and shoulder canvas', 'pose_concealed'],
+    ['🙈 Turned Away · Leaning sideways against studio wall looking away', 'leaning her side shoulder and arm against the studio wall, body held in clean lateral profile with head turned away from the camera, highlighting spine and shoulder canvas', 'pose_concealed'],
     ['🙈 Turned Away · Kneeling sideways on studio mat with hands on thighs looking away', 'kneeling upright in side profile on a leather studio cushion with hands resting on thighs, head turned away into the ambient room light, highlighting anatomical curves and delicate ink', 'pose_concealed'],
     ['🙈 Turned Away · Standing in lateral stride pausing mid-step gazing away', 'standing in side-profile mid-stride between tattoo passes, body facing laterally with head turned away into the studio setting, emphasizing posture and dermal placement', 'pose_concealed'],
     ['🙈 Turned Away · Seated sideways on bench hugging knees to chest looking away', 'seated sideways on the leather bench drawing her knees loosely toward her chest, arms wrapped around shins while her head is turned away into the atmospheric studio shadow', 'pose_concealed']

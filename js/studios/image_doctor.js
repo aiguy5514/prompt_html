@@ -81,11 +81,11 @@
     ['📐 Defined · Crisp microbladed defined arches', 'sculpt crisp, precisely defined microbladed eyebrows with sharp tail tapering and uniform dense pigmentation', 'defined'],
     ['🖤 Filled · Darker filled defined arches', 'deepen eyebrow pigment with rich, natural depth and cleanly groomed, defined outer tails', 'defined'],
     ['✨ Laminated · Brushed-up laminated fluffy brows', 'style eyebrows with modern brushed-up laminated texture, visible upward strand separation, and soft natural fullness', 'editorial'],
-    ['⚡ High-Arch · Dramatic high-arched editorial brows', 'shape into dramatic high-arched editorial eyebrows with clean, confident lines and lifted outer tails', 'editorial'],
-    ['📐 Retro · Slim sculpted 90s retro arches', 'reshape into slim, precisely defined 90s-inspired sculpted arches with clean brow bone highlight', 'editorial'],
+    ['⚡ High-Arch · Dramatic high-arched editorial brows', 'shape into dramatic high-arched editorial eyebrows with clean, sculpted lines and lifted outer tails', 'editorial'],
+    ['📐 Retro · Slim sculpted 90s retro arches', 'reshape into slim, precisely defined 90s-inspired sculpted arches with a clean tapered tail', 'editorial'],
     ['🌿 Bushy · Untamed organic editorial thick brows', 'cultivate lush, thick organic eyebrows with natural untamed inner-brow hairs and rich dark texture', 'natural'],
     ['✨ Tapered · Soft arched & cleanly tapered classic brows', 'shape eyebrows into timeless balanced arches with soft inner density and crisp tapered outer tails', 'defined'],
-    ['🔥 Bold · Strong straight-angled power brows', 'sculpt bold, confident straight-angled power eyebrows that frame the upper eye socket with authority', 'editorial']
+    ['🔥 Bold · Strong straight-angled power brows', 'sculpt bold, structured straight-angled power eyebrows that cleanly frame the upper eye socket', 'editorial']
   ]);
 
   const eyeShapeOpts = expandOpts([
@@ -93,7 +93,7 @@
     ['🐱 Cat-Eye · Alluring elongated almond cat-eye contour', 'surgically reshape eyes into alluring elongated almond eyes with subtle feline outer canthal lift', 'elongated'],
     ['👁️ Doe Eyes · Wide expressive luminous doe eyes', 'open eye aperture into luminous, expressive wide doe eyes with prominent supratarsal crease and soft lower lid contour', 'expressive'],
     ['📐 Double Fold · Crisp defined double eyelid fold', 'sculpt clean, crisp double eyelid supratarsal creases with balanced upper lid exposure and clear eyelid crease definition', 'sculpted'],
-    ['✨ Canthal Tilt · Upturned youthful outer canthal tilt', 'gently lift the lateral canthal angle for a youthful, confident upturned eye tilt with smooth symmetry', 'sculpted'],
+    ['✨ Canthal Tilt · Upturned youthful outer canthal tilt', 'gently lift the lateral canthal angle for a youthful, upturned outer eye tilt with smooth symmetry', 'sculpted'],
     ['🔥 Hooded · Intense hooded smoldering eyes', 'refine upper eyelids with a subtle deep-set hooded contour for an intense, smoldering editorial gaze', 'smoldering'],
     ['🌙 Almond · Classic balanced soft almond eyes', 'sculpt balanced classic almond eyes with smooth upper lid curvature and natural outer-corner symmetry', 'elongated'],
     ['✨ Siren · Sleek narrow horizontal siren eyes', 'elongate eyes into sleek, narrow horizontal siren eyes with sharp inner canthus and lifted outer wings', 'elongated'],
@@ -133,10 +133,10 @@
     ['💋 Pillowy · Full pillowy satin lips', 'increase lip fullness into soft, pillowy contours with smooth horizontal symmetry and hydrated fullness', 'plump'],
     ['💋 Elegant · Subtle elegant lip volume', 'gently enhance lip borders with restrained, natural fullness and soft healthy hydration', 'natural'],
     ['💋 French Matte · Understated French natural lip', 'refine lips into an understated Parisian natural aesthetic with soft matte edges and balanced fullness', 'natural'],
-    ['💋 Berry Pout · Soft natural berry-tinted pout', 'tint and plump lips with a soft natural berry flush and gentle rested parting', 'tinted'],
-    ['💋 Rose Satin · Soft rosewood satin-hydrated lips', 'enhance lips with a natural rosewood undertone, smooth vertical creases, and healthy satin hydration', 'tinted'],
+    ['💋 Berry Pout · Soft natural plump pout', 'gently plump lips into a soft natural pout with subtle balanced volume and smooth texture', 'plump'],
+    ['💋 Rose Satin · Smooth hydrated natural lips', 'smooth vertical lip creases and enhance lips with subtle balanced volume and healthy natural hydration', 'natural'],
     ['💋 Defined Border · Crisp vermilion border & balanced fullness', 'sharpen the outer vermilion lip border cleanly with balanced upper-to-lower lip symmetry', 'sculpted'],
-    ['💋 Soft Matte · Plush velvet-matte nude-rose lips', 'render plush, balanced lips with a soft velvet-matte nude-rose finish and natural skin texture', 'natural']
+    ['💋 Soft Matte · Plush balanced natural lips', 'render plush, balanced natural lips with refined borders and authentic skin texture', 'natural']
   ]);
 
   const jawlineOpts = expandOpts([
@@ -233,7 +233,7 @@
 
   const hairFinishOpts = expandOpts([
     ['✦ Preserve · Keep default finish', 'keep_ref', 'keep'],
-    ['💨 Blow-Dry · Fresh salon blow-dry finish', 'freshly blown-out salon finish with natural soft silkiness and organic sheen', 'styling'],
+    ['💨 Blow-Dry · Fresh blow-dry finish', 'freshly blown-out finish with natural soft silkiness and organic sheen', 'styling'],
     ['✨ Glossy · Glossy editorial shine', 'glossy editorial finish with clean light catches and zero plastic sheen', 'shine'],
     ['☁️ Soft Matte · Touchably soft natural matte', 'touchably soft natural finish with organic hair fiber texture', 'matte'],
     ['🍃 Wind-Blown · Subtle wind-blown movement', 'subtle wind-touched movement with delicate micro-flyaways catching light', 'motion'],
@@ -251,7 +251,7 @@
 
   const makeupOpts = expandOpts([
     ['✦ Preserve · Keep reference makeup', 'keep_ref', 'keep'],
-    ['🌸 Bare · Clean bare-faced no-makeup makeup', 'clean no-makeup makeup look with natural minimal finish', 'natural'],
+    ['🌸 Bare · Clean bare-faced natural skin (no makeup)', 'fresh bare-faced natural skin with zero visible makeup', 'natural'],
     ['✨ Soft Glam · Soft glam with defined lashes', 'soft glam makeup with warm neutral eyeshadow and defined lashes', 'glam'],
     ['🔥 Smoky Eyes · Smoky charcoal eyes', 'smoky charcoal eyeshadow with blended pencil liner', 'glam'],
     ['👁️ Winged Liner · Classic sharp black winged liner', 'sharp black winged liquid eyeliner with clean feline flick', 'defined'],
@@ -269,7 +269,7 @@
     ['✨ Layered Chains · Fine layered gold chain necklaces', 'fine delicate layered gold chain necklaces resting gracefully on the collarbones', 'necklaces'],
     ['🤍 Pearls · Classic single pearl pendant & studs', 'classic luminous single pearl pendant necklace paired with matching pearl stud earrings', 'classic'],
     ['⌚ Steel Watch · Sleek minimalist steel watch', 'sleek minimalist steel wrist watch with understated bracelet styling', 'watches'],
-    ['🕶️ Sunglasses · Modern tortoiseshell designer sunglasses', 'modern tortoiseshell designer sunglasses worn or held casually as a fashion prop', 'eyewear'],
+    ['🕶️ Sunglasses · Modern tortoiseshell designer sunglasses', 'modern tortoiseshell designer sunglasses worn cleanly', 'eyewear'],
     ['✨ Jhumka · Traditional gold jhumka earrings', 'intricately crafted traditional gold jhumka earrings with delicate jingle beads', 'traditional']
   ]);
 

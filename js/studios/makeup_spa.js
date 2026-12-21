@@ -45,7 +45,7 @@
     ['Private teak dressing room bathed in soft cloudy north daylight', 'an organized private walnut and teak dressing suite flooded with soft overcast north window light, displaying velvet trays of lipsticks, perfume flacons, and silk robes', 'bath'],
     ['Rajasthani heritage palace jharokha dressing chamber with brass lamps', 'an exquisite restored Rajasthan heritage dressing chamber with carved sandstone archways, antique inlaid vanity mirror frame, silver rosewater sprinklers, and warm brass diya glow', 'heritage'],
     ['Art Deco velvet vanity salon with curved fluted glass dividers', 'a glamorous 1930s Art Deco vanity lounge featuring curved fluted champagne glass dividers, brushed brass light fixtures, dark rosewood console, and ruby velvet seating', 'heritage'],
-    ['Chettinad teakwood heritage verandah bridal prep alcove', 'a tranquil heritage mansion inner verandah with carved Burma teak pillars, colorful Athangudi floor tiles out of focus, brass trays with jasmine flowers and organic ubtan', 'heritage'],
+    ['Chettinad teakwood heritage verandah bridal prep alcove', 'a tranquil heritage mansion inner verandah with carved Burma teak pillars, colorful Athangudi floor tiles, brass trays with jasmine flowers and organic ubtan', 'heritage'],
     ['Opulent Venetian palazzo boudoir with soft chandelier bounce', 'an intimate Venetian palazzo dressing room with lime-plastered fresco tones, antique gilt stool, linen drapery, and luminous northern window light', 'heritage'],
     ['Moody speakeasy emerald velvet powder room with amber bulbs', 'a decadent jewel-toned emerald velvet powder room lit by warm amber filament bulbs, fluted marble pedestal basin, and vintage crystal atomizers', 'heritage'],
     ['Intimate Kashmir carved walnut vanity suite overlooking misty morning', 'a richly textured Kashmiri walnut woodwork dressing nook with intricate lattice screens softening the diffused misty dawn daylight', 'heritage']
@@ -106,9 +106,9 @@
   ]);
 
   const prepRitualCategories = [
-    O('✦ All Makeup & Spa Rituals (28 options)', 'all'), O('🖌️ Live Makeup Artist Chair (8 options)', 'mua'),
-    O('❄️ Glass-Skin Skincare, Serums & Cryo Tools (8 options)', 'skincare'), O('🧖‍♀️ Facial Spa, Steam & Hot Towel (6 options)', 'spa_ritual'),
-    O('💄 Solo Vanity Touch-Up & Mirror Prep (6 options)', 'solo')
+    O('✦ All Makeup & Spa Rituals (40 options)', 'all'), O('🖌️ Live Makeup Artist Chair (10 options)', 'mua'),
+    O('❄️ Glass-Skin Skincare, Serums & Cryo Tools (8 options)', 'skincare'), O('🧖‍♀️ Facial Spa, Steam & Hot Towel (8 options)', 'spa_ritual'),
+    O('💆 Hair Prep, Champi & Heat Styling (7 options)', 'hair_prep'), O('💄 Solo Vanity Touch-Up & Mirror Prep (7 options)', 'solo')
   ];
 
   const prepPhases = expandOpts([
@@ -153,10 +153,10 @@
     ['💨 Heat Styling · Sleek round-brush blowout lifting crown roots with warm dryer', 'the stylist rotating a round ceramic barrel brush through crown sections under the directed airflow of a pro dryer nozzle, sculpting glossy root volume and soft curtain bangs', 'hair_prep'],
     ['💨 Heat Styling · Curved flat-iron glide beveling face-framing C-curl at jawline', 'the stylist smoothly drawing heated titanium styling plates down face-framing strands, beveling a silky inward C-curve contour cleanly around her cheekbone and chin', 'hair_prep'],
     ['🎀 Updo & Braid · Metal tail comb carving clean center part for sleek low bun', 'the stylist using a fine stainless tail comb to carve a razor-straight center parting before smoothing hair back into an immaculate low chignon with boar-bristle brush', 'hair_prep'],
-    ['✨ Artist Touch · Artist brushing translucent setting powder with fluffy kabuki', 'the makeup artist lightly dusting sheer translucent powder under her eyes and along cheekbones with a soft dome brush while steadying her temple', 'artist'],
-    ['💄 Artist Touch · Artist lining lip border with sharpened neutral pencil', 'the makeup artist bracing her pinky gently against her chin while tracing a clean natural lip contour with a sharpened rose-nude pencil', 'artist'],
-    ['💆 Spa Facial · Cooling ice-globe massage gliding under cheekbones', 'the aesthetician gliding chilled frosted glass facial globes smoothly beneath her cheekbones and jawline for crisp lymphatic glow', 'spa'],
-    ['🧖 Spa Facial · Peeling off glossy hydrogel gold eye patches', 'gently lifting shimmering gold hydrogel under-eye patches away from fresh dewy skin in soft morning vanity light', 'spa'],
+    ['✨ Artist Touch · Artist brushing translucent setting powder with fluffy kabuki', 'the makeup artist lightly dusting sheer translucent powder under her eyes and along cheekbones with a soft dome brush while steadying her temple', 'mua'],
+    ['💄 Artist Touch · Artist lining lip border with sharpened neutral pencil', 'the makeup artist bracing her pinky gently against her chin while tracing a clean natural lip contour with a sharpened rose-nude pencil', 'mua'],
+    ['💆 Spa Facial · Cooling ice-globe massage gliding under cheekbones', 'the aesthetician gliding chilled frosted glass facial globes smoothly beneath her cheekbones and jawline for crisp lymphatic glow', 'spa_ritual'],
+    ['🧖 Spa Facial · Peeling off glossy hydrogel gold eye patches', 'gently lifting shimmering gold hydrogel under-eye patches away from fresh dewy skin in soft morning vanity light', 'spa_ritual'],
     ['💨 Hair Prep · Diffusing damp natural curls with warm low-speed airflow', 'cupping damp natural curls upward in a wide bowl diffuser attachment to set bouncy, frizz-free spirals', 'hair_prep'],
     ['🪞 Solo Vanity · Testing velvet blush warmth on back of hand before dabbing cheeks', 'seated before the warm vanity bulbs tapping cream blush lightly from the back of her hand onto apples of cheeks', 'solo']
   ]);
