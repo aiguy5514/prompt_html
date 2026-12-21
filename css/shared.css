@@ -1330,7 +1330,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   position: fixed;
   inset: 0;
   background: rgba(20, 20, 19, 0.45);
-  z-index: 135;
+  z-index: 125;
 }
 .drawer-backdrop { z-index: 103; }
 .atelier-search-backdrop.open,
@@ -1465,7 +1465,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
     bottom: 58px;
     width: min(280px, 82vw);
     height: auto;
-    z-index: 125;
+    z-index: 136;
     box-shadow: var(--shadow-lg);
   }
   .close-sheet { display: inline-flex; align-items: center; }

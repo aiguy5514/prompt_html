@@ -318,6 +318,10 @@
       presetsBtn.addEventListener('click', () => {
         const willOpen = !presetStrip.classList.contains('atelier-presets-open');
         if (willOpen) {
+          if (rail && rail.classList.contains('mobile-open')) {
+            rail.classList.remove('mobile-open');
+            syncMobileNavTab();
+          }
           presetStrip.classList.add('atelier-presets-open');
           backdrop.classList.add('open');
         } else {
@@ -602,6 +606,10 @@
 
     function openSearch() {
       closePresetsDrawer();
+      if (rail && rail.classList.contains('mobile-open')) {
+        rail.classList.remove('mobile-open');
+        syncMobileNavTab();
+      }
       backdrop.classList.add('open');
       searchModal.classList.add('open');
       searchInput.value = '';
