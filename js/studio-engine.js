@@ -379,7 +379,9 @@
       const res = cfg.buildPrompt ? cfg.buildPrompt(ctx) : '';
       let text = (typeof res === 'string') ? res : (res?.text || '');
       const studioKey = document.body?.dataset?.studio || cfg.studioId || '';
-      const sceneApplied = (root.AfterglowScenes && typeof root.AfterglowScenes.applySceneToPrompt === 'function' && studioKey)
+      const hasFormatPicker = Array.isArray(cfg.finishConfig?.outputFormats) && cfg.finishConfig.outputFormats.length > 0;
+      const shouldApplyScene = !hasFormatPicker || outputType === 'premade_scene';
+      const sceneApplied = (shouldApplyScene && root.AfterglowScenes && typeof root.AfterglowScenes.applySceneToPrompt === 'function' && studioKey)
         ? root.AfterglowScenes.applySceneToPrompt(studioKey, text, { customDirection, extraNegative })
         : { text, active: null };
       text = sceneApplied.text;
@@ -888,7 +890,13 @@
 
       const dirLabel = fc.customDirLabel || 'Your own creative direction';
       const negLabel = fc.negLabel || 'Extra exclusions / negative prompt';
-      const outOpts = fc.outputFormats || [];
+      const studioKeyForOut = document.body?.dataset?.studio || cfg.studioId || '';
+      const baseOutOpts = Array.isArray(fc.outputFormats) ? [...fc.outputFormats] : [];
+      const hasStudioScenes = !!(root.AfterglowScenes && typeof root.AfterglowScenes.getScenes === 'function' && root.AfterglowScenes.getScenes(studioKeyForOut).length);
+      if (baseOutOpts.length && hasStudioScenes && !baseOutOpts.some(o => o.value === 'premade_scene')) {
+        baseOutOpts.push({ value: 'premade_scene', label: '🎬 Premade Single-Image Scene' });
+      }
+      const outOpts = baseOutOpts;
       const detOpts = fc.detailLevels || [
         { value: 'full', label: 'Highly detailed' },
         { value: 'balanced', label: 'Balanced detail' },
@@ -928,9 +936,17 @@
       host.appendChild(wrap);
       const sceneHost = el('finishPremadeSceneWrap');
       const studioKey = document.body?.dataset?.studio || cfg.studioId || '';
+      const syncFinishModePanels = () => {
+        if (!sceneHost) return;
+        const hasFormats = outOpts.length > 0;
+        sceneHost.style.display = (!hasFormats || outputType === 'premade_scene') ? '' : 'none';
+        const colHost = el('finishCollageDirectorWrap');
+        if (colHost && outputType === 'premade_scene') colHost.style.display = 'none';
+      };
       if (sceneHost && root.AfterglowScenes && typeof root.AfterglowScenes.renderSceneCard === 'function' && studioKey) {
         root.AfterglowScenes.renderSceneCard(sceneHost, studioKey, () => buildPrompt());
       }
+      syncFinishModePanels();
       const cd = el('customDirInput');
       const en = el('extraNegInput');
       if (cd) {
@@ -955,6 +971,7 @@
           outputType = e.target.value;
           if (typeof cfg.onOutputTypeChange === 'function') cfg.onOutputTypeChange(outputType, ctx);
           renderFields();
+          syncFinishModePanels();
           buildPrompt();
         });
       }
