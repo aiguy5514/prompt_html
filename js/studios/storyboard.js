@@ -699,6 +699,15 @@
         gridCard.querySelector('#sbGridUploadedGlassesSel')?.addEventListener('change', e => { sbGlassesKey = e.target.value; ctx.buildPrompt(); });
         gridCard.querySelector('#sbGridHideBustChk')?.addEventListener('change', e => { sbHideBust = !!e.target.checked; ctx.buildPrompt(); });
         sp.appendChild(gridCard);
+
+        const sceneHost = document.createElement('div');
+        sceneHost.id = 'finishPremadeSceneWrap';
+        sceneHost.className = 'premade-scene-wrap full';
+        sceneHost.style.marginTop = '14px';
+        sp.appendChild(sceneHost);
+        if (root.AfterglowScenes && typeof root.AfterglowScenes.renderSceneCard === 'function') {
+          root.AfterglowScenes.renderSceneCard(sceneHost, 'storyboard', () => ctx.buildPrompt());
+        }
       }
     },
 
