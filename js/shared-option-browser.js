@@ -685,6 +685,7 @@
     'collagePresetSelect',
     'psCollagePackSelect',
     'studioCollagePresetSel',
+    'agPremadeSceneSel',
     'selectCollageFrame1',
     'selectCollageFrame2',
     'selectCollageFrame3',

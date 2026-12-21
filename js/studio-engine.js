@@ -377,7 +377,12 @@
 
     function buildPrompt() {
       const res = cfg.buildPrompt ? cfg.buildPrompt(ctx) : '';
-      const text = (typeof res === 'string') ? res : (res?.text || '');
+      let text = (typeof res === 'string') ? res : (res?.text || '');
+      const studioKey = document.body?.dataset?.studio || cfg.studioId || '';
+      const sceneApplied = (root.AfterglowScenes && typeof root.AfterglowScenes.applySceneToPrompt === 'function' && studioKey)
+        ? root.AfterglowScenes.applySceneToPrompt(studioKey, text, { customDirection, extraNegative })
+        : { text, active: null };
+      text = sceneApplied.text;
       const promptEl = el('prompt');
       if (promptEl) {
         promptEl.value = text;
@@ -389,9 +394,16 @@
       if (wc) wc.textContent = `${words.toLocaleString()} words · ${text.length.toLocaleString()} chars · ~${tokens.toLocaleString()} tokens${suffix}`;
 
       const summaryEl = el('summary');
-      const tags = (typeof res === 'object' && Array.isArray(res?.summaryTags))
+      const baseTags = (typeof res === 'object' && Array.isArray(res?.summaryTags))
         ? res.summaryTags
         : (cfg.getSummaryTags ? cfg.getSummaryTags(ctx) : null);
+      const tags = Array.isArray(baseTags) ? [...baseTags] : baseTags;
+      if (Array.isArray(tags) && sceneApplied.active) {
+        tags.unshift({
+          label: sceneApplied.active.overrideAll ? 'Scene (Override)' : 'Scene (Mix)',
+          value: sceneApplied.active.label
+        });
+      }
       if (summaryEl && Array.isArray(tags)) {
         summaryEl.innerHTML = tags.map(t => {
           if (t && typeof t === 'object') {
@@ -909,10 +921,16 @@
             <div class="label-row"><label for="detailLevel">Prompt detail</label></div>
             <div class="select-wrap"><select id="detailLevel">${detOpts.map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`).join('')}</select></div>
           </div>` : ''}
+        <div class="premade-scene-wrap full" id="finishPremadeSceneWrap"></div>
         <div class="collage-director-wrap full" id="finishCollageDirectorWrap"></div>
       `;
 
       host.appendChild(wrap);
+      const sceneHost = el('finishPremadeSceneWrap');
+      const studioKey = document.body?.dataset?.studio || cfg.studioId || '';
+      if (sceneHost && root.AfterglowScenes && typeof root.AfterglowScenes.renderSceneCard === 'function' && studioKey) {
+        root.AfterglowScenes.renderSceneCard(sceneHost, studioKey, () => buildPrompt());
+      }
       const cd = el('customDirInput');
       const en = el('extraNegInput');
       if (cd) {
