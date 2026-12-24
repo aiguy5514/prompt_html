@@ -1676,10 +1676,36 @@
       const summaryTags = sumIds.filter(id => ctx.fields[id] && values[id]).map(id => ({ label: ctx.fields[id].label, value: values[id].label }));
       summaryTags.splice(2, 0, { label: 'Moisture', value: psMoistLabels[photoHairMoisture] || 'Dry' });
 
+      const fieldStatus = {};
+      const mark = (id, status, reason, source) => { if (ctx.fields[id]) fieldStatus[id] = { status, reason, source }; };
+      if (wardrobeMode === 'separates') {
+        mark('outfit', 'ignored', 'Separates mode active', 'wardrobe');
+        mark('outfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+      } else {
+        ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
+      }
+      if (isFaceHidden || hideEyes) {
+        const veilWhy = isFaceHidden ? 'Face concealed by pose/angle' : (hasPsObfusc ? 'Masked by privacy obfuscation' : `Occluded by ${psFaceCovLabel || 'heavy hair veil'}`);
+        mark('makeup', isFullVeil ? 'ignored' : 'rewritten', veilWhy, 'veil');
+        mark('expression', isFaceHidden || isFullVeil ? 'ignored' : 'rewritten', veilWhy, 'veil');
+      }
+      if (photoHairMoisture === 'wet') mark('hair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+      else if (photoHairMoisture === 'damp') mark('hair', 'rewritten', 'Damp misted texture applied', 'moisture');
+      if (isPsAiFace) mark('expression', 'rewritten', 'Autonomous AI face synthesis', 'ref');
+      if (root.AfterglowRefPicker?.isFieldLocked) {
+        Object.keys(ctx.fields).forEach(id => {
+          if (root.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');
+        });
+      }
+      if (!hasMalePresence) {
+        mark('maleInteraction', 'ignored', 'Solo mode active', 'mode');
+      }
+
       return {
         text: outText,
         wordCountSuffix: lookbookMode ? `Lookbook (${ctx.getActiveShot() === 'all' ? 'All Shots' : 'Shot ' + ctx.getActiveShot()})` : 'Photoshoot',
-        summaryTags
+        summaryTags,
+        fieldStatus
       };
     },
 

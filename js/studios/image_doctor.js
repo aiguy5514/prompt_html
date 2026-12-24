@@ -894,7 +894,23 @@
       });
       if (edits.length > 3) summaryTags.push(`<span class="pill">+${edits.length - 3} more</span>`);
 
-      return { text: lines.join('\n'), summaryTags };
+      const fieldStatus = {};
+      const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
+      if (ctx.getWardrobeMode?.() === 'separates') {
+        mark('outfit', 'ignored', 'Separates mode active', 'wardrobe');
+        mark('outfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+      } else {
+        ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
+      }
+      if (ctx.getMoisture?.() === 'wet') mark('hair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+      else if (ctx.getMoisture?.() === 'damp') mark('hair', 'rewritten', 'Damp misted texture applied', 'moisture');
+      if (window.AfterglowRefPicker?.isFieldLocked) {
+        Object.keys(ctx.fields || {}).forEach(id => {
+          if (window.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');
+        });
+      }
+
+      return { text: lines.join('\n'), summaryTags, fieldStatus };
     },
 
     onInit(api, ctx) {

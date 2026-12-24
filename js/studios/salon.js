@@ -2709,7 +2709,37 @@
       const mLabels = { dry: 'Dry & Blown-out', damp: 'Damp / Misted', wet: 'Soaked Wet' };
       summaryTags.splice(6, 0, { label: 'Moisture', value: mLabels[salonHairMoisture] || 'Damp' });
 
-      return { text: outText, wordCountSuffix: 'Salon Mode', summaryTags };
+      const fieldStatus = {};
+      const mark = (id, status, reason, source) => { if (ctx.fields[id]) fieldStatus[id] = { status, reason, source }; };
+      if (wardrobeMode === 'separates') {
+        mark('salonOutfit', 'ignored', 'Separates mode active', 'wardrobe');
+        mark('salonOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+      } else {
+        ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
+      }
+      if (isStool) {
+        mark('salonChairPose', 'ignored', 'Cutting stool mode active', 'mode');
+      } else {
+        ['salonStoolType', 'salonBarberProximity', 'salonStoolModelPosture'].forEach(id => mark(id, 'ignored', 'Barber chair mode active', 'mode'));
+      }
+      if (isFemaleModelBarber) {
+        mark('salonChairPose', 'ignored', 'Model is the barber', 'mode');
+        mark('salonStylist', 'overridden', 'Model plays barber role', 'mode');
+      } else {
+        mark('salonBarberPose', 'ignored', 'Client seating mode active', 'mode');
+      }
+      if (isFaceHidden || salonVeilTier === '95_100' || salonVeilTier === '80_85') {
+        mark('salonExpression', 'ignored', isFaceHidden ? 'Face concealed' : `Occluded by ${salonVeilTier.replace('_', '–')}% Hair Veil`, 'veil');
+      }
+      if (salonHairMoisture === 'wet') mark('salonHaircut', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+      else if (salonHairMoisture === 'damp') mark('salonHaircut', 'rewritten', 'Damp misted texture applied', 'moisture');
+      if (root.AfterglowRefPicker?.isFieldLocked) {
+        Object.keys(ctx.fields).forEach(id => {
+          if (root.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');
+        });
+      }
+
+      return { text: outText, wordCountSuffix: 'Salon Mode', summaryTags, fieldStatus };
     },
 
     onInit(api, ctx) {

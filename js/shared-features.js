@@ -432,21 +432,25 @@
     const fields = api?.getFields?.() || {};
     const values = api?.getValues?.() || {};
     const locked = api?.getLockedFields?.() || new Set();
+    const fStatus = (api?.getFieldStatus && api.getFieldStatus()) || {};
     const chips = [];
     Object.entries(values).forEach(([k, v]) => {
       if (!v?.label || /^auto\b|^none\b|^keep reference/i.test(v.label)) return;
       const w = state.weights[k] && Number(state.weights[k]) !== 1 ? ` · ${Number(state.weights[k]).toFixed(1)}×` : '';
       const lk = locked.has(k) ? '🔒 ' : '';
-      chips.push({ label: fields[k]?.label || k, val: `${lk}${v.label}${w}`, fieldId: k, sec: fields[k]?.section });
+      const st = fStatus[k];
+      const stTag = st?.status === 'ignored' ? ' ⊘' : (st?.status === 'overridden' ? ' ⚡' : (st?.status === 'rewritten' ? ' ↻' : ''));
+      const stTitle = st?.reason ? `${st.status}: ${st.reason}` : 'Active in prompt';
+      chips.push({ label: fields[k]?.label || k, val: `${lk}${v.label}${w}${stTag}`, fieldId: k, sec: fields[k]?.section, cls: st?.status || 'active', title: stTitle });
     });
-    if (state.palette !== 'none') chips.push({ label: 'Palette', val: PALETTES.find(p => p.id === state.palette)?.label || '', fieldId: '' });
-    if (state.time !== 'none') chips.push({ label: 'Time', val: TIMES.find(t => t.id === state.time)?.label || '', fieldId: '' });
-    if (state.negPresets.length) chips.push({ label: 'Neg Bundles', val: state.negPresets.join(', '), fieldId: '' });
+    if (state.palette !== 'none') chips.push({ label: 'Palette', val: PALETTES.find(p => p.id === state.palette)?.label || '', fieldId: '', cls: 'active', title: 'Active palette grade' });
+    if (state.time !== 'none') chips.push({ label: 'Time', val: TIMES.find(t => t.id === state.time)?.label || '', fieldId: '', cls: 'active', title: 'Active time/atmosphere' });
+    if (state.negPresets.length) chips.push({ label: 'Neg Bundles', val: state.negPresets.join(', '), fieldId: '', cls: 'active', title: 'Active negative presets' });
 
     host.innerHTML = `
-      <div class="ag-xray-head"><strong>🔍 X-Ray Source Map (${chips.length})</strong><small>Click any field to jump &amp; edit</small></div>
+      <div class="ag-xray-head"><strong>🔍 X-Ray Source Map (${chips.length})</strong><small>⊘ ignored · ⚡ overridden · ↻ rewritten</small></div>
       <div class="ag-xray-chips">
-        ${chips.slice(0, 22).map(c => `<button type="button" class="ag-xray-chip" data-field="${escapeHtml(c.fieldId)}" data-sec="${escapeHtml(c.sec || '')}"><span>${escapeHtml(c.label)}:</span> <strong>${escapeHtml(c.val.slice(0, 32))}</strong></button>`).join('')}
+        ${chips.slice(0, 26).map(c => `<button type="button" class="ag-xray-chip is-${escapeHtml(c.cls)}" title="${escapeHtml(c.title)}" data-field="${escapeHtml(c.fieldId)}" data-sec="${escapeHtml(c.sec || '')}"><span>${escapeHtml(c.label)}:</span> <strong>${escapeHtml(c.val.slice(0, 32))}</strong></button>`).join('')}
       </div>
     `;
     host.classList.remove('hidden');

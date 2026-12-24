@@ -272,7 +272,25 @@
       { label: 'After Hair', value: hairLabel },
       { label: 'Venue', value: values.tfVenue?.label || '' }
     ];
-    return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), wordCountSuffix: 'Transformation', summaryTags };
+    const fieldStatus = {};
+    const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
+    if (wardrobeMode === 'separates') {
+      mark('tfOutfit', 'ignored', 'Separates mode active', 'wardrobe');
+      mark('tfOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+    } else {
+      ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
+    }
+    if (hairMoisture === 'wet') mark('tfHair', 'rewritten', 'Wet hair physics applied', 'moisture');
+    else if (hairMoisture === 'damp') mark('tfHair', 'rewritten', 'Damp texture applied', 'moisture');
+    if (veilTier === '80_85' || veilTier === '95_100') {
+      mark('tfExpression', 'ignored', `Occluded by ${veilTier.replace('_', '–')}% Hair Veil`, 'veil');
+    }
+    if (window.AfterglowRefPicker?.isFieldLocked) {
+      Object.keys(ctx.fields || {}).forEach(id => {
+        if (window.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');
+      });
+    }
+    return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), wordCountSuffix: 'Transformation', summaryTags, fieldStatus };
   }
 
   function mountCollageIfNeeded(host, ctx) {

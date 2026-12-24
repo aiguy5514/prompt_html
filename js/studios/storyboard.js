@@ -993,10 +993,28 @@
         { label: 'Venue', value: values.sbVenue?.label || '' }
       ];
 
+      const fieldStatus = {};
+      const mark = (id, status, reason, source) => { if (ctx.fields[id]) fieldStatus[id] = { status, reason, source }; };
+      if (ctx.getWardrobeMode() === 'separates') {
+        mark('sbOutfit', 'ignored', 'Separates mode active', 'wardrobe');
+        mark('sbOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+      } else {
+        ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
+      }
+      if (globalHairMoisture === 'wet') mark('sbHair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+      else if (globalHairMoisture === 'damp') mark('sbHair', 'rewritten', 'Damp misted texture applied', 'moisture');
+      if (hasSbGlobalObfusc) mark('sbVeil', 'rewritten', 'Combined with privacy obfuscation', 'veil');
+      if (root.AfterglowRefPicker?.isFieldLocked) {
+        Object.keys(ctx.fields).forEach(id => {
+          if (root.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');
+        });
+      }
+
       return {
         text: displayedText,
         wordCountSuffix: `${frameCount} Frames · ${activeShotTab === 'all' ? (outputMode === 'grid' ? 'Grid Mode' : 'Full Pack') : 'Shot 0' + activeShotTab}`,
-        summaryTags
+        summaryTags,
+        fieldStatus
       };
     },
 

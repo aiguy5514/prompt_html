@@ -1156,57 +1156,85 @@
     const ov = activeScene?.overrides || null;
     const isFlux = activeAdapter === 'flux';
     const locked = api?.getLockedFields?.() || new Set();
+    const studioStatus = (api?.getFieldStatus && api.getFieldStatus()) || {};
 
     // Remove previous badges
     document.querySelectorAll('.ag-ignored-badge').forEach(el => el.remove());
-    document.querySelectorAll('.ag-field-ignored').forEach(el => el.classList.remove('ag-field-ignored'));
+    document.querySelectorAll('.ag-field-ignored, .ag-field-rewritten').forEach(el => {
+      el.classList.remove('ag-field-ignored', 'ag-field-rewritten');
+    });
     document.getElementById('agSecOverrideBanner')?.remove();
 
-    let secOverriddenCount = 0;
     const hasFormatPicker = Array.isArray(api?.ctx?.cfg?.finishConfig?.outputFormats) && api.ctx.cfg.finishConfig.outputFormats.length > 0;
     const sceneApplies = !!(activeScene && (!hasFormatPicker || api?.getOutputType?.() === 'premade_scene'));
+    const secIssues = [];
 
-    // 1. Mark fields in the active step-card
+    // 1. Mark fields in the active step-card (authoritative studio fieldStatus first, then outer layers)
     document.querySelectorAll('#fields .field, .fine-tune-grid .field').forEach(wrap => {
       const fid = wrap.dataset.fieldId || '';
       const lblEl = wrap.querySelector('.label-row label');
-      const lblText = lblEl ? lblEl.textContent.trim() : '';
+      const lblText = lblEl ? lblEl.textContent.trim() : fid;
       const cat = classifyFieldCategory(fid, lblText);
-      const reasons = [];
+      const badges = [];
+
+      const exact = studioStatus[fid];
+      if (exact && typeof exact === 'object' && exact.status) {
+        badges.push({
+          status: exact.status,
+          text: exact.status === 'ignored' ? `⊘ ${exact.reason || 'Ignored'}` : (exact.status === 'overridden' ? `⚡ ${exact.reason || 'Overridden'}` : `↻ ${exact.reason || 'Rewritten'}`),
+          reason: exact.reason || exact.status
+        });
+      }
 
       if (sceneApplies && ov && cat && ov[cat]) {
-        reasons.push(`Overridden by Scene (${cat})`);
-        secOverriddenCount++;
+        const msg = `Overridden by Scene (${cat})`;
+        badges.push({ status: 'overridden', text: `⚡ ${msg}`, reason: msg });
       }
       if (locked.has(fid)) {
-        reasons.push('Locked on Roll');
+        badges.push({ status: 'locked', text: '🔒 Locked', reason: 'Locked on Randomize / Roll' });
       }
 
-      if (reasons.length) {
+      if (badges.length) {
         const titleWrap = wrap.querySelector('.label-title-wrap') || wrap.querySelector('.label-row');
         if (titleWrap) {
-          reasons.forEach(r => {
+          badges.forEach(item => {
             const b = document.createElement('span');
-            b.className = 'ag-ignored-badge ' + (r.startsWith('Locked') ? 'is-lock' : 'is-override');
-            b.textContent = r.startsWith('Locked') ? '🔒 Locked' : `⚡ ${r}`;
+            b.className = 'ag-ignored-badge is-' + item.status;
+            b.textContent = item.text;
+            b.title = item.reason;
             titleWrap.appendChild(b);
           });
         }
-        if (reasons.some(r => r.startsWith('Overridden'))) {
+        const hasDrop = badges.some(x => x.status === 'ignored' || x.status === 'overridden');
+        const hasRewrite = badges.some(x => x.status === 'rewritten');
+        if (hasDrop) {
           wrap.classList.add('ag-field-ignored');
+          secIssues.push({ label: lblText, badge: badges.find(x => x.status === 'ignored' || x.status === 'overridden') });
+        } else if (hasRewrite) {
+          wrap.classList.add('ag-field-rewritten');
+          secIssues.push({ label: lblText, badge: badges.find(x => x.status === 'rewritten') });
         }
       }
     });
 
-    // 2. Section-level summary banner when any field on this tab is overridden by Premade Scene
-    if (secOverriddenCount > 0) {
+    // 2. Section-level summary banner listing exact status & reasons on this tab
+    if (secIssues.length > 0) {
       const stepCard = document.getElementById('stepCard');
       const fieldsEl = document.getElementById('fields');
       if (stepCard && fieldsEl) {
-        const banner = document.createElement('div');
+        const nIgn = secIssues.filter(x => x.badge.status === 'ignored').length;
+        const nOv = secIssues.filter(x => x.badge.status === 'overridden').length;
+        const nRw = secIssues.filter(x => x.badge.status === 'rewritten').length;
+        const summary = [
+          nIgn ? `${nIgn} ignored` : '',
+          nOv ? `${nOv} overridden` : '',
+          nRw ? `${nRw} rewritten` : ''
+        ].filter(Boolean).join(' · ');
+        const banner = document.createElement('details');
         banner.id = 'agSecOverrideBanner';
         banner.className = 'ag-sec-override-banner';
-        banner.innerHTML = `⚡ <strong>${secOverriddenCount}</strong> control(s) in this section are currently overridden by Premade Scene <em>${escapeHtml(activeScene.label)}</em>.`;
+        banner.innerHTML = `<summary>⚡ <strong>${summary}</strong> in this section <small>(click for exact reasons)</small></summary>` +
+          `<div class="ag-sec-ov-list">${secIssues.map(x => `<div><strong>${escapeHtml(x.label)}</strong>: ${escapeHtml(x.badge.reason)}</div>`).join('')}</div>`;
         fieldsEl.parentElement.insertBefore(banner, fieldsEl);
       }
     }

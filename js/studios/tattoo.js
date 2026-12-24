@@ -549,7 +549,23 @@
       { label: 'Haircut', value: values.tattooHair?.label || '' },
       { label: 'Location', value: values.tattooLocation?.label || '' }
     ];
-    return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), wordCountSuffix: 'Tattoo Studio', summaryTags };
+    const fieldStatus = {};
+    const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
+    if (wardrobeMode === 'separates') {
+      mark('tattooOutfit', 'ignored', 'Separates mode active', 'wardrobe');
+      mark('tattooOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+    } else {
+      ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
+    }
+    if (hairMoisture === 'wet') mark('tattooHair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+    else if (hairMoisture === 'damp') mark('tattooHair', 'rewritten', 'Damp misted texture applied', 'moisture');
+    if (isFaceHidden) mark('tattooExpression', 'ignored', 'Face concealed by pose/angle', 'veil');
+    if (window.AfterglowRefPicker?.isFieldLocked) {
+      Object.keys(ctx.fields || {}).forEach(id => {
+        if (window.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');
+      });
+    }
+    return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), wordCountSuffix: 'Tattoo Studio', summaryTags, fieldStatus };
   }
 
   window.AfterglowEngine.createStudio({

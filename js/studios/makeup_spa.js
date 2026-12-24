@@ -504,7 +504,26 @@
       { label: 'Haircut', value: values.prepHair?.label || '' },
       { label: 'Lighting', value: values.prepLighting?.label || '' }
     ];
-    return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), wordCountSuffix: 'Makeup & Spa', summaryTags };
+    const fieldStatus = {};
+    const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
+    if (wardrobeMode === 'separates') {
+      mark('prepOutfit', 'ignored', 'Separates mode active', 'wardrobe');
+      mark('prepOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+    } else {
+      ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
+    }
+    if (hairMoisture === 'wet') mark('prepHair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+    else if (hairMoisture === 'damp') mark('prepHair', 'rewritten', 'Damp misted texture applied', 'moisture');
+    if (isFaceHidden) {
+      mark('prepMakeup', 'ignored', 'Face concealed', 'veil');
+      mark('prepExpression', 'ignored', 'Face concealed', 'veil');
+    }
+    if (window.AfterglowRefPicker?.isFieldLocked) {
+      Object.keys(ctx.fields || {}).forEach(id => {
+        if (window.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');
+      });
+    }
+    return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), wordCountSuffix: 'Makeup & Spa', summaryTags, fieldStatus };
   }
 
   window.AfterglowEngine.createStudio({

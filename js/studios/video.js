@@ -683,10 +683,30 @@
       summaryTags.splice(3, 0, { label: 'Moisture', value: moistMap[vidHairMoisture] || 'Dry' });
 
       syncModeButtons();
+      const fieldStatus = {};
+      const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
+      if (wardrobeMode === 'separates') {
+        mark('outfit', 'ignored', 'Separates mode active', 'wardrobe');
+        mark('outfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+      } else {
+        ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
+      }
+      if (vidHairMoisture === 'wet') mark('hair', 'rewritten', 'Soaked wet motion physics applied', 'moisture');
+      else if (vidHairMoisture === 'damp') mark('hair', 'rewritten', 'Damp misted motion texture applied', 'moisture');
+      if (veilTier === '80_85' || veilTier === '95_100') {
+        mark('expression', 'ignored', `Occluded by ${veilTier.replace('_', '–')}% Hair Veil`, 'veil');
+      }
+      if (root.AfterglowRefPicker?.isFieldLocked) {
+        Object.keys(ctx.fields || {}).forEach(id => {
+          if (root.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');
+        });
+      }
+
       return {
         text: lines.join('\n').replace(/\n{3,}/g, '\n\n'),
         wordCountSuffix: compactMotionMode ? 'Compact Video' : '3-Beat Cinema',
-        summaryTags
+        summaryTags,
+        fieldStatus
       };
     },
 

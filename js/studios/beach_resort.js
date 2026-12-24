@@ -333,7 +333,25 @@
       { label: 'Haircut', value: hairLabel },
       { label: 'Mode', value: isCollage ? '2×2 Resort Collage' : 'Single Shot' }
     ];
-    return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), wordCountSuffix: 'Beach & Resort', summaryTags };
+    const fieldStatus = {};
+    const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
+    if (wardrobeMode === 'separates') {
+      mark('beachOutfit', 'ignored', 'Separates mode active', 'wardrobe');
+      mark('beachOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+    } else {
+      ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
+    }
+    if (hairMoisture === 'wet') mark('beachHair', 'rewritten', 'Pool-soaked wet hair physics applied', 'moisture');
+    else if (hairMoisture === 'damp') mark('beachHair', 'rewritten', 'Damp sea-spray texture applied', 'moisture');
+    if (veilTier === '80_85' || veilTier === '95_100') {
+      mark('beachExpression', 'ignored', `Occluded by ${veilTier.replace('_', '–')}% Hair Veil`, 'veil');
+    }
+    if (window.AfterglowRefPicker?.isFieldLocked) {
+      Object.keys(ctx.fields || {}).forEach(id => {
+        if (window.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');
+      });
+    }
+    return { text: lines.join('\n').replace(/\n{3,}/g, '\n\n'), wordCountSuffix: 'Beach & Resort', summaryTags, fieldStatus };
   }
 
   function mountCollageIfNeeded(host, ctx) {

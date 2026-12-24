@@ -287,6 +287,7 @@
     let lookbookMode = !!cfg.defaultLookbookMode;
     let lookbookFormat = cfg.defaultLookbookFormat || 'campaign_4';
     let activeShot = 'all';
+    let lastFieldStatus = {};
 
     // Initialize default checkState & values
     if (Array.isArray(cfg.finishChecks)) {
@@ -423,9 +424,10 @@
         }).join('');
       }
       syncRatioChips();
+      lastFieldStatus = (typeof res === 'object' && res?.fieldStatus && typeof res.fieldStatus === 'object') ? res.fieldStatus : {};
       if (!buildPrompt._skipSave) {
         save();
-        document.dispatchEvent(new CustomEvent('afterglow:prompt-built', { detail: { rawText: text, studioId: cfg.id } }));
+        document.dispatchEvent(new CustomEvent('afterglow:prompt-built', { detail: { rawText: text, studioId: cfg.id, fieldStatus: lastFieldStatus } }));
       }
       return text;
     }
@@ -1860,6 +1862,7 @@
       },
       getSections,
       getLockedFields: () => lockedFields,
+      getFieldStatus: () => lastFieldStatus,
       getCheckState: () => checkState,
       getMoisture: () => hairMoisture,
       setMoisture: (m) => { hairMoisture = m; cfg.onMoistureChange?.(m, ctx); renderFields(); buildPrompt(); },
