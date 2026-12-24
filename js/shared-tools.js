@@ -257,7 +257,7 @@
     const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:/i;
     const canonMatch = canonRe.exec(text);
     if (canonMatch) {
-      const negBlock = text.slice(canonMatch.index).replace(/^[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i, '').trim();
+      const negBlock = text.slice(canonMatch.index).replace(/^\s*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i, '').trim();
       return { positive: text.slice(0, canonMatch.index).trim(), negative: negBlock };
     }
     const negMarkers = [
@@ -269,7 +269,7 @@
       if (m && (splitIdx === -1 || m.index < splitIdx)) splitIdx = m.index;
     }
     if (splitIdx === -1) return { positive: text.trim(), negative: '' };
-    const negBlock = text.slice(splitIdx).replace(/^[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:\s*/i, '').trim();
+    const negBlock = text.slice(splitIdx).replace(/^\s*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:\s*/i, '').trim();
     return {
       positive: text.slice(0, splitIdx).trim(),
       negative: negBlock
@@ -445,20 +445,8 @@
     }
   }
 
-  function applyDisplayTransform(sourceRaw) {
-    const promptEl = document.getElementById('prompt');
-    if (!promptEl || isApplyingDisplay) return;
-    if (typeof sourceRaw === 'string') lastRawPrompt = sourceRaw;
-    const base = lastRawPrompt || promptEl.value || '';
-    const activeSnipCount = loadActiveSnippetIds().filter(id => loadSnippets().some(s => s.id === id)).length;
-    const snipBadge = document.getElementById('agPinsBadge');
-    if (snipBadge) {
-      snipBadge.textContent = activeSnipCount ? String(activeSnipCount) : '';
-      snipBadge.classList.toggle('hidden', activeSnipCount === 0);
-    }
-
-    // Unified deterministic pipeline: raw -> Identity -> registered layers -> Adapter + Tighten
-    let staged = base;
+  function runPipeline(base) {
+    let staged = String(base || '');
     if (isIdentityEnabled()) {
       const idText = buildIdentityText();
       if (idText) {
@@ -472,6 +460,23 @@
         if (typeof next === 'string') staged = next;
       } catch (e) {}
     });
+    return { staged, changed: staged !== base };
+  }
+
+  function applyDisplayTransform(sourceRaw) {
+    const promptEl = document.getElementById('prompt');
+    if (!promptEl || isApplyingDisplay) return;
+    if (typeof sourceRaw === 'string') lastRawPrompt = sourceRaw;
+    const base = lastRawPrompt || promptEl.value || '';
+    const activeSnipCount = loadActiveSnippetIds().filter(id => loadSnippets().some(s => s.id === id)).length;
+    const snipBadge = document.getElementById('agPinsBadge');
+    if (snipBadge) {
+      snipBadge.textContent = activeSnipCount ? String(activeSnipCount) : '';
+      snipBadge.classList.toggle('hidden', activeSnipCount === 0);
+    }
+
+    // Unified deterministic pipeline: raw -> Identity -> registered layers -> Adapter + Tighten
+    const { staged, changed: layerChanged } = runPipeline(base);
 
     const formatted = formatPrompt(staged, activeAdapter, { tighten: tightenOn, budget: activeBudget });
     isApplyingDisplay = true;
@@ -489,15 +494,16 @@
       healthEl.title = notes.length ? notes.join('\n') : 'No duplicate phrases or unresolved placeholders detected.';
     }
     const wc = document.getElementById('wordCount');
-    if (wc && (activeAdapter !== 'raw' || tightenOn || activeSnipCount > 0)) {
+    if (wc && (activeAdapter !== 'raw' || tightenOn || activeSnipCount > 0 || layerChanged)) {
       const words = formatted.trim() ? formatted.trim().split(/\s+/).length : 0;
       const toks = estimateTokens(formatted);
       const tag = [
         activeAdapter !== 'raw' ? ADAPTERS.find(a => a.id === activeAdapter)?.label : '',
         tightenOn ? 'Tight' : '',
-        activeSnipCount ? `+${activeSnipCount} pin` : ''
+        activeSnipCount ? `+${activeSnipCount} pin` : '',
+        isIdentityEnabled() ? 'ID' : ''
       ].filter(Boolean).join(' · ');
-      wc.textContent = `${words.toLocaleString()} words · ${formatted.length.toLocaleString()} chars · ~${toks.toLocaleString()} tokens · ${tag}`;
+      wc.textContent = `${words.toLocaleString()} words · ${formatted.length.toLocaleString()} chars · ~${toks.toLocaleString()} tokens${tag ? ' · ' + tag : ''}`;
     }
   }
 
@@ -690,7 +696,8 @@
           });
         }
         const raw = api.buildPrompt();
-        const formatted = formatPrompt(raw, activeAdapter, { tighten: tightenOn, budget: activeBudget });
+        const { staged } = runPipeline(raw);
+        const formatted = formatPrompt(staged, activeAdapter, { tighten: tightenOn, budget: activeBudget });
         results.push({
           index: i + 1,
           label: changes.slice(0, 3).join(' · ') || `Variation ${i + 1}`,
@@ -1067,8 +1074,8 @@
       document.getElementById('agRedoBtn')?.addEventListener('click', () => getApi()?.redo?.());
     }
 
-    // 5. Mobile Quick-Action Dock (<= 900px)
-    if (!document.getElementById('agMobileDock')) {
+    // 5. Skip dead mobile dock when the studio already mounts .atelier-mobile-tabs
+    if (!document.getElementById('agMobileDock') && !document.querySelector('.atelier-mobile-tabs')) {
       const dock = document.createElement('nav');
       dock.className = 'ag-mobile-dock';
       dock.id = 'agMobileDock';
@@ -1122,9 +1129,15 @@
       const inEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
 
       if (e.key === 'Escape') {
-        ['agDiffModal', 'agVariationsModal', 'agPinsModal', 'agShortcutsModal'].forEach(id => {
+        ['agDiffModal', 'agVariationsModal', 'agPinsModal', 'agShortcutsModal', 'agIdentityModal', 'agParserModal'].forEach(id => {
           const m = document.getElementById(id);
-          if (m && m.classList.contains('open') && typeof m._agClose === 'function') m._agClose();
+          if (m && m.classList.contains('open')) {
+            if (typeof m._agClose === 'function') m._agClose();
+            else {
+              m.classList.remove('open');
+              document.getElementById(id.replace(/Modal$/, 'Backdrop'))?.classList.remove('open');
+            }
+          }
         });
         return;
       }

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'afterglow-atelier-v1';
+const CACHE_NAME = 'afterglow-atelier-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -12,7 +12,8 @@ const CORE_ASSETS = [
   './js/shared-handoff.js',
   './js/shared-linter.js',
   './js/shared-synergy.js',
-  './js/shared-tools.js'
+  './js/shared-tools.js',
+  './js/shared-features.js'
 ];
 
 self.addEventListener('install', (event) => {

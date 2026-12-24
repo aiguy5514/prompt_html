@@ -657,10 +657,11 @@
           const api = (root.AfterglowEngine && root.AfterglowEngine.getActive?.()) || root.AfterglowStudio;
           const fields = api?.getFields?.() || {};
           const hints = Array.isArray(item.fieldHints) ? item.fieldHints : [];
+          const locked = api?.getLockedFields?.() || new Set();
           let fixedKey = null;
           for (const h of hints) {
             const hl = String(h || '').toLowerCase();
-            const found = Object.keys(fields).find(k => k.toLowerCase() === hl || String(fields[k]?.label || '').toLowerCase().includes(hl));
+            const found = Object.keys(fields).find(k => !locked.has(k) && (k.toLowerCase() === hl || String(fields[k]?.label || '').toLowerCase().includes(hl)));
             if (found && Array.isArray(fields[found]?.opts) && fields[found].opts.length) {
               fixedKey = found;
               break;

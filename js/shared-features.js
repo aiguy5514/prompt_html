@@ -146,13 +146,13 @@
     const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:/i;
     const cm = canonRe.exec(raw);
     if (cm) {
-      const neg = raw.slice(cm.index).replace(/^[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i, '').trim();
+      const neg = raw.slice(cm.index).replace(/^\s*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i, '').trim();
       return { pos: raw.slice(0, cm.index).trim(), neg };
     }
     const re = /(?:^|\n)[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:/im;
     const m = re.exec(raw);
     if (!m) return { pos: raw.trim(), neg: '' };
-    const neg = raw.slice(m.index).replace(/^[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:\s*/i, '').trim();
+    const neg = raw.slice(m.index).replace(/^\s*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:\s*/i, '').trim();
     return { pos: raw.slice(0, m.index).trim(), neg };
   }
 
@@ -547,7 +547,8 @@
         const fid = chip.dataset.field;
         if (sec) getApi()?.goSection?.(sec);
         if (fid) {
-          const el = document.querySelector(`[data-field-id="${fid}"]`);
+          const esc = (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(fid) : String(fid).replace(/["\\]/g, '\\$&');
+          const el = document.querySelector(`[data-field-id="${esc}"]`);
           if (el) {
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             el.classList.add('atelier-flash');
