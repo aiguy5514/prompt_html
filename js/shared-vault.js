@@ -6,6 +6,84 @@
   'use strict';
 
   const VAULT_KEY = 'afterglow_prompt_vault_v1';
+  const BOARDS_KEY = 'afterglow_vault_boards_v1';
+  const LAST_EXPORT_KEY = 'afterglow_vault_last_export';
+
+  function loadBoards() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(BOARDS_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveBoards(boards) {
+    try {
+      localStorage.setItem(BOARDS_KEY, JSON.stringify(boards));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function getLastExportLabel() {
+    try {
+      const ts = Number(localStorage.getItem(LAST_EXPORT_KEY) || '0');
+      if (!ts) return { text: 'Backup: Never', warn: loadAll().length >= 5 };
+      const days = Math.floor((Date.now() - ts) / (24 * 60 * 60 * 1000));
+      if (days <= 0) return { text: 'Backup: Today', warn: false };
+      return { text: `Backup: ${days}d ago`, warn: days >= 7 && loadAll().length >= 5 };
+    } catch (e) {
+      return { text: 'Backup: Unknown', warn: false };
+    }
+  }
+
+  function downloadBlob(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function exportBoardMarkdown(board) {
+    const allPrompts = new Map(loadAll().map(p => [p.id, p]));
+    const lines = [
+      `# ${board.name}`,
+      ``,
+      `_Exported from Afterglow Atelier on ${new Date().toLocaleDateString()} · ${board.shots.length} shot(s)_`,
+      ``
+    ];
+    board.shots.forEach((shot, i) => {
+      const entry = allPrompts.get(shot.promptId);
+      if (!entry) return;
+      lines.push(`## Shot ${i + 1}: ${entry.title}`);
+      lines.push(`- **Studio:** ${entry.studioLabel}${entry.ratio ? ` · **Ratio:** ${entry.ratio}` : ''}`);
+      if (shot.note) lines.push(`- **Notes / Ref:** ${shot.note}`);
+      lines.push(``);
+      lines.push('```text');
+      lines.push(entry.prompt);
+      lines.push('```');
+      lines.push(``);
+    });
+    const safe = board.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lookbook';
+    downloadBlob(`afterglow-board-${safe}.md`, lines.join('\n'), 'text/markdown;charset=utf-8');
+  }
+
+  function exportBoardJson(board) {
+    const allPrompts = new Map(loadAll().map(p => [p.id, p]));
+    const shots = board.shots.map((shot, i) => ({
+      order: i + 1,
+      note: shot.note || '',
+      prompt: allPrompts.get(shot.promptId) || null
+    })).filter(s => s.prompt);
+    const safe = board.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'lookbook';
+    downloadBlob(`afterglow-board-${safe}.json`, JSON.stringify({ version: 1, board: board.name, exportedAt: new Date().toISOString(), shots }, null, 2), 'application/json');
+  }
 
   const STUDIO_LABELS = {
     'photoshoot.html': '📸 Photoshoot',
@@ -143,14 +221,36 @@
 
   function exportJson() {
     const items = loadAll();
-    const blob = new Blob([JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), items }, null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `afterglow-prompt-vault-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    const boards = loadBoards();
+    downloadBlob(
+      `afterglow-prompt-vault-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), items, boards }, null, 2),
+      'application/json'
+    );
+    try { localStorage.setItem(LAST_EXPORT_KEY, String(Date.now())); } catch (e) {}
+    const statusEl = document.getElementById('agVaultBackupStatus');
+    if (statusEl) {
+      statusEl.textContent = 'Backup: Today';
+      statusEl.classList.remove('warn');
+    }
+  }
+
+  function previewImportData(parsed) {
+    const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
+    const incomingBoards = Array.isArray(parsed?.boards) ? parsed.boards : [];
+    const existing = loadAll();
+    const seen = new Set(existing.map(x => x.prompt));
+    let newCount = 0;
+    let dupCount = 0;
+    incoming.forEach(item => {
+      if (!item || typeof item.prompt !== 'string' || !item.prompt.trim()) return;
+      if (seen.has(item.prompt)) dupCount++;
+      else {
+        seen.add(item.prompt);
+        newCount++;
+      }
+    });
+    return { newCount, dupCount, boardCount: incomingBoards.length };
   }
 
   function importJsonData(parsed) {
@@ -188,6 +288,22 @@
     if (!saveAll(trimVault(existing))) {
       showVaultNotice('Storage quota exceeded while importing Vault prompts.', true);
       return 0;
+    }
+    if (Array.isArray(parsed?.boards) && parsed.boards.length) {
+      const boards = loadBoards();
+      const bNames = new Set(boards.map(b => b.name.toLowerCase()));
+      parsed.boards.forEach(b => {
+        if (!b || !b.name || !Array.isArray(b.shots)) return;
+        if (!bNames.has(String(b.name).toLowerCase())) {
+          boards.push({
+            id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            name: String(b.name).slice(0, 80),
+            shots: b.shots.filter(s => s && s.promptId).map(s => ({ promptId: String(s.promptId), note: String(s.note || '').slice(0, 200) }))
+          });
+          bNames.add(String(b.name).toLowerCase());
+        }
+      });
+      saveBoards(boards);
     }
     updateVaultBadge();
     return added;
@@ -248,9 +364,10 @@
       <div class="ag-vault-head">
         <div>
           <h3>⭐ Prompt Vault</h3>
-          <p>Saved prompts across all Afterglow studios (stored locally in this browser).</p>
+          <p>Saved prompts &amp; multi-studio lookbook boards (stored locally).</p>
         </div>
         <div class="ag-vault-head-actions">
+          <span class="ag-vault-backup-pill" id="agVaultBackupStatus">Backup: Never</span>
           <button type="button" class="btn btn-secondary btn-small" id="agVaultExportBtn">⬇ Export</button>
           <button type="button" class="btn btn-secondary btn-small" id="agVaultImportBtn">⬆ Import</button>
           <input type="file" id="agVaultImportInput" accept=".json,application/json" hidden>
@@ -258,7 +375,13 @@
         </div>
       </div>
 
+      <div class="ag-vault-tabs" role="tablist">
+        <button type="button" class="ag-vault-tab active" data-vtab="prompts" role="tab" aria-selected="true">Saved Prompts</button>
+        <button type="button" class="ag-vault-tab" data-vtab="boards" role="tab" aria-selected="false">Campaign Boards</button>
+      </div>
+
       <div id="agVaultNotice" class="ag-vault-notice hidden" role="status" aria-live="polite"></div>
+      <div id="agVaultImportPreview" class="ag-vault-import-preview hidden"></div>
 
       <div class="ag-vault-save-row" id="agVaultSaveRow">
         <input type="text" class="ag-vault-input" id="agVaultTitleInput" aria-label="Prompt name" placeholder="Name this prompt (auto-filled if blank)…">
@@ -266,7 +389,7 @@
         <button type="button" class="btn btn-primary btn-small" id="agVaultSaveNowBtn">⭐ Save Current Prompt</button>
       </div>
 
-      <div class="ag-vault-filters">
+      <div class="ag-vault-filters" id="agVaultFiltersRow">
         <input type="search" class="ag-vault-input" id="agVaultSearchInput" aria-label="Search saved prompts" placeholder="🔍 Search saved prompts, titles, or tags…">
         <select class="ag-vault-select" id="agVaultStudioFilter" aria-label="Filter by studio">
           <option value="all">All Studios</option>
@@ -276,6 +399,7 @@
       </div>
 
       <div class="ag-vault-list" id="agVaultList"></div>
+      <div class="ag-vault-boards hidden" id="agVaultBoards"></div>
     `;
 
     document.body.append(backdrop, modal);
@@ -310,14 +434,151 @@
     const studioSel = modal.querySelector('#agVaultStudioFilter');
     const starBtn = modal.querySelector('#agVaultStarFilter');
     const listEl = modal.querySelector('#agVaultList');
+    const boardsEl = modal.querySelector('#agVaultBoards');
+    const filtersRow = modal.querySelector('#agVaultFiltersRow');
     const saveRow = modal.querySelector('#agVaultSaveRow');
     const titleInp = modal.querySelector('#agVaultTitleInput');
     const tagsInp = modal.querySelector('#agVaultTagsInput');
+    const backupPill = modal.querySelector('#agVaultBackupStatus');
+    const importPreviewEl = modal.querySelector('#agVaultImportPreview');
+    let activeVaultTab = 'prompts';
+    let pendingImportData = null;
+
+    function syncBackupPill() {
+      if (!backupPill) return;
+      const st = getLastExportLabel();
+      backupPill.textContent = st.text;
+      backupPill.classList.toggle('warn', !!st.warn);
+    }
+
+    function renderBoards() {
+      const boards = loadBoards();
+      const promptMap = new Map(loadAll().map(p => [p.id, p]));
+      boardsEl.innerHTML = `
+        <div class="ag-board-create">
+          <input type="text" class="ag-vault-input" id="agBoardNameInp" placeholder="New campaign board name (e.g. Summer Shoot)…" aria-label="New board name">
+          <button type="button" class="btn btn-primary btn-small" id="agBoardCreateBtn">+ Create Board</button>
+        </div>
+        ${boards.length ? boards.map(b => `
+          <section class="ag-board-card" data-board-id="${escapeHtml(b.id)}">
+            <div class="ag-board-head">
+              <div>
+                <strong>${escapeHtml(b.name)}</strong>
+                <span class="ag-vault-badge">${b.shots.length} shot(s)</span>
+              </div>
+              <div class="ag-board-actions">
+                <button type="button" class="btn btn-secondary btn-small ag-b-exp-md">⬇ .md</button>
+                <button type="button" class="btn btn-secondary btn-small ag-b-exp-json">⬇ .json</button>
+                <button type="button" class="btn btn-quiet btn-small ag-b-del" aria-label="Delete board">🗑</button>
+              </div>
+            </div>
+            <div class="ag-board-shots">
+              ${b.shots.length ? b.shots.map((s, idx) => {
+                const entry = promptMap.get(s.promptId);
+                return `
+                  <div class="ag-board-shot" data-shot-idx="${idx}">
+                    <div class="ag-board-shot-info">
+                      <strong>#${idx + 1} ${escapeHtml(entry ? entry.title : 'Deleted prompt')}</strong>
+                      ${entry ? `<span class="ag-vault-badge">${escapeHtml(entry.studioLabel)}</span>` : ''}
+                      <input type="text" class="ag-board-note" data-shot-idx="${idx}" value="${escapeHtml(s.note || '')}" placeholder="Shot note / reference label…">
+                    </div>
+                    <div class="ag-board-shot-btns">
+                      <button type="button" class="btn btn-quiet btn-small ag-s-up" ${idx === 0 ? 'disabled' : ''} title="Move up">↑</button>
+                      <button type="button" class="btn btn-quiet btn-small ag-s-dn" ${idx === b.shots.length - 1 ? 'disabled' : ''} title="Move down">↓</button>
+                      <button type="button" class="btn btn-quiet btn-small ag-s-rm" title="Remove from board">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : '<div class="ag-vault-empty">No shots yet. Switch to <strong>Saved Prompts</strong> and click <strong>+ Board</strong> on any card.</div>'}
+            </div>
+          </section>
+        `).join('') : '<div class="ag-vault-empty">Create a Campaign Board above to group prompts across studios into a reorderable shot list.</div>'}
+      `;
+    }
+
+    function switchVaultTab(tab) {
+      activeVaultTab = tab;
+      modal.querySelectorAll('.ag-vault-tab').forEach(btn => {
+        const act = btn.dataset.vtab === tab;
+        btn.classList.toggle('active', act);
+        btn.setAttribute('aria-selected', String(act));
+      });
+      const isPrompts = tab === 'prompts';
+      listEl.classList.toggle('hidden', !isPrompts);
+      filtersRow.classList.toggle('hidden', !isPrompts);
+      boardsEl.classList.toggle('hidden', isPrompts);
+      saveRow.style.display = (isPrompts && !!(document.getElementById('prompt')?.value || '').trim()) ? 'flex' : 'none';
+      if (!isPrompts) renderBoards();
+    }
+
+    modal.querySelectorAll('.ag-vault-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchVaultTab(btn.dataset.vtab));
+    });
+
+    boardsEl.addEventListener('click', (e) => {
+      if (e.target.id === 'agBoardCreateBtn') {
+        const inp = boardsEl.querySelector('#agBoardNameInp');
+        const name = (inp?.value || '').trim();
+        if (!name) { showVaultNotice('Enter a name for the new board.', true); return; }
+        const boards = loadBoards();
+        boards.unshift({ id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, shots: [] });
+        saveBoards(boards);
+        renderBoards();
+        showVaultNotice(`Created board "${name}".`, false);
+        return;
+      }
+      const card = e.target.closest('.ag-board-card');
+      if (!card) return;
+      const bId = card.dataset.boardId;
+      const boards = loadBoards();
+      const bIdx = boards.findIndex(b => b.id === bId);
+      if (bIdx < 0) return;
+      const board = boards[bIdx];
+      if (e.target.closest('.ag-b-exp-md')) { exportBoardMarkdown(board); return; }
+      if (e.target.closest('.ag-b-exp-json')) { exportBoardJson(board); return; }
+      if (e.target.closest('.ag-b-del')) {
+        boards.splice(bIdx, 1);
+        saveBoards(boards);
+        renderBoards();
+        return;
+      }
+      const shotEl = e.target.closest('.ag-board-shot');
+      if (!shotEl) return;
+      const sIdx = Number(shotEl.dataset.shotIdx);
+      if (e.target.closest('.ag-s-up') && sIdx > 0) {
+        [board.shots[sIdx - 1], board.shots[sIdx]] = [board.shots[sIdx], board.shots[sIdx - 1]];
+        saveBoards(boards);
+        renderBoards();
+      } else if (e.target.closest('.ag-s-dn') && sIdx < board.shots.length - 1) {
+        [board.shots[sIdx], board.shots[sIdx + 1]] = [board.shots[sIdx + 1], board.shots[sIdx]];
+        saveBoards(boards);
+        renderBoards();
+      } else if (e.target.closest('.ag-s-rm')) {
+        board.shots.splice(sIdx, 1);
+        saveBoards(boards);
+        renderBoards();
+      }
+    });
+
+    boardsEl.addEventListener('change', (e) => {
+      if (!e.target.classList.contains('ag-board-note')) return;
+      const card = e.target.closest('.ag-board-card');
+      if (!card) return;
+      const boards = loadBoards();
+      const board = boards.find(b => b.id === card.dataset.boardId);
+      const sIdx = Number(e.target.dataset.shotIdx);
+      if (board && board.shots[sIdx]) {
+        board.shots[sIdx].note = e.target.value.slice(0, 200);
+        saveBoards(boards);
+      }
+    });
 
     function renderList(reload = true) {
+      syncBackupPill();
       if (reload) cachedItems = loadAll();
       const hasPrompt = !!(document.getElementById('prompt')?.value || '').trim();
-      saveRow.style.display = hasPrompt ? 'flex' : 'none';
+      saveRow.style.display = (activeVaultTab === 'prompts' && hasPrompt) ? 'flex' : 'none';
+      const boards = loadBoards();
 
       const q = (searchInp.value || '').trim().toLowerCase();
       const studioFilter = studioSel.value;
@@ -353,6 +614,8 @@
             </div>
             <div class="ag-vault-card-actions">
               <button type="button" class="btn btn-quiet btn-small ag-v-star ${item.starred ? 'is-starred' : ''}" title="${item.starred ? 'Unstar' : 'Star'}" aria-label="${item.starred ? 'Unstar prompt' : 'Star prompt'}" aria-pressed="${item.starred ? 'true' : 'false'}">${item.starred ? '★' : '☆'}</button>
+              ${boards.length ? `<select class="ag-vault-board-add" aria-label="Add to board"><option value="">+ Board</option>${boards.map(b => `<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)}</option>`).join('')}</select>` : ''}
+              ${document.getElementById('prompt') ? `<button type="button" class="btn btn-secondary btn-small ag-v-diff" title="Compare against current prompt">⇄</button>` : ''}
               <button type="button" class="btn btn-primary btn-small ag-v-copy">▣ Copy</button>
               ${safeFile ? `<a href="${escapeHtml(safeFile)}" class="btn btn-secondary btn-small">Open ↗</a>` : ''}
               <button type="button" class="btn btn-quiet btn-small ag-v-del" title="Delete" aria-label="Delete prompt">🗑</button>
@@ -372,12 +635,37 @@
       if (e.target.closest('.ag-v-star')) {
         toggleStar(id);
         renderList(true);
+      } else if (e.target.closest('.ag-v-diff')) {
+        const curText = root.AfterglowTools?.getRawPrompt?.() || document.getElementById('prompt')?.value || '';
+        if (root.AfterglowTools?.openDiffModal) {
+          root.AfterglowTools.openDiffModal(entry.prompt, curText, `Vault: ${entry.title}`, 'Current Prompt');
+        }
       } else if (e.target.closest('.ag-v-copy')) {
         copyText(entry.prompt, e.target.closest('.ag-v-copy'));
       } else if (e.target.closest('.ag-v-del')) {
         removeEntry(id);
         renderList(true);
       }
+    });
+
+    listEl.addEventListener('change', (e) => {
+      if (!e.target.classList.contains('ag-vault-board-add')) return;
+      const bId = e.target.value;
+      if (!bId) return;
+      const card = e.target.closest('.ag-vault-card');
+      const pId = card?.dataset.id;
+      const boards = loadBoards();
+      const board = boards.find(b => b.id === bId);
+      if (board && pId) {
+        if (!board.shots.some(s => s.promptId === pId)) {
+          board.shots.push({ promptId: pId, note: '' });
+          saveBoards(boards);
+          showVaultNotice(`Added to board "${board.name}".`, false);
+        } else {
+          showVaultNotice(`Already in board "${board.name}".`, false);
+        }
+      }
+      e.target.value = '';
     });
 
     modal.querySelector('#agVaultSaveNowBtn').addEventListener('click', () => {
@@ -413,9 +701,23 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const added = importJsonData(JSON.parse(String(reader.result || '{}')));
-          showVaultNotice(added ? `Imported ${added} prompt(s).` : 'No new prompts found to import.', false);
-          renderList(true);
+          const parsed = JSON.parse(String(reader.result || '{}'));
+          const info = previewImportData(parsed);
+          pendingImportData = parsed;
+          if (importPreviewEl) {
+            importPreviewEl.innerHTML = `
+              <span><strong>Import preview:</strong> ${info.newCount} new · ${info.dupCount} duplicate(s) skipped${info.boardCount ? ` · ${info.boardCount} board(s)` : ''}</span>
+              <div style="display:flex;gap:6px;">
+                <button type="button" class="btn btn-primary btn-small" id="agVaultConfirmImport">Confirm Import</button>
+                <button type="button" class="btn btn-quiet btn-small" id="agVaultCancelImport">Cancel</button>
+              </div>
+            `;
+            importPreviewEl.classList.remove('hidden');
+          } else {
+            const added = importJsonData(parsed);
+            showVaultNotice(added ? `Imported ${added} prompt(s).` : 'No new prompts found to import.', false);
+            renderList(true);
+          }
         } catch (err) {
           showVaultNotice('Invalid JSON file — could not import Vault prompts.', true);
         }
@@ -423,6 +725,20 @@
       reader.onerror = () => showVaultNotice('Failed to read import file.', true);
       reader.readAsText(file);
       impInput.value = '';
+    });
+
+    importPreviewEl?.addEventListener('click', (e) => {
+      if (e.target.id === 'agVaultConfirmImport' && pendingImportData) {
+        const added = importJsonData(pendingImportData);
+        pendingImportData = null;
+        importPreviewEl.classList.add('hidden');
+        showVaultNotice(added ? `Imported ${added} prompt(s).` : 'No new prompts found to import.', false);
+        renderList(true);
+        if (activeVaultTab === 'boards') renderBoards();
+      } else if (e.target.id === 'agVaultCancelImport') {
+        pendingImportData = null;
+        importPreviewEl.classList.add('hidden');
+      }
     });
 
     modalEls = { backdrop, modal, renderList, close, titleInp };
@@ -446,10 +762,12 @@
 
   root.AfterglowVault = {
     getAll: loadAll,
+    getBoards: loadBoards,
     addEntry,
     removeEntry,
     toggleStar,
     exportJson,
+    previewImportData,
     importJsonData,
     openVaultModal,
     updateVaultBadge

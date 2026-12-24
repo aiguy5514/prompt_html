@@ -1,0 +1,17 @@
+{
+  "name": "Afterglow Atelier",
+  "short_name": "Afterglow",
+  "description": "11-studio photorealistic prompt workbench for fashion, salon, tattoo, makeup, video, storyboard, and more.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0e0e11",
+  "theme_color": "#c9a27e",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

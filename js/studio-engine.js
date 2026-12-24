@@ -174,7 +174,10 @@
                 <h2 id="stepTitle">Studio</h2>
                 <p id="stepDescription"></p>
               </div>
-              <div class="step-icon" id="stepIcon">✦</div>
+              <div class="step-head-right" style="display:flex;align-items:center;gap:8px;">
+                <button type="button" class="btn btn-quiet btn-small ag-sec-lock-btn" id="sectionLockBtn" title="Lock or unlock all fields in this section during randomize">🔓 Lock section</button>
+                <div class="step-icon" id="stepIcon">✦</div>
+              </div>
             </div>
             <div id="beforeFieldsSlot"></div>
             <div class="field-grid" id="fields"></div>
@@ -267,6 +270,10 @@
     const values = {};
     const lockedFields = new Set();
     const checkState = {};
+    const undoStack = [];
+    const redoStack = [];
+    const MAX_UNDO = 50;
+    let isRestoringUndo = false;
     let activeSection = getSections()[0]?.id || '';
     let activePreset = '';
     let customPresets = [];
@@ -416,8 +423,74 @@
         }).join('');
       }
       syncRatioChips();
-      if (!buildPrompt._skipSave) save();
+      if (!buildPrompt._skipSave) {
+        save();
+        document.dispatchEvent(new CustomEvent('afterglow:prompt-built', { detail: { rawText: text, studioId: cfg.id } }));
+      }
       return text;
+    }
+
+    function syncUndoButtons() {
+      const u = el('agUndoBtn');
+      const r = el('agRedoBtn');
+      const du = el('agDockUndo');
+      if (u) u.disabled = undoStack.length === 0;
+      if (r) r.disabled = redoStack.length === 0;
+      if (du) du.disabled = undoStack.length === 0;
+    }
+
+    function pushUndoSnapshot() {
+      if (isRestoringUndo) return;
+      try {
+        const snap = JSON.stringify(buildSavePayload(false));
+        if (undoStack.length && undoStack[undoStack.length - 1] === snap) return;
+        undoStack.push(snap);
+        if (undoStack.length > MAX_UNDO) undoStack.shift();
+        redoStack.length = 0;
+        syncUndoButtons();
+      } catch (e) {}
+    }
+
+    function undo() {
+      if (!undoStack.length) return false;
+      isRestoringUndo = true;
+      try {
+        const cur = JSON.stringify(buildSavePayload(false));
+        redoStack.push(cur);
+        const prev = undoStack.pop();
+        applyStatePayload(JSON.parse(prev));
+        renderTabs();
+        goSection(activeSection, false);
+        buildPrompt();
+        syncUndoButtons();
+        toast('↶ Undid last change.');
+        return true;
+      } catch (e) {
+        return false;
+      } finally {
+        isRestoringUndo = false;
+      }
+    }
+
+    function redo() {
+      if (!redoStack.length) return false;
+      isRestoringUndo = true;
+      try {
+        const cur = JSON.stringify(buildSavePayload(false));
+        undoStack.push(cur);
+        const next = redoStack.pop();
+        applyStatePayload(JSON.parse(next));
+        renderTabs();
+        goSection(activeSection, false);
+        buildPrompt();
+        syncUndoButtons();
+        toast('↷ Redid change.');
+        return true;
+      } catch (e) {
+        return false;
+      } finally {
+        isRestoringUndo = false;
+      }
     }
 
     let saveTimer = null;
@@ -466,12 +539,53 @@
         nextBtn.textContent = idx === secs.length - 1 ? `Back to ${secs[0]?.short || secs[0]?.name || secs[0]?.label || 'start'} ↺` : 'Next step →';
       }
       renderFields();
+      syncSectionLockBtn();
       if (shouldScroll && el('stepCard')) {
         window.scrollTo({ top: Math.max(0, el('stepCard').getBoundingClientRect().top + window.scrollY - 64), behavior: 'smooth' });
       }
     }
 
+    function getActiveSectionFieldIds() {
+      const sec = getSections().find(s => s.id === activeSection);
+      if (!sec) return [];
+      return getSectionFields(sec).map(([id]) => id);
+    }
+
+    function syncSectionLockBtn() {
+      const btn = el('sectionLockBtn');
+      if (!btn) return;
+      const ids = getActiveSectionFieldIds();
+      if (!ids.length) {
+        btn.style.display = 'none';
+        return;
+      }
+      btn.style.display = '';
+      const lockedCount = ids.filter(id => lockedFields.has(id)).length;
+      const allLocked = lockedCount === ids.length;
+      btn.classList.toggle('locked', allLocked);
+      btn.setAttribute('aria-pressed', String(allLocked));
+      btn.textContent = allLocked ? `🔒 Unlock (${lockedCount})` : (lockedCount > 0 ? `🔒 Lock all (${lockedCount}/${ids.length})` : '🔓 Lock section');
+    }
+
+    function toggleSectionLock() {
+      const ids = getActiveSectionFieldIds();
+      if (!ids.length) return;
+      pushUndoSnapshot();
+      const allLocked = ids.every(id => lockedFields.has(id));
+      if (allLocked) {
+        ids.forEach(id => lockedFields.delete(id));
+        toast(`Unlocked all ${ids.length} fields in this section.`);
+      } else {
+        ids.forEach(id => lockedFields.add(id));
+        toast(`Locked ${ids.length} fields in this section (kept during randomize).`);
+      }
+      save();
+      renderFields();
+      syncSectionLockBtn();
+    }
+
     function toggleLock(id) {
+      pushUndoSnapshot();
       if (lockedFields.has(id)) {
         lockedFields.delete(id);
         toast(`Unlocked ${fields[id]?.label || id}`);
@@ -481,6 +595,7 @@
       }
       save();
       renderFields();
+      syncSectionLockBtn();
     }
 
     function filterChoices(menu, q, activeCat = 'all') {
@@ -615,6 +730,7 @@
           return;
         }
         root.AfterglowOptionBrowser?.recordRecent?.(id, o.label);
+        pushUndoSnapshot();
         values[id] = o;
         if (typeof f.onChange === 'function') f.onChange(o, ctx);
         if (typeof cfg.onFieldChange === 'function') cfg.onFieldChange(id, o, ctx);
@@ -1136,6 +1252,7 @@
       const starters = ctx.getStarterPresets();
       const p = presetObj || starters.find(x => x.id === id) || customPresets.find(x => x.id === id);
       if (!p) return;
+      pushUndoSnapshot();
       recordHistory();
       const prevValues = Object.assign({ _moisture: hairMoisture, _wardrobeMode: wardrobeMode }, values);
 
@@ -1376,10 +1493,16 @@
       l.querySelectorAll('.diff-hist').forEach(b => b.addEventListener('click', () => {
         const box = el('histDiff' + b.dataset.idx);
         const item = promptHistory[Number(b.dataset.idx)];
-        if (!box || !item) return;
+        if (!item) return;
+        const curText = root.AfterglowTools?.getRawPrompt?.() || el('prompt')?.value || '';
+        if (root.AfterglowTools?.openDiffModal) {
+          root.AfterglowTools.openDiffModal(item.text || '', curText, `History (${item.time})`, 'Current Prompt');
+          return;
+        }
+        if (!box) return;
         if (!box.classList.contains('hidden')) { box.classList.add('hidden'); return; }
         const oldLines = new Set((item.text || '').split('\n').map(x => x.trim()).filter(Boolean));
-        const curLines = new Set((el('prompt')?.value || '').split('\n').map(x => x.trim()).filter(Boolean));
+        const curLines = new Set(curText.split('\n').map(x => x.trim()).filter(Boolean));
         const diffs = [];
         oldLines.forEach(line => { if (!curLines.has(line)) diffs.push(`<div class="hist-diff-del">- ${escapeHtml(line)}</div>`); });
         curLines.forEach(line => { if (!oldLines.has(line)) diffs.push(`<div class="hist-diff-add">+ ${escapeHtml(line)}</div>`); });
@@ -1550,6 +1673,7 @@
     }
 
     function randomize() {
+      pushUndoSnapshot();
       recordHistory();
       if (typeof cfg.onRandomize === 'function') {
         cfg.onRandomize(ctx);
@@ -1568,6 +1692,7 @@
     }
 
     function resetAll() {
+      pushUndoSnapshot();
       Object.entries(fields).forEach(([id, f]) => {
         if (!lockedFields.has(id) && Array.isArray(f.opts) && f.opts.length) {
           values[id] = f.opts[f.def || 0] || f.opts[0];
@@ -1600,6 +1725,7 @@
 
     el('closeDrawer')?.addEventListener('click', closeMobileDrawer);
     el('drawerBackdrop')?.addEventListener('click', closeMobileDrawer);
+    el('sectionLockBtn')?.addEventListener('click', toggleSectionLock);
     el('copy')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
     el('copyPositive')?.addEventListener('click', () => {
       copy(getExtractedPositive() || el('prompt')?.value || '', { skipHistory: true });
@@ -1760,6 +1886,11 @@
       randomize,
       resetAll,
       copyPrompt: () => copy(el('prompt')?.value || ''),
+      undo,
+      redo,
+      canUndo: () => undoStack.length > 0,
+      canRedo: () => redoStack.length > 0,
+      pushUndoSnapshot,
       save,
       load,
       toast,

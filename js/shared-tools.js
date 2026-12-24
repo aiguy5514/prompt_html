@@ -1,0 +1,964 @@
+/* ==========================================================================
+   AFTERGLOW ATELIER POWER TOOLS (js/shared-tools.js)
+   Cross-studio utilities mounted cleanly on every workbench:
+   - Target-Model Output Adapters (Raw, Flux, Midjourney, SDXL, Veo / Kling)
+   - Prompt Token Budget Meter & Reversible Compressor ("Tighten")
+   - Controlled Batch / Variation Pack Generator (respects locked fields)
+   - Side-by-Side Word-Level Prompt Diff Modal
+   - Pinned Mini-Snippets Library (cross-studio localStorage)
+   - Keyboard Shortcuts Overlay (?)
+   - Mobile Quick-Action Dock (<= 900px)
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  const ADAPTER_KEY_PREFIX = 'afterglow_adapter_v1_';
+  const BUDGET_KEY = 'afterglow_budget_v1';
+  const SNIPPETS_KEY = 'afterglow_snippets_v1';
+  const SNIPPETS_ACTIVE_PREFIX = 'afterglow_snippets_active_v1_';
+
+  const ADAPTERS = [
+    { id: 'raw', label: 'Raw' },
+    { id: 'flux', label: 'Flux' },
+    { id: 'mj', label: 'Midjourney' },
+    { id: 'sdxl', label: 'SDXL' },
+    { id: 'video', label: 'Veo / Kling' }
+  ];
+
+  const BUDGETS = [
+    { id: 0, label: '∞' },
+    { id: 75, label: '75t' },
+    { id: 200, label: '200t' },
+    { id: 500, label: '500t' }
+  ];
+
+  let activeAdapter = 'raw';
+  let activeBudget = 0;
+  let tightenOn = false;
+  let lastRawPrompt = '';
+  let lastMountedTextarea = null;
+  let isApplyingDisplay = false;
+
+  function pageKey() {
+    return (location.pathname.split('/').pop() || 'photoshoot.html').split('?')[0].replace(/\.html$/i, '');
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function estimateTokens(text) {
+    if (!text) return 0;
+    if (root.AfterglowVeil?.estimateTokens) return root.AfterglowVeil.estimateTokens(text);
+    return Math.ceil(String(text).length / 4);
+  }
+
+  function getApi() {
+    if (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function') {
+      const a = root.AfterglowEngine.getActive();
+      if (a) return a;
+    }
+    return root.AfterglowStudio || null;
+  }
+
+  function toast(msg) {
+    const api = getApi();
+    if (api && typeof api.toast === 'function') { api.toast(msg); return; }
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('flash', 'show');
+    void t.offsetWidth;
+    t.classList.add('flash', 'show');
+    clearTimeout(t._agTimer);
+    t._agTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function copyText(text, msg) {
+    const done = () => toast(msg || 'Copied to clipboard.');
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:-9999px;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed.'); }
+      ta.remove();
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+  }
+
+  function splitPositiveNegative(raw) {
+    const text = String(raw || '');
+    const negMarkers = [
+      /(?:^|\n)[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:/im
+    ];
+    let splitIdx = -1;
+    for (const re of negMarkers) {
+      const m = re.exec(text);
+      if (m && (splitIdx === -1 || m.index < splitIdx)) splitIdx = m.index;
+    }
+    if (splitIdx === -1) return { positive: text.trim(), negative: '' };
+    const negBlock = text.slice(splitIdx).replace(/^[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:\s*/i, '').trim();
+    return {
+      positive: text.slice(0, splitIdx).trim(),
+      negative: negBlock
+    };
+  }
+
+  function getActiveRatio() {
+    const chip = document.querySelector('.ratio-chip.active');
+    if (chip && chip.dataset.ratio) return chip.dataset.ratio.trim();
+    const api = getApi();
+    const lbl = api?.getValues?.()?.aspect?.label || '';
+    const m = lbl.match(/\b(\d{1,2}:\d{1,2})\b/);
+    return m ? m[1] : '';
+  }
+
+  function flattenProse(text) {
+    return String(text || '')
+      .replace(/^[ \t]*[•\-*]\s+/gm, '')
+      .replace(/^[ \t]*[A-Z][A-Z0-9 /&\-]{3,}:\s*/gm, '')
+      .replace(/\s*\n+\s*/g, ' ')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+  }
+
+  function compressPrompt(text, targetTokens) {
+    let out = String(text || '');
+    const fillerPatterns = [
+      /\b(?:ultra-detailed|hyper-detailed|highly detailed|extremely realistic|photorealistic masterpiece|stunning editorial quality|editorial-grade|magazine-quality|award-winning|breathtaking|seamless photographic realism|authentic photographic realism|natural lived-in realism|rich tactile micro-detail|impeccable composition)\b[,\s]*/gi,
+      /\b(?:captured with extraordinary clarity|rendered in lifelike fidelity|with meticulous attention to detail|zero synthetic artifacts|no AI gloss)\b[,\s]*/gi,
+      /\b(?:IMPORTANT|MANDATORY|NOTE|REMINDER):\s*/g
+    ];
+    fillerPatterns.forEach(re => { out = out.replace(re, ' '); });
+    out = flattenProse(out)
+      .replace(/\s+([,.;:])/g, '$1')
+      .replace(/,\s*,+/g, ',')
+      .replace(/\.\s*\.+/g, '.')
+      .replace(/\s{2,}/g, ' ')
+      .trim();
+
+    if (targetTokens && targetTokens > 0) {
+      const approxChars = targetTokens * 4;
+      if (out.length > approxChars) {
+        const clauses = out.split(/(?<=[.;,])\s+/);
+        let kept = '';
+        for (const c of clauses) {
+          if ((kept + ' ' + c).trim().length <= approxChars) {
+            kept = (kept ? kept + ' ' : '') + c;
+          } else {
+            break;
+          }
+        }
+        if (kept.length >= Math.min(80, approxChars * 0.45)) {
+          out = kept.trim();
+        } else {
+          out = out.slice(0, approxChars).replace(/\s+\S*$/, '').trim();
+        }
+      }
+    }
+    return out;
+  }
+
+  function getActiveSnippetsText() {
+    const all = loadSnippets();
+    const activeIds = new Set(loadActiveSnippetIds());
+    const parts = all.filter(s => activeIds.has(s.id)).map(s => s.text.trim()).filter(Boolean);
+    return parts.join(', ');
+  }
+
+  function formatPrompt(rawText, adapterId, opts) {
+    const o = opts || {};
+    const useTighten = o.tighten !== undefined ? o.tighten : tightenOn;
+    const budget = o.budget !== undefined ? o.budget : activeBudget;
+    const mode = adapterId || activeAdapter || 'raw';
+    const baseRaw = String(rawText || '').trim();
+    if (!baseRaw) return '';
+
+    const snippetTail = getActiveSnippetsText();
+    let { positive, negative } = splitPositiveNegative(baseRaw);
+    if (snippetTail) {
+      positive = positive ? `${positive}\n\nPinned kit: ${snippetTail}` : snippetTail;
+    }
+
+    if (useTighten) {
+      positive = compressPrompt(positive, budget > 0 ? Math.max(40, budget - (negative && mode !== 'flux' ? 20 : 0)) : 0);
+      if (negative) {
+        negative = negative.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 14).join(', ');
+      }
+    }
+
+    const ratio = getActiveRatio();
+    if (mode === 'raw') {
+      if (!useTighten && !snippetTail) return baseRaw;
+      return negative ? `${positive}\n\nAVOID / NEGATIVE GUIDANCE:\n${negative}` : positive;
+    }
+    if (mode === 'flux') {
+      return flattenProse(positive);
+    }
+    if (mode === 'mj') {
+      let line = flattenProse(positive);
+      if (ratio) line += ` --ar ${ratio}`;
+      if (negative) {
+        const negList = negative
+          .replace(/\b(?:zero|no|avoid|never|strictly avoid)\s+/gi, '')
+          .split(/[,;\n]+/)
+          .map(x => x.trim())
+          .filter(Boolean)
+          .slice(0, 18)
+          .join(', ');
+        if (negList) line += ` --no ${negList}`;
+      }
+      return line;
+    }
+    if (mode === 'sdxl') {
+      const posLine = flattenProse(positive);
+      const negLine = negative ? negative.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).join(', ') : 'blurry, low quality, deformed hands, extra fingers, watermark';
+      return `POSITIVE:\n${posLine}\n\nNEGATIVE:\n${negLine}`;
+    }
+    if (mode === 'video') {
+      const posLine = flattenProse(positive);
+      const negLine = negative ? negative.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 12).join(', ') : '';
+      const ratioNote = ratio ? `Aspect: ${ratio}. ` : '';
+      return `[SHOT DIRECTION]\n${ratioNote}${posLine}` + (negLine ? `\n\n[AVOID]\n${negLine}` : '');
+    }
+    return baseRaw;
+  }
+
+  // --- Snippets Storage ---
+  function loadSnippets() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SNIPPETS_KEY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveSnippets(arr) {
+    try { localStorage.setItem(SNIPPETS_KEY, JSON.stringify(arr.slice(0, 60))); } catch (e) {}
+  }
+  function loadActiveSnippetIds() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(SNIPPETS_ACTIVE_PREFIX + pageKey()) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveActiveSnippetIds(arr) {
+    try { localStorage.setItem(SNIPPETS_ACTIVE_PREFIX + pageKey(), JSON.stringify(arr)); } catch (e) {}
+  }
+
+  // --- Load Persisted Tool Preferences ---
+  function loadPrefs() {
+    try {
+      const savedAdapter = localStorage.getItem(ADAPTER_KEY_PREFIX + pageKey());
+      if (savedAdapter && ADAPTERS.some(a => a.id === savedAdapter)) activeAdapter = savedAdapter;
+      const savedBudget = Number(localStorage.getItem(BUDGET_KEY) || '0');
+      if (BUDGETS.some(b => b.id === savedBudget)) activeBudget = savedBudget;
+    } catch (e) {}
+  }
+
+  function updateBudgetMeter(text) {
+    const meter = document.getElementById('agBudgetFill');
+    const lbl = document.getElementById('agBudgetLabel');
+    const tokens = estimateTokens(text);
+    if (lbl) {
+      lbl.textContent = activeBudget > 0 ? `${tokens} / ${activeBudget}t` : `${tokens}t`;
+    }
+    if (meter) {
+      if (activeBudget <= 0) {
+        meter.style.width = Math.min(100, Math.round(tokens / 6)) + '%';
+        meter.className = 'ag-budget-fill ok';
+      } else {
+        const pct = Math.min(100, Math.round((tokens / activeBudget) * 100));
+        meter.style.width = pct + '%';
+        meter.className = 'ag-budget-fill ' + (tokens > activeBudget ? 'over' : (tokens > activeBudget * 0.85 ? 'warn' : 'ok'));
+      }
+    }
+  }
+
+  function applyDisplayTransform(sourceRaw) {
+    const promptEl = document.getElementById('prompt');
+    if (!promptEl || isApplyingDisplay) return;
+    if (typeof sourceRaw === 'string') lastRawPrompt = sourceRaw;
+    const base = lastRawPrompt || promptEl.value || '';
+    const activeSnipCount = loadActiveSnippetIds().filter(id => loadSnippets().some(s => s.id === id)).length;
+    const snipBadge = document.getElementById('agPinsBadge');
+    if (snipBadge) {
+      snipBadge.textContent = activeSnipCount ? String(activeSnipCount) : '';
+      snipBadge.classList.toggle('hidden', activeSnipCount === 0);
+    }
+
+    const formatted = formatPrompt(base, activeAdapter, { tighten: tightenOn, budget: activeBudget });
+    isApplyingDisplay = true;
+    try {
+      promptEl.value = formatted;
+    } finally {
+      isApplyingDisplay = false;
+    }
+    updateBudgetMeter(formatted);
+    const wc = document.getElementById('wordCount');
+    if (wc && (activeAdapter !== 'raw' || tightenOn || activeSnipCount > 0)) {
+      const words = formatted.trim() ? formatted.trim().split(/\s+/).length : 0;
+      const toks = estimateTokens(formatted);
+      const tag = [
+        activeAdapter !== 'raw' ? ADAPTERS.find(a => a.id === activeAdapter)?.label : '',
+        tightenOn ? 'Tight' : '',
+        activeSnipCount ? `+${activeSnipCount} pin` : ''
+      ].filter(Boolean).join(' · ');
+      wc.textContent = `${words.toLocaleString()} words · ${formatted.length.toLocaleString()} chars · ~${toks.toLocaleString()} tokens · ${tag}`;
+    }
+  }
+
+  // --- Side-by-Side Word-Level Prompt Diff ---
+  function computeWordDiff(oldStr, newStr) {
+    const a = String(oldStr || '').split(/(\s+)/);
+    const b = String(newStr || '').split(/(\s+)/);
+    // Keep diff fast for very long prompts via bounded prefix/suffix + LCS
+    let start = 0;
+    while (start < a.length && start < b.length && a[start] === b[start]) start++;
+    let endA = a.length - 1;
+    let endB = b.length - 1;
+    while (endA >= start && endB >= start && a[endA] === b[endB]) { endA--; endB--; }
+
+    const prefix = a.slice(0, start);
+    const suffix = a.slice(endA + 1);
+    const midA = a.slice(start, endA + 1);
+    const midB = b.slice(start, endB + 1);
+
+    const removed = [];
+    const added = [];
+    if (midA.length * midB.length > 40000) {
+      midA.forEach(tok => removed.push({ type: 'del', text: tok }));
+      midB.forEach(tok => added.push({ type: 'add', text: tok }));
+    } else {
+      const m = midA.length, n = midB.length;
+      const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+      for (let i = m - 1; i >= 0; i--) {
+        for (let j = n - 1; j >= 0; j--) {
+          dp[i][j] = midA[i] === midB[j] ? 1 + dp[i + 1][j + 1] : Math.max(dp[i + 1][j], dp[i][j + 1]);
+        }
+      }
+      let i = 0, j = 0;
+      while (i < m && j < n) {
+        if (midA[i] === midB[j]) {
+          removed.push({ type: 'eq', text: midA[i] });
+          added.push({ type: 'eq', text: midB[j] });
+          i++; j++;
+        } else if (dp[i + 1][j] >= dp[i][j + 1]) {
+          removed.push({ type: 'del', text: midA[i++] });
+        } else {
+          added.push({ type: 'add', text: midB[j++] });
+        }
+      }
+      while (i < m) removed.push({ type: 'del', text: midA[i++] });
+      while (j < n) added.push({ type: 'add', text: midB[j++] });
+    }
+
+    const eqStart = prefix.map(t => ({ type: 'eq', text: t }));
+    const eqEnd = suffix.map(t => ({ type: 'eq', text: t }));
+    return {
+      left: [...eqStart, ...removed, ...eqEnd],
+      right: [...eqStart, ...added, ...eqEnd]
+    };
+  }
+
+  function renderDiffTokens(tokens) {
+    return tokens.map(t => {
+      if (t.type === 'add') return `<mark class="ag-diff-add">${escapeHtml(t.text)}</mark>`;
+      if (t.type === 'del') return `<mark class="ag-diff-del">${escapeHtml(t.text)}</mark>`;
+      return escapeHtml(t.text);
+    }).join('');
+  }
+
+  function ensureModalShell(id, title, subtitle) {
+    let modal = document.getElementById(id);
+    if (modal) return modal;
+    const backdrop = document.createElement('div');
+    backdrop.className = 'ag-tool-backdrop';
+    backdrop.id = id + 'Backdrop';
+    modal = document.createElement('div');
+    modal.className = 'ag-tool-modal';
+    modal.id = id;
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-label', title);
+    modal.innerHTML = `
+      <div class="ag-tool-head">
+        <div>
+          <h3>${escapeHtml(title)}</h3>
+          <p>${escapeHtml(subtitle || '')}</p>
+        </div>
+        <button type="button" class="btn btn-quiet btn-small ag-tool-close" aria-label="Close">✕ Close</button>
+      </div>
+      <div class="ag-tool-body"></div>
+    `;
+    document.body.append(backdrop, modal);
+    const close = () => {
+      backdrop.classList.remove('open');
+      modal.classList.remove('open');
+    };
+    backdrop.addEventListener('click', close);
+    modal.querySelector('.ag-tool-close').addEventListener('click', close);
+    modal._agClose = close;
+    modal._agOpen = () => {
+      backdrop.classList.add('open');
+      modal.classList.add('open');
+    };
+    return modal;
+  }
+
+  function openDiffModal(oldText, newText, oldLabel, newLabel) {
+    const modal = ensureModalShell('agDiffModal', '⇄ Prompt Diff Comparison', 'Word-level side-by-side diff highlighting removed and added phrases.');
+    const body = modal.querySelector('.ag-tool-body');
+    const diff = computeWordDiff(oldText || '', newText || '');
+    const addedCount = diff.right.filter(t => t.type === 'add' && t.text.trim()).length;
+    const removedCount = diff.left.filter(t => t.type === 'del' && t.text.trim()).length;
+    body.innerHTML = `
+      <div class="ag-diff-stats">
+        <span class="ag-diff-stat-del">− ${removedCount} removed</span>
+        <span class="ag-diff-stat-add">+ ${addedCount} added</span>
+      </div>
+      <div class="ag-diff-grid">
+        <div class="ag-diff-col">
+          <div class="ag-diff-col-head">${escapeHtml(oldLabel || 'Saved / Previous')}</div>
+          <div class="ag-diff-pane">${renderDiffTokens(diff.left)}</div>
+        </div>
+        <div class="ag-diff-col">
+          <div class="ag-diff-col-head">${escapeHtml(newLabel || 'Current Prompt')}</div>
+          <div class="ag-diff-pane">${renderDiffTokens(diff.right)}</div>
+        </div>
+      </div>
+    `;
+    modal._agOpen();
+  }
+
+  // --- Variation Pack Generator ---
+  function pickVariationAxes(api) {
+    const fields = api?.getFields?.() || {};
+    const locked = api?.getLockedFields?.() || new Set();
+    const axes = [
+      { id: 'mixed', label: 'Mixed (all unlocked fields)', match: () => true },
+      { id: 'lighting', label: 'Lighting only', match: k => /light|mood|glow|grade/i.test(k) },
+      { id: 'camera', label: 'Camera / Lens / Angle', match: k => /cam|lens|angle|shot|fram|comp/i.test(k) },
+      { id: 'expression', label: 'Expression / Pose', match: k => /expr|pose|gaze|smile|posture/i.test(k) },
+      { id: 'hair', label: 'Hair Color / Styling', match: k => /hair.?col|hair.?tone|dye|gloss|color/i.test(k) }
+    ];
+    return axes.map(a => {
+      const keys = Object.keys(fields).filter(k => {
+        if (locked.has(k)) return false;
+        const f = fields[k];
+        if (!Array.isArray(f?.opts) || f.opts.length < 2) return false;
+        return a.match(k);
+      });
+      return { ...a, count: keys.length, keys };
+    });
+  }
+
+  function generateVariations(count, axisId) {
+    const api = getApi();
+    if (!api || !api.ctx) return [];
+    const fields = api.getFields() || {};
+    const values = api.getValues() || {};
+    const locked = api.getLockedFields() || new Set();
+    const axes = pickVariationAxes(api);
+    const axis = axes.find(a => a.id === axisId) || axes[0];
+    const targetKeys = axis.keys.filter(k => !locked.has(k) && Array.isArray(fields[k]?.opts) && fields[k].opts.length > 1);
+    if (!targetKeys.length) return [];
+
+    // Save original values
+    const orig = { ...values };
+    const results = [];
+    const oldSkip = api.buildPrompt._skipSave;
+    api.buildPrompt._skipSave = true;
+    try {
+      for (let i = 0; i < count; i++) {
+        // Restore baseline before applying variation
+        Object.keys(orig).forEach(k => { values[k] = orig[k]; });
+        const changes = [];
+        if (axisId === 'mixed') {
+          const sample = targetKeys.slice().sort(() => Math.random() - 0.5).slice(0, Math.min(3, targetKeys.length));
+          sample.forEach(k => {
+            const opts = fields[k].opts;
+            const pick = opts[Math.floor(Math.random() * opts.length)];
+            if (pick && pick !== orig[k]) {
+              values[k] = pick;
+              changes.push(`${fields[k].label}: ${pick.label}`);
+            }
+          });
+        } else {
+          targetKeys.forEach(k => {
+            const opts = fields[k].opts;
+            const curIdx = Math.max(0, opts.indexOf(orig[k]));
+            const step = Math.max(1, Math.floor(opts.length / Math.max(2, count)));
+            const pick = opts[(curIdx + (i + 1) * step) % opts.length];
+            if (pick) {
+              values[k] = pick;
+              changes.push(`${fields[k].label}: ${pick.label}`);
+            }
+          });
+        }
+        const raw = api.buildPrompt();
+        const formatted = formatPrompt(raw, activeAdapter, { tighten: tightenOn, budget: activeBudget });
+        results.push({
+          index: i + 1,
+          label: changes.slice(0, 3).join(' · ') || `Variation ${i + 1}`,
+          prompt: formatted
+        });
+      }
+    } finally {
+      Object.keys(orig).forEach(k => { values[k] = orig[k]; });
+      api.buildPrompt._skipSave = oldSkip;
+      const restoredRaw = api.buildPrompt();
+      applyDisplayTransform(restoredRaw);
+    }
+    return results;
+  }
+
+  function openVariationsModal() {
+    const api = getApi();
+    if (!api) { toast('Variations are available inside studio workbenches.'); return; }
+    const modal = ensureModalShell('agVariationsModal', '✦ Batch / Variation Pack', 'Generate controlled prompt variations while holding locked fields constant.');
+    const body = modal.querySelector('.ag-tool-body');
+    const axes = pickVariationAxes(api);
+    let lastPack = [];
+
+    body.innerHTML = `
+      <div class="ag-var-controls">
+        <label class="ag-var-label">Vary:
+          <select id="agVarAxis" class="ag-vault-select">
+            ${axes.map(a => `<option value="${escapeHtml(a.id)}" ${a.count === 0 ? 'disabled' : ''}>${escapeHtml(a.label)} (${a.count})</option>`).join('')}
+          </select>
+        </label>
+        <label class="ag-var-label">Count:
+          <select id="agVarCount" class="ag-vault-select">
+            <option value="4" selected>4 variations</option>
+            <option value="6">6 variations</option>
+            <option value="8">8 variations</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-primary btn-small" id="agVarGenBtn">⚡ Generate Pack</button>
+      </div>
+      <div class="ag-var-actions hidden" id="agVarActions">
+        <button type="button" class="btn btn-secondary btn-small" id="agVarCopyAllBtn">▣ Copy All Numbered</button>
+        <button type="button" class="btn btn-secondary btn-small" id="agVarExpJsonBtn">⬇ JSON</button>
+        <button type="button" class="btn btn-secondary btn-small" id="agVarExpCsvBtn">⬇ CSV</button>
+      </div>
+      <div class="ag-var-list" id="agVarList">
+        <div class="ag-vault-empty">Choose an axis and click <strong>⚡ Generate Pack</strong>. Any locked fields stay fixed across every shot.</div>
+      </div>
+    `;
+
+    const listEl = body.querySelector('#agVarList');
+    const actEl = body.querySelector('#agVarActions');
+
+    function downloadFile(name, content, type) {
+      const blob = new Blob([content], { type });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    body.querySelector('#agVarGenBtn').addEventListener('click', () => {
+      const axisId = body.querySelector('#agVarAxis').value;
+      const count = Number(body.querySelector('#agVarCount').value) || 4;
+      lastPack = generateVariations(count, axisId);
+      if (!lastPack.length) {
+        listEl.innerHTML = `<div class="ag-vault-empty">No unlocked fields available for that axis. Unlock a field or pick another axis.</div>`;
+        actEl.classList.add('hidden');
+        return;
+      }
+      actEl.classList.remove('hidden');
+      listEl.innerHTML = lastPack.map((v, idx) => `
+        <article class="ag-var-card">
+          <div class="ag-var-card-head">
+            <strong>#${v.index} — ${escapeHtml(v.label)}</strong>
+            <button type="button" class="btn btn-secondary btn-small ag-var-copy-one" data-idx="${idx}">Copy</button>
+          </div>
+          <pre class="ag-vault-prompt-preview">${escapeHtml(v.prompt)}</pre>
+        </article>
+      `).join('');
+    });
+
+    listEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('.ag-var-copy-one');
+      if (!btn) return;
+      const item = lastPack[Number(btn.dataset.idx)];
+      if (item) copyText(item.prompt, `Copied variation #${item.index}.`);
+    });
+
+    body.querySelector('#agVarCopyAllBtn').addEventListener('click', () => {
+      const text = lastPack.map(v => `=== VARIATION #${v.index}: ${v.label} ===\n${v.prompt}`).join('\n\n');
+      copyText(text, `Copied ${lastPack.length} variations.`);
+    });
+    body.querySelector('#agVarExpJsonBtn').addEventListener('click', () => {
+      downloadFile(`afterglow-${pageKey()}-variations.json`, JSON.stringify({ studio: pageKey(), adapter: activeAdapter, variations: lastPack }, null, 2), 'application/json');
+    });
+    body.querySelector('#agVarExpCsvBtn').addEventListener('click', () => {
+      const csvEsc = s => '"' + String(s ?? '').replace(/"/g, '""') + '"';
+      const rows = ['index,label,prompt', ...lastPack.map(v => [v.index, csvEsc(v.label), csvEsc(v.prompt)].join(','))];
+      downloadFile(`afterglow-${pageKey()}-variations.csv`, rows.join('\n'), 'text/csv;charset=utf-8');
+    });
+
+    modal._agOpen();
+  }
+
+  // --- Pinned Mini-Snippets Modal ---
+  function openPinsModal() {
+    const modal = ensureModalShell('agPinsModal', '📌 Pinned Mini-Snippets', 'Reusable camera, lighting, or styling phrases you can toggle onto any studio prompt.');
+    const body = modal.querySelector('.ag-tool-body');
+
+    function render() {
+      const items = loadSnippets();
+      const activeSet = new Set(loadActiveSnippetIds());
+      body.innerHTML = `
+        <div class="ag-pins-add">
+          <input type="text" id="agPinTitle" class="ag-vault-input" placeholder="Label (e.g. My lighting rig)" aria-label="Snippet label">
+          <input type="text" id="agPinCat" class="ag-vault-input ag-pins-cat" placeholder="Tag (e.g. Lighting)" aria-label="Snippet tag">
+          <input type="text" id="agPinText" class="ag-vault-input ag-pins-text" placeholder="Prompt phrase to append…" aria-label="Snippet text">
+          <button type="button" class="btn btn-primary btn-small" id="agPinAddBtn">+ Pin</button>
+        </div>
+        <div class="ag-pins-list">
+          ${items.length ? items.map(s => `
+            <div class="ag-pin-card ${activeSet.has(s.id) ? 'active' : ''}" data-id="${escapeHtml(s.id)}">
+              <label class="ag-pin-toggle">
+                <input type="checkbox" class="ag-pin-chk" ${activeSet.has(s.id) ? 'checked' : ''}>
+                <div>
+                  <strong>${escapeHtml(s.title)}</strong>
+                  ${s.cat ? `<span class="ag-vault-badge">${escapeHtml(s.cat)}</span>` : ''}
+                  <div class="ag-pin-phrase">${escapeHtml(s.text)}</div>
+                </div>
+              </label>
+              <div class="ag-pin-actions">
+                <button type="button" class="btn btn-secondary btn-small ag-pin-copy">Copy</button>
+                <button type="button" class="btn btn-quiet btn-small ag-pin-del" aria-label="Delete snippet">🗑</button>
+              </div>
+            </div>
+          `).join('') : '<div class="ag-vault-empty">No pinned snippets yet. Add your favorite lighting rig, lens combo, or texture phrase above.</div>'}
+        </div>
+      `;
+    }
+
+    body.addEventListener('click', (e) => {
+      if (e.target.id === 'agPinAddBtn') {
+        const title = (body.querySelector('#agPinTitle').value || '').trim();
+        const cat = (body.querySelector('#agPinCat').value || '').trim();
+        const text = (body.querySelector('#agPinText').value || '').trim();
+        if (!text) { toast('Enter a snippet phrase to pin.'); return; }
+        const items = loadSnippets();
+        const id = 'pin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+        items.unshift({ id, title: title || text.slice(0, 32), cat, text });
+        saveSnippets(items);
+        const act = loadActiveSnippetIds();
+        act.push(id);
+        saveActiveSnippetIds(act);
+        applyDisplayTransform();
+        render();
+        toast('Pinned snippet and enabled for this studio.');
+        return;
+      }
+      const card = e.target.closest('.ag-pin-card');
+      if (!card) return;
+      const id = card.dataset.id;
+      const items = loadSnippets();
+      const target = items.find(x => x.id === id);
+      if (e.target.closest('.ag-pin-copy') && target) {
+        copyText(target.text, 'Copied snippet.');
+      } else if (e.target.closest('.ag-pin-del')) {
+        saveSnippets(items.filter(x => x.id !== id));
+        saveActiveSnippetIds(loadActiveSnippetIds().filter(x => x !== id));
+        applyDisplayTransform();
+        render();
+      }
+    });
+
+    body.addEventListener('change', (e) => {
+      if (!e.target.classList.contains('ag-pin-chk')) return;
+      const card = e.target.closest('.ag-pin-card');
+      if (!card) return;
+      const id = card.dataset.id;
+      const act = new Set(loadActiveSnippetIds());
+      if (e.target.checked) act.add(id);
+      else act.delete(id);
+      saveActiveSnippetIds([...act]);
+      card.classList.toggle('active', e.target.checked);
+      applyDisplayTransform();
+    });
+
+    render();
+    modal._agOpen();
+  }
+
+  // --- Keyboard Shortcuts Overlay (?) ---
+  function openShortcutsModal() {
+    const modal = ensureModalShell('agShortcutsModal', '⌨ Keyboard Shortcuts', 'Quick commands available across Afterglow Atelier.');
+    const body = modal.querySelector('.ag-tool-body');
+    const rows = [
+      ['Ctrl / ⌘ + K', 'Open global search across studios, controls, presets & vault'],
+      ['Ctrl / ⌘ + Z', 'Undo last studio change'],
+      ['Ctrl / ⌘ + Shift + Z', 'Redo last undone change'],
+      ['Ctrl / ⌘ + Shift + C', 'Copy current formatted prompt'],
+      ['Alt + R', 'Randomize unlocked fields'],
+      ['[ / ]', 'Previous / next studio section'],
+      ['?', 'Open this keyboard shortcuts guide'],
+      ['Esc', 'Close active modal or dropdown']
+    ];
+    body.innerHTML = `
+      <div class="ag-shortcuts-grid">
+        ${rows.map(([k, desc]) => `
+          <div class="ag-shortcut-row">
+            <kbd class="ag-kbd">${escapeHtml(k)}</kbd>
+            <span>${escapeHtml(desc)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+    modal._agOpen();
+  }
+
+  // --- Mount UI inside Studio Preview Panel ---
+  function mountToolsUI() {
+    loadPrefs();
+    const promptEl = document.getElementById('prompt');
+    if (!promptEl || document.getElementById('agAdapterBar')) return;
+    lastMountedTextarea = promptEl;
+    lastRawPrompt = promptEl.value || '';
+
+    // 1. Insert Adapter + Budget + Tighten bar right before .prompt-meta
+    const metaEl = promptEl.parentElement?.querySelector('.prompt-meta');
+    const bar = document.createElement('div');
+    bar.className = 'ag-adapter-bar';
+    bar.id = 'agAdapterBar';
+    bar.innerHTML = `
+      <div class="ag-adapter-pills" role="group" aria-label="Target model format">
+        ${ADAPTERS.map(a => `<button type="button" class="ag-adapter-pill ${a.id === activeAdapter ? 'active' : ''}" data-adapter="${a.id}">${escapeHtml(a.label)}</button>`).join('')}
+      </div>
+      <div class="ag-budget-row">
+        <div class="ag-budget-meter" title="Estimated prompt tokens vs target budget">
+          <div class="ag-budget-fill ok" id="agBudgetFill"></div>
+        </div>
+        <span class="ag-budget-label" id="agBudgetLabel">0t</span>
+        <select id="agBudgetSelect" class="ag-budget-select" aria-label="Token budget preset" title="Token budget target">
+          ${BUDGETS.map(b => `<option value="${b.id}" ${b.id === activeBudget ? 'selected' : ''}>${escapeHtml(b.label)}</option>`).join('')}
+        </select>
+        <button type="button" class="ag-tighten-btn" id="agTightenBtn" aria-pressed="false" title="Reversibly tighten redundant filler phrases">Tighten</button>
+      </div>
+    `;
+    if (metaEl) metaEl.parentElement.insertBefore(bar, metaEl);
+    else promptEl.parentElement.insertBefore(bar, promptEl);
+
+    bar.addEventListener('click', (e) => {
+      const pill = e.target.closest('.ag-adapter-pill');
+      if (pill) {
+        activeAdapter = pill.dataset.adapter;
+        try { localStorage.setItem(ADAPTER_KEY_PREFIX + pageKey(), activeAdapter); } catch (err) {}
+        bar.querySelectorAll('.ag-adapter-pill').forEach(p => p.classList.toggle('active', p === pill));
+        applyDisplayTransform();
+        toast(`Format: ${ADAPTERS.find(a => a.id === activeAdapter)?.label}`);
+      } else if (e.target.closest('#agTightenBtn')) {
+        tightenOn = !tightenOn;
+        const b = e.target.closest('#agTightenBtn');
+        b.classList.toggle('active', tightenOn);
+        b.setAttribute('aria-pressed', String(tightenOn));
+        b.textContent = tightenOn ? 'Full' : 'Tighten';
+        applyDisplayTransform();
+        toast(tightenOn ? 'Prompt tightened (reversible).' : 'Restored full prompt.');
+      }
+    });
+
+    bar.querySelector('#agBudgetSelect').addEventListener('change', (e) => {
+      activeBudget = Number(e.target.value) || 0;
+      try { localStorage.setItem(BUDGET_KEY, String(activeBudget)); } catch (err) {}
+      applyDisplayTransform();
+    });
+
+    // 2. Add Variations, Pins, Shortcuts buttons to More Actions drawer
+    const moreGrid = document.querySelector('.ag-more-actions-grid');
+    if (moreGrid && !document.getElementById('agVariationsBtn')) {
+      moreGrid.insertAdjacentHTML('beforeend', `
+        <button class="btn btn-secondary btn-small" id="agVariationsBtn" type="button">✦ Variations</button>
+        <button class="btn btn-secondary btn-small" id="agPinsBtn" type="button">📌 Pins <span class="badge hidden" id="agPinsBadge"></span></button>
+        <button class="btn btn-secondary btn-small" id="agShortcutsBtn" type="button">⌨ Shortcuts</button>
+      `);
+      document.getElementById('agVariationsBtn')?.addEventListener('click', openVariationsModal);
+      document.getElementById('agPinsBtn')?.addEventListener('click', openPinsModal);
+      document.getElementById('agShortcutsBtn')?.addEventListener('click', openShortcutsModal);
+    }
+
+    // 3. Add one-click "Continue in..." quick action bar below preview-buttons
+    const pBtns = document.querySelector('.preview-buttons');
+    if (pBtns && !document.getElementById('agContinueBar') && root.AfterglowHandoff?.handoffTo) {
+      const curFile = (location.pathname.split('/').pop() || 'photoshoot.html').split('?')[0];
+      const targets = [
+        { file: 'video.html', label: '🎬 Video Director' },
+        { file: 'storyboard.html', label: '🎞️ Storyboard' },
+        { file: 'image_doctor.html', label: '🔬 Image Doctor' }
+      ].filter(t => t.file !== curFile);
+      const cbar = document.createElement('div');
+      cbar.className = 'ag-continue-bar';
+      cbar.id = 'agContinueBar';
+      cbar.innerHTML = `<span class="ag-continue-label">Continue in:</span>` +
+        targets.map(t => `<button type="button" class="ag-continue-btn" data-target="${escapeHtml(t.file)}">${escapeHtml(t.label)} →</button>`).join('');
+      cbar.addEventListener('click', (e) => {
+        const b = e.target.closest('.ag-continue-btn');
+        if (b) root.AfterglowHandoff.handoffTo(b.dataset.target);
+      });
+      pBtns.parentElement.insertBefore(cbar, pBtns.nextSibling);
+    }
+
+    // 4. Add Undo / Redo buttons to preview-top-actions
+    const topAct = document.querySelector('.preview-top-actions');
+    if (topAct && !document.getElementById('agUndoBtn')) {
+      const wrap = document.createElement('span');
+      wrap.className = 'ag-undo-group';
+      wrap.innerHTML = `
+        <button type="button" class="btn btn-quiet btn-small" id="agUndoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
+        <button type="button" class="btn btn-quiet btn-small" id="agRedoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button>
+      `;
+      topAct.insertBefore(wrap, topAct.firstChild);
+      document.getElementById('agUndoBtn')?.addEventListener('click', () => getApi()?.undo?.());
+      document.getElementById('agRedoBtn')?.addEventListener('click', () => getApi()?.redo?.());
+    }
+
+    // 5. Mobile Quick-Action Dock (<= 900px)
+    if (!document.getElementById('agMobileDock')) {
+      const dock = document.createElement('nav');
+      dock.className = 'ag-mobile-dock';
+      dock.id = 'agMobileDock';
+      dock.setAttribute('aria-label', 'Quick actions');
+      dock.innerHTML = `
+        <button type="button" class="ag-dock-btn ag-dock-primary" id="agDockCopy">▣ Copy</button>
+        <button type="button" class="ag-dock-btn" id="agDockRand">✦ Rand</button>
+        <button type="button" class="ag-dock-btn" id="agDockUndo">↶ Undo</button>
+        <button type="button" class="ag-dock-btn" id="agDockLint">✓ Lint</button>
+        <button type="button" class="ag-dock-btn" id="agDockVault">⭐ Vault</button>
+      `;
+      document.body.appendChild(dock);
+      document.getElementById('agDockCopy')?.addEventListener('click', () => {
+        const txt = document.getElementById('prompt')?.value || '';
+        copyText(txt, 'Copied to clipboard.');
+      });
+      document.getElementById('agDockRand')?.addEventListener('click', () => getApi()?.randomize?.());
+      document.getElementById('agDockUndo')?.addEventListener('click', () => getApi()?.undo?.());
+      document.getElementById('agDockLint')?.addEventListener('click', () => {
+        const pill = document.getElementById('agLinterPill') || document.querySelector('.ag-linter-pill');
+        if (pill) pill.click();
+        else toast('No linter warnings.');
+      });
+      document.getElementById('agDockVault')?.addEventListener('click', () => root.AfterglowVault?.openVaultModal?.(false));
+    }
+
+    // Hook into Afterglow:prompt-built event emitted by studio-engine.js
+    document.addEventListener('afterglow:prompt-built', (e) => {
+      applyDisplayTransform(typeof e.detail?.rawText === 'string' ? e.detail.rawText : undefined);
+    });
+
+    // Apply initial transform
+    applyDisplayTransform(lastRawPrompt);
+  }
+
+  // --- Global Keyboard Shortcuts ---
+  function bindGlobalShortcuts() {
+    if (root.__agToolsKeysBound) return;
+    root.__agToolsKeysBound = true;
+    document.addEventListener('keydown', (e) => {
+      const tag = (e.target?.tagName || '').toUpperCase();
+      const inEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable;
+
+      if (e.key === 'Escape') {
+        ['agDiffModal', 'agVariationsModal', 'agPinsModal', 'agShortcutsModal'].forEach(id => {
+          const m = document.getElementById(id);
+          if (m && m.classList.contains('open') && typeof m._agClose === 'function') m._agClose();
+        });
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'c') {
+        const txt = document.getElementById('prompt')?.value || '';
+        if (txt) { e.preventDefault(); copyText(txt, 'Copied formatted prompt.'); }
+        return;
+      }
+
+      if (inEditable) return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        const api = getApi();
+        if (!api) return;
+        if (e.shiftKey) {
+          if (api.redo?.()) e.preventDefault();
+        } else {
+          if (api.undo?.()) e.preventDefault();
+        }
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+        const api = getApi();
+        if (api?.redo?.()) e.preventDefault();
+        return;
+      }
+      if (e.altKey && e.key.toLowerCase() === 'r') {
+        const api = getApi();
+        if (api?.randomize) { e.preventDefault(); api.randomize(); }
+        return;
+      }
+      if (e.key === '?') {
+        e.preventDefault();
+        openShortcutsModal();
+        return;
+      }
+      if (e.key === '[' || e.key === ']') {
+        const api = getApi();
+        const secs = api?.getSections?.() || [];
+        if (!secs.length) return;
+        const cur = api.ctx?.getActiveSection?.();
+        const i = secs.findIndex(s => s.id === cur);
+        if (i >= 0) {
+          const next = e.key === ']' ? (i + 1) % secs.length : (i - 1 + secs.length) % secs.length;
+          api.goSection?.(secs[next].id);
+        }
+      }
+    });
+  }
+
+  function registerPwa() {
+    if (!('serviceWorker' in navigator)) return;
+    if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  function init() {
+    bindGlobalShortcuts();
+    mountToolsUI();
+    registerPwa();
+  }
+
+  root.AfterglowTools = {
+    init,
+    formatPrompt,
+    compressPrompt,
+    computeWordDiff,
+    openDiffModal,
+    openVariationsModal,
+    openPinsModal,
+    openShortcutsModal,
+    applyDisplayTransform,
+    getActiveAdapter: () => activeAdapter,
+    getRawPrompt: () => lastRawPrompt
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})(window);
