@@ -629,7 +629,10 @@
         <div class="ag-linter-item sev-${escapeHtml(f.severity)}">
           <div class="ag-linter-item-head">
             <strong>${escapeHtml(f.title)}</strong>
-            <button type="button" class="btn btn-quiet btn-small ag-linter-jump" data-idx="${idx}">Locate ↗</button>
+            <div style="display:flex;gap:4px;">
+              <button type="button" class="btn btn-secondary btn-small ag-linter-fix" data-idx="${idx}" title="Reset hinted field to default">Auto-fix</button>
+              <button type="button" class="btn btn-quiet btn-small ag-linter-jump" data-idx="${idx}">Locate ↗</button>
+            </div>
           </div>
           <p class="ag-linter-item-desc">${escapeHtml(f.detail)}</p>
           <div class="ag-linter-evidence">
@@ -644,6 +647,34 @@
         btn.addEventListener('click', () => {
           const item = findings[Number(btn.dataset.idx)];
           if (item) jumpToHint(item.fieldHints);
+        });
+      });
+
+      panel.querySelectorAll('.ag-linter-fix').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = findings[Number(btn.dataset.idx)];
+          if (!item) return;
+          const api = (root.AfterglowEngine && root.AfterglowEngine.getActive?.()) || root.AfterglowStudio;
+          const fields = api?.getFields?.() || {};
+          const hints = Array.isArray(item.fieldHints) ? item.fieldHints : [];
+          let fixedKey = null;
+          for (const h of hints) {
+            const hl = String(h || '').toLowerCase();
+            const found = Object.keys(fields).find(k => k.toLowerCase() === hl || String(fields[k]?.label || '').toLowerCase().includes(hl));
+            if (found && Array.isArray(fields[found]?.opts) && fields[found].opts.length) {
+              fixedKey = found;
+              break;
+            }
+          }
+          if (fixedKey && api?.setValues) {
+            api.pushUndoSnapshot?.();
+            const defOpt = fields[fixedKey].opts[fields[fixedKey].def || 0] || fields[fixedKey].opts[0];
+            api.setValues({ [fixedKey]: defOpt });
+            api.toast?.(`Auto-fixed: reset ${fields[fixedKey].label} to default.`);
+            setTimeout(render, 60);
+          } else {
+            jumpToHint(item.fieldHints);
+          }
         });
       });
     }

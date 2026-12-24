@@ -16,6 +16,162 @@
   const BUDGET_KEY = 'afterglow_budget_v1';
   const SNIPPETS_KEY = 'afterglow_snippets_v1';
   const SNIPPETS_ACTIVE_PREFIX = 'afterglow_snippets_active_v1_';
+  const IDENTITY_KEY = 'afterglow_identity_v1';
+  const IDENTITY_ON_PREFIX = 'afterglow_identity_on_v1_';
+  const HAIR_CONT_KEY = 'afterglow_hair_continuity_v1';
+  const FAV_OPTS_KEY = 'afterglow_dropdown_favs_v1';
+
+  const registeredLayers = [];
+  function registerLayer(id, fn) {
+    if (typeof fn !== 'function') return;
+    const idx = registeredLayers.findIndex(l => l.id === id);
+    if (idx >= 0) registeredLayers[idx] = { id, fn };
+    else registeredLayers.push({ id, fn });
+  }
+
+  // --- Global Model Identity Card ---
+  function loadIdentity() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(IDENTITY_KEY) || '{}');
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveIdentity(obj) {
+    try { localStorage.setItem(IDENTITY_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  function isIdentityEnabled() {
+    try { return localStorage.getItem(IDENTITY_ON_PREFIX + pageKey()) === '1'; } catch (e) { return false; }
+  }
+  function setIdentityEnabled(on) {
+    try { localStorage.setItem(IDENTITY_ON_PREFIX + pageKey(), on ? '1' : '0'); } catch (e) {}
+  }
+  function buildIdentityText() {
+    const id = loadIdentity();
+    const parts = [
+      id.age ? `age ${id.age}` : '',
+      id.skin ? `skin: ${id.skin}` : '',
+      id.eyes ? `eyes: ${id.eyes}` : '',
+      id.build ? `build: ${id.build}` : '',
+      id.marks ? `signature details: ${id.marks}` : ''
+    ].filter(Boolean);
+    return parts.length ? `Model Identity Anchor (maintain consistency): ${parts.join(', ')}.` : '';
+  }
+
+  // --- Hair Continuity Sync ---
+  function loadHairContinuity() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(HAIR_CONT_KEY) || 'null');
+      return obj && typeof obj === 'object' ? obj : null;
+    } catch (e) { return null; }
+  }
+  function saveHairContinuity(data) {
+    try { localStorage.setItem(HAIR_CONT_KEY, JSON.stringify({ ...data, ts: Date.now(), from: pageKey() })); } catch (e) {}
+  }
+  function captureCurrentHair() {
+    const api = getApi();
+    const vals = api?.getValues?.() || {};
+    const fields = api?.getFields?.() || {};
+    const cutKey = Object.keys(fields).find(k => /^(?:haircut|hair|hairstyle|cut)$/i.test(k) || /hair.?cut|hair.?style/i.test(k));
+    const colKey = Object.keys(fields).find(k => /hair.?col|hair.?tone|hair.?dye/i.test(k));
+    const cut = cutKey ? vals[cutKey]?.label : '';
+    const color = colKey ? vals[colKey]?.label : '';
+    if (cut || color) saveHairContinuity({ cut: cut || '', color: color || '' });
+  }
+  function syncHairFromContinuity() {
+    const saved = loadHairContinuity();
+    const api = getApi();
+    if (!saved || !api?.getFields) { toast('No saved hair state yet — pick a haircut in any studio first.'); return; }
+    const fields = api.getFields();
+    const patch = {};
+    const cutKey = Object.keys(fields).find(k => /^(?:haircut|hair|hairstyle|cut)$/i.test(k) || /hair.?cut|hair.?style/i.test(k));
+    const colKey = Object.keys(fields).find(k => /hair.?col|hair.?tone|hair.?dye/i.test(k));
+    if (cutKey && saved.cut) patch[cutKey] = saved.cut;
+    if (colKey && saved.color) patch[colKey] = saved.color;
+    if (!Object.keys(patch).length) { toast('No matching hair controls in this studio.'); return; }
+    api.pushUndoSnapshot?.();
+    api.setValues(patch);
+    toast(`Synced hair from ${saved.from}: ${[saved.cut, saved.color].filter(Boolean).join(' · ')}`);
+  }
+
+  // --- Favorite Options Starring ---
+  function loadFavOpts() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(FAV_OPTS_KEY) || '{}');
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveFavOpts(obj) {
+    try { localStorage.setItem(FAV_OPTS_KEY, JSON.stringify(obj)); } catch (e) {}
+  }
+  function toggleFavOpt(fieldId, label) {
+    const favs = loadFavOpts();
+    const list = Array.isArray(favs[fieldId]) ? favs[fieldId] : [];
+    const idx = list.indexOf(label);
+    if (idx >= 0) list.splice(idx, 1);
+    else list.unshift(label);
+    favs[fieldId] = list.slice(0, 30);
+    saveFavOpts(favs);
+  }
+  function enhanceDropdownFavorites(customEl) {
+    if (!customEl) return;
+    const fieldId = customEl.dataset.id || '';
+    const list = customEl.querySelector('.option-list');
+    if (!fieldId || !list) return;
+    const favs = new Set(loadFavOpts()[fieldId] || []);
+    const choices = Array.from(list.querySelectorAll('.choice'));
+    choices.forEach(btn => {
+      const lbl = btn.dataset.label || '';
+      if (!btn.querySelector('.ag-fav-star')) {
+        const star = document.createElement('span');
+        star.className = 'ag-fav-star' + (favs.has(lbl) ? ' active' : '');
+        star.title = 'Star favorite option';
+        star.textContent = favs.has(lbl) ? '★' : '☆';
+        star.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleFavOpt(fieldId, lbl);
+          enhanceDropdownFavorites(customEl);
+        });
+        btn.insertBefore(star, btn.firstChild);
+      } else {
+        const st = btn.querySelector('.ag-fav-star');
+        st.classList.toggle('active', favs.has(lbl));
+        st.textContent = favs.has(lbl) ? '★' : '☆';
+      }
+      btn.classList.toggle('ag-choice-fav', favs.has(lbl));
+    });
+    // Float starred options to top of list
+    const starredBtns = choices.filter(b => favs.has(b.dataset.label || ''));
+    if (starredBtns.length) {
+      const anchor = list.firstChild;
+      starredBtns.reverse().forEach(b => list.insertBefore(b, anchor));
+    }
+  }
+
+  // --- Prompt Health / Duplication Checker ---
+  function analyzePromptHealth(text) {
+    const notes = [];
+    const raw = String(text || '');
+    if (!raw.trim()) return notes;
+    if (/\[TBD\]|\[INSERT|\bTODO\b|\bundefined\b|\[object Object\]/i.test(raw)) {
+      notes.push('Contains unresolved placeholder text.');
+    }
+    const words = raw.toLowerCase().replace(/[^a-z0-9\s]+/g, ' ').split(/\s+/).filter(Boolean);
+    const seen = new Map();
+    for (let i = 0; i <= words.length - 5; i++) {
+      const gram = words.slice(i, i + 5).join(' ');
+      if (gram.length < 22) continue;
+      seen.set(gram, (seen.get(gram) || 0) + 1);
+    }
+    let dupCount = 0;
+    seen.forEach((cnt, gram) => {
+      if (cnt >= 2 && dupCount < 3) {
+        dupCount++;
+        notes.push(`Repeated phrase (${cnt}×): "${gram}…"`);
+      }
+    });
+    return notes;
+  }
 
   const ADAPTERS = [
     { id: 'raw', label: 'Raw' },
@@ -98,8 +254,14 @@
 
   function splitPositiveNegative(raw) {
     const text = String(raw || '');
+    const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:/i;
+    const canonMatch = canonRe.exec(text);
+    if (canonMatch) {
+      const negBlock = text.slice(canonMatch.index).replace(/^[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i, '').trim();
+      return { positive: text.slice(0, canonMatch.index).trim(), negative: negBlock };
+    }
     const negMarkers = [
-      /(?:^|\n)[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:/im
+      /(?:^|\n)[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:/im
     ];
     let splitIdx = -1;
     for (const re of negMarkers) {
@@ -107,7 +269,7 @@
       if (m && (splitIdx === -1 || m.index < splitIdx)) splitIdx = m.index;
     }
     if (splitIdx === -1) return { positive: text.trim(), negative: '' };
-    const negBlock = text.slice(splitIdx).replace(/^[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:\s*/i, '').trim();
+    const negBlock = text.slice(splitIdx).replace(/^[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:\s*/i, '').trim();
     return {
       positive: text.slice(0, splitIdx).trim(),
       negative: negBlock
@@ -295,7 +457,23 @@
       snipBadge.classList.toggle('hidden', activeSnipCount === 0);
     }
 
-    const formatted = formatPrompt(base, activeAdapter, { tighten: tightenOn, budget: activeBudget });
+    // Unified deterministic pipeline: raw -> Identity -> registered layers -> Adapter + Tighten
+    let staged = base;
+    if (isIdentityEnabled()) {
+      const idText = buildIdentityText();
+      if (idText) {
+        const sp = splitPositiveNegative(staged);
+        staged = sp.neg ? `${idText}\n\n${sp.pos}\n\nAVOID / NEGATIVE GUIDANCE:\n${sp.neg}` : `${idText}\n\n${sp.pos}`;
+      }
+    }
+    registeredLayers.forEach(layer => {
+      try {
+        const next = layer.fn(staged, { adapter: activeAdapter, tighten: tightenOn, budget: activeBudget });
+        if (typeof next === 'string') staged = next;
+      } catch (e) {}
+    });
+
+    const formatted = formatPrompt(staged, activeAdapter, { tighten: tightenOn, budget: activeBudget });
     isApplyingDisplay = true;
     try {
       promptEl.value = formatted;
@@ -303,6 +481,13 @@
       isApplyingDisplay = false;
     }
     updateBudgetMeter(formatted);
+    const healthEl = document.getElementById('agHealthPill');
+    if (healthEl) {
+      const notes = analyzePromptHealth(formatted);
+      healthEl.textContent = notes.length ? `⚠ ${notes.length}` : '✓ Clean';
+      healthEl.classList.toggle('warn', notes.length > 0);
+      healthEl.title = notes.length ? notes.join('\n') : 'No duplicate phrases or unresolved placeholders detected.';
+    }
     const wc = document.getElementById('wordCount');
     if (wc && (activeAdapter !== 'raw' || tightenOn || activeSnipCount > 0)) {
       const words = formatted.trim() ? formatted.trim().split(/\s+/).length : 0;
@@ -726,6 +911,47 @@
     modal._agOpen();
   }
 
+  // --- Global Model Identity Modal ---
+  function openIdentityModal() {
+    const modal = ensureModalShell('agIdentityModal', '👤 Global Model Identity Card', 'Permanent anchor traits shared across all 11 studios. Only injected when toggled ON.');
+    const body = modal.querySelector('.ag-tool-body');
+    const id = loadIdentity();
+    const on = isIdentityEnabled();
+    body.innerHTML = `
+      <label class="ag-pin-toggle" style="align-items:center;">
+        <input type="checkbox" id="agIdEnableChk" ${on ? 'checked' : ''}>
+        <strong>Inject Identity Anchor into this studio</strong>
+      </label>
+      <div class="ag-id-grid">
+        <input type="text" id="agIdAge" class="ag-vault-input" placeholder="Age range (e.g. mid-20s)" value="${escapeHtml(id.age || '')}">
+        <input type="text" id="agIdSkin" class="ag-vault-input" placeholder="Skin tone & texture" value="${escapeHtml(id.skin || '')}">
+        <input type="text" id="agIdEyes" class="ag-vault-input" placeholder="Eye color & shape" value="${escapeHtml(id.eyes || '')}">
+        <input type="text" id="agIdBuild" class="ag-vault-input" placeholder="Height / build" value="${escapeHtml(id.build || '')}">
+        <input type="text" id="agIdMarks" class="ag-vault-input" style="grid-column:1 / -1;" placeholder="Signature marks (moles, dimples, jawline, freckles…)" value="${escapeHtml(id.marks || '')}">
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="btn btn-primary btn-small" id="agIdSaveBtn">Save Identity Card</button>
+        <button type="button" class="btn btn-secondary btn-small" id="agIdSyncHairBtn">💇 Sync Hair Continuity</button>
+      </div>
+    `;
+    body.querySelector('#agIdSaveBtn').addEventListener('click', () => {
+      saveIdentity({
+        age: body.querySelector('#agIdAge').value.trim(),
+        skin: body.querySelector('#agIdSkin').value.trim(),
+        eyes: body.querySelector('#agIdEyes').value.trim(),
+        build: body.querySelector('#agIdBuild').value.trim(),
+        marks: body.querySelector('#agIdMarks').value.trim()
+      });
+      setIdentityEnabled(body.querySelector('#agIdEnableChk').checked);
+      const idBtn = document.getElementById('agIdentityBtn');
+      if (idBtn) idBtn.classList.toggle('active', isIdentityEnabled());
+      applyDisplayTransform();
+      toast('Saved Global Model Identity Card.');
+    });
+    body.querySelector('#agIdSyncHairBtn').addEventListener('click', syncHairFromContinuity);
+    modal._agOpen();
+  }
+
   // --- Mount UI inside Studio Preview Panel ---
   function mountToolsUI() {
     loadPrefs();
@@ -752,6 +978,7 @@
           ${BUDGETS.map(b => `<option value="${b.id}" ${b.id === activeBudget ? 'selected' : ''}>${escapeHtml(b.label)}</option>`).join('')}
         </select>
         <button type="button" class="ag-tighten-btn" id="agTightenBtn" aria-pressed="false" title="Reversibly tighten redundant filler phrases">Tighten</button>
+        <button type="button" class="ag-health-pill" id="agHealthPill" title="Prompt health check">✓ Clean</button>
       </div>
     `;
     if (metaEl) metaEl.parentElement.insertBefore(bar, metaEl);
@@ -793,7 +1020,17 @@
       document.getElementById('agVariationsBtn')?.addEventListener('click', openVariationsModal);
       document.getElementById('agPinsBtn')?.addEventListener('click', openPinsModal);
       document.getElementById('agShortcutsBtn')?.addEventListener('click', openShortcutsModal);
+      moreGrid.insertAdjacentHTML('beforeend', `
+        <button class="btn btn-secondary btn-small ${isIdentityEnabled() ? 'active' : ''}" id="agIdentityBtn" type="button">👤 Identity</button>
+        <button class="btn btn-secondary btn-small" id="agSyncHairBtn" type="button">💇 Sync Hair</button>
+      `);
+      document.getElementById('agIdentityBtn')?.addEventListener('click', openIdentityModal);
+      document.getElementById('agSyncHairBtn')?.addEventListener('click', syncHairFromContinuity);
     }
+    bar.querySelector('#agHealthPill')?.addEventListener('click', () => {
+      const notes = analyzePromptHealth(document.getElementById('prompt')?.value || '');
+      toast(notes.length ? notes[0] : 'Prompt health: clean — no duplicates or placeholders.');
+    });
 
     // 3. Add one-click "Continue in..." quick action bar below preview-buttons
     const pBtns = document.querySelector('.preview-buttons');
@@ -860,7 +1097,16 @@
 
     // Hook into Afterglow:prompt-built event emitted by studio-engine.js
     document.addEventListener('afterglow:prompt-built', (e) => {
+      captureCurrentHair();
       applyDisplayTransform(typeof e.detail?.rawText === 'string' ? e.detail.rawText : undefined);
+    });
+
+    // Enhance inline dropdowns with favorite starring (★)
+    document.addEventListener('click', (e) => {
+      const trigger = e.target.closest('.select-trigger');
+      if (!trigger) return;
+      const cs = trigger.closest('.custom-select');
+      if (cs) setTimeout(() => enhanceDropdownFavorites(cs), 0);
     });
 
     // Apply initial transform
@@ -944,13 +1190,17 @@
 
   root.AfterglowTools = {
     init,
+    registerLayer,
     formatPrompt,
     compressPrompt,
     computeWordDiff,
+    analyzePromptHealth,
+    buildIdentityText,
     openDiffModal,
     openVariationsModal,
     openPinsModal,
     openShortcutsModal,
+    openIdentityModal,
     applyDisplayTransform,
     getActiveAdapter: () => activeAdapter,
     getRawPrompt: () => lastRawPrompt

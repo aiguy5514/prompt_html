@@ -62,7 +62,7 @@
       const entry = allPrompts.get(shot.promptId);
       if (!entry) return;
       lines.push(`## Shot ${i + 1}: ${entry.title}`);
-      lines.push(`- **Studio:** ${entry.studioLabel}${entry.ratio ? ` · **Ratio:** ${entry.ratio}` : ''}`);
+      lines.push(`- **Studio:** ${entry.studioLabel}${entry.ratio ? ` · **Ratio:** ${entry.ratio}` : ''}${shot.status ? ` · **Status:** ${shot.status}` : ''}${shot.seed ? ` · **Seed:** \`${shot.seed}\`` : ''}`);
       if (shot.note) lines.push(`- **Notes / Ref:** ${shot.note}`);
       lines.push(``);
       lines.push('```text');
@@ -78,6 +78,8 @@
     const allPrompts = new Map(loadAll().map(p => [p.id, p]));
     const shots = board.shots.map((shot, i) => ({
       order: i + 1,
+      status: shot.status || 'Planned',
+      seed: shot.seed || '',
       note: shot.note || '',
       prompt: allPrompts.get(shot.promptId) || null
     })).filter(s => s.prompt);
@@ -480,6 +482,10 @@
                     <div class="ag-board-shot-info">
                       <strong>#${idx + 1} ${escapeHtml(entry ? entry.title : 'Deleted prompt')}</strong>
                       ${entry ? `<span class="ag-vault-badge">${escapeHtml(entry.studioLabel)}</span>` : ''}
+                      <select class="ag-shot-status" data-shot-idx="${idx}" aria-label="Shot status">
+                        ${['Planned', 'Generated', 'Keeper', 'Redo'].map(st => `<option value="${st}" ${(s.status || 'Planned') === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
+                      <input type="text" class="ag-shot-seed" data-shot-idx="${idx}" value="${escapeHtml(s.seed || '')}" placeholder="Seed…" aria-label="Seed">
                       <input type="text" class="ag-board-note" data-shot-idx="${idx}" value="${escapeHtml(s.note || '')}" placeholder="Shot note / reference label…">
                     </div>
                     <div class="ag-board-shot-btns">
@@ -561,14 +567,20 @@
     });
 
     boardsEl.addEventListener('change', (e) => {
-      if (!e.target.classList.contains('ag-board-note')) return;
       const card = e.target.closest('.ag-board-card');
       if (!card) return;
       const boards = loadBoards();
       const board = boards.find(b => b.id === card.dataset.boardId);
       const sIdx = Number(e.target.dataset.shotIdx);
-      if (board && board.shots[sIdx]) {
+      if (!board || !board.shots[sIdx]) return;
+      if (e.target.classList.contains('ag-board-note')) {
         board.shots[sIdx].note = e.target.value.slice(0, 200);
+        saveBoards(boards);
+      } else if (e.target.classList.contains('ag-shot-status')) {
+        board.shots[sIdx].status = e.target.value;
+        saveBoards(boards);
+      } else if (e.target.classList.contains('ag-shot-seed')) {
+        board.shots[sIdx].seed = e.target.value.slice(0, 60);
         saveBoards(boards);
       }
     });

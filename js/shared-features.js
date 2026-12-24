@@ -143,10 +143,16 @@
 
   function splitPosNeg(text) {
     const raw = String(text || '');
-    const re = /(?:^|\n)[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:/im;
+    const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:/i;
+    const cm = canonRe.exec(raw);
+    if (cm) {
+      const neg = raw.slice(cm.index).replace(/^[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i, '').trim();
+      return { pos: raw.slice(0, cm.index).trim(), neg };
+    }
+    const re = /(?:^|\n)[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:/im;
     const m = re.exec(raw);
     if (!m) return { pos: raw.trim(), neg: '' };
-    const neg = raw.slice(m.index).replace(/^[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:\s*/i, '').trim();
+    const neg = raw.slice(m.index).replace(/^[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:\s*/i, '').trim();
     return { pos: raw.slice(0, m.index).trim(), neg };
   }
 
@@ -200,13 +206,14 @@
     return clean;
   }
 
-  // --- Apply Palette, Time, Neg Presets, Weights & Tone to Displayed Prompt ---
-  function applyFeatureTransforms(baseText) {
-    const promptEl = document.getElementById('prompt');
-    if (!promptEl) return;
-    const source = typeof baseText === 'string' ? baseText : (root.AfterglowTools?.getRawPrompt?.() || promptEl.value || '');
+  // --- Feature Layer (runs inside unified AfterglowTools pipeline) ---
+  function applyFeatureLayer(source) {
     const api = getApi();
     const adapter = root.AfterglowTools?.getActiveAdapter?.() || 'raw';
+    const hasWeights = Object.values(state.weights || {}).some(w => Number(w) && Math.abs(Number(w) - 1) >= 0.01);
+    if (state.palette === 'none' && state.time === 'none' && state.tone === 'standard' && !state.negPresets.length && !hasWeights) {
+      return source;
+    }
     let { pos, neg } = splitPosNeg(source);
 
     const extraPos = [];
@@ -220,7 +227,6 @@
     if (extraPos.length) {
       pos = pos ? `${pos}\n\n${extraPos.join('\n')}` : extraPos.join('\n');
     }
-
     pos = rewriteTone(pos, state.tone);
 
     const negExtras = state.negPresets
@@ -229,24 +235,13 @@
     if (negExtras.length) {
       neg = neg ? `${neg}, ${negExtras.join(', ')}` : negExtras.join(', ');
     }
+    return neg ? `${pos}\n\nAVOID / NEGATIVE GUIDANCE:\n${neg}` : pos;
+  }
 
-    let finalOut = pos;
-    if (adapter === 'flux') {
-      finalOut = pos.replace(/\s*\n+\s*/g, ' ').trim();
-    } else if (adapter === 'mj') {
-      finalOut = pos.replace(/\s*\n+\s*/g, ' ').trim();
-      const ratio = getActiveRatio();
-      if (ratio) finalOut += ` --ar ${ratio}`;
-      if (neg) finalOut += ` --no ${neg.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 18).join(', ')}`;
-    } else if (adapter === 'sdxl') {
-      finalOut = `POSITIVE:\n${pos}\n\nNEGATIVE:\n${neg || 'blurry, low quality, deformed hands, extra fingers'}`;
-    } else if (adapter === 'video') {
-      finalOut = `[SHOT DIRECTION]\nAspect: ${getActiveRatio()}. ${pos}` + (neg ? `\n\n[AVOID]\n${neg}` : '');
-    } else {
-      finalOut = neg ? `${pos}\n\nAVOID / NEGATIVE GUIDANCE:\n${neg}` : pos;
+  function applyFeatureTransforms() {
+    if (root.AfterglowTools?.applyDisplayTransform) {
+      root.AfterglowTools.applyDisplayTransform();
     }
-
-    promptEl.value = finalOut;
     if (state.xray) renderXray();
   }
 
@@ -647,11 +642,16 @@
       toast(`Tone: ${TONES.find(t => t.id === state.tone)?.label}`);
     });
 
+    // Register cleanly inside the unified AfterglowTools prompt pipeline
+    if (root.AfterglowTools?.registerLayer) {
+      root.AfterglowTools.registerLayer('features', applyFeatureLayer);
+    }
+
     // React to prompt rebuilds, ratio clicks, and section navigation
-    document.addEventListener('afterglow:prompt-built', (e) => {
+    document.addEventListener('afterglow:prompt-built', () => {
       updateFrameGuide();
       enhanceFieldWeights();
-      applyFeatureTransforms(typeof e.detail?.rawText === 'string' ? e.detail.rawText : undefined);
+      if (state.xray) renderXray();
     });
     document.querySelectorAll('#ratioChips .ratio-chip').forEach(c => {
       c.addEventListener('click', () => setTimeout(updateFrameGuide, 20));

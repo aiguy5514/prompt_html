@@ -129,6 +129,15 @@ assert(callSheet.includes('PRODUCTION CALL-SHEET'), 'Call-sheet tone rewriter fa
 const tagTone = window.AfterglowFeatures.rewriteTone('Warm portrait, soft bob haircut, golden hour.', 'tags');
 assert(tagTone.includes('Warm portrait'), 'Tag tone rewriter failed');
 
+// 7. Health checker & unified layer registration
+assert(typeof window.AfterglowTools.registerLayer === 'function', 'registerLayer must exist');
+const hClean = window.AfterglowTools.analyzePromptHealth('Editorial portrait of a woman in warm sunlit window.');
+assert(hClean.length === 0, 'Clean prompt should have 0 health notes');
+const hPlaceholder = window.AfterglowTools.analyzePromptHealth('Portrait with [TBD] lighting and undefined fabric.');
+assert(hPlaceholder.length >= 1, 'Placeholder prompt should trigger health warning');
+const hDup = window.AfterglowTools.analyzePromptHealth('soft golden window key light portrait and soft golden window key light portrait.');
+assert(hDup.some(n => /Repeated phrase/i.test(n)), 'Repeated 5-word phrase should trigger health warning');
+
 console.log(JSON.stringify({ ok: errors.length === 0, errors }));
 process.exit(errors.length ? 1 : 0);
 """

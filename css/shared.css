@@ -3773,39 +3773,23 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
 }
 @media (max-width: 900px) {
   .ag-diff-grid, .ag-shortcuts-grid { grid-template-columns: 1fr; }
-  .ag-mobile-dock {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 950;
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    gap: 4px;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px));
-    background: var(--panel, var(--surface, #16161b));
-    border-top: 1px solid var(--border, rgba(128,128,128,0.25));
-    box-shadow: 0 -8px 24px rgba(0,0,0,0.2);
-  }
-  .ag-dock-btn {
-    flex: 1;
-    padding: 8px 4px;
-    border-radius: 8px;
-    border: 1px solid var(--border, rgba(128,128,128,0.22));
-    background: var(--surface, transparent);
-    color: var(--fg, inherit);
-    font-size: 11px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-  }
-  .ag-dock-btn.ag-dock-primary {
-    background: var(--accent, #c9a27e);
-    border-color: var(--accent, #c9a27e);
-    color: #141418;
-  }
-  body { padding-bottom: 58px; }
+  /* Never overlap the existing bottom .atelier-mobile-tabs bar or push #closeDrawer off-screen */
+  .ag-mobile-dock { display: none !important; }
+  .ag-undo-group { display: none !important; }
+  .preview-top-actions { flex-wrap: wrap; max-width: 100%; }
+  /* Keep #copy above the fold inside mobile output drawers (incl. storyboard & romance) */
+  .preview .ag-draft-bar { margin-bottom: 4px; gap: 3px; }
+  .preview .ag-features-drawer { margin-bottom: 4px; }
+  .preview .ag-features-drawer summary { padding: 4px 8px; }
+  .preview .ag-adapter-bar { gap: 4px; margin-bottom: 4px; }
+  .preview .ag-adapter-pills { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  .preview .ag-adapter-pill { white-space: nowrap; flex: 0 0 auto; }
+  .preview.drawer-open .prompt-area { min-height: 76px !important; height: 84px !important; }
+  .preview .ag-continue-bar { margin-top: 4px; padding-top: 4px; gap: 4px; }
+  .preview .preview-head { padding-bottom: 6px; }
+  .preview .preview-head > p { display: none; }
+  .preview .preview-body { gap: 5px; padding-top: 5px; }
+  .preview .sb-filmstrip { margin-bottom: 2px; }
 }
 
 /* ==========================================================================
@@ -3970,3 +3954,52 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   cursor: pointer;
 }
 .ag-xray-chip span { color: var(--muted, #888); }
+
+/* Health Checker, Identity Card, Favorite Stars & Board Shot Status */
+.ag-health-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(58,167,109,0.45);
+  background: rgba(58,167,109,0.12);
+  color: #3aa76d;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ag-health-pill.warn {
+  border-color: rgba(217,155,38,0.55);
+  background: rgba(217,155,38,0.14);
+  color: #d99b26;
+}
+.ag-id-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ag-fav-star {
+  margin-right: 6px;
+  font-size: 12px;
+  color: var(--muted, #888);
+  cursor: pointer;
+  user-select: none;
+}
+.ag-fav-star.active { color: #e2b144; }
+.ag-choice-fav { background: color-mix(in srgb, #e2b144 8%, transparent); }
+.ag-shot-status {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border, rgba(128,128,128,0.28));
+  background: var(--surface, transparent);
+  color: var(--fg, inherit);
+}
+.ag-shot-seed {
+  width: 96px;
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border, rgba(128,128,128,0.22));
+  background: var(--surface, transparent);
+  color: var(--fg, inherit);
+}
