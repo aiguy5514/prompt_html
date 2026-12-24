@@ -494,7 +494,7 @@
       healthEl.title = notes.length ? notes.join('\n') : 'No duplicate phrases or unresolved placeholders detected.';
     }
     const wc = document.getElementById('wordCount');
-    if (wc && (activeAdapter !== 'raw' || tightenOn || activeSnipCount > 0 || layerChanged)) {
+    if (wc) {
       const words = formatted.trim() ? formatted.trim().split(/\s+/).length : 0;
       const toks = estimateTokens(formatted);
       const tag = [
@@ -1004,7 +1004,8 @@
         const b = e.target.closest('#agTightenBtn');
         b.classList.toggle('active', tightenOn);
         b.setAttribute('aria-pressed', String(tightenOn));
-        b.textContent = tightenOn ? 'Full' : 'Tighten';
+        b.textContent = tightenOn ? 'Tight ✓' : 'Tighten';
+        b.title = tightenOn ? 'Tightened — click to restore full prompt' : 'Reversibly tighten redundant filler phrases';
         applyDisplayTransform();
         toast(tightenOn ? 'Prompt tightened (reversible).' : 'Restored full prompt.');
       }

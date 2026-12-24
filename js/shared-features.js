@@ -393,7 +393,7 @@
       modal.innerHTML = `
         <div class="ag-tool-head">
           <div>
-            <h3>🪄 Paste &amp; Hydrate Prompt</h3>
+            <h3>⤵ Paste &amp; Hydrate Prompt</h3>
             <p>Paste any existing prompt to auto-detect matching options and sync studio dropdowns.</p>
           </div>
           <button type="button" class="btn btn-quiet btn-small ag-parser-close">✕ Close</button>
@@ -518,7 +518,7 @@
       draftBar.innerHTML = `
         <span class="ag-draft-label">Draft:</span>
         ${['A', 'B', 'C'].map(d => `<button type="button" class="ag-draft-tab ${d === state.activeDraft ? 'active' : ''}" data-draft="${d}">${d}</button>`).join('')}
-        <button type="button" class="ag-feat-mini-btn" id="agParserOpenBtn" title="Paste any prompt to auto-fill controls">🪄 Hydrate</button>
+        <button type="button" class="ag-feat-mini-btn" id="agParserOpenBtn" title="Paste any prompt to auto-fill controls">⤵ Hydrate</button>
         <button type="button" class="ag-feat-mini-btn" id="agXrayBtn" title="Inspect what generated each part of the prompt">🔍 X-Ray</button>
       `;
       previewToolbar.insertBefore(draftBar, previewToolbar.firstChild);
@@ -564,7 +564,7 @@
     drawer.className = 'ag-features-drawer';
     drawer.id = 'agFeaturesDrawer';
     drawer.innerHTML = `
-      <summary>🎛 Creative Controls <small>Slots · Palette · Time · Tone · Exclusions</small></summary>
+      <summary>⚙ Creative Controls <small>Slots · Palette · Time · Tone · Exclusions</small></summary>
       <div class="ag-features-body">
         ${slots.length ? `
           <div class="ag-feat-row">
