@@ -493,6 +493,7 @@
       healthEl.classList.toggle('warn', notes.length > 0);
       healthEl.title = notes.length ? notes.join('\n') : 'No duplicate phrases or unresolved placeholders detected.';
     }
+    syncIgnoredOptionIndicators();
     const wc = document.getElementById('wordCount');
     if (wc) {
       const words = formatted.trim() ? formatted.trim().split(/\s+/).length : 0;
@@ -1117,8 +1118,147 @@
       if (cs) setTimeout(() => enhanceDropdownFavorites(cs), 0);
     });
 
+    // Also refresh ignored/overridden badges when navigating tabs or toggling scene overrides
+    document.addEventListener('change', (e) => {
+      if (e.target?.id === 'agPremadeSceneSel' || e.target?.id === 'agSceneOverrideChk' || e.target?.classList?.contains('ag-scene-ov-item')) {
+        setTimeout(syncIgnoredOptionIndicators, 30);
+      }
+    });
+    document.getElementById('tabs')?.addEventListener('click', () => setTimeout(syncIgnoredOptionIndicators, 50));
+
     // Apply initial transform
     applyDisplayTransform(lastRawPrompt);
+  }
+
+  // --- Live Ignored / Overridden Option Indicators ---
+  const FIELD_CAT_MAP = [
+    { key: 'hair', re: /\b(?:hair|cut|bangs|fringe|braid|bob|pixie|moisture|veil|ponytail|curl|wave)\b/i },
+    { key: 'wardrobe', re: /\b(?:wardrobe|outfit|dress|gown|top|bottom|skirt|pants|jeans|swimwear|bikini|robe|cape|shoe|boot|heel|accessories|jewelry|garment|separates|attire|clothing)\b/i },
+    { key: 'pose', re: /\b(?:pose|posture|expression|smile|gaze|action|stance|gesture|hand|seated|standing|leaning|looking)\b/i },
+    { key: 'setting', re: /\b(?:setting|background|environment|location|room|scene|backdrop|salon|beach|pool|gym|studio|street|cafe|props?|interior|exterior)\b/i },
+    { key: 'lighting', re: /\b(?:light|lighting|shadow|sun|glow|mood|tone|grade|color|palette|hour|ambient|key|rim|flash)\b/i },
+    { key: 'camera', re: /\b(?:camera|lens|mm\b|shot|angle|framing|composition|crop|aspect|ratio|depth|focus|aperture|film|optic)\b/i },
+    { key: 'makeup', re: /\b(?:makeup|glam|lip|eye(?:shadow|liner)|brow|blush|mascara|skin|glow|sweat|sheen|pore|freckle)\b/i }
+  ];
+
+  function classifyFieldCategory(fieldId, fieldLabel) {
+    const blob = `${fieldId || ''} ${fieldLabel || ''}`;
+    for (const c of FIELD_CAT_MAP) {
+      if (c.re.test(blob)) return c.key;
+    }
+    return '';
+  }
+
+  function syncIgnoredOptionIndicators() {
+    const api = getApi();
+    const studioKey = document.body?.dataset?.studio || api?.id || '';
+    const activeScene = root.AfterglowScenes?.getActiveScene?.(studioKey) || null;
+    const ov = activeScene?.overrides || null;
+    const isFlux = activeAdapter === 'flux';
+    const locked = api?.getLockedFields?.() || new Set();
+
+    // Remove previous badges
+    document.querySelectorAll('.ag-ignored-badge').forEach(el => el.remove());
+    document.querySelectorAll('.ag-field-ignored').forEach(el => el.classList.remove('ag-field-ignored'));
+    document.getElementById('agSecOverrideBanner')?.remove();
+
+    let secOverriddenCount = 0;
+    const hasFormatPicker = Array.isArray(api?.ctx?.cfg?.finishConfig?.outputFormats) && api.ctx.cfg.finishConfig.outputFormats.length > 0;
+    const sceneApplies = !!(activeScene && (!hasFormatPicker || api?.getOutputType?.() === 'premade_scene'));
+
+    // 1. Mark fields in the active step-card
+    document.querySelectorAll('#fields .field, .fine-tune-grid .field').forEach(wrap => {
+      const fid = wrap.dataset.fieldId || '';
+      const lblEl = wrap.querySelector('.label-row label');
+      const lblText = lblEl ? lblEl.textContent.trim() : '';
+      const cat = classifyFieldCategory(fid, lblText);
+      const reasons = [];
+
+      if (sceneApplies && ov && cat && ov[cat]) {
+        reasons.push(`Overridden by Scene (${cat})`);
+        secOverriddenCount++;
+      }
+      if (locked.has(fid)) {
+        reasons.push('Locked on Roll');
+      }
+
+      if (reasons.length) {
+        const titleWrap = wrap.querySelector('.label-title-wrap') || wrap.querySelector('.label-row');
+        if (titleWrap) {
+          reasons.forEach(r => {
+            const b = document.createElement('span');
+            b.className = 'ag-ignored-badge ' + (r.startsWith('Locked') ? 'is-lock' : 'is-override');
+            b.textContent = r.startsWith('Locked') ? '🔒 Locked' : `⚡ ${r}`;
+            titleWrap.appendChild(b);
+          });
+        }
+        if (reasons.some(r => r.startsWith('Overridden'))) {
+          wrap.classList.add('ag-field-ignored');
+        }
+      }
+    });
+
+    // 2. Section-level summary banner when any field on this tab is overridden by Premade Scene
+    if (secOverriddenCount > 0) {
+      const stepCard = document.getElementById('stepCard');
+      const fieldsEl = document.getElementById('fields');
+      if (stepCard && fieldsEl) {
+        const banner = document.createElement('div');
+        banner.id = 'agSecOverrideBanner';
+        banner.className = 'ag-sec-override-banner';
+        banner.innerHTML = `⚡ <strong>${secOverriddenCount}</strong> control(s) in this section are currently overridden by Premade Scene <em>${escapeHtml(activeScene.label)}</em>.`;
+        fieldsEl.parentElement.insertBefore(banner, fieldsEl);
+      }
+    }
+
+    // 3. Mark Negative / Exclusion inputs when Flux adapter is active or Scene overrides Exclusions
+    const negInput = document.getElementById('extraNegInput') || document.getElementById('negative');
+    if (negInput) {
+      const negHost = negInput.closest('.field') || negInput.parentElement;
+      if (isFlux) {
+        const b = document.createElement('span');
+        b.className = 'ag-ignored-badge is-flux';
+        b.textContent = '⚠ Ignored by Flux';
+        negHost?.insertBefore(b, negInput);
+        negHost?.classList.add('ag-field-ignored');
+      } else if (sceneApplies && ov?.exclusions) {
+        const b = document.createElement('span');
+        b.className = 'ag-ignored-badge is-override';
+        b.textContent = '⚡ Replaces studio exclusions';
+        negHost?.insertBefore(b, negInput);
+      }
+    }
+
+    // 4. Mark Custom Direction textarea when Scene overrides custom direction
+    const customDir = document.getElementById('customDirInput') || document.getElementById('customDirection');
+    if (customDir && sceneApplies && ov?.custom) {
+      const cdHost = customDir.closest('.field') || customDir.parentElement;
+      const b = document.createElement('span');
+      b.className = 'ag-ignored-badge is-override';
+      b.textContent = '⚡ Overridden by Scene';
+      cdHost?.insertBefore(b, customDir);
+      cdHost?.classList.add('ag-field-ignored');
+    }
+
+    // 5. Mark "Avoid" negative chips row in Creative Controls when Flux is active
+    document.querySelectorAll('#agFeaturesDrawer .ag-feat-row').forEach(row => {
+      const t = row.querySelector('.ag-feat-title');
+      if (!t || !/avoid/i.test(t.textContent)) return;
+      row.classList.toggle('ag-field-ignored', isFlux);
+      if (isFlux) {
+        const b = document.createElement('span');
+        b.className = 'ag-ignored-badge is-flux';
+        b.textContent = 'Ignored by Flux';
+        t.parentElement.insertBefore(b, row.querySelector('.ag-chip-strip'));
+      }
+    });
+
+    // 6. Mark "Copy exclusions only" button when Flux is active
+    const copyNegBtn = document.getElementById('copyNegative');
+    if (copyNegBtn) {
+      copyNegBtn.title = isFlux ? 'Flux ignores negative prompts (switch to Raw/SDXL/Midjourney to use exclusions)' : '';
+      copyNegBtn.style.opacity = isFlux ? '0.55' : '';
+    }
   }
 
   // --- Global Keyboard Shortcuts ---

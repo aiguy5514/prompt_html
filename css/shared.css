@@ -4045,3 +4045,47 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   color: #d99b26;
   background: rgba(217,155,38,0.12);
 }
+
+/* Live Ignored / Overridden Option Indicators */
+.ag-ignored-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  margin-left: 4px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+.ag-ignored-badge.is-override {
+  background: rgba(217,155,38,0.18);
+  color: #e5a93b;
+  border: 1px solid rgba(217,155,38,0.45);
+}
+.ag-ignored-badge.is-flux {
+  background: rgba(224,93,93,0.16);
+  color: #e87777;
+  border: 1px solid rgba(224,93,93,0.42);
+}
+.ag-ignored-badge.is-lock {
+  background: color-mix(in srgb, var(--accent, #c9a27e) 16%, transparent);
+  color: var(--accent, #c9a27e);
+  border: 1px solid color-mix(in srgb, var(--accent, #c9a27e) 38%, transparent);
+}
+.ag-field-ignored {
+  opacity: 0.62;
+  transition: opacity .15s ease;
+}
+.ag-field-ignored:hover { opacity: 0.92; }
+.ag-sec-override-banner {
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  background: rgba(217,155,38,0.12);
+  border: 1px solid rgba(217,155,38,0.4);
+  color: #e5a93b;
+}
