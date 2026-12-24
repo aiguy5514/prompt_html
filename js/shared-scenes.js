@@ -751,13 +751,15 @@
     const posBody = negMatch ? String(baseText || '').slice(0, negMatch.index).trim() : String(baseText || '').trim();
     const existingNegBlock = negMatch ? '\n\n' + negMatch[1].trim() : '';
     const keepExistingNeg = !ov.exclusions;
+    const defaultSceneNeg = 'AVOID / NEGATIVE GUIDANCE:\n• plastic smoothed skin, waxy AI texture, distorted hands, extra fingers, identity drift, unnatural lighting, watermark, text overlay';
     const negBlock = keepExistingNeg
       ? existingNegBlock
-      : (extraNeg ? `\n\nAVOID / NEGATIVE GUIDANCE:\n• ${extraNeg}` : existingNegBlock);
+      : (extraNeg ? `\n\nAVOID / NEGATIVE GUIDANCE:\n• ${extraNeg}` : (existingNegBlock || '\n\n' + defaultSceneNeg));
 
     const contentOvKeys = OVERRIDE_KEYS.filter(k => k.re && ov[k.key]);
     const contentKeepKeys = OVERRIDE_KEYS.filter(k => k.re && !ov[k.key]);
     const isFullOverride = contentKeepKeys.length === 0;
+    const sceneRealism = 'Authentic unretouched photographic realism with natural visible skin micro-pores, realistic stray hair physics, natural optical depth, and zero plastic smoothing or artificial AI artifacts.';
 
     if (isFullOverride) {
       const parts = [
@@ -771,9 +773,7 @@
       if (!ov.custom && customDir) {
         parts.push('', 'USER CREATIVE DIRECTION', customDir);
       }
-      if (!ov.realism) {
-        parts.push('', 'REALISM & IDENTITY LOCK', 'Authentic unretouched photographic realism with natural visible skin micro-pores, realistic stray hair physics, natural optical depth, and zero plastic smoothing or artificial AI artifacts.');
-      }
+      parts.push('', 'REALISM & IDENTITY LOCK', sceneRealism);
       parts.push('', 'OUTPUT', 'Create one cohesive, photorealistic single image strictly following the scene blueprint above.');
       return { text: parts.join('\n') + negBlock, active };
     }
@@ -803,8 +803,8 @@
     if (!ov.custom && customDir) {
       parts.push('', 'USER CREATIVE DIRECTION', customDir);
     }
-    if (!ov.realism) {
-      parts.push('', 'REALISM & IDENTITY LOCK', 'Authentic unretouched photographic realism with natural visible skin micro-pores, realistic stray hair physics, natural optical depth, and zero plastic smoothing or artificial AI artifacts.');
+    if (ov.realism || !keptLines.some(l => /realism|identity/i.test(l))) {
+      parts.push('', 'REALISM & IDENTITY LOCK', sceneRealism);
     }
     parts.push('', 'OUTPUT', 'Create one cohesive, photorealistic single image combining the scene overrides with the preserved studio selections above.');
     return { text: parts.join('\n') + negBlock, active };
