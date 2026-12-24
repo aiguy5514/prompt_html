@@ -1,0 +1,685 @@
+/* ==========================================================================
+   AFTERGLOW ATELIER ADVANCED FEATURES (js/shared-features.js)
+   10 pure workbench features mounted non-destructively across all 11 studios:
+   1. Multiple Workspace Drafts (Draft A / B / C)
+   2. Aspect-Ratio Live Frame Guide
+   3. Slot-Machine / Lock-and-Roll Strip
+   4. Color Palette / Grade Swatch Picker
+   5. Auto-Time-of-Day & Weather Sync
+   6. Negative Prompt Preset Chips
+   7. Prompt Translator / Rewriter Modes
+   8. Weighted Emphasis Mode (0.7x / 1.0x / 1.3x)
+   9. Natural-Language Prompt Parser ("Paste & Hydrate")
+   10. "Why Did It Output That?" X-Ray View
+   ========================================================================== */
+(function (root) {
+  'use strict';
+
+  const DRAFT_KEY_PREFIX = 'afterglow_drafts_v1_';
+  const FEAT_STATE_PREFIX = 'afterglow_feat_state_v1_';
+
+  const PALETTES = [
+    { id: 'none', label: 'Auto', colors: [], directive: '' },
+    { id: 'warm_gold', label: 'Warm Film Gold', colors: ['#d8a962', '#a86b3a', '#f2dfc1', '#4a3525'], directive: 'Color palette & grade: warm golden film tones, honey highlights, soft amber skin warmth, deep espresso shadows.' },
+    { id: 'cool_slate', label: 'Cool Editorial', colors: ['#7d8e9f', '#364554', '#d9e1e8', '#1b232b'], directive: 'Color palette & grade: cool editorial slate and steel blue undertones, crisp neutral whites, muted desaturated shadows.' },
+    { id: 'coastal_teal', label: 'Coastal Teal', colors: ['#2f8f9d', '#7dc4cb', '#f1e5d1', '#1a424a'], directive: 'Color palette & grade: coastal teal highlights, airy sea-glass midtones, warm sunlit sand skin accents.' },
+    { id: 'moody_espresso', label: 'Moody Espresso', colors: ['#5c3d2e', '#b88c66', '#241914', '#d4b89c'], directive: 'Color palette & grade: moody dark espresso shadows, warm bronze rim light, rich low-key contrast.' },
+    { id: 'soft_linen', label: 'Soft Linen', colors: ['#e8dfd3', '#c8b8a6', '#8d8074', '#ffffff'], directive: 'Color palette & grade: soft linen ivory, muted oat beige, gentle airy pastel highlights, natural low contrast.' },
+    { id: 'neon_velvet', label: 'Neon Velvet', colors: ['#c83e87', '#3f48cc', '#120d1d', '#f29bc1'], directive: 'Color palette & grade: cinematic magenta-violet and electric blue practical lighting reflecting off skin and hair.' }
+  ];
+
+  const TIMES = [
+    { id: 'none', label: 'Auto', directive: '' },
+    { id: 'golden', label: '🌅 Golden Hour', directive: 'Time & atmosphere: late golden hour sunlight raking from a low 15–20° angle, warm long shadows, soft backlit hair rim glow.' },
+    { id: 'blue', label: '🌆 Blue Hour', directive: 'Time & atmosphere: twilight blue hour ambient sky, cool indigo fill balanced by subtle warm practical lights.' },
+    { id: 'overcast', label: '☁ Overcast', directive: 'Time & atmosphere: soft diffused overcast daylight, shadowless even skin rendering, gentle sky catchlights.' },
+    { id: 'rainy_night', label: '🌧 Rainy Night', directive: 'Time & atmosphere: rainy night atmosphere, damp reflective surfaces, slight atmospheric mist, soft wet hair sheen and glistening highlights.' },
+    { id: 'noon', label: '☀ Harsh Noon', directive: 'Time & atmosphere: crisp high-noon direct sun, defined geometric shadows, vivid natural contrast and realistic squinting softness.' },
+    { id: 'candle', label: '🕯 Candlelit', directive: 'Time & atmosphere: intimate candlelit warmth, soft flickering amber key close to the face, deep velvet falloff.' }
+  ];
+
+  const NEG_PRESETS = [
+    { id: 'hands', label: 'Clean Hands', text: 'extra fingers, fused fingers, mutated hands, distorted wrists, awkward hand grip' },
+    { id: 'skin', label: 'Real Skin', text: 'plastic skin, airbrushed wax texture, over-smoothed pores, heavy beauty filter, uncanny valley' },
+    { id: 'people', label: 'No Extra People', text: 'extra people in frame, background photobombers, duplicate faces, crowd distractions' },
+    { id: 'backdrop', label: 'No Studio BG', text: 'sterile white seamless backdrop, artificial studio void, flat fake background' },
+    { id: 'hair', label: 'Clean Hairlines', text: 'floating stray hair blobs, helmet hair, unnatural wig hairline, blurred hair edges' },
+    { id: 'text', label: 'No Text/Marks', text: 'watermark, signature, logo, random gibberish text, UI overlay, frame border' }
+  ];
+
+  const TONES = [
+    { id: 'standard', label: 'Standard' },
+    { id: 'tags', label: 'Tag List' },
+    { id: 'editorial', label: 'Editorial' },
+    { id: 'script', label: 'Cinematic' },
+    { id: 'callsheet', label: 'Call-Sheet' },
+    { id: 'camera', label: 'Camera Notes' }
+  ];
+
+  const SLOT_RULES = [
+    { key: 'hair', label: 'Hair', re: /hair(?:cut|style|len)?|cut\b/i },
+    { key: 'outfit', label: 'Outfit', re: /outfit|wardrobe|dress|gown|top\b|garment|look\b/i },
+    { key: 'pose', label: 'Pose', re: /pose|posture|action|stance/i },
+    { key: 'light', label: 'Light', re: /light|mood|glow/i },
+    { key: 'lens', label: 'Lens', re: /lens|cam|shot|angle|fram/i },
+    { key: 'place', label: 'Place', re: /bg|background|set\b|loc|place|env|scene/i }
+  ];
+
+  let state = {
+    activeDraft: 'A',
+    palette: 'none',
+    time: 'none',
+    negPresets: [],
+    tone: 'standard',
+    weights: {}, // fieldId -> 0.7 | 1 | 1.3
+    xray: false
+  };
+
+  function pageKey() {
+    return (location.pathname.split('/').pop() || 'photoshoot.html').split('?')[0].replace(/\.html$/i, '');
+  }
+
+  function escapeHtml(s) {
+    return String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getApi() {
+    if (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function') {
+      const a = root.AfterglowEngine.getActive();
+      if (a) return a;
+    }
+    return root.AfterglowStudio || null;
+  }
+
+  function toast(msg) {
+    const api = getApi();
+    if (api?.toast) { api.toast(msg); return; }
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.remove('flash', 'show');
+    void t.offsetWidth;
+    t.classList.add('flash', 'show');
+    clearTimeout(t._agTimer);
+    t._agTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function loadFeatState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(FEAT_STATE_PREFIX + pageKey()) || 'null');
+      if (raw && typeof raw === 'object') {
+        state = {
+          activeDraft: ['A', 'B', 'C'].includes(raw.activeDraft) ? raw.activeDraft : 'A',
+          palette: PALETTES.some(p => p.id === raw.palette) ? raw.palette : 'none',
+          time: TIMES.some(t => t.id === raw.time) ? raw.time : 'none',
+          negPresets: Array.isArray(raw.negPresets) ? raw.negPresets.filter(id => NEG_PRESETS.some(n => n.id === id)) : [],
+          tone: TONES.some(t => t.id === raw.tone) ? raw.tone : 'standard',
+          weights: raw.weights && typeof raw.weights === 'object' ? raw.weights : {},
+          xray: false
+        };
+      }
+    } catch (e) {}
+  }
+
+  function saveFeatState() {
+    try {
+      const copy = { ...state, xray: false };
+      localStorage.setItem(FEAT_STATE_PREFIX + pageKey(), JSON.stringify(copy));
+    } catch (e) {}
+  }
+
+  function getActiveRatio() {
+    const chip = document.querySelector('.ratio-chip.active');
+    if (chip?.dataset?.ratio) return chip.dataset.ratio.trim();
+    const lbl = getApi()?.getValues?.()?.aspect?.label || '';
+    const m = lbl.match(/\b(\d{1,2}:\d{1,2})\b/);
+    return m ? m[1] : '4:5';
+  }
+
+  function splitPosNeg(text) {
+    const raw = String(text || '');
+    const re = /(?:^|\n)[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:/im;
+    const m = re.exec(raw);
+    if (!m) return { pos: raw.trim(), neg: '' };
+    const neg = raw.slice(m.index).replace(/^[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:\s*/i, '').trim();
+    return { pos: raw.slice(0, m.index).trim(), neg };
+  }
+
+  // --- Weighted Emphasis Helper ---
+  function getWeightedDirectives(api, adapter) {
+    const fields = api?.getFields?.() || {};
+    const values = api?.getValues?.() || {};
+    const out = [];
+    Object.entries(state.weights || {}).forEach(([k, w]) => {
+      const num = Number(w);
+      if (!num || Math.abs(num - 1) < 0.01) return;
+      const valLabel = values[k]?.label || '';
+      const fLabel = fields[k]?.label || k;
+      if (!valLabel) return;
+      if (adapter === 'sdxl') {
+        out.push(`(${valLabel}:${num.toFixed(1)})`);
+      } else if (num > 1) {
+        out.push(`Strongly emphasize ${fLabel.toLowerCase()}: ${valLabel}`);
+      } else {
+        out.push(`Keep ${fLabel.toLowerCase()} subtle/understated: ${valLabel}`);
+      }
+    });
+    return out;
+  }
+
+  // --- Tone Rewriter ---
+  function rewriteTone(pos, toneId) {
+    const clean = String(pos || '').trim();
+    if (!clean || toneId === 'standard') return clean;
+    const flat = clean.replace(/^[ \t]*[•\-*]\s+/gm, '').replace(/\s*\n+\s*/g, ' ').replace(/\s{2,}/g, ' ').trim();
+    if (toneId === 'tags') {
+      return flat.split(/[.;,]+/).map(s => s.trim()).filter(s => s.length > 2 && s.length < 70).slice(0, 32).join(', ');
+    }
+    if (toneId === 'editorial') {
+      return `EDITORIAL PORTRAIT — ${flat}`;
+    }
+    if (toneId === 'script') {
+      const sentences = flat.split(/(?<=[.!?])\s+/).filter(Boolean);
+      const head = sentences[0] || flat;
+      const rest = sentences.slice(1).join(' ');
+      return `INT./EXT. SCENE — DAY/NIGHT\n${head}\n\nCAMERA & ACTION:\n${rest || head}`;
+    }
+    if (toneId === 'callsheet') {
+      const items = flat.split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 8);
+      return `PRODUCTION CALL-SHEET\n` + items.map((x, i) => `${String(i + 1).padStart(2, '0')}. ${x}`).join('\n');
+    }
+    if (toneId === 'camera') {
+      const ratio = getActiveRatio();
+      return `CAM/OPTICS NOTES [${ratio}]: ${flat.slice(0, 1200)}`;
+    }
+    return clean;
+  }
+
+  // --- Apply Palette, Time, Neg Presets, Weights & Tone to Displayed Prompt ---
+  function applyFeatureTransforms(baseText) {
+    const promptEl = document.getElementById('prompt');
+    if (!promptEl) return;
+    const source = typeof baseText === 'string' ? baseText : (root.AfterglowTools?.getRawPrompt?.() || promptEl.value || '');
+    const api = getApi();
+    const adapter = root.AfterglowTools?.getActiveAdapter?.() || 'raw';
+    let { pos, neg } = splitPosNeg(source);
+
+    const extraPos = [];
+    const pal = PALETTES.find(p => p.id === state.palette);
+    if (pal?.directive) extraPos.push(pal.directive);
+    const tm = TIMES.find(t => t.id === state.time);
+    if (tm?.directive) extraPos.push(tm.directive);
+    const wDirs = getWeightedDirectives(api, adapter);
+    if (wDirs.length) extraPos.push(adapter === 'sdxl' ? `Emphasis: ${wDirs.join(', ')}` : wDirs.join('. ') + '.');
+
+    if (extraPos.length) {
+      pos = pos ? `${pos}\n\n${extraPos.join('\n')}` : extraPos.join('\n');
+    }
+
+    pos = rewriteTone(pos, state.tone);
+
+    const negExtras = state.negPresets
+      .map(id => NEG_PRESETS.find(n => n.id === id)?.text || '')
+      .filter(Boolean);
+    if (negExtras.length) {
+      neg = neg ? `${neg}, ${negExtras.join(', ')}` : negExtras.join(', ');
+    }
+
+    let finalOut = pos;
+    if (adapter === 'flux') {
+      finalOut = pos.replace(/\s*\n+\s*/g, ' ').trim();
+    } else if (adapter === 'mj') {
+      finalOut = pos.replace(/\s*\n+\s*/g, ' ').trim();
+      const ratio = getActiveRatio();
+      if (ratio) finalOut += ` --ar ${ratio}`;
+      if (neg) finalOut += ` --no ${neg.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 18).join(', ')}`;
+    } else if (adapter === 'sdxl') {
+      finalOut = `POSITIVE:\n${pos}\n\nNEGATIVE:\n${neg || 'blurry, low quality, deformed hands, extra fingers'}`;
+    } else if (adapter === 'video') {
+      finalOut = `[SHOT DIRECTION]\nAspect: ${getActiveRatio()}. ${pos}` + (neg ? `\n\n[AVOID]\n${neg}` : '');
+    } else {
+      finalOut = neg ? `${pos}\n\nAVOID / NEGATIVE GUIDANCE:\n${neg}` : pos;
+    }
+
+    promptEl.value = finalOut;
+    if (state.xray) renderXray();
+  }
+
+  // --- Feature 1: Drafts A / B / C ---
+  function loadDrafts() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(DRAFT_KEY_PREFIX + pageKey()) || '{}');
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveDrafts(obj) {
+    try { localStorage.setItem(DRAFT_KEY_PREFIX + pageKey(), JSON.stringify(obj)); } catch (e) {}
+  }
+  function captureCurrentDraftSnapshot() {
+    const api = getApi();
+    if (!api?.getValues) return null;
+    const vals = {};
+    Object.entries(api.getValues()).forEach(([k, v]) => { if (v?.label) vals[k] = v.label; });
+    return {
+      vals,
+      palette: state.palette,
+      time: state.time,
+      negPresets: [...state.negPresets],
+      tone: state.tone,
+      weights: { ...state.weights }
+    };
+  }
+  function switchDraft(targetId) {
+    if (!['A', 'B', 'C'].includes(targetId) || targetId === state.activeDraft) return;
+    const api = getApi();
+    const drafts = loadDrafts();
+    const curSnap = captureCurrentDraftSnapshot();
+    if (curSnap) drafts[state.activeDraft] = curSnap;
+    state.activeDraft = targetId;
+    const next = drafts[targetId];
+    if (next && api?.setValues) {
+      state.palette = next.palette || 'none';
+      state.time = next.time || 'none';
+      state.negPresets = Array.isArray(next.negPresets) ? next.negPresets : [];
+      state.tone = next.tone || 'standard';
+      state.weights = next.weights && typeof next.weights === 'object' ? next.weights : {};
+      api.setValues(next.vals || {});
+    }
+    saveDrafts(drafts);
+    saveFeatState();
+    syncFeatureControls();
+    toast(`Switched to Draft ${targetId}.`);
+  }
+
+  // --- Feature 2: Aspect-Ratio Live Frame Guide ---
+  function updateFrameGuide() {
+    const box = document.getElementById('agFrameGuideRect');
+    const lbl = document.getElementById('agFrameGuideLabel');
+    if (!box) return;
+    const ratio = getActiveRatio();
+    const [wRaw, hRaw] = ratio.split(':').map(Number);
+    const w = wRaw > 0 ? wRaw : 4;
+    const h = hRaw > 0 ? hRaw : 5;
+    const maxDim = 28;
+    if (w >= h) {
+      box.style.width = maxDim + 'px';
+      box.style.height = Math.max(12, Math.round(maxDim * (h / w))) + 'px';
+    } else {
+      box.style.height = maxDim + 'px';
+      box.style.width = Math.max(12, Math.round(maxDim * (w / h))) + 'px';
+    }
+    if (lbl) lbl.textContent = ratio;
+  }
+
+  // --- Feature 3: Slot-Machine / Lock-and-Roll Strip ---
+  function resolveSlots() {
+    const api = getApi();
+    const fields = api?.getFields?.() || {};
+    const keys = Object.keys(fields);
+    const used = new Set();
+    return SLOT_RULES.map(rule => {
+      const k = keys.find(key => !used.has(key) && Array.isArray(fields[key]?.opts) && fields[key].opts.length > 1 && rule.re.test(key));
+      if (!k) return null;
+      used.add(k);
+      return { ...rule, fieldId: k, field: fields[k] };
+    }).filter(Boolean);
+  }
+
+  function rollSingleSlot(fieldId) {
+    const api = getApi();
+    if (!api) return;
+    const locked = api.getLockedFields?.() || new Set();
+    if (locked.has(fieldId)) {
+      toast(`${api.getFields()?.[fieldId]?.label || fieldId} is locked — unlock to roll.`);
+      return;
+    }
+    const f = api.getFields()?.[fieldId];
+    if (!f || !Array.isArray(f.opts) || f.opts.length < 2) return;
+    const cur = api.getValues()?.[fieldId];
+    let pick = f.opts[Math.floor(Math.random() * f.opts.length)];
+    if (pick === cur) pick = f.opts[(f.opts.indexOf(cur) + 1) % f.opts.length];
+    api.pushUndoSnapshot?.();
+    api.setValues({ [fieldId]: pick });
+    toast(`🎲 ${f.label}: ${pick.label}`);
+  }
+
+  // --- Feature 9: Natural-Language Prompt Parser ("Paste & Hydrate") ---
+  function parsePromptIntoStudio(rawText) {
+    const text = String(rawText || '').trim().toLowerCase();
+    const api = getApi();
+    if (!text || !api?.getFields) return { matched: 0, fields: [] };
+    const fields = api.getFields();
+    const locked = api.getLockedFields?.() || new Set();
+    const patch = {};
+    const matchedLabels = [];
+
+    Object.entries(fields).forEach(([id, f]) => {
+      if (locked.has(id) || !Array.isArray(f.opts) || !f.opts.length) return;
+      let best = null;
+      let bestScore = 0;
+      f.opts.forEach(o => {
+        const lbl = String(o.label || '').toLowerCase().trim();
+        if (lbl.length < 4 || /^keep reference|^auto\b|^none\b/.test(lbl)) return;
+        const cleanLbl = lbl.split(/[·—(]/)[0].trim();
+        if (cleanLbl.length >= 4 && text.includes(cleanLbl)) {
+          const score = cleanLbl.length;
+          if (score > bestScore) { bestScore = score; best = o; }
+        }
+      });
+      if (best && bestScore >= 4) {
+        patch[id] = best;
+        matchedLabels.push(`${f.label}: ${best.label}`);
+      }
+    });
+
+    if (matchedLabels.length) {
+      api.pushUndoSnapshot?.();
+      api.setValues(patch);
+    }
+    return { matched: matchedLabels.length, fields: matchedLabels };
+  }
+
+  function openParserModal() {
+    let modal = document.getElementById('agParserModal');
+    if (!modal) {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'ag-tool-backdrop';
+      backdrop.id = 'agParserBackdrop';
+      modal = document.createElement('div');
+      modal.className = 'ag-tool-modal';
+      modal.id = 'agParserModal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.innerHTML = `
+        <div class="ag-tool-head">
+          <div>
+            <h3>🪄 Paste &amp; Hydrate Prompt</h3>
+            <p>Paste any existing prompt to auto-detect matching options and sync studio dropdowns.</p>
+          </div>
+          <button type="button" class="btn btn-quiet btn-small ag-parser-close">✕ Close</button>
+        </div>
+        <div class="ag-tool-body">
+          <textarea id="agParserInput" class="prompt-area" style="min-height:140px;" placeholder="Paste an existing prompt here (e.g., chin-length french bob, golden hour, 85mm lens, satin slip dress)…"></textarea>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn btn-primary btn-small" id="agParserRunBtn">⚡ Match &amp; Hydrate</button>
+            <span id="agParserResult" style="font-size:12px;color:var(--muted);"></span>
+          </div>
+          <div id="agParserMatches" style="font-size:12px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+        </div>
+      `;
+      document.body.append(backdrop, modal);
+      const close = () => { backdrop.classList.remove('open'); modal.classList.remove('open'); };
+      backdrop.addEventListener('click', close);
+      modal.querySelector('.ag-parser-close').addEventListener('click', close);
+      modal.querySelector('#agParserRunBtn').addEventListener('click', () => {
+        const res = parsePromptIntoStudio(modal.querySelector('#agParserInput').value);
+        const rEl = modal.querySelector('#agParserResult');
+        const mEl = modal.querySelector('#agParserMatches');
+        rEl.textContent = res.matched ? `Matched ${res.matched} field(s).` : 'No exact option matches found — try including haircut, lens, or lighting terms.';
+        mEl.innerHTML = res.fields.map(lbl => `<span class="ag-vault-badge">${escapeHtml(lbl)}</span>`).join('');
+      });
+      modal._agOpen = () => { backdrop.classList.add('open'); modal.classList.add('open'); };
+    }
+    modal._agOpen();
+  }
+
+  // --- Feature 10: X-Ray View ("Why Did It Output That?") ---
+  function renderXray() {
+    const host = document.getElementById('agXrayPanel');
+    if (!host) return;
+    if (!state.xray) { host.classList.add('hidden'); return; }
+    const api = getApi();
+    const fields = api?.getFields?.() || {};
+    const values = api?.getValues?.() || {};
+    const locked = api?.getLockedFields?.() || new Set();
+    const chips = [];
+    Object.entries(values).forEach(([k, v]) => {
+      if (!v?.label || /^auto\b|^none\b|^keep reference/i.test(v.label)) return;
+      const w = state.weights[k] && Number(state.weights[k]) !== 1 ? ` · ${Number(state.weights[k]).toFixed(1)}×` : '';
+      const lk = locked.has(k) ? '🔒 ' : '';
+      chips.push({ label: fields[k]?.label || k, val: `${lk}${v.label}${w}`, fieldId: k, sec: fields[k]?.section });
+    });
+    if (state.palette !== 'none') chips.push({ label: 'Palette', val: PALETTES.find(p => p.id === state.palette)?.label || '', fieldId: '' });
+    if (state.time !== 'none') chips.push({ label: 'Time', val: TIMES.find(t => t.id === state.time)?.label || '', fieldId: '' });
+    if (state.negPresets.length) chips.push({ label: 'Neg Bundles', val: state.negPresets.join(', '), fieldId: '' });
+
+    host.innerHTML = `
+      <div class="ag-xray-head"><strong>🔍 X-Ray Source Map (${chips.length})</strong><small>Click any field to jump &amp; edit</small></div>
+      <div class="ag-xray-chips">
+        ${chips.slice(0, 22).map(c => `<button type="button" class="ag-xray-chip" data-field="${escapeHtml(c.fieldId)}" data-sec="${escapeHtml(c.sec || '')}"><span>${escapeHtml(c.label)}:</span> <strong>${escapeHtml(c.val.slice(0, 32))}</strong></button>`).join('')}
+      </div>
+    `;
+    host.classList.remove('hidden');
+  }
+
+  // --- Feature 8: Inject Weight Cycler onto Field Labels ---
+  function enhanceFieldWeights() {
+    document.querySelectorAll('#fields .field, .fine-tune-grid .field').forEach(wrap => {
+      const id = wrap.dataset.fieldId;
+      if (!id || wrap.querySelector('.ag-weight-btn')) return;
+      const titleWrap = wrap.querySelector('.label-title-wrap');
+      if (!titleWrap) return;
+      const w = Number(state.weights[id] || 1);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ag-weight-btn' + (w !== 1 ? ' active' : '');
+      btn.title = 'Cycle prompt emphasis weight (0.7× / 1.0× / 1.3×)';
+      btn.textContent = w === 1 ? '1.0×' : `${w.toFixed(1)}×`;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cur = Number(state.weights[id] || 1);
+        const next = cur === 1 ? 1.3 : (cur > 1 ? 0.7 : 1);
+        if (next === 1) delete state.weights[id];
+        else state.weights[id] = next;
+        btn.textContent = `${next.toFixed(1)}×`;
+        btn.classList.toggle('active', next !== 1);
+        saveFeatState();
+        applyFeatureTransforms();
+      });
+      titleWrap.appendChild(btn);
+    });
+  }
+
+  function syncFeatureControls() {
+    document.querySelectorAll('.ag-draft-tab').forEach(b => b.classList.toggle('active', b.dataset.draft === state.activeDraft));
+    document.querySelectorAll('.ag-palette-swatch').forEach(b => b.classList.toggle('active', b.dataset.palette === state.palette));
+    document.querySelectorAll('.ag-time-chip').forEach(b => b.classList.toggle('active', b.dataset.time === state.time));
+    document.querySelectorAll('.ag-neg-chip').forEach(b => b.classList.toggle('active', state.negPresets.includes(b.dataset.neg)));
+    const toneSel = document.getElementById('agToneSelect');
+    if (toneSel) toneSel.value = state.tone;
+    const xBtn = document.getElementById('agXrayBtn');
+    if (xBtn) xBtn.classList.toggle('active', state.xray);
+    updateFrameGuide();
+    enhanceFieldWeights();
+    applyFeatureTransforms();
+  }
+
+  function mountUI() {
+    loadFeatState();
+    const promptEl = document.getElementById('prompt');
+    if (!promptEl || document.getElementById('agFeaturesDrawer')) return;
+
+    // 1. Draft Tabs + Frame Guide right in preview toolbar
+    const ratioRow = document.querySelector('.ratio-row');
+    if (ratioRow && !document.getElementById('agFrameGuide')) {
+      const guide = document.createElement('div');
+      guide.className = 'ag-frame-guide';
+      guide.id = 'agFrameGuide';
+      guide.title = 'Live aspect ratio frame guide';
+      guide.innerHTML = `<div class="ag-frame-guide-rect" id="agFrameGuideRect"><span class="ag-frame-guide-thirds"></span></div><span id="agFrameGuideLabel">4:5</span>`;
+      ratioRow.appendChild(guide);
+    }
+
+    const previewToolbar = document.querySelector('.preview-toolbar');
+    if (previewToolbar && !document.getElementById('agDraftBar')) {
+      const draftBar = document.createElement('div');
+      draftBar.className = 'ag-draft-bar';
+      draftBar.id = 'agDraftBar';
+      draftBar.innerHTML = `
+        <span class="ag-draft-label">Draft:</span>
+        ${['A', 'B', 'C'].map(d => `<button type="button" class="ag-draft-tab ${d === state.activeDraft ? 'active' : ''}" data-draft="${d}">${d}</button>`).join('')}
+        <button type="button" class="ag-feat-mini-btn" id="agParserOpenBtn" title="Paste any prompt to auto-fill controls">🪄 Hydrate</button>
+        <button type="button" class="ag-feat-mini-btn" id="agXrayBtn" title="Inspect what generated each part of the prompt">🔍 X-Ray</button>
+      `;
+      previewToolbar.insertBefore(draftBar, previewToolbar.firstChild);
+      draftBar.addEventListener('click', (e) => {
+        const dt = e.target.closest('.ag-draft-tab');
+        if (dt) switchDraft(dt.dataset.draft);
+        else if (e.target.closest('#agParserOpenBtn')) openParserModal();
+        else if (e.target.closest('#agXrayBtn')) {
+          state.xray = !state.xray;
+          e.target.closest('#agXrayBtn').classList.toggle('active', state.xray);
+          renderXray();
+        }
+      });
+    }
+
+    // 2. X-Ray panel below prompt textarea
+    if (!document.getElementById('agXrayPanel')) {
+      const xray = document.createElement('div');
+      xray.id = 'agXrayPanel';
+      xray.className = 'ag-xray-panel hidden';
+      promptEl.parentElement.insertBefore(xray, promptEl.nextSibling);
+      xray.addEventListener('click', (e) => {
+        const chip = e.target.closest('.ag-xray-chip');
+        if (!chip) return;
+        const sec = chip.dataset.sec;
+        const fid = chip.dataset.field;
+        if (sec) getApi()?.goSection?.(sec);
+        if (fid) {
+          const el = document.querySelector(`[data-field-id="${fid}"]`);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            el.classList.add('atelier-flash');
+            setTimeout(() => el.classList.remove('atelier-flash'), 1200);
+          }
+        }
+      });
+    }
+
+    // 3. Collapsible Creative Strip (Slots · Palette · Time/Weather · Neg Bundles · Tone)
+    const slots = resolveSlots();
+    const drawer = document.createElement('details');
+    drawer.className = 'ag-features-drawer';
+    drawer.id = 'agFeaturesDrawer';
+    drawer.innerHTML = `
+      <summary>🎛 Creative Controls <small>Slots · Palette · Time · Tone · Exclusions</small></summary>
+      <div class="ag-features-body">
+        ${slots.length ? `
+          <div class="ag-feat-row">
+            <span class="ag-feat-title">Slot Roll</span>
+            <div class="ag-slot-strip">
+              ${slots.map(s => `<button type="button" class="ag-slot-btn" data-field="${escapeHtml(s.fieldId)}" title="Roll ${escapeHtml(s.label)} only">🎲 ${escapeHtml(s.label)}</button>`).join('')}
+            </div>
+          </div>` : ''}
+        <div class="ag-feat-row">
+          <span class="ag-feat-title">Palette</span>
+          <div class="ag-palette-strip">
+            ${PALETTES.map(p => `
+              <button type="button" class="ag-palette-swatch ${p.id === state.palette ? 'active' : ''}" data-palette="${p.id}" title="${escapeHtml(p.label)}">
+                ${p.colors.length ? p.colors.map(c => `<i style="background:${c}"></i>`).join('') : `<span>${escapeHtml(p.label)}</span>`}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        <div class="ag-feat-row">
+          <span class="ag-feat-title">Time</span>
+          <div class="ag-chip-strip">
+            ${TIMES.map(t => `<button type="button" class="ag-time-chip ${t.id === state.time ? 'active' : ''}" data-time="${t.id}">${escapeHtml(t.label)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ag-feat-row">
+          <span class="ag-feat-title">Avoid</span>
+          <div class="ag-chip-strip">
+            ${NEG_PRESETS.map(n => `<button type="button" class="ag-neg-chip ${state.negPresets.includes(n.id) ? 'active' : ''}" data-neg="${n.id}">${escapeHtml(n.label)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ag-feat-row">
+          <span class="ag-feat-title">Tone</span>
+          <select id="agToneSelect" class="ag-budget-select" aria-label="Prompt tone rewriter">
+            ${TONES.map(t => `<option value="${t.id}" ${t.id === state.tone ? 'selected' : ''}>${escapeHtml(t.label)}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+    `;
+    const adapterBar = document.getElementById('agAdapterBar');
+    if (adapterBar) adapterBar.parentElement.insertBefore(drawer, adapterBar);
+    else promptEl.parentElement.insertBefore(drawer, promptEl);
+
+    drawer.addEventListener('click', (e) => {
+      const slotBtn = e.target.closest('.ag-slot-btn');
+      if (slotBtn) { rollSingleSlot(slotBtn.dataset.field); return; }
+      const palBtn = e.target.closest('.ag-palette-swatch');
+      if (palBtn) {
+        state.palette = palBtn.dataset.palette;
+        saveFeatState();
+        syncFeatureControls();
+        toast(`Palette: ${PALETTES.find(p => p.id === state.palette)?.label}`);
+        return;
+      }
+      const tmBtn = e.target.closest('.ag-time-chip');
+      if (tmBtn) {
+        state.time = tmBtn.dataset.time;
+        saveFeatState();
+        syncFeatureControls();
+        toast(`Atmosphere: ${TIMES.find(t => t.id === state.time)?.label}`);
+        return;
+      }
+      const negBtn = e.target.closest('.ag-neg-chip');
+      if (negBtn) {
+        const id = negBtn.dataset.neg;
+        if (state.negPresets.includes(id)) state.negPresets = state.negPresets.filter(x => x !== id);
+        else state.negPresets.push(id);
+        saveFeatState();
+        syncFeatureControls();
+      }
+    });
+
+    drawer.querySelector('#agToneSelect')?.addEventListener('change', (e) => {
+      state.tone = e.target.value;
+      saveFeatState();
+      applyFeatureTransforms();
+      toast(`Tone: ${TONES.find(t => t.id === state.tone)?.label}`);
+    });
+
+    // React to prompt rebuilds, ratio clicks, and section navigation
+    document.addEventListener('afterglow:prompt-built', (e) => {
+      updateFrameGuide();
+      enhanceFieldWeights();
+      applyFeatureTransforms(typeof e.detail?.rawText === 'string' ? e.detail.rawText : undefined);
+    });
+    document.querySelectorAll('#ratioChips .ratio-chip').forEach(c => {
+      c.addEventListener('click', () => setTimeout(updateFrameGuide, 20));
+    });
+    document.querySelector('#tabs')?.addEventListener('click', () => setTimeout(enhanceFieldWeights, 40));
+
+    updateFrameGuide();
+    enhanceFieldWeights();
+    if (state.palette !== 'none' || state.time !== 'none' || state.negPresets.length || state.tone !== 'standard' || Object.keys(state.weights).length) {
+      applyFeatureTransforms();
+    }
+  }
+
+  root.AfterglowFeatures = {
+    init: mountUI,
+    parsePromptIntoStudio,
+    rewriteTone,
+    applyFeatureTransforms,
+    switchDraft,
+    PALETTES,
+    TIMES,
+    NEG_PRESETS,
+    TONES
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountUI);
+  } else {
+    mountUI();
+  }
+})(window);

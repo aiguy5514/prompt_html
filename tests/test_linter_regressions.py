@@ -18,10 +18,10 @@ def test_html_and_pwa_wiring():
         path = os.path.join(ROOT, fname)
         with open(path, 'r', encoding='utf-8') as f:
             html = f.read()
-        for needle in ('manifest.json', 'icon.svg', 'js/shared-tools.js'):
+        for needle in ('manifest.json', 'icon.svg', 'js/shared-tools.js', 'js/shared-features.js'):
             if needle not in html:
                 failures.append(f'{fname}: missing {needle}')
-    for required in ('manifest.json', 'icon.svg', 'sw.js', 'js/shared-tools.js'):
+    for required in ('manifest.json', 'icon.svg', 'sw.js', 'js/shared-tools.js', 'js/shared-features.js'):
         if not os.path.exists(os.path.join(ROOT, required)):
             failures.append(f'missing root file: {required}')
     with open(os.path.join(ROOT, 'index.html'), 'r', encoding='utf-8') as f:
@@ -69,6 +69,7 @@ global.navigator = {};
 
 eval(fs.readFileSync(path.join(root, 'js/shared-linter.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'js/shared-tools.js'), 'utf8'));
+eval(fs.readFileSync(path.join(root, 'js/shared-features.js'), 'utf8'));
 eval(fs.readFileSync(path.join(root, 'js/shared-vault.js'), 'utf8'));
 
 const errors = [];
@@ -118,6 +119,15 @@ const preview = window.AfterglowVault.previewImportData({
 });
 assert(preview.newCount === 1 && preview.dupCount === 1 && preview.boardCount === 1,
   `Unexpected import preview: ${JSON.stringify(preview)}`);
+
+// 6. Features: palettes, times, neg presets, tone rewriter
+assert(window.AfterglowFeatures.PALETTES.length >= 6, 'Expected >= 6 color palettes');
+assert(window.AfterglowFeatures.TIMES.length >= 6, 'Expected >= 6 time/weather presets');
+assert(window.AfterglowFeatures.NEG_PRESETS.length >= 5, 'Expected >= 5 negative bundles');
+const callSheet = window.AfterglowFeatures.rewriteTone('Warm portrait. Soft bob haircut.', 'callsheet');
+assert(callSheet.includes('PRODUCTION CALL-SHEET'), 'Call-sheet tone rewriter failed');
+const tagTone = window.AfterglowFeatures.rewriteTone('Warm portrait, soft bob haircut, golden hour.', 'tags');
+assert(tagTone.includes('Warm portrait'), 'Tag tone rewriter failed');
 
 console.log(JSON.stringify({ ok: errors.length === 0, errors }));
 process.exit(errors.length ? 1 : 0);
