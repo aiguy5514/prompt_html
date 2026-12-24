@@ -4003,3 +4003,45 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   background: var(--surface, transparent);
   color: var(--fg, inherit);
 }
+
+/* Per-category Premade Scene Override Toggles */
+.ag-scene-override-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.ag-scene-ov-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+  width: 100%;
+}
+.ag-scene-ov-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border, rgba(128,128,128,0.28));
+  background: var(--surface, transparent);
+  color: var(--muted, #888);
+  cursor: pointer;
+  user-select: none;
+}
+.ag-scene-ov-chip input { margin: 0; }
+.ag-scene-ov-chip.active {
+  border-color: var(--accent, #c9a27e);
+  color: var(--fg, inherit);
+  background: color-mix(in srgb, var(--accent, #c9a27e) 16%, transparent);
+}
+.ag-scene-mode-pill.is-selective {
+  border-color: rgba(217,155,38,0.55);
+  color: #d99b26;
+  background: rgba(217,155,38,0.12);
+}

@@ -662,24 +662,59 @@
     }));
   }
 
+  const OVERRIDE_KEYS = [
+    { key: 'hair', label: 'Hair & Styling', re: /\b(?:hair|cut|bangs|fringe|braid|bob|pixie|moisture|veil|ponytail|curl|wave)\b/i },
+    { key: 'wardrobe', label: 'Wardrobe & Outfit', re: /\b(?:wardrobe|outfit|dress|gown|top|bottom|skirt|pants|jeans|swimwear|bikini|robe|cape|shoe|boot|heel|accessories|jewelry|garment|separates|attire|clothing)\b/i },
+    { key: 'pose', label: 'Pose & Expression', re: /\b(?:pose|posture|expression|smile|gaze|action|stance|gesture|hand|seated|standing|leaning|looking)\b/i },
+    { key: 'setting', label: 'Setting & Background', re: /\b(?:setting|background|environment|location|room|scene|backdrop|salon|beach|pool|gym|studio|street|cafe|props?|interior|exterior)\b/i },
+    { key: 'lighting', label: 'Lighting & Mood', re: /\b(?:light|lighting|shadow|sun|glow|mood|tone|grade|color|palette|hour|ambient|key|rim|flash)\b/i },
+    { key: 'camera', label: 'Camera & Framing', re: /\b(?:camera|lens|mm\b|shot|angle|framing|composition|crop|aspect|ratio|depth|focus|aperture|film|optic)\b/i },
+    { key: 'makeup', label: 'Makeup & Skin', re: /\b(?:makeup|glam|lip|eye(?:shadow|liner)|brow|blush|mascara|skin|glow|sweat|sheen|pore|freckle)\b/i },
+    { key: 'exclusions', label: 'Exclusions / Negatives', re: null },
+    { key: 'custom', label: 'Custom Direction', re: null },
+    { key: 'realism', label: 'Realism & Identity Lock', re: null }
+  ];
+
+  function defaultOverrides(val) {
+    const out = {};
+    OVERRIDE_KEYS.forEach(k => { out[k.key] = !!val; });
+    return out;
+  }
+
   function loadState(studio) {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORAGE_PREFIX + studio) || 'null');
       if (parsed && typeof parsed === 'object') {
+        const overrideAll = parsed.overrideAll !== false;
+        const overrides = defaultOverrides(overrideAll);
+        if (parsed.overrides && typeof parsed.overrides === 'object') {
+          OVERRIDE_KEYS.forEach(k => {
+            if (typeof parsed.overrides[k.key] === 'boolean') overrides[k.key] = parsed.overrides[k.key];
+          });
+        }
         return {
           sceneId: typeof parsed.sceneId === 'string' ? parsed.sceneId : 'none',
-          overrideAll: parsed.overrideAll !== false
+          overrideAll,
+          overrides
         };
       }
     } catch (e) {}
-    return { sceneId: 'none', overrideAll: true };
+    return { sceneId: 'none', overrideAll: true, overrides: defaultOverrides(true) };
   }
 
   function saveState(studio, st) {
     try {
+      const overrideAll = st.overrideAll !== false;
+      const overrides = defaultOverrides(overrideAll);
+      if (st.overrides && typeof st.overrides === 'object') {
+        OVERRIDE_KEYS.forEach(k => {
+          if (typeof st.overrides[k.key] === 'boolean') overrides[k.key] = st.overrides[k.key];
+        });
+      }
       localStorage.setItem(STORAGE_PREFIX + studio, JSON.stringify({
         sceneId: st.sceneId || 'none',
-        overrideAll: st.overrideAll !== false
+        overrideAll: OVERRIDE_KEYS.every(k => overrides[k.key]),
+        overrides
       }));
     } catch (e) {}
   }
@@ -689,7 +724,7 @@
     if (!st.sceneId || st.sceneId === 'none') return null;
     const found = getScenes(studio).find(s => s.id === st.sceneId);
     if (!found) return null;
-    return { ...found, overrideAll: st.overrideAll !== false };
+    return { ...found, overrideAll: st.overrideAll !== false, overrides: st.overrides };
   }
 
   function applySceneToPrompt(studio, baseText, opts = {}) {
@@ -698,8 +733,11 @@
 
     const customDir = (opts.customDirection || '').trim();
     const extraNeg = (opts.extraNegative || '').trim();
+    const ov = active.overrides || defaultOverrides(active.overrideAll);
+    const overriddenKeys = OVERRIDE_KEYS.filter(k => ov[k.key]);
+    const preservedKeys = OVERRIDE_KEYS.filter(k => !ov[k.key]);
 
-    if (!active.overrideAll) {
+    if (overriddenKeys.length === 0) {
       const mixBlock = [
         '',
         `PREMADE SCENE DIRECTION (Mix & Match — ${active.label.replace(/^[^\w]+/, '').trim()})`,
@@ -708,27 +746,67 @@
       return { text: baseText + '\n' + mixBlock, active };
     }
 
-    // Override mode: replace previous-section directives with curated single-image scene blueprint,
-    // while keeping any studio AVOID / NEGATIVE GUIDANCE block + custom user direction/exclusions intact.
+    // Separate existing AVOID / NEGATIVE GUIDANCE block cleanly
     const negMatch = String(baseText || '').match(/\n\s*(AVOID \/ NEGATIVE GUIDANCE[\s\S]*)$/i);
-    const negBlock = negMatch ? '\n\n' + negMatch[1].trim() : '';
+    const posBody = negMatch ? String(baseText || '').slice(0, negMatch.index).trim() : String(baseText || '').trim();
+    const existingNegBlock = negMatch ? '\n\n' + negMatch[1].trim() : '';
+    const keepExistingNeg = !ov.exclusions;
+    const negBlock = keepExistingNeg
+      ? existingNegBlock
+      : (extraNeg ? `\n\nAVOID / NEGATIVE GUIDANCE:\n• ${extraNeg}` : existingNegBlock);
+
+    const contentOvKeys = OVERRIDE_KEYS.filter(k => k.re && ov[k.key]);
+    const contentKeepKeys = OVERRIDE_KEYS.filter(k => k.re && !ov[k.key]);
+    const isFullOverride = contentKeepKeys.length === 0;
+
+    if (isFullOverride) {
+      const parts = [
+        'SINGLE-IMAGE PREMADE SCENE BLUEPRINT (Override Mode)',
+        `Scene: ${active.label}`,
+        `Category: ${active.cat} · Subjects: ${active.subjects}`,
+        '',
+        'SCENE & VISUAL DIRECTION',
+        active.text
+      ];
+      if (!ov.custom && customDir) {
+        parts.push('', 'USER CREATIVE DIRECTION', customDir);
+      }
+      if (!ov.realism) {
+        parts.push('', 'REALISM & IDENTITY LOCK', 'Authentic unretouched photographic realism with natural visible skin micro-pores, realistic stray hair physics, natural optical depth, and zero plastic smoothing or artificial AI artifacts.');
+      }
+      parts.push('', 'OUTPUT', 'Create one cohesive, photorealistic single image strictly following the scene blueprint above.');
+      return { text: parts.join('\n') + negBlock, active };
+    }
+
+    // Selective Override: keep lines matching unchecked categories, override checked ones
+    const keptLines = posBody.split('\n').filter(ln => {
+      const t = ln.trim();
+      if (!t) return false;
+      const matchesOverridden = contentOvKeys.some(k => k.re.test(t));
+      const matchesKept = contentKeepKeys.some(k => k.re.test(t));
+      if (matchesOverridden && !matchesKept) return false;
+      return true;
+    });
 
     const parts = [
-      'SINGLE-IMAGE PREMADE SCENE BLUEPRINT (Override Mode)',
+      'SINGLE-IMAGE PREMADE SCENE BLUEPRINT (Selective Override Mode)',
       `Scene: ${active.label}`,
-      `Category: ${active.cat} · Subjects: ${active.subjects}`,
+      `Overriding: ${overriddenKeys.map(k => k.label).join(', ')}`,
+      `Keeping from studio: ${preservedKeys.map(k => k.label).join(', ')}`,
       '',
-      'SCENE & VISUAL DIRECTION',
+      'SCENE & VISUAL DIRECTION (Overrides)',
       active.text
     ];
-    if (customDir) {
+    if (keptLines.length) {
+      parts.push('', 'PRESERVED STUDIO SELECTIONS', keptLines.join('\n'));
+    }
+    if (!ov.custom && customDir) {
       parts.push('', 'USER CREATIVE DIRECTION', customDir);
     }
-    if (extraNeg && !negBlock) {
-      parts.push('', 'AVOID / NEGATIVE GUIDANCE', `• ${extraNeg}`);
+    if (!ov.realism) {
+      parts.push('', 'REALISM & IDENTITY LOCK', 'Authentic unretouched photographic realism with natural visible skin micro-pores, realistic stray hair physics, natural optical depth, and zero plastic smoothing or artificial AI artifacts.');
     }
-    parts.push('', 'REALISM & IDENTITY LOCK', 'Authentic unretouched photographic realism with natural visible skin micro-pores, realistic stray hair physics, natural optical depth, and zero plastic smoothing or artificial AI artifacts.');
-    parts.push('', 'OUTPUT', 'Create one cohesive, photorealistic single image strictly following the scene blueprint above.');
+    parts.push('', 'OUTPUT', 'Create one cohesive, photorealistic single image combining the scene overrides with the preserved studio selections above.');
     return { text: parts.join('\n') + negBlock, active };
   }
 
@@ -759,13 +837,19 @@
         ).join('')}</optgroup>`;
       }).join('');
 
+    const ovCount = OVERRIDE_KEYS.filter(k => st.overrides[k.key]).length;
+    const allOn = ovCount === OVERRIDE_KEYS.length;
+    const noneOn = ovCount === 0;
+    const modeClass = allOn ? 'is-override' : (noneOn ? 'is-mix' : 'is-selective');
+    const modeText = allOn ? 'Override Active' : (noneOn ? 'Mix & Match' : `Selective (${ovCount}/${OVERRIDE_KEYS.length})`);
+
     host.innerHTML = `
       <div class="collage-director-card ag-scene-card ${active ? 'is-active' : ''}">
         <div class="collage-director-header">
           <div class="collage-director-title-group">
             <span class="collage-director-badge">🎬 Premade Single-Image Scenes (${scenes.length})</span>
             <h4 class="collage-director-title">One-Click Tailor-Made Scene Blueprints</h4>
-            <p class="collage-director-subtitle">Pick a ready-made single-image scene. Override mode is ON by default — uncheck below to mix &amp; match with your previous sections.</p>
+            <p class="collage-director-subtitle">Pick a ready-made single-image scene and toggle exactly which sections it overrides or preserves.</p>
           </div>
           <div class="collage-director-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
             <button type="button" class="btn-director-sync" id="agSceneRandomBtn">🎲 Random Scene</button>
@@ -779,11 +863,21 @@
           </div>
         </div>
         <div class="ag-scene-controls">
-          <label class="ag-scene-override-lbl">
-            <input type="checkbox" id="agSceneOverrideChk" ${st.overrideAll ? 'checked' : ''}>
-            <span>⚡ Override previous sections (uncheck to mix &amp; match)</span>
-          </label>
-          ${active ? `<span class="ag-scene-mode-pill ${st.overrideAll ? 'is-override' : 'is-mix'}">${st.overrideAll ? 'Override Active' : 'Mix & Match'}</span>` : ''}
+          <div class="ag-scene-override-top">
+            <label class="ag-scene-override-lbl">
+              <input type="checkbox" id="agSceneOverrideChk" ${allOn ? 'checked' : ''}>
+              <span>⚡ Override all previous sections (or pick individually below)</span>
+            </label>
+            ${active ? `<span class="ag-scene-mode-pill ${modeClass}">${modeText}</span>` : ''}
+          </div>
+          <div class="ag-scene-ov-grid">
+            ${OVERRIDE_KEYS.map(k => `
+              <label class="ag-scene-ov-chip ${st.overrides[k.key] ? 'active' : ''}">
+                <input type="checkbox" class="ag-scene-ov-item" data-ov-key="${k.key}" ${st.overrides[k.key] ? 'checked' : ''}>
+                <span>${escapeHtml(k.label)}</span>
+              </label>
+            `).join('')}
+          </div>
         </div>
         ${active ? `<div class="ag-scene-preview">${escapeHtml(active.text)}</div>` : ''}
       </div>
@@ -793,27 +887,37 @@
     const ovChk = host.querySelector('#agSceneOverrideChk');
     const randBtn = host.querySelector('#agSceneRandomBtn');
     const clearBtn = host.querySelector('#agSceneClearBtn');
+    if (ovChk) ovChk.indeterminate = !allOn && !noneOn;
 
     if (sel) {
       sel.addEventListener('change', () => {
-        saveState(studio, { sceneId: sel.value || 'none', overrideAll: st.overrideAll });
+        saveState(studio, { sceneId: sel.value || 'none', overrideAll: allOn, overrides: st.overrides });
         renderSceneCard(host, studio, onChange);
         if (typeof onChange === 'function') onChange();
       });
     }
     if (ovChk) {
       ovChk.addEventListener('change', () => {
-        saveState(studio, { sceneId: st.sceneId, overrideAll: ovChk.checked });
+        const nextOv = defaultOverrides(ovChk.checked);
+        saveState(studio, { sceneId: st.sceneId, overrideAll: ovChk.checked, overrides: nextOv });
         renderSceneCard(host, studio, onChange);
         if (typeof onChange === 'function') onChange();
       });
     }
+    host.querySelectorAll('.ag-scene-ov-item').forEach(itemChk => {
+      itemChk.addEventListener('change', () => {
+        const nextOv = { ...st.overrides, [itemChk.dataset.ovKey]: itemChk.checked };
+        saveState(studio, { sceneId: st.sceneId, overrideAll: OVERRIDE_KEYS.every(k => nextOv[k.key]), overrides: nextOv });
+        renderSceneCard(host, studio, onChange);
+        if (typeof onChange === 'function') onChange();
+      });
+    });
     if (randBtn) {
       randBtn.addEventListener('click', () => {
         const pool = scenes.filter(s => s.id !== st.sceneId);
         const pick = pool[Math.floor(Math.random() * pool.length)] || scenes[0];
         if (pick) {
-          saveState(studio, { sceneId: pick.id, overrideAll: st.overrideAll });
+          saveState(studio, { sceneId: pick.id, overrideAll: allOn, overrides: st.overrides });
           renderSceneCard(host, studio, onChange);
           if (typeof onChange === 'function') onChange();
         }
@@ -821,7 +925,7 @@
     }
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
-        saveState(studio, { sceneId: 'none', overrideAll: st.overrideAll });
+        saveState(studio, { sceneId: 'none', overrideAll: allOn, overrides: st.overrides });
         renderSceneCard(host, studio, onChange);
         if (typeof onChange === 'function') onChange();
       });
@@ -838,6 +942,7 @@
 
   root.AfterglowScenes = {
     SCENE_REGISTRY,
+    OVERRIDE_KEYS,
     getScenes,
     loadState,
     saveState,
