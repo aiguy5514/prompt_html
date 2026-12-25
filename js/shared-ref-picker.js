@@ -893,12 +893,14 @@
   // Create UI card element
   function createRefPickerCard(onChangeCallback) {
     const card = document.createElement('div');
-    card.className = 'ref-picker-card';
+    let isCollapsed = (document.documentElement.getAttribute('data-ui-mode') !== 'pro');
+    card.className = 'ref-picker-card' + (isCollapsed ? ' is-collapsed' : '');
     card.id = 'refPickerCard';
 
     function renderContent() {
       const isAi = (state.faceMode === 'ai_generated');
       const activeCount = Object.values(state.features).filter(Boolean).length;
+      card.classList.toggle('is-collapsed', isCollapsed);
 
       card.innerHTML = `
         <div class="ref-card-header">
@@ -910,6 +912,7 @@
             </div>
           </div>
           <span class="ref-active-badge">${isAi ? '✨ AI Generated Face' : '👤 Reference Face'} · ${activeCount} feature${activeCount === 1 ? '' : 's'} inherited</span>
+          <button type="button" class="btn btn-quiet btn-small ref-collapse-btn" id="btnToggleRefCollapse" aria-expanded="${!isCollapsed}">${isCollapsed ? 'Expand ▾' : 'Hide ▴'}</button>
         </div>
 
         <div class="ref-card-body">
@@ -1165,6 +1168,17 @@
           renderContent();
           if (typeof onChangeCallback === 'function') onChangeCallback();
         });
+      });
+
+      card.querySelector('.ref-card-header')?.addEventListener('click', (e) => {
+        if (e.target.closest('a, input, select')) return;
+        isCollapsed = !isCollapsed;
+        card.classList.toggle('is-collapsed', isCollapsed);
+        const btn = card.querySelector('#btnToggleRefCollapse');
+        if (btn) {
+          btn.textContent = isCollapsed ? 'Expand ▾' : 'Hide ▴';
+          btn.setAttribute('aria-expanded', String(!isCollapsed));
+        }
       });
 
       card.querySelectorAll('[data-feature]').forEach(btn => {

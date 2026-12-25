@@ -198,12 +198,10 @@
               <div class="eyebrow">${escapeHtml(cfg.outputEyebrow || 'Live output')}</div>
               <div class="preview-top-actions">
                 <button class="btn btn-secondary btn-small" id="openHistoryBtn" type="button" title="View prompt history">🕒 History <span class="badge" id="historyBadge">0</span></button>
-                <span class="live">Updating</span>
                 <button class="btn-quiet btn-small close-sheet hidden-desktop" id="closeDrawer" type="button">✕ Close</button>
               </div>
             </div>
             <h2>${escapeHtml(cfg.outputTitle || 'Your prompt, assembled')}</h2>
-            <p>${escapeHtml(cfg.outputDesc || 'Change any choice. The prompt is rebuilt instantly.')}</p>
             <div class="summary" id="summary"></div>
           </div>
           <div class="preview-body">

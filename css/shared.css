@@ -3441,6 +3441,16 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   align-items: center;
   gap: 2px;
 }
+.ag-undo-group button {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
 .ag-undo-group button:disabled { opacity: 0.35; cursor: default; }
 
 .ag-adapter-bar {
@@ -4117,3 +4127,93 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
 .ag-xray-chip.is-ignored { border-color: rgba(224,93,93,0.5); opacity: 0.72; }
 .ag-xray-chip.is-overridden { border-color: rgba(217,155,38,0.55); opacity: 0.8; }
 .ag-xray-chip.is-rewritten { border-color: rgba(64,158,214,0.5); }
+
+/* ==========================================================================
+   SIMPLE / PRO UI MODE (PROGRESSIVE DISCLOSURE) & OVERFLOW MENU
+   ========================================================================== */
+[data-ui-mode="simple"] #agDraftBar,
+[data-ui-mode="simple"] #agFrameGuide,
+[data-ui-mode="simple"] #agFeaturesDrawer,
+[data-ui-mode="simple"] #agAdapterBar,
+[data-ui-mode="simple"] #agContinueBar,
+[data-ui-mode="simple"] #agXrayPanel,
+[data-ui-mode="simple"] .ag-weight-btn {
+  display: none !important;
+}
+
+.atelier-uimode-btn.active {
+  background: color-mix(in srgb, var(--accent, #c9a27e) 20%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent, #c9a27e) 55%, var(--border));
+  color: var(--ink);
+}
+
+.atelier-overflow-wrap {
+  position: relative;
+}
+.atelier-overflow-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 215px;
+  max-height: 70vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  box-shadow: 0 10px 28px rgba(0,0,0,0.16);
+  padding: 6px;
+  display: none;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 90;
+}
+.atelier-overflow-popover.open {
+  display: flex;
+}
+.atelier-overflow-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.atelier-overflow-item:hover {
+  background: var(--surface-2);
+}
+.atelier-overflow-sep {
+  height: 1px;
+  background: var(--border);
+  margin: 4px 6px;
+}
+.atelier-overflow-head {
+  padding: 4px 10px 2px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+/* Collapsible Reference Feature Transfer Card */
+.ref-picker-card .ref-card-header {
+  cursor: pointer;
+}
+.ref-picker-card.is-collapsed .ref-card-body,
+.ref-picker-card.is-collapsed .ref-card-subtitle {
+  display: none;
+}
+.ref-picker-card.is-collapsed {
+  padding-bottom: 12px;
+}
+.ref-collapse-btn {
+  margin-left: auto;
+  flex-shrink: 0;
+}

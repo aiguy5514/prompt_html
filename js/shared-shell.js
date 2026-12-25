@@ -7,6 +7,7 @@
   'use strict';
 
   const THEME_KEY = 'afterglow-atelier-theme';
+  const UI_MODE_KEY = 'afterglow-ui-mode';
 
   function getSavedTheme() {
     try {
@@ -22,6 +23,29 @@
     try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
     const btn = document.getElementById('atelierThemeBtn');
     if (btn) btn.textContent = t === 'dark' ? '☀' : '☾';
+  }
+
+  function getSavedUiMode() {
+    try {
+      return localStorage.getItem(UI_MODE_KEY) === 'pro' ? 'pro' : 'simple';
+    } catch (e) {
+      return 'simple';
+    }
+  }
+
+  function applyUiMode(mode) {
+    const m = mode === 'pro' ? 'pro' : 'simple';
+    document.documentElement.setAttribute('data-ui-mode', m);
+    try { localStorage.setItem(UI_MODE_KEY, m); } catch (e) {}
+    const btn = document.getElementById('atelierUiModeBtn');
+    if (btn) {
+      btn.classList.toggle('active', m === 'pro');
+      btn.setAttribute('aria-pressed', String(m === 'pro'));
+      btn.title = m === 'pro' ? 'Pro Mode active — click to switch to Simple Mode' : 'Switch to Pro Mode (Drafts, Adapters, Weights, Creative Controls)';
+      btn.innerHTML = m === 'pro'
+        ? `⚙ <span class="btn-label-hide-mobile">Pro</span>`
+        : `⚙ <span class="btn-label-hide-mobile">Simple</span>`;
+    }
   }
 
   function escapeHtml(str) {
@@ -73,6 +97,7 @@
     if (!shell || document.getElementById('atelierCmdBar')) return;
 
     applyTheme(getSavedTheme());
+    applyUiMode(getSavedUiMode());
 
     // Remember last visited studio & restore/save active section tab
     const pageName = (location.pathname.split('/').pop() || 'photoshoot.html').split('?')[0];
@@ -125,23 +150,24 @@
       </button>
 
       <div class="atelier-cmd-right">
-        ${window.AfterglowHandoff ? `
-          <div class="ag-handoff-wrap">
-            <button type="button" class="btn btn-secondary btn-small" id="atelierHandoffBtn" title="Send current look to another studio" aria-expanded="false">↗ <span class="btn-label-hide-mobile">Send Look</span></button>
-            <div class="ag-handoff-popover" id="atelierHandoffPopover" role="menu">
-              <div class="ag-handoff-pop-head">Carry hair, color, ratio &amp; notes to:</div>
-              ${studioList.filter(s => s.file !== pageName).map(s => `
-                <button type="button" class="ag-handoff-item" data-target="${escapeHtml(s.file)}">${escapeHtml(s.label)}</button>
-              `).join('')}
-            </div>
-          </div>
-        ` : ''}
         ${window.AfterglowVault ? `<button type="button" class="btn btn-secondary btn-small" id="atelierVaultBtn" title="Open Cross-Studio Prompt Vault">⭐ <span class="btn-label-hide-mobile">Vault</span> <span class="ag-vault-count"></span></button>` : ''}
         ${hasPresets ? `<button type="button" class="btn btn-secondary btn-small" id="atelierPresetsBtn" title="Browse starter presets &amp; saved looks">🎨 <span class="btn-label-hide-mobile">Presets</span></button>` : ''}
-        ${hasRandom ? `<button type="button" class="btn btn-secondary btn-small" id="atelierSurpriseBtn" title="Randomize look">✦ <span class="btn-label-hide-mobile">Surprise</span></button>` : ''}
-        ${hasReset ? `<button type="button" class="btn btn-quiet btn-small" id="atelierResetBtn" title="Reset to defaults" aria-label="Reset to defaults">↺</button>` : ''}
+        <button type="button" class="btn btn-secondary btn-small atelier-uimode-btn ${getSavedUiMode() === 'pro' ? 'active' : ''}" id="atelierUiModeBtn" aria-pressed="${getSavedUiMode() === 'pro'}" title="${getSavedUiMode() === 'pro' ? 'Pro Mode active — click to switch to Simple Mode' : 'Switch to Pro Mode (Drafts, Adapters, Weights, Creative Controls)'}">⚙ <span class="btn-label-hide-mobile">${getSavedUiMode() === 'pro' ? 'Pro' : 'Simple'}</span></button>
         <button type="button" class="btn btn-quiet btn-small" id="atelierThemeBtn" title="Toggle Daylight / Dark theme" aria-label="Toggle Daylight / Dark theme">${getSavedTheme() === 'dark' ? '☀' : '☾'}</button>
-        ${hasCopy ? `<button type="button" class="btn btn-primary btn-small" id="atelierQuickCopyBtn" title="Copy prompt">▣ <span class="btn-label-hide-mobile">Copy</span></button>` : ''}
+        <div class="atelier-overflow-wrap">
+          <button type="button" class="btn btn-quiet btn-small" id="atelierOverflowBtn" aria-expanded="false" aria-label="More studio actions" title="More actions">⋯</button>
+          <div class="atelier-overflow-popover" id="atelierOverflowPopover" role="menu">
+            ${hasRandom ? `<button type="button" class="atelier-overflow-item" id="atelierSurpriseBtn" role="menuitem">✦ Surprise me</button>` : ''}
+            ${hasReset ? `<button type="button" class="atelier-overflow-item" id="atelierResetBtn" role="menuitem">↺ Reset studio</button>` : ''}
+            ${window.AfterglowHandoff ? `
+              <div class="atelier-overflow-sep"></div>
+              <div class="atelier-overflow-head">↗ Send look to…</div>
+              ${studioList.filter(s => s.file !== pageName).map(s => `
+                <button type="button" class="ag-handoff-item atelier-overflow-item" data-target="${escapeHtml(s.file)}" role="menuitem">${escapeHtml(s.label)}</button>
+              `).join('')}
+            ` : ''}
+          </div>
+        </div>
       </div>
     `;
     shell.insertBefore(cmdbar, shell.firstChild);
@@ -277,13 +303,16 @@
     // 6. Wire Command Bar Actions
     const switchBtn = document.getElementById('atelierStudioSwitchBtn');
     const popover = document.getElementById('atelierStudioPopover');
+    const overflowBtn = document.getElementById('atelierOverflowBtn');
+    const overflowPop = document.getElementById('atelierOverflowPopover');
+    const closeOverflow = () => {
+      if (overflowPop) overflowPop.classList.remove('open');
+      if (overflowBtn) overflowBtn.setAttribute('aria-expanded', 'false');
+    };
     if (switchBtn && popover) {
       switchBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        const hp = document.getElementById('atelierHandoffPopover');
-        const hb = document.getElementById('atelierHandoffBtn');
-        if (hp) hp.classList.remove('open');
-        if (hb) hb.setAttribute('aria-expanded', 'false');
+        closeOverflow();
         const open = popover.classList.toggle('open');
         switchBtn.setAttribute('aria-expanded', String(open));
       });
@@ -292,6 +321,21 @@
           popover.classList.remove('open');
           switchBtn.setAttribute('aria-expanded', 'false');
         }
+      });
+    }
+    if (overflowBtn && overflowPop) {
+      overflowBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (popover) popover.classList.remove('open');
+        if (switchBtn) switchBtn.setAttribute('aria-expanded', 'false');
+        const open = overflowPop.classList.toggle('open');
+        overflowBtn.setAttribute('aria-expanded', String(open));
+      });
+      overflowPop.addEventListener('click', (e) => {
+        if (e.target.closest('.atelier-overflow-item')) closeOverflow();
+      });
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('.atelier-overflow-wrap')) closeOverflow();
       });
     }
 
@@ -352,7 +396,14 @@
     };
     bindAction('atelierSurpriseBtn', 'randomize', ['randomTop']);
     bindAction('atelierResetBtn', 'resetAll', ['resetTop']);
-    bindAction('atelierQuickCopyBtn', 'copyPrompt', ['copy', 'copyTop']);
+
+    const uiModeBtn = document.getElementById('atelierUiModeBtn');
+    if (uiModeBtn) {
+      uiModeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-ui-mode') === 'pro' ? 'pro' : 'simple';
+        applyUiMode(cur === 'pro' ? 'simple' : 'pro');
+      });
+    }
 
     const themeBtn = document.getElementById('atelierThemeBtn');
     if (themeBtn) {
@@ -362,29 +413,13 @@
       });
     }
 
-    // Wire Cross-Studio Look Handoff popover
-    const handoffBtn = document.getElementById('atelierHandoffBtn');
-    const handoffPop = document.getElementById('atelierHandoffPopover');
-    if (handoffBtn && handoffPop && window.AfterglowHandoff) {
-      handoffBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (popover) popover.classList.remove('open');
-        if (switchBtn) switchBtn.setAttribute('aria-expanded', 'false');
-        const open = handoffPop.classList.toggle('open');
-        handoffBtn.setAttribute('aria-expanded', String(open));
-      });
-      handoffPop.querySelectorAll('.ag-handoff-item').forEach(item => {
+    // Wire Cross-Studio Look Handoff items inside overflow menu
+    if (overflowPop && window.AfterglowHandoff) {
+      overflowPop.querySelectorAll('.ag-handoff-item').forEach(item => {
         item.addEventListener('click', () => {
-          handoffPop.classList.remove('open');
-          handoffBtn.setAttribute('aria-expanded', 'false');
+          closeOverflow();
           window.AfterglowHandoff.sendToStudio(item.dataset.target);
         });
-      });
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('.ag-handoff-wrap')) {
-          handoffPop.classList.remove('open');
-          handoffBtn.setAttribute('aria-expanded', 'false');
-        }
       });
     }
 
@@ -652,6 +687,7 @@
   window.AfterglowShell = {
     init: initAtelierShell,
     applyTheme,
+    applyUiMode,
     openAncestorDetails
   };
 
