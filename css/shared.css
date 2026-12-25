@@ -3531,35 +3531,6 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   color: #fff;
 }
 
-.ag-continue-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px dashed var(--border, rgba(128,128,128,0.22));
-}
-.ag-continue-label {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted, #888);
-}
-.ag-continue-btn {
-  font-size: 11px;
-  font-weight: 600;
-  padding: 4px 9px;
-  border-radius: 7px;
-  border: 1px solid var(--border, rgba(128,128,128,0.28));
-  background: var(--surface, transparent);
-  color: var(--fg, inherit);
-  cursor: pointer;
-}
-.ag-continue-btn:hover {
-  border-color: var(--accent, #c9a27e);
-  color: var(--accent, #c9a27e);
-}
-
 /* Tool Modals (Diff, Variations, Pins, Shortcuts) */
 .ag-tool-backdrop {
   display: none;
@@ -3795,7 +3766,6 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .preview .ag-adapter-pills { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
   .preview .ag-adapter-pill { white-space: nowrap; flex: 0 0 auto; }
   .preview.drawer-open .prompt-area { min-height: 76px !important; height: 84px !important; }
-  .preview .ag-continue-bar { margin-top: 4px; padding-top: 4px; gap: 4px; }
   .preview .preview-head { padding-bottom: 6px; }
   .preview .preview-head > p { display: none; }
   .preview .preview-body { gap: 5px; padding-top: 5px; }
@@ -4135,7 +4105,6 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
 [data-ui-mode="simple"] #agFrameGuide,
 [data-ui-mode="simple"] #agFeaturesDrawer,
 [data-ui-mode="simple"] #agAdapterBar,
-[data-ui-mode="simple"] #agContinueBar,
 [data-ui-mode="simple"] #agXrayPanel,
 [data-ui-mode="simple"] .ag-weight-btn {
   display: none !important;
@@ -4216,4 +4185,32 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
 .ref-collapse-btn {
   margin-left: auto;
   flex-shrink: 0;
+}
+
+/* Hub Shelf Headings */
+.portal-shelf {
+  margin-bottom: 28px;
+}
+.portal-shelf:last-of-type {
+  margin-bottom: 0;
+}
+.portal-shelf-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.portal-shelf-title span {
+  font-weight: 500;
+  font-size: 11px;
+  text-transform: none;
+  letter-spacing: 0;
 }
