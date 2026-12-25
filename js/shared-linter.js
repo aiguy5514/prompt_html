@@ -10,6 +10,9 @@
   'use strict';
 
   function splitPositiveNegative(raw) {
+    if (root.AfterglowUtils?.splitPositiveNegative) {
+      return root.AfterglowUtils.splitPositiveNegative(raw, false);
+    }
     const text = String(raw || '');
     const negMarkers = [
       /(?:^|\n)[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:/im

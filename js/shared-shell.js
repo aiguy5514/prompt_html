@@ -49,6 +49,7 @@
   }
 
   function escapeHtml(str) {
+    if (window.AfterglowUtils?.escapeHtml) return window.AfterglowUtils.escapeHtml(str);
     return String(str || '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -65,6 +66,7 @@
   }
 
   function getActiveStudioApi() {
+    if (window.AfterglowUtils?.getActiveStudioApi) return window.AfterglowUtils.getActiveStudioApi();
     if (window.AfterglowEngine && typeof window.AfterglowEngine.getActive === 'function') {
       const api = window.AfterglowEngine.getActive();
       if (api) return api;
@@ -678,6 +680,11 @@
         else openSearch();
       } else if (e.key === 'Escape') {
         if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open')) return;
+        closeOverflow();
+        if (popover && popover.classList.contains('open')) {
+          popover.classList.remove('open');
+          if (switchBtn) switchBtn.setAttribute('aria-expanded', 'false');
+        }
         if (searchModal.classList.contains('open')) closeSearch();
         else if (presetStrip && presetStrip.classList.contains('atelier-presets-open')) closePresetsDrawer();
       }

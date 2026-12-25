@@ -19,7 +19,8 @@
   const IDENTITY_KEY = 'afterglow_identity_v1';
   const IDENTITY_ON_PREFIX = 'afterglow_identity_on_v1_';
   const HAIR_CONT_KEY = 'afterglow_hair_continuity_v1';
-  const FAV_OPTS_KEY = 'afterglow_dropdown_favs_v1';
+  const FAV_OPTS_KEY = 'afterglow_fav_opts_v1';
+  const LEGACY_FAV_OPTS_KEY = 'afterglow_dropdown_favs_v1';
 
   const registeredLayers = [];
   function registerLayer(id, fn) {
@@ -93,11 +94,33 @@
     toast(`Synced hair from ${saved.from}: ${[saved.cut, saved.color].filter(Boolean).join(' · ')}`);
   }
 
-  // --- Favorite Options Starring ---
+  // --- Favorite Options Starring (unified with Option Browser key) ---
+  let favMigrated = false;
   function loadFavOpts() {
     try {
       const obj = JSON.parse(localStorage.getItem(FAV_OPTS_KEY) || '{}');
-      return obj && typeof obj === 'object' ? obj : {};
+      const unified = obj && typeof obj === 'object' ? obj : {};
+      if (!favMigrated) {
+        favMigrated = true;
+        const legacyRaw = localStorage.getItem(LEGACY_FAV_OPTS_KEY);
+        if (legacyRaw) {
+          const legacy = JSON.parse(legacyRaw);
+          if (legacy && typeof legacy === 'object') {
+            let changed = false;
+            Object.entries(legacy).forEach(([fid, arr]) => {
+              if (!Array.isArray(arr) || !arr.length) return;
+              const cur = Array.isArray(unified[fid]) ? unified[fid] : [];
+              arr.forEach(lbl => {
+                if (lbl && !cur.includes(lbl)) { cur.push(lbl); changed = true; }
+              });
+              unified[fid] = cur.slice(0, 30);
+            });
+            if (changed) saveFavOpts(unified);
+          }
+          try { localStorage.removeItem(LEGACY_FAV_OPTS_KEY); } catch (_) {}
+        }
+      }
+      return unified;
     } catch (e) { return {}; }
   }
   function saveFavOpts(obj) {
@@ -200,6 +223,7 @@
   }
 
   function escapeHtml(s) {
+    if (root.AfterglowUtils?.escapeHtml) return root.AfterglowUtils.escapeHtml(s);
     return String(s ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -215,6 +239,7 @@
   }
 
   function getApi() {
+    if (root.AfterglowUtils?.getActiveStudioApi) return root.AfterglowUtils.getActiveStudioApi();
     if (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function') {
       const a = root.AfterglowEngine.getActive();
       if (a) return a;
@@ -223,6 +248,7 @@
   }
 
   function toast(msg) {
+    if (root.AfterglowUtils?.toast) { root.AfterglowUtils.toast(msg); return; }
     const api = getApi();
     if (api && typeof api.toast === 'function') { api.toast(msg); return; }
     const t = document.getElementById('toast');
@@ -236,6 +262,7 @@
   }
 
   function copyText(text, msg) {
+    if (root.AfterglowUtils?.copyText) { root.AfterglowUtils.copyText(text, msg); return; }
     const done = () => toast(msg || 'Copied to clipboard.');
     const fallback = () => {
       const ta = document.createElement('textarea');
@@ -253,6 +280,9 @@
   }
 
   function splitPositiveNegative(raw) {
+    if (root.AfterglowUtils?.splitPositiveNegative) {
+      return root.AfterglowUtils.splitPositiveNegative(raw, true);
+    }
     const text = String(raw || '');
     const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:/i;
     const canonMatch = canonRe.exec(text);
@@ -1041,26 +1071,7 @@
       toast(notes.length ? notes[0] : 'Prompt health: clean — no duplicates or placeholders.');
     });
 
-    // 3. Add one-click "Continue in..." quick action bar below preview-buttons
-    const pBtns = document.querySelector('.preview-buttons');
-    if (pBtns && !document.getElementById('agContinueBar') && root.AfterglowHandoff?.handoffTo) {
-      const curFile = (location.pathname.split('/').pop() || 'photoshoot.html').split('?')[0];
-      const targets = [
-        { file: 'video.html', label: '🎬 Video Director' },
-        { file: 'storyboard.html', label: '🎞️ Storyboard' },
-        { file: 'image_doctor.html', label: '🔬 Image Doctor' }
-      ].filter(t => t.file !== curFile);
-      const cbar = document.createElement('div');
-      cbar.className = 'ag-continue-bar';
-      cbar.id = 'agContinueBar';
-      cbar.innerHTML = `<span class="ag-continue-label">Continue in:</span>` +
-        targets.map(t => `<button type="button" class="ag-continue-btn" data-target="${escapeHtml(t.file)}">${escapeHtml(t.label)} →</button>`).join('');
-      cbar.addEventListener('click', (e) => {
-        const b = e.target.closest('.ag-continue-btn');
-        if (b) root.AfterglowHandoff.handoffTo(b.dataset.target);
-      });
-      pBtns.parentElement.insertBefore(cbar, pBtns.nextSibling);
-    }
+    // ("Continue in..." bar removed — consolidated into the top bar ⋯ overflow menu)
 
     // 4. Add Undo / Redo buttons to preview-top-actions
     const topAct = document.querySelector('.preview-top-actions');

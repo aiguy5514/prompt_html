@@ -1,4 +1,4 @@
-const CACHE_NAME = 'afterglow-atelier-v2';
+const CACHE_NAME = 'afterglow-atelier-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -6,6 +6,14 @@ const CORE_ASSETS = [
   './icon.svg',
   './css/shared.css',
   './js/theme-boot.js',
+  './js/shared-utils.js',
+  './js/shared-veil.js',
+  './js/shared-realism.js',
+  './js/shared-datasets.js',
+  './js/shared-collages.js',
+  './js/shared-ref-picker.js',
+  './js/shared-scenes.js',
+  './js/shared-option-browser.js',
   './js/studio-engine.js',
   './js/shared-shell.js',
   './js/shared-vault.js',

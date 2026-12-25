@@ -80,6 +80,7 @@
   }
 
   function escapeHtml(s) {
+    if (root.AfterglowUtils?.escapeHtml) return root.AfterglowUtils.escapeHtml(s);
     return String(s ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -89,6 +90,7 @@
   }
 
   function getApi() {
+    if (root.AfterglowUtils?.getActiveStudioApi) return root.AfterglowUtils.getActiveStudioApi();
     if (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function') {
       const a = root.AfterglowEngine.getActive();
       if (a) return a;
@@ -97,6 +99,7 @@
   }
 
   function toast(msg) {
+    if (root.AfterglowUtils?.toast) { root.AfterglowUtils.toast(msg); return; }
     const api = getApi();
     if (api?.toast) { api.toast(msg); return; }
     const t = document.getElementById('toast');
@@ -142,6 +145,10 @@
   }
 
   function splitPosNeg(text) {
+    if (root.AfterglowUtils?.splitPositiveNegative) {
+      const r = root.AfterglowUtils.splitPositiveNegative(text, true);
+      return { pos: r.positive, neg: r.negative };
+    }
     const raw = String(text || '');
     const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:/i;
     const cm = canonRe.exec(raw);
