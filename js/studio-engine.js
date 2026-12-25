@@ -40,7 +40,13 @@
       if (!newLbl) return;
       const oldVal = prevValues ? prevValues[k] : null;
       const oldLbl = typeof oldVal === 'object' && oldVal !== null ? (oldVal.label || oldVal.text || '') : String(oldVal || '').trim();
-      const cleanName = fld?.label?.replace(/\s*\(.*?\)/, '')?.replace(/^[^\w\s]+\s*/, '')?.trim() || k;
+      const rawLabel = typeof fld?.label === 'function'
+        ? (() => { try { return fld.label(); } catch (_) { return ''; } })()
+        : fld?.label;
+      const cleanName = (typeof rawLabel === 'string' ? rawLabel : '')
+        .replace(/\s*\(.*?\)/, '')
+        .replace(/^[^\w\s]+\s*/, '')
+        .trim() || k;
       allSettings.push(`${cleanName}: “${newLbl}”`);
       if (!prevValues || newLbl !== oldLbl) changes.push(`${cleanName} → “${newLbl}”`);
     });
@@ -234,7 +240,7 @@
             </div>
           </section>
         </main>
-        <aside class="preview">
+        <aside class="preview" aria-label="Live prompt output">
           <div class="preview-head">
             <div class="preview-top">
               <div class="eyebrow">${escapeHtml(cfg.outputEyebrow || 'Live output')}</div>

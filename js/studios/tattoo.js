@@ -92,7 +92,7 @@
     ['🦴 Torso · Center Sternum & Décolletage', 'centered vertically along the breastbone (sternum) in the décolletage, forming an exquisite symmetrical focal point', 'placement_torso'],
     ['💪 Arms & Hands · Inner Forearm & Wrist Crease', 'placed along the smooth inner forearm just two inches above the wrist crease, showing fine skin grain and tendon contours', 'placement_arms'],
     ['💪 Arms & Hands · Outer Bicep & Deltoid Curve', 'anchored on the outer curve of the upper bicep and deltoid, wrapping subtly around the contour of the arm', 'placement_arms'],
-    ['💪 Arms & Hands · Hand & Middle Knuckle Micro-Detail', 'delicate miniature single-needle symbols placed cleanly along the top of the middle phalanx of the fingers', 'placement_arms'],
+    ['💪 Arms & Hands · Hand & Middle Knuckle Micro-Detail', 'placed cleanly along the top of the middle phalanx of the fingers as delicate miniature single-needle symbols', 'placement_arms'],
     ['👂 Head · Behind the Ear & Mastoid', 'curving delicately along the groove behind the left earlobe and mastoid bone, framed by fine wisps of loose hair', 'placement_torso'],
     ['🦵 Lower Body · Hip Bone & Iliac Crest', 'resting delicately along the forward crest of the pelvic hip bone, just peeking above the waistband', 'placement_limbs'],
     ['🦵 Lower Body · Upper Thigh & Outer Flank Line', 'positioned along the outer high thigh and flank curve, contouring naturally with the leg silhouette', 'placement_limbs'],
@@ -111,7 +111,7 @@
   const tattooContourFlows = expandOpts([
     ['↔️ Horizontal Flow · Contouring naturally along horizontal bone contour', 'delicately aligned with the natural horizontal curvature of the skeletal structure, flowing organically across the skin', 'flow_bone'],
     ['↕️ Vertical Flow · Vertical centerline alignment along vertebrae', 'strictly following a razor-straight vertical alignment down the body centerline', 'flow_vertical'],
-    ['🔄 Spiral Wrap · Intimate diagonal slant hugging muscle grain', 'angled on a subtle 30-degree diagonal that compliments the natural muscular tension and movement of the canvas', 'flow_wrap'],
+    ['🔄 Spiral Wrap · Intimate diagonal slant hugging muscle grain', 'angled on a subtle 30-degree diagonal that complements the natural muscular tension and movement of the canvas', 'flow_wrap'],
     ['🔄 Spiral Wrap · Delicate anatomical wrap around limb curvature', 'gracefully wrapping partially around the cylindrical curvature of the limb in a seamless spiral arc', 'flow_wrap']
   ]);
 
@@ -506,7 +506,7 @@
     lines.push('');
 
     const packOv = (numMode === 'collage' && window.AfterglowCollages?.getPackOverrides) ? window.AfterglowCollages.getPackOverrides('tattoo', col.packKey) : { hasPlacement: false };
-    lines.push(`Photorealistic high-fashion fine-line tattoo portrait focusing on an intricate tattoo placed ${packOv.hasPlacement ? 'as specified in the collage panels below' : p}.`);
+    lines.push(`Photorealistic high-fashion fine-line tattoo portrait focusing on an intricate tattoo ${packOv.hasPlacement ? 'placed as specified in the collage panels below' : p}.`);
     if (!packOv.hasPlacement && secP && secP !== 'none') lines.push(`Dual-placement accent: ${secP}.`);
     lines.push(`${packOv.hasPlacement ? 'Skin canvas' : `Anatomical alignment: ${contour}. Skin canvas`}: ${skinSensory}.`);
     lines.push(`The body art features ${m}, executed with ${s}. Scale: ${val('tattooScale')}.`);

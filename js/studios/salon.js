@@ -90,7 +90,7 @@
       ['Jaipur Pink City Johari Bazaar Parlour', 'a vibrant Pink City market parlour with terracotta-pink arched doorway, brass mirror frames, traditional block-print curtains, and energetic bazaar sounds'],
       ['Pune Deccan Gymkhana Shaded Corner Parlour', 'a serene suburban Pune parlour shaded by ancient banyan trees, white tiled walls, vintage radio playing classic melodies, and comfortable reclining vinyl chairs'],
       ['Chettinad Heritage Mansion Veranda Parlour', 'a serene open-courtyard heritage parlour in an authentic Chettinad mansion, flanked by carved Burma teak pillars, polished Athangudi patterned floor tiles, antique brass water bowls, and tropical veranda breeze'],
-      ['London Mayfair Private Mews Townhouse Atelier', 'an ultra-exclusive private hair atelier inside a discrete Mayfair mews townhouse with dark fumed-oak wall paneling, antique Persian runner rugs, warm amber library sconces, and bespoke leather armchairs'],
+      ['London Mayfair Private Mews Townhouse Atelier', 'an ultra-exclusive private hair atelier inside a discreet Mayfair mews townhouse with dark fumed-oak wall paneling, antique Persian runner rugs, warm amber library sconces, and bespoke leather armchairs'],
       ['Dimmer Backstage Salon & Makeup Parlor Corner', 'a dimmer warm-lit backstage salon and local parlor corner with glowing vanity mirror bulbs and male stylists in collared shirts softly out of focus in the background']
     ]),
     ...expandCat('studio', [

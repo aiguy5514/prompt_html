@@ -911,7 +911,7 @@
       <div class="collage-director-header">
         <div class="collage-director-title-group">
           <span class="collage-director-badge">🧩 Collage &amp; Grid Director</span>
-          <h4 class="collage-director-title">Tailor-Made ${escapeHtml(studio.replace('_', ' & ').toUpperCase())} Collage</h4>
+          <h4 class="collage-director-title">Tailor-Made ${escapeHtml(studio.replace(/_/g, ' & ').toUpperCase())} Collage</h4>
           <p class="collage-director-subtitle">Choose your grid layout, filter by category, and pick a collage pack.</p>
         </div>
       </div>

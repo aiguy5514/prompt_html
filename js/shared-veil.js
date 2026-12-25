@@ -134,7 +134,7 @@ function sanitizeHiddenFaceText(text, hideEyes, veilTier, obfuscMode){
       .replace(/bright eyes,/gi, 'relaxed expression,')
       .replace(/crinkled eyes/gi, 'warm natural smile')
       .replace(/attentive, appreciative gaze focused on[^,.]+/gi, 'calm, contented expression')
-      .replace(/\b(?:playful smirk and )?confident eyes\b/gi, 'a playful smirk and serene composure')
+      .replace(/\b(playful smirk and )?confident eyes\b/gi, (_, prefix) => (prefix || '') + 'serene composure')
       .replace(/\bfierce direct gaze\b/gi, 'calm self-assured poise')
       .replace(/\bpiercing (?:editorial )?stare\b/gi, 'focused, serene posture')
       .replace(/\bexpressive (?:direct )?eyes?\b/gi, 'expressive lower lips and serene poise')

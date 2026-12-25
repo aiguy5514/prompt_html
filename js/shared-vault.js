@@ -93,7 +93,7 @@
     'tattoo.html': '🖋️ Tattoo Studio',
     'makeup_spa.html': '💄 Makeup & Spa',
     'video.html': '🎬 Video Director',
-    'storyboard.html': '🎞️ Storyboarder',
+    'storyboard.html': '🎞️ Storyboard Sequencer',
     'romance.html': '💕 Romance',
     'gym.html': '🏋️ Gym & Fitness',
     'beach_resort.html': '🏖️ Beach & Resort',

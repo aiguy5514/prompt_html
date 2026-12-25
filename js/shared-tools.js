@@ -1094,8 +1094,8 @@
       document.getElementById('agRedoBtn')?.addEventListener('click', () => getApi()?.redo?.());
     }
 
-    // 5. Skip dead mobile dock when the studio already mounts .atelier-mobile-tabs
-    if (!document.getElementById('agMobileDock') && !document.querySelector('.atelier-mobile-tabs')) {
+    // 5. Skip dead mobile dock when the studio already mounts .atelier-mobile-nav
+    if (!document.getElementById('agMobileDock') && !document.querySelector('.atelier-mobile-nav')) {
       const dock = document.createElement('nav');
       dock.className = 'ag-mobile-dock';
       dock.id = 'agMobileDock';
@@ -1401,7 +1401,6 @@
   }
 
   function syncProActivePill() {
-    const bar = document.getElementById('agAdapterBar');
     let pill = document.getElementById('agProActivePill');
     const labels = getActiveProTransformLabels();
     if (!labels.length) {

@@ -15,7 +15,7 @@
       ['ps_monochrome_plaster', '🖤 Monochrome Plaster Shadow Study', 'Editorial & Studio', 'Solo', 'Single editorial black-and-white portrait standing 3/4 against raw lime-plaster wall. Crisp window beam slices diagonally across cheekbones and collarbone. Wearing tailored black structured blazer over bare skin, hair swept smoothly with subtle flyaways. Direct unflinching eye contact, Leica monochrome silver-gelatin contrast, authentic skin micro-pores, 85mm f/2.0.'],
       ['ps_direct_flash_loft', '⚡ Direct-Flash Indie Loft Candid', 'Editorial & Studio', 'Solo', 'Unapologetic on-camera direct-flash portrait in a raw whitewashed loft apartment. Seated leaning forward on a vintage wooden stool, cropped white ribbed tank and relaxed charcoal denim, playful raised-brow smirk. Crisp flash catchlights, hard authentic wall shadow behind, natural 35mm Kodak grain, 35mm f/4.'],
       ['ps_velvet_stool_minimal', '✨ Sculpted Velvet Stool Portrait', 'Editorial & Studio', 'Solo', 'High-fashion studio portrait seated on a low espresso velvet cube against warm taupe seamless cyclorama. Wearing a liquid champagne silk slip dress, one hand grazing her bare collarbone, chin tilted slightly down looking up through lashes. Large diffused softbox side-light, creamy f/2.0 falloff, 85mm portrait lens.'],
-      ['ps_backlit_cyclorama', '🌤️ Backlit Translucent Rim Portrait', 'Editorial & Studio', 'Solo', 'Ethereal studio portrait bathed in glowing warm backlight from a tall frosted diffuser. Silhouette edges of loose layered hair illuminate likespun gold while soft front fill retains natural eye catchlights and real skin texture. Minimalist ivory knit off-shoulder top, serene parted-lip gaze, 50mm f/1.4.'],
+      ['ps_backlit_cyclorama', '🌤️ Backlit Translucent Rim Portrait', 'Editorial & Studio', 'Solo', 'Ethereal studio portrait bathed in glowing warm backlight from a tall frosted diffuser. Silhouette edges of loose layered hair illuminate like spun gold while soft front fill retains natural eye catchlights and real skin texture. Minimalist ivory knit off-shoulder top, serene parted-lip gaze, 50mm f/1.4.'],
       ['ps_staircase_editorial', '🏛️ Travertine Staircase Lookbook', 'Editorial & Studio', 'Solo', 'Full-length architectural fashion portrait descending wide travertine stone steps mid-stride. Oversized sand-toned tailored trench draped casually over shoulders above black ribbed knit and tailored trousers. Crisp afternoon sunlight casting diagonal geometry, glancing back over her shoulder, 35mm f/2.8.'],
       // Indoor & Bedroom
       ['ps_morning_sheets_glow', '🛏️ Sun-Warm Morning Linen Candid', 'Indoor & Bedroom', 'Solo', 'Intimate sunlit bedroom portrait propped lightly on one palm across rumpled unbleached ivory linen sheets. Loose oversized crisp cotton shirt slipping softly off one shoulder, tousled natural morning hair catching honey window rays. Dreamy half-lidded smile, authentic unretouched bare skin, Kodak Portra 400 warmth, 50mm f/1.4.'],
@@ -88,7 +88,7 @@
       ['tat_balm_gloss_finish', '✨ Soothing Balm Final Gloss Pass', 'Artist & Client Session', '2-Person', 'Finished-session intimate shot as the gloved artist lightly smooths a thin glossy coat of healing balm across the newly completed shoulder tattoo while the model bites her lower lip softly with warm amused eyes. Rich wood-and-brick studio bokeh behind, 85mm f/1.4.'],
       ['tat_artist_sketch_consult', '📋 Sketch Consult & Placement Check', 'Artist & Client Session', '2-Person', 'Warm candid consultation shot leaning together beside a sunlit studio worktable spread with delicate ink flash sheets and fine-line botanical drawings. Artist holds a tablet comparing placement scale gently against her forearm as both smile warmly, 35mm f/2.0.'],
       ['tat_couple_matching_wrists', '💕 Couple Matching Minimalist Wrist Ink', '2-Person & Couple', '2-Person', 'Intimate single-frame couple portrait resting both freshly inked wrists lightly together against warm linen in natural afternoon daylight. Crisp matching fine-line minimalist coordinates or small botanical symbols gleaming softly with thin balm sheen, warm candid smiles slightly soft in background, 50mm f/1.4.'],
-      ['tat_forearm_leather_rest', '🛋️ Armrest Rest & Quiet Ink Pause', 'Solo Ink Showcase', 'Solo', 'Relaxed candid studio pause resting her freshly inked inner forearm along a worn cognac leather chair armrest. Chin resting lightly on her opposite hand gazing softly toward the lens with calm poised warmth, overhead skylight illuminating crisp crisp ink saturation, 50mm f/1.8.'],
+      ['tat_forearm_leather_rest', '🛋️ Armrest Rest & Quiet Ink Pause', 'Solo Ink Showcase', 'Solo', 'Relaxed candid studio pause resting her freshly inked inner forearm along a worn cognac leather chair armrest. Chin resting lightly on her opposite hand gazing softly toward the lens with calm poised warmth, overhead skylight illuminating crisp ink saturation, 50mm f/1.8.'],
       ['tat_nape_clip_updo', '✂️ Clipped Nape Fine-Line Reveal', 'Solo Ink Showcase', 'Solo', 'Clean three-quarter rear beauty portrait with hair swept high and fastened cleanly with a matte tortoiseshell claw clip exposing a razor-fine lotus or minimalist ornament centered along her upper nape. Soft alabaster plaster wall behind, flattering diffused daylight, 85mm f/1.8.'],
       ['tat_crimson_ink_editorial', '❤️ Crimson Single-Needle Editorial Macro', 'Macro & Detail', 'Solo', 'High-fashion beauty close-up highlighting a striking editorial crimson-red single-needle fine-line motif tracing gracefully behind her ear and jawline contour. Crisp neutral gray backdrop, razor-sharp focus on micro-ink precision and genuine skin fuzz, 100mm macro f/2.8.'],
       ['tat_hip_minimal_script', '🌙 Soft Low-Light Minimalist Script', 'Solo Ink Showcase', 'Solo', 'Moody twilight loft portrait framed side-angle revealing delicate flowing calligraphy tattoo along the upper hip curve peeking cleanly above dark draped linen. Warm golden bedside lamp shadows sculpting authentic skin micro-texture, intimate calm posture, 50mm f/1.4.'],
@@ -776,17 +776,18 @@
     const defaultSceneNeg = 'AVOID / NEGATIVE GUIDANCE:\n• plastic smoothed skin, waxy AI texture, distorted hands, extra fingers, identity drift, unnatural lighting, watermark, text overlay';
     const negBlock = keepExistingNeg
       ? existingNegBlock
-      : (extraNeg ? `\n\nAVOID / NEGATIVE GUIDANCE:\n• ${extraNeg}` : (existingNegBlock || '\n\n' + defaultSceneNeg));
+      : (extraNeg ? `\n\nAVOID / NEGATIVE GUIDANCE:\n• ${extraNeg}` : '\n\n' + defaultSceneNeg);
 
     const contentOvKeys = OVERRIDE_KEYS.filter(k => k.re && ov[k.key]);
     const contentKeepKeys = OVERRIDE_KEYS.filter(k => k.re && !ov[k.key]);
     const isFullOverride = contentKeepKeys.length === 0;
     const sceneRealism = 'Authentic unretouched photographic realism with natural visible skin micro-pores, realistic stray hair physics, natural optical depth, and zero plastic smoothing or artificial AI artifacts.';
 
+    const cleanSceneLabel = active.label.replace(/^[^\w]+/, '').trim();
     if (isFullOverride) {
       const parts = [
         'SINGLE-IMAGE PREMADE SCENE BLUEPRINT (Override Mode)',
-        `Scene: ${active.label}`,
+        `Scene: ${cleanSceneLabel}`,
         `Category: ${active.cat} · Subjects: ${active.subjects}`,
         '',
         'SCENE & VISUAL DIRECTION',
@@ -812,7 +813,7 @@
 
     const parts = [
       'SINGLE-IMAGE PREMADE SCENE BLUEPRINT (Selective Override Mode)',
-      `Scene: ${active.label}`,
+      `Scene: ${cleanSceneLabel}`,
       `Overriding: ${overriddenKeys.map(k => k.label).join(', ')}`,
       `Keeping from studio: ${preservedKeys.map(k => k.label).join(', ')}`,
       '',

@@ -1,6 +1,6 @@
 /**
  * Afterglow Studio Suite — Selective Reference Feature Transfer & AI Face Generation Engine
- * Shared universal module across all 7 studio applications:
+ * Shared universal module across all 11 studio applications:
  * photoshoot.html, salon.html, tattoo.html, makeup_spa.html, video.html, storyboard.html, romance.html
  */
 

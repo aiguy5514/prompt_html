@@ -26,6 +26,8 @@
     try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
     const btn = document.getElementById('atelierThemeBtn');
     if (btn) btn.textContent = t === 'dark' ? '☀' : '☾';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0c0d10' : '#f6f5f1');
   }
 
   function getSavedUiMode() {
@@ -83,7 +85,7 @@
     { file: 'tattoo.html', label: '🖋️ Tattoo Studio' },
     { file: 'makeup_spa.html', label: '💄 Makeup & Spa' },
     { file: 'video.html', label: '🎬 Video Director' },
-    { file: 'storyboard.html', label: '🎞️ Storyboarder' },
+    { file: 'storyboard.html', label: '🎞️ Storyboard Sequencer' },
     { file: 'romance.html', label: '💕 Romance' },
     { file: 'gym.html', label: '🏋️ Gym & Fitness' },
     { file: 'beach_resort.html', label: '🏖️ Beach & Resort' },
@@ -188,6 +190,7 @@
       rail = document.createElement('aside');
       rail.className = 'atelier-rail';
       rail.id = 'atelierRail';
+      rail.setAttribute('aria-label', 'Studio sections');
       rail.innerHTML = `<div class="atelier-rail-label">Sections</div>`;
       tabsEl.classList.add('atelier-vertical-tabs');
       rail.appendChild(tabsEl);
@@ -690,6 +693,25 @@
         }
         if (searchModal.classList.contains('open')) closeSearch();
         else if (presetStrip && presetStrip.classList.contains('atelier-presets-open')) closePresetsDrawer();
+      }
+    });
+
+    // Clear stale mobile drawer/backdrop states when crossing the 960px breakpoint
+    let wasMobile = window.innerWidth <= 960;
+    window.addEventListener('resize', () => {
+      const isMobile = window.innerWidth <= 960;
+      if (isMobile === wasMobile) return;
+      wasMobile = isMobile;
+      if (!isMobile) {
+        if (rail) rail.classList.remove('mobile-open');
+        const previewEl = shell.querySelector('.preview');
+        if (previewEl) previewEl.classList.remove('drawer-open');
+        document.getElementById('drawerBackdrop')?.classList.remove('active');
+        if (!searchModal.classList.contains('open') && !(presetStrip && presetStrip.classList.contains('atelier-presets-open'))) {
+          backdrop.classList.remove('open');
+        }
+        document.body.style.overflow = '';
+        syncMobileNavTab();
       }
     });
   }

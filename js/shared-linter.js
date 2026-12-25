@@ -302,7 +302,12 @@
     if (!rawPrompt.trim()) return null;
 
     const curKey = String(currentFieldText || '').trim();
-    const cacheKey = rawPrompt.length + ':' + rawPrompt.slice(0, 64) + ':' + rawPrompt.slice(-64) + '|' + curKey;
+    let h = 2166136261;
+    for (let i = 0; i < rawPrompt.length; i++) {
+      h ^= rawPrompt.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    const cacheKey = (h >>> 0).toString(36) + ':' + rawPrompt.length + '|' + curKey;
     let otherContext;
     let sideMatches;
     if (cacheKey === _ctxCacheKey && _ctxCacheSideMatches) {

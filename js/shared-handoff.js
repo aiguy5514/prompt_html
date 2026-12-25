@@ -285,9 +285,13 @@
         if (def?.categoryField) categoryFilterIds.add(def.categoryField);
       });
     }
+    const resolveFieldLabel = (def, fallback) => {
+      const raw = typeof def?.label === 'function' ? def.label() : def?.label;
+      return String(raw || fallback || '');
+    };
     const isCategoryFilterField = (fid) => {
       const def = engineFields?.[fid];
-      const fLbl = (def?.label || fid).toLowerCase();
+      const fLbl = resolveFieldLabel(def, fid).toLowerCase();
       return fid.endsWith('Category') || def?.kind === 'cat' || categoryFilterIds.has(fid) || /category|family/i.test(fLbl);
     };
     const engineCandidateFids = engineFields
@@ -297,7 +301,7 @@
     const findEngineFieldMatch = (kLow) => {
       if (!engineCandidateFids.length) return null;
       const exact = engineCandidateFids.find(fid => {
-        const fLbl = (engineFields[fid]?.label || '').trim().toLowerCase();
+        const fLbl = resolveFieldLabel(engineFields[fid], '').trim().toLowerCase();
         return fid.toLowerCase() === kLow || (fLbl && fLbl === kLow);
       });
       if (exact) return exact;
@@ -306,7 +310,7 @@
         if (hairMatch) return hairMatch;
       }
       return engineCandidateFids.find(fid => {
-        const fLbl = (engineFields[fid]?.label || fid).toLowerCase();
+        const fLbl = resolveFieldLabel(engineFields[fid], fid).toLowerCase();
         return fLbl.includes(kLow) || kLow.includes(fLbl);
       }) || null;
     };
@@ -356,10 +360,11 @@
     if (payload.customDirection && payload.customDirection.trim()) {
       additions.push(payload.customDirection.trim());
     }
+    const cleanPromptText = (s) => String(s ?? '').replace(/^[^\p{L}\p{N}]+/gu, '').replace(/\s+/g, ' ').trim();
     if (unmappedSummary.length) {
-      additions.push(`[From ${payload.sourceLabel}] ${unmappedSummary.slice(0, 4).join('; ')}`);
+      additions.push(unmappedSummary.slice(0, 4).map(cleanPromptText).filter(Boolean).join('; '));
     } else if (!appliedCount && payload.summaryChips && payload.summaryChips.length) {
-      additions.push(`[From ${payload.sourceLabel}] ${payload.summaryChips.slice(0, 4).join(' · ')}`);
+      additions.push(payload.summaryChips.slice(0, 4).map(cleanPromptText).filter(Boolean).join(' · '));
     }
     let needsBuildPrompt = false;
     if (additions.length) {

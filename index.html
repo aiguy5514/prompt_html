@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#c9a27e">
+<meta name="theme-color" content="#f6f5f1">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Afterglow Atelier Directory</title>
@@ -58,7 +58,7 @@
           <div class="portal-card-head"><span class="portal-icon">🎞️</span><span class="portal-badge">Sequencer</span></div>
           <h2 class="portal-title">Storyboard Sequencer</h2>
           <p class="portal-desc">Lock cast &amp; world once, then sequence 3, 4, or 6 frames with per-shot framing, veil, and moisture.</p>
-          <div class="portal-cta"><span>Launch Storyboarder</span><span class="portal-cta-arrow">→</span></div>
+          <div class="portal-cta"><span>Launch Storyboard Sequencer</span><span class="portal-cta-arrow">→</span></div>
         </a>
 
         <a href="video.html" class="portal-card" data-studio="video" data-keywords="video i2v motion camera fps loop timeline beat cinema">
@@ -138,6 +138,8 @@
     try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
     const b = document.getElementById('hubThemeBtn');
     if (b) b.textContent = mode === 'dark' ? '☀' : '☾';
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', mode === 'dark' ? '#0c0d10' : '#f6f5f1');
   };
   let saved = '';
   try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) {}
@@ -181,7 +183,7 @@
     }
     const map = {
       'photoshoot.html': 'Photoshoot', 'salon.html': 'Salon', 'tattoo.html': 'Tattoo',
-      'makeup_spa.html': 'Makeup & Spa', 'video.html': 'Video', 'storyboard.html': 'Storyboarder',
+      'makeup_spa.html': 'Makeup & Spa', 'video.html': 'Video', 'storyboard.html': 'Storyboard Sequencer',
       'romance.html': 'Romance', 'image_doctor.html': 'Image Doctor', 'gym.html': 'Gym',
       'beach_resort.html': 'Beach & Resort', 'transformation.html': 'Before / After'
     };
