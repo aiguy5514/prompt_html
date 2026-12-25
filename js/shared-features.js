@@ -220,7 +220,7 @@
       const sentences = flat.split(/(?<=[.!?])\s+/).filter(Boolean);
       const head = sentences[0] || flat;
       const rest = sentences.slice(1).join(' ');
-      return `INT./EXT. SCENE — DAY/NIGHT\n${head}\n\nCAMERA & ACTION:\n${rest || head}`;
+      return `SCENE DIRECTION\n${head}\n\nCAMERA & ACTION:\n${rest || head}`;
     }
     if (toneId === 'callsheet') {
       const items = flat.split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 8);
@@ -266,13 +266,23 @@
       const wDirs = getWeightedDirectives(api, adapter);
       if (wDirs.length) extraPos.push(adapter === 'sdxl' ? `Emphasis: ${wDirs.join(', ')}` : wDirs.join('. ') + '.');
 
-      if (extraPos.length) {
-        pos = pos ? `${pos}\n\n${extraPos.join('\n')}` : extraPos.join('\n');
+      if (state.tone === 'tags' && extraPos.length) {
+        const extraTags = extraPos
+          .map(d => d.replace(/^[•\-*]\s*/, '').replace(/\.$/, '').trim())
+          .filter(Boolean);
+        const baseTags = rewriteTone(pos, 'tags')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean)
+          .slice(0, Math.max(8, 32 - extraTags.length));
+        pos = [...baseTags, ...extraTags].join(', ');
+      } else {
+        if (extraPos.length) {
+          pos = pos ? `${pos}\n\n${extraPos.join('\n')}` : extraPos.join('\n');
+        }
+        pos = rewriteTone(pos, state.tone);
       }
-      pos = rewriteTone(pos, state.tone);
-    }
 
-    if (!suppressCreative) {
       const negExtras = state.negPresets
         .map(id => NEG_PRESETS.find(n => n.id === id)?.text || '')
         .filter(Boolean);
@@ -308,6 +318,7 @@
     const ctx = api.ctx;
     return {
       vals,
+      aspectRatio: getActiveRatio(),
       customDirection: ctx?.getCustomDirection?.() || '',
       extraNegative: ctx?.getExtraNegative?.() || '',
       hairMoisture: ctx?.getMoisture?.() || 'dry',
@@ -328,10 +339,12 @@
     if (!['A', 'B', 'C'].includes(targetId) || targetId === state.activeDraft) return;
     const api = getApi();
     const drafts = loadDrafts();
+    const prevId = state.activeDraft;
     const curSnap = captureCurrentDraftSnapshot();
-    if (curSnap) drafts[state.activeDraft] = curSnap;
+    if (curSnap) drafts[prevId] = curSnap;
     state.activeDraft = targetId;
     const next = drafts[targetId];
+    let initializedFromPrev = false;
     if (next && api?.setValues) {
       state.palette = next.palette || 'none';
       state.time = next.time || 'none';
@@ -349,17 +362,26 @@
         if (typeof next.outputType === 'string') ctx.setOutputType?.(next.outputType);
         if (typeof next.detailLevel === 'string') ctx.setDetailLevel?.(next.detailLevel);
       }
+      if (next.aspectRatio) {
+        const chip = Array.from(document.querySelectorAll('.ratio-chip')).find(c => c.dataset?.ratio === next.aspectRatio);
+        if (chip && !chip.classList.contains('active')) chip.click();
+      }
       if (Array.isArray(next.lockedFields) && api.getLockedFields) {
         const locked = api.getLockedFields();
         locked.clear();
         next.lockedFields.forEach(k => locked.add(k));
       }
       api.setValues(next.vals || {});
+    } else if (!next && curSnap) {
+      drafts[targetId] = JSON.parse(JSON.stringify(curSnap));
+      initializedFromPrev = true;
     }
     saveDrafts(drafts);
     saveFeatState();
     syncFeatureControls();
-    toast(`Switched to Draft ${targetId}.`);
+    toast(initializedFromPrev
+      ? `Draft ${targetId} initialized from Draft ${prevId}.`
+      : `Switched to Draft ${targetId}.`);
   }
 
   // --- Feature 2: Aspect-Ratio Live Frame Guide ---
@@ -740,22 +762,6 @@
         saveFeatState();
         syncFeatureControls();
         toast(`Atmosphere: ${TIMES.find(t => t.id === state.time)?.label}`);
-        return;
-      }
-      const mtBtn = e.target.closest('.ag-moment-tone-chip');
-      if (mtBtn) {
-        state.momentTone = mtBtn.dataset.momentTone;
-        saveFeatState();
-        syncFeatureControls();
-        toast(`Mood / Vibe: ${MOMENT_TONES.find(m => m.id === state.momentTone)?.label}`);
-        return;
-      }
-      const prBtn = e.target.closest('.ag-proximity-chip');
-      if (prBtn) {
-        state.proximity = prBtn.dataset.proximity;
-        saveFeatState();
-        syncFeatureControls();
-        toast(`Proximity: ${PROXIMITIES.find(p => p.id === state.proximity)?.label}`);
         return;
       }
       const negBtn = e.target.closest('.ag-neg-chip');

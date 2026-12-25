@@ -759,11 +759,11 @@
     } else {
       if (isFemaleModelBarber) {
         primaryBullets.push(
-          '• Primary Face & Identity: Strictly preserve the adult woman from the reference image as the skilled female barber / practitioner with authentic Indian heritage facial structure, warm skin tone, and natural skin pores.'
+          '• Primary Face & Identity: Strictly preserve the adult woman from the reference image as the skilled female barber / practitioner with authentic facial structure, heritage, warm skin tone, and natural skin pores.'
         );
       } else {
         primaryBullets.push(
-          '• Primary Face & Identity: Strictly preserve the facial identity, features, bone structure, and authentic Indian heritage characteristics of the adult woman in the reference photo.'
+          '• Primary Face & Identity: Strictly preserve the facial identity, features, bone structure, heritage, and natural skin tone of the adult woman in the reference photo.'
         );
         primaryBullets.push(
           '• Real-Camera Identity Re-Synthesis (Anti-Upscale): Re-render her recognizable facial bone structure and identity natively on a 35mm DSLR optical sensor under the target scene\'s true ambient lighting—strictly DO NOT copy-paste, AI-upscale, oversharpen, or beauty-smooth low-resolution selfie pixels, compression blur, or warm indoor color casts from the reference photo. Render authentic unretouched skin micro-pores, natural fine vellus hair, natural under-eye texture, and organic film grain matching the rest of the body.'
@@ -998,9 +998,9 @@
               <details class="ref-tip-details">
                 <summary>
                   <span>💡 External Image Generator Setup Guide</span>
-                  <span style="font-size: 9.5px; color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px;">Prevent Face Bleed ▾</span>
+                  <span style="font-size: 10.5px; color: var(--accent-text, var(--accent)); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px;">Prevent Face Bleed ▾</span>
                 </summary>
-                <div style="font-size: 10px; line-height: 1.45; color: var(--ink-2); margin-top: 8px;">
+                <div style="font-size: 11px; line-height: 1.45; color: var(--ink-2); margin-top: 8px;">
                   • <strong>Why Close-Up Photos Bleed:</strong> Tight close-up portraits dominate latent embeddings. Keep reference weight moderate (0.40–0.50) and never use face-swap modules.<br>
                   • <strong>Reference Parameter Tuning:</strong> Use style conditioning or set character weight to 0 so styling transfers without locking the face.<br>
                   • <strong>Pose &amp; Structure Guidance:</strong> Use pose/depth guidance for posture and hair boundaries rather than facial identity.<br>
@@ -1016,9 +1016,9 @@
                     <span style="font-size: 14px;">🎭</span>
                     <strong style="font-size: 11px; color: var(--green);">Hair-Only Reference Sanitizer</strong>
                   </div>
-                  <span style="font-size: 9px; background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); padding: 1px 6px; border-radius: 4px; font-weight: 600;">FACE BLEED FIX</span>
+                  <span style="font-size: 10.5px; background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); padding: 1px 6px; border-radius: 4px; font-weight: 600;">FACE BLEED FIX</span>
                 </div>
-                <div style="font-size: 10px; color: var(--ink-2); margin-top: 3px; line-height: 1.4;">
+                <div style="font-size: 11px; color: var(--ink-2); margin-top: 3px; line-height: 1.4;">
                   Mask her face here so external tools see <strong>ONLY</strong> her hair, texture, and color.
                 </div>
               </div>
@@ -1035,7 +1035,7 @@
                 </div>
                 <div id="refCanvasContainer" style="display: none; margin-top: 10px; text-align: center; background: var(--surface-2); padding: 8px; border-radius: 8px; border: 1px solid var(--border-strong);">
                   <canvas id="refSanitizerCanvas" style="max-width: 100%; max-height: 280px; border-radius: 6px; cursor: crosshair;"></canvas>
-                  <div style="font-size: 9.5px; color: var(--muted); margin-top: 5px;">Click anywhere on the image to center the mask on her face. Click <strong>Download Sanitized Hair Photo</strong> and upload THAT image to your generator.</div>
+                  <div style="font-size: 10.5px; color: var(--muted); margin-top: 5px;">Click anywhere on the image to center the mask on her face. Click <strong>Download Sanitized Hair Photo</strong> and upload THAT image to your generator.</div>
                 </div>
               </div>
             </div>

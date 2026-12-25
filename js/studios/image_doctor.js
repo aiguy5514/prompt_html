@@ -752,7 +752,8 @@
         if (faceEdits.length > 0) {
           lines.push('▶ [TARGET ZONE: FACIAL ANATOMY SURGERY]');
           faceEdits.forEach(e => {
-            const optLabel = (e.val.label && e.val.label !== e.val.text) ? ` (${e.val.label})` : '';
+            const cleanLbl = (e.val.label || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').trim();
+            const optLabel = (cleanLbl && e.val.label !== e.val.text) ? ` (${cleanLbl})` : '';
             lines.push(`  - ${e.label}${optLabel}: ${e.val.text}`);
           });
           lines.push('');
@@ -765,7 +766,8 @@
           }
           hairEdits.forEach(e => {
             if (e.key === 'hairFaceCoverage') return;
-            const optLabel = (e.val.label && e.val.label !== e.val.text) ? ` (${e.val.label})` : '';
+            const cleanLbl = (e.val.label || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').trim();
+            const optLabel = (cleanLbl && e.val.label !== e.val.text) ? ` (${cleanLbl})` : '';
             lines.push(`  - ${e.label}${optLabel}: ${e.val.text}`);
           });
 

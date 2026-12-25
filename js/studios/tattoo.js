@@ -539,7 +539,7 @@
         'DUAL-ROLE SCENE — MODEL AS TATTOO ARTIST (DEDICATED BLUEPRINT):',
         '• Practitioner Subject (Star of Frame): Our adult female model is the skilled tattoo artist leading the session, wearing sterile black nitrile gloves and studio-ready attire with her hair clear of the needle zone. Keep her face, hair, natural skin texture, and focused authentic expression clearly featured.',
         '• Client Subject (Canvas): A seated or reclined adult male client occupies the tattoo chair/bed presenting the requested placement area (forearm, shoulder, upper arm, or back); keep him secondary and naturally scaled relative to her.',
-        `• Male Client Placement & Ink Brief: ${values.tattooPlacement?.label || 'forearm/shoulder'} — ${values.tattooMotif?.label || 'fine-line botanical motif'}.`
+        `• Male Client Placement & Ink Brief: ${(values.tattooPlacement?.label || 'forearm/shoulder').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').trim()} — ${(values.tattooMotif?.label || 'fine-line botanical motif').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').trim()}.`
       );
       const rn = (ctx.getRoleNote?.() || '').trim();
       if (rn) lines.push(`• Male Client Note: ${rn}`);

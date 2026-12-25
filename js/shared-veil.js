@@ -150,6 +150,8 @@ function sanitizeHiddenFaceText(text, hideEyes, veilTier, obfuscMode){
       .replace(/\b(?:heavy-lidded|wide-eyed|misty-eyed)\b/gi, 'serene')
       .replace(/\b(?:eyelids?|wink(?:ing)?)\b/gi, 'serene poise')
       .replace(/\b(?:peeking|glancing|gazing|eyeing)\b/gi, 'angled calmly')
+      .replace(/\b(?:both\s+)?eyes\s+(?:closed|shut|cast\s+down|lowered|downcast|averted|fixed\s+away)\b/gi, 'serene hidden stillness')
+      .replace(/\b(?:dark|brown|black|blue|green|hazel|amber|grey|gray|doe|almond|bright|soft|warm|narrowed|wide|open|focused|relaxed|expressive|heavy|tired|deep|piercing)\s+(?:one\s+)?eyes?\b/gi, 'serene composure')
       .replace(/(?<!-)\b(?:one\s+)?eyes?\b(?!-)/gi, 'serene composure')
       .replace(/(?<!-)\b(?:eyebrows?|brows?)\b(?!-)/gi, 'veiled upper brow area')
       .replace(/\bgaze\b/gi, 'poise');

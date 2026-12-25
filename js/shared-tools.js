@@ -382,6 +382,14 @@
       positive = positive ? `${positive}\n\nPinned kit: ${snippetTail}` : snippetTail;
     }
 
+    function cleanNegItems(rawNeg, opts) {
+      const nOpts = opts || {};
+      let s = String(rawNeg || '');
+      if (nOpts.stripLeadWords) s = s.replace(/\b(?:zero|no|avoid|never|strictly avoid)\s+/gi, '');
+      const arr = s.split(/[,;\n]+/).map(x => x.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
+      return nOpts.limit ? arr.slice(0, nOpts.limit) : arr;
+    }
+
     if (useTighten) {
       positive = compressPrompt(
         positive,
@@ -389,7 +397,7 @@
         { keepStructure: mode === 'raw' }
       );
       if (negative) {
-        negative = negative.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 14).join(', ');
+        negative = cleanNegItems(negative, { limit: 14 }).join(', ');
       }
     }
 
@@ -405,25 +413,19 @@
       let line = flattenProse(positive);
       if (ratio) line += ` --ar ${ratio}`;
       if (negative) {
-        const negList = negative
-          .replace(/\b(?:zero|no|avoid|never|strictly avoid)\s+/gi, '')
-          .split(/[,;\n]+/)
-          .map(x => x.trim())
-          .filter(Boolean)
-          .slice(0, 18)
-          .join(', ');
+        const negList = cleanNegItems(negative, { stripLeadWords: true, limit: 18 }).join(', ');
         if (negList) line += ` --no ${negList}`;
       }
       return line;
     }
     if (mode === 'sdxl') {
       const posLine = flattenProse(positive);
-      const negLine = negative ? negative.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).join(', ') : 'blurry, low quality, deformed hands, extra fingers, watermark';
+      const negLine = negative ? cleanNegItems(negative).join(', ') : 'blurry, low quality, deformed hands, extra fingers, watermark';
       return `POSITIVE:\n${posLine}\n\nNEGATIVE:\n${negLine}`;
     }
     if (mode === 'video') {
       const posLine = flattenProse(positive);
-      const negLine = negative ? negative.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 12).join(', ') : '';
+      const negLine = negative ? cleanNegItems(negative, { limit: 12 }).join(', ') : '';
       const ratioNote = ratio ? `Aspect: ${ratio}. ` : '';
       return `[SHOT DIRECTION]\n${ratioNote}${posLine}` + (negLine ? `\n\n[AVOID]\n${negLine}` : '');
     }
@@ -1122,9 +1124,24 @@
       document.getElementById('agDockVault')?.addEventListener('click', () => root.AfterglowVault?.openVaultModal?.(false));
     }
 
+    // Capture hair continuity only when the user actually changes hair selection (not on initial load)
+    const readHairSig = () => {
+      const api = getApi();
+      const vals = api?.getValues?.() || {};
+      const fields = api?.getFields?.() || {};
+      const cutKey = Object.keys(fields).find(k => /^(?:haircut|hair|hairstyle|cut)$/i.test(k) || /hair.?cut|hair.?style/i.test(k));
+      const colKey = Object.keys(fields).find(k => /hair.?col|hair.?tone|hair.?dye/i.test(k));
+      return `${cutKey ? (vals[cutKey]?.label || '') : ''}|${colKey ? (vals[colKey]?.label || '') : ''}`;
+    };
+    let lastHairSig = readHairSig();
+
     // Hook into Afterglow:prompt-built event emitted by studio-engine.js
     document.addEventListener('afterglow:prompt-built', (e) => {
-      captureCurrentHair();
+      const curHairSig = readHairSig();
+      if (curHairSig !== lastHairSig) {
+        lastHairSig = curHairSig;
+        captureCurrentHair();
+      }
       applyDisplayTransform(typeof e.detail?.rawText === 'string' ? e.detail.rawText : undefined);
     });
 

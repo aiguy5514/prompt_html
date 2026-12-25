@@ -164,6 +164,9 @@
         <div class="atelier-overflow-wrap">
           <button type="button" class="btn btn-quiet btn-small" id="atelierOverflowBtn" aria-expanded="false" aria-label="More studio actions" title="More actions">⋯</button>
           <div class="atelier-overflow-popover" id="atelierOverflowPopover" role="menu">
+            ${hasPresets ? `<button type="button" class="atelier-overflow-item atelier-overflow-mobile-only" id="atelierOverflowPresetsBtn" role="menuitem">🎨 Presets</button>` : ''}
+            <button type="button" class="atelier-overflow-item atelier-overflow-mobile-only" id="atelierOverflowUiModeBtn" role="menuitem">⚙ Toggle Simple / Pro Mode</button>
+            ${(hasPresets || true) ? `<div class="atelier-overflow-sep atelier-overflow-mobile-only"></div>` : ''}
             ${hasRandom ? `<button type="button" class="atelier-overflow-item" id="atelierSurpriseBtn" role="menuitem">✦ Surprise me</button>` : ''}
             ${hasReset ? `<button type="button" class="atelier-overflow-item" id="atelierResetBtn" role="menuitem">↺ Reset studio</button>` : ''}
             ${window.AfterglowHandoff ? `
@@ -344,6 +347,12 @@
       });
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.atelier-overflow-wrap')) closeOverflow();
+      });
+      document.getElementById('atelierOverflowPresetsBtn')?.addEventListener('click', () => {
+        document.getElementById('atelierPresetsBtn')?.click();
+      });
+      document.getElementById('atelierOverflowUiModeBtn')?.addEventListener('click', () => {
+        document.getElementById('atelierUiModeBtn')?.click();
       });
     }
 

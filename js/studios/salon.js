@@ -2348,7 +2348,8 @@
           .replace(/\b(?:seated|sitting|perched)\s+(?:calmly\s+|comfortably\s+|upright\s+|squarely\s+)?(?:in|on)\s+(?:the\s+|a\s+)?(?:low\s+backless\s+(?:salon\s+)?(?:cutting\s+)?stool|rubber\s+anti-fatigue\s+barber\s+mat|open\s+standing\s+floor\s+space[^,.;]*|barber\s+chair|hydraulic\s+chair|styling\s+chair|chair|stool)/gi, 'standing upright beside the station')
           .replace(/\b(?:seated|sitting|perched)\s+alone\b/gi, 'standing alone')
           .replace(/\bseated\s+in\s+chair\b/gi, 'standing upright beside the station')
-          .replace(/\bseated\b/gi, 'standing');
+          .replace(/\bseated\b/gi, 'standing')
+          .replace(/\ba (open standing)/gi, 'an $1');
       };
 
       const sanitizeStation = (text) => (isStanding ? sanitizeStanding(text) : (isStool ? sanitizeStool(text) : text));
@@ -2828,7 +2829,7 @@
       if (checkState.body) checks.push(isFemaleModelBarber ? `• Female Barber Haircut Execution: Render the female model with her selected haircut (${effCutText}).` : '• Natural Seated Posture: Realistic posture and believable body proportions.');
       if (checkState.skinTone) checks.push(isAiFace ? '• Believable Skin Tone: Natural skin undertones with authentic warmth and realistic texture under venue lighting (rendered on this newly synthesized model).' : '• Consistent Skin Tone: Authentic skin undertones under venue ambient lighting.');
       if (checkState.hairStrands) checks.push(salonHairMoisture === 'wet' && !isExplicitDryStage ? '• Soaked Hair Strand Physics: Heavy saturated wet strand separation and water-clumped ribbons.' : '• Fine Hair Strand Physics: Distinct individual hair strands emerging organically from the scalp parting.');
-      if (checkState.hairTexturePreserve || preserveHairTexture) checks.push("• Hair Texture Integrity: Maintain the subject's authentic natural Indian hair fiber, density, and organic behavior.");
+      if (checkState.hairTexturePreserve || preserveHairTexture) checks.push(isAiFace ? "• Hair Texture Integrity: Maintain the subject's authentic natural hair fiber, density, and organic behavior." : "• Hair Texture Integrity: Maintain the subject's authentic natural Indian hair fiber, density, and organic behavior.");
       if (checkState.fabric) checks.push('• Realistic Cape & Fabric Behavior: Authentic draping folds of the cutting cape and crisp crêpe paper neck strip.');
       if (checkState.hands) checks.push(isSoloClient ? '• Solo Client Anatomy: Relaxed hand posture with zero third-party hands.' : `• ${isFemaleModelBarber ? 'Female' : 'Professional'} Barber Tool Ergonomics & Anatomy: Hands connect cleanly to visible wrists and forearms.`);
       if (checkState.lightingReal) checks.push('• Believable Salon Lighting Physics: Coherent illumination and soft shadow falloff.');

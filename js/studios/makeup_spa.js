@@ -500,7 +500,7 @@
 
     lines.push('VANITY / SPA SETTING & ACTION', `Environment: ${effLoc}`, `Treatment Phase: ${phase}. Active Prep Moment: ${safePrepAct}.`, '');
     const moistNote = hairMoisture === 'wet' ? ' Hair moisture: thoroughly water-soaked wet ribbons gleaming cleanly.' : (hairMoisture === 'damp' ? ' Hair moisture: lightly misted damp strands with fine droplets.' : (!isExplicitWetCut ? ' Hair moisture: completely dry, natural airy strands with zero wetness.' : ''));
-    lines.push('HAIR, APPAREL & GLAM PREPARATION', `Haircut & Prep Hold: ${effHair}.${covVal ? ' Face-behind-hair veil: ' + covVal + ' (preserve chosen haircut length).' : ''}${moistNote}`, `Prep Apparel: ${effWardrobe}.${ov.glassesDesc ? ' Eyewear: ' + ov.glassesDesc + '.' : ''}`, `Skin, Lips & Eye Prep: ${effMakeup}.`);
+    lines.push('HAIR, APPAREL & GLAM PREPARATION', `Haircut & Prep Hold: ${effHair}.${covVal ? ' Face-behind-hair veil: ' + covVal + ' (preserve chosen haircut length).' : ''}${moistNote}`, `Prep Apparel: ${effWardrobe}.${ov.glassesDesc ? ' Eyewear: ' + ov.glassesDesc + '.' : ''}`, `Skin, Lips & Eye Prep: ${effMakeup.replace(/\.+$/, '')}.`);
     lines.push(exprText && !isRefPose ? `Model Posture & Expression: ${effPose}. Expression: ${exprText}.` : `Model Posture: ${effPose}.`, '');
 
     if (covVal && tier !== 'auto') {

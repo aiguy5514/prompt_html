@@ -15,7 +15,7 @@
     { file: 'tattoo.html', label: '🖋️ Tattoo Studio' },
     { file: 'makeup_spa.html', label: '💄 Makeup & Spa' },
     { file: 'video.html', label: '🎬 Video Director' },
-    { file: 'storyboard.html', label: '🎞️ Storyboarder' },
+    { file: 'storyboard.html', label: '🎞️ Storyboard Sequencer' },
     { file: 'romance.html', label: '💕 Romance' },
     { file: 'gym.html', label: '🏋️ Gym & Fitness' },
     { file: 'beach_resort.html', label: '🏖️ Beach & Resort' },
