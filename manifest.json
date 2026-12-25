@@ -4,8 +4,8 @@
   "description": "11-studio photorealistic prompt workbench for fashion, salon, tattoo, makeup, video, storyboard, and more.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0e0e11",
-  "theme_color": "#c9a27e",
+  "background_color": "#f6f5f1",
+  "theme_color": "#f6f5f1",
   "icons": [
     {
       "src": "./icon.svg",

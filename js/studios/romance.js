@@ -177,9 +177,11 @@
       ? rp.getInheritedFieldText('makeup')
       : sanitizeMakeupForVeil(cleanAi(values.romanceMakeup?.text || 'soft natural luminous makeup'), veilTier);
 
-    const exprText = isAiFace
-      ? 'calm composed natural closeness with soft neutral lips and unforced gaze'
-      : cleanAi(rp?.resolveEffectiveExpression ? rp.resolveEffectiveExpression(values.romanceExpression?.text || '') : (values.romanceExpression?.text || 'warm relaxed expression'));
+    const exprText = isHidden
+      ? 'her face concealed per selected veil/privacy setting'
+      : (isAiFace
+        ? 'calm composed natural closeness with soft neutral lips and unforced gaze'
+        : cleanAi(rp?.resolveEffectiveExpression ? rp.resolveEffectiveExpression(values.romanceExpression?.text || '') : (values.romanceExpression?.text || 'warm relaxed expression')));
 
     const partnerT = cleanAi(values.romancePartner?.text || 'a well-groomed handsome man in tailored casual attire');
     const dynamicT = cleanAi(values.romanceDynamic?.text || 'standing close in easy unscripted conversation');
@@ -260,6 +262,7 @@
     const negs = [
       'fused bodies, phantom limbs, missing partner, third wheel, extra arms, distorted hands, plastic doll skin, CGI smoothness, uncanny valley'
     ];
+    lines.push('', 'REALISM & SAFEGUARDS:');
     if (checkState.identity && !isAiFace) lines.push('• Identity Preservation: Preserve her exact reference facial identity, natural features, and realistic proportions.');
     if (checkState.duo) lines.push('• Two-Person Separation Lock: Maintain anatomically distinct bodies, connected limbs, and realistic relative scale.');
     if (checkState.skinTexture) lines.push('• Skin & Film Realism: Natural micro-pores, subtle film grain, and unretouched skin variation.');

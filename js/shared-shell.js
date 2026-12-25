@@ -53,6 +53,19 @@
     }
   }
 
+  function resolveLabel(fDef, ctx) {
+    if (!fDef || !fDef.label) return '';
+    if (typeof fDef.label === 'function') {
+      try {
+        const res = fDef.label(ctx);
+        return typeof res === 'string' ? res : '';
+      } catch (e) {
+        return '';
+      }
+    }
+    return typeof fDef.label === 'string' ? fDef.label : '';
+  }
+
   function escapeHtml(str) {
     if (window.AfterglowUtils?.escapeHtml) return window.AfterglowUtils.escapeHtml(str);
     return String(str || '')
@@ -166,7 +179,7 @@
           <div class="atelier-overflow-popover" id="atelierOverflowPopover" role="menu">
             ${hasPresets ? `<button type="button" class="atelier-overflow-item atelier-overflow-mobile-only" id="atelierOverflowPresetsBtn" role="menuitem">🎨 Presets</button>` : ''}
             <button type="button" class="atelier-overflow-item atelier-overflow-mobile-only" id="atelierOverflowUiModeBtn" role="menuitem">⚙ Toggle Simple / Pro Mode</button>
-            ${(hasPresets || true) ? `<div class="atelier-overflow-sep atelier-overflow-mobile-only"></div>` : ''}
+            <div class="atelier-overflow-sep atelier-overflow-mobile-only"></div>
             ${hasRandom ? `<button type="button" class="atelier-overflow-item" id="atelierSurpriseBtn" role="menuitem">✦ Surprise me</button>` : ''}
             ${hasReset ? `<button type="button" class="atelier-overflow-item" id="atelierResetBtn" role="menuitem">↺ Reset studio</button>` : ''}
             ${window.AfterglowHandoff ? `
@@ -520,15 +533,16 @@
           secFids.forEach(fid => {
             if (seenFieldIds.has(fid)) return;
             const fDef = allFields[fid];
-            if (!fDef || !fDef.label) return;
+            const fLabel = resolveLabel(fDef, studioApi.ctx);
+            if (!fDef || !fLabel) return;
             seenFieldIds.add(fid);
             let matchedOpt = '';
             if (q && Array.isArray(fDef.opts)) {
               const found = fDef.opts.find(o => (o.label || '').toLowerCase().includes(q) || (o.text || '').toLowerCase().includes(q));
               if (found) matchedOpt = found.label;
             }
-            if (!q || fDef.label.toLowerCase().includes(q) || matchedOpt) {
-              hits.fields.push({ label: fDef.label, secId: sec.id, secName: sec.name || sec.label || '', fieldId: fid, matchedOpt });
+            if (!q || fLabel.toLowerCase().includes(q) || matchedOpt) {
+              hits.fields.push({ label: fLabel, secId: sec.id, secName: sec.name || sec.label || '', fieldId: fid, matchedOpt });
             }
           });
         });

@@ -609,8 +609,8 @@
     const fieldStatus = {};
     const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
     if (wardrobeMode === 'separates') {
-      mark('tattooOutfit', 'ignored', 'Separates mode active', 'wardrobe');
-      mark('tattooOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+      mark('outfit', 'ignored', 'Separates mode active', 'wardrobe');
+      mark('outfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
     } else {
       ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
     }

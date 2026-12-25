@@ -270,9 +270,11 @@
     const phaseT = values.gymPhase?.text || 'mid-workout focus';
     const moveT = rp?.isFeatureInherited('pose') ? rp.getInheritedFieldText('pose') : (values.gymMovement?.text || 'poised athletic stance');
     const equipT = values.gymEquipment?.text || 'matte black training gear';
-    const exprT = isAiFace
-      ? 'composed focused athletic concentration with natural neutral lips'
-      : cleanAi(rp?.resolveEffectiveExpression ? rp.resolveEffectiveExpression(values.gymExpression?.text || '') : (values.gymExpression?.text || 'focused calm expression'));
+    const exprT = isHidden
+      ? 'face concealed per selected veil/privacy setting'
+      : (isAiFace
+        ? 'composed focused athletic concentration with natural neutral lips'
+        : cleanAi(rp?.resolveEffectiveExpression ? rp.resolveEffectiveExpression(values.gymExpression?.text || '') : (values.gymExpression?.text || 'focused calm expression')));
 
     const hairArch = detectHairArchitecture(values.gymHair, hairText);
     const veilRule = getVeilRule(veilTier, hairArch);
@@ -346,6 +348,7 @@
       const gTool = /mitts|boxing/i.test(moveT) ? ['focus_mitts'] : (/stopwatch|timing/i.test(moveT) ? ['stopwatch'] : []);
       if (gTool.length) negs.push(...R.getToolNegatives(gTool));
     }
+    lines.push('', 'REALISM & SAFEGUARDS:');
     if (checkState.identity && !isAiFace) lines.push('• Identity Preservation: Keep exact facial identity and authentic athletic proportions from the reference photo.');
     if (checkState.skinTexture) lines.push('• Sweat & Skin Texture: Retain authentic skin micro-pores, natural exertion flush, and realistic muscle definition.');
     if (checkState.straightGear) { lines.push('• Equipment Geometry Lock: Render straight true-axis barbells, uniform circular plates, and rigid gym framing.'); negs.push('warped gym weights, bent barbells'); }

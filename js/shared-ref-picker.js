@@ -936,7 +936,7 @@
             <div class="ref-archetype-grid">
               ${Object.values(EXPRESSION_OVERRIDES).map(ex => {
                 const active = ((state.expressionOverride || 'override_studio') === ex.id);
-                return `<button type="button" class="ref-archetype-btn ${active ? 'active' : ''}" data-expoverride="${ex.id}">${ex.label}</button>`;
+                return `<button type="button" class="ref-archetype-btn ${active ? 'active' : ''}" data-expoverride="${ex.id}">${escapeHtml(ex.label)}</button>`;
               }).join('')}
             </div>
           </div>
@@ -980,7 +980,7 @@
               <div class="ref-archetype-grid">
                 ${Object.values(FACE_ARCHETYPES).map(a => {
                   const active = (state.faceArchetype === a.id);
-                  return `<button type="button" class="ref-archetype-btn ${active ? 'active' : ''}" data-archetype="${a.id}">${a.label}</button>`;
+                  return `<button type="button" class="ref-archetype-btn ${active ? 'active' : ''}" data-archetype="${a.id}">${escapeHtml(a.label)}</button>`;
                 }).join('')}
               </div>
             </div>
@@ -1051,9 +1051,9 @@
               ${Object.values(FEATURES).map(f => {
                 const active = !!state.features[f.id];
                 return `
-                  <button type="button" class="ref-chip ${active ? 'active' : ''}" data-feature="${f.id}" title="${f.desc}">
+                  <button type="button" class="ref-chip ${active ? 'active' : ''}" data-feature="${f.id}" title="${escapeHtml(f.desc)}">
                     <span class="ref-chip-icon">${f.icon}</span>
-                    <span class="ref-chip-label">${f.label}</span>
+                    <span class="ref-chip-label">${escapeHtml(f.label)}</span>
                     <span class="ref-chip-check">${active ? '✓' : '+'}</span>
                   </button>
                 `;

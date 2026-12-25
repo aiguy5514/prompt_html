@@ -1347,7 +1347,7 @@
       const psRefDirectives = root.AfterglowRefPicker?.getPromptDirectives({ studio: 'photoshoot', hasMalePresence, isFemaleGroomingMen, veilTier: psTier, hideEyes, obfuscMode: psObfuscMode });
       const isPsAiFace = psRefDirectives?.isAiFace;
 
-      if (hasPsObfusc) checks.push(`Apply strict face privacy (${values.faceObfuscMode?.label || psObfuscMode}): facial features must remain concealed per chosen obfuscation method with zero clear identity portraits.`);
+      if (hasPsObfusc) checks.push(`Apply strict face privacy (${(values.faceObfuscMode?.label || psObfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim()}): facial features must remain concealed per chosen obfuscation method with zero clear identity portraits.`);
       if (isPsAiFace) checks.push('Synthesize a fresh, photorealistic, unique face autonomously with natural skin texture, visible pores, and distinct autonomous facial anatomy (completely independent facial bone structure).');
       else {
         if (isFaceHidden) checks.push('Preserve the same adult woman from the supplied reference, retaining her warm Indian skin tone, body proportions, and hair fiber while respecting that her face is turned sideways looking away and not visible to the lens.');

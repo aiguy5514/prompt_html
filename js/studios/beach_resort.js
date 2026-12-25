@@ -251,9 +251,11 @@
       outfitText = values.beachOutfit?.text || 'sculpted terracotta matte bikini';
     }
 
-    const exprT = isAiFace
-      ? 'relaxed sunlit composure with neutral calm lips'
-      : cleanAi(rp?.resolveEffectiveExpression ? rp.resolveEffectiveExpression(values.beachExpression?.text || '') : (values.beachExpression?.text || 'warm sunlit candid mood'));
+    const exprT = isHidden
+      ? 'face concealed per selected veil/privacy setting'
+      : (isAiFace
+        ? 'relaxed sunlit composure with neutral calm lips'
+        : cleanAi(rp?.resolveEffectiveExpression ? rp.resolveEffectiveExpression(values.beachExpression?.text || '') : (values.beachExpression?.text || 'warm sunlit candid mood')));
 
     const hairArch = detectHairArchitecture(values.beachHair, hairText);
     const veilRule = getVeilRule(veilTier, hairArch);
@@ -302,6 +304,7 @@
     if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
 
     const negs = ['plastic bronze spray tan, waxy CGI skin, artificial neon ocean water, distorted hands or feet, six toes, floating swimwear'];
+    lines.push('', 'REALISM & SAFEGUARDS:');
     if (checkState.identity && !isAiFace) lines.push('• Identity Preservation: Keep exact facial identity, bone structure, and natural body proportions from the reference photo.');
     if (checkState.waterSkin) lines.push('• Real Water Caustics: Natural sunlight refractions and glistening skin droplets with visible micro-pores.');
     if (checkState.horizon) { lines.push('• Horizon & Shadow Lock: Keep ocean/pool horizon strictly level with physically coherent sun shadows.'); negs.push('warped horizon line, tilted ocean'); }

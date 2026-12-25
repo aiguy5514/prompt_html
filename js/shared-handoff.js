@@ -227,7 +227,10 @@
     return opts.find(x => x.label === str)
       || opts.find(x => x.label && x.label.trim().toLowerCase() === lower)
       || opts.find(x => x.text && x.text.trim().toLowerCase() === lower)
-      || opts.find(x => x.label && (x.label.toLowerCase().includes(lower) || lower.includes(x.label.toLowerCase())))
+      || (lower.length >= 4 ? opts.find(x => {
+          const xLbl = (x.label || '').trim().toLowerCase();
+          return xLbl.length >= 4 && (xLbl.includes(lower) || lower.includes(xLbl));
+        }) : null)
       || null;
   }
 

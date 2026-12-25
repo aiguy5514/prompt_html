@@ -720,7 +720,8 @@
             const pick = opts[Math.floor(Math.random() * opts.length)];
             if (pick && pick !== orig[k]) {
               values[k] = pick;
-              changes.push(`${fields[k].label}: ${pick.label}`);
+              const fLbl = String((typeof fields[k]?.label === 'function' ? fields[k].label(api?.ctx) : fields[k]?.label) || k);
+              changes.push(`${fLbl}: ${pick.label}`);
             }
           });
         } else {
@@ -731,7 +732,8 @@
             const pick = opts[(curIdx + (i + 1) * step) % opts.length];
             if (pick) {
               values[k] = pick;
-              changes.push(`${fields[k].label}: ${pick.label}`);
+              const fLbl = String((typeof fields[k]?.label === 'function' ? fields[k].label(api?.ctx) : fields[k]?.label) || k);
+              changes.push(`${fLbl}: ${pick.label}`);
             }
           });
         }

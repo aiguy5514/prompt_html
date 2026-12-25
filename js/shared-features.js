@@ -192,7 +192,8 @@
       const num = Number(w);
       if (!num || Math.abs(num - 1) < 0.01) return;
       const valLabel = values[k]?.label || '';
-      const fLabel = fields[k]?.label || k;
+      const fld = fields[k];
+      const fLabel = String((typeof fld?.label === 'function' ? fld.label(api?.ctx) : fld?.label) || k);
       if (!valLabel) return;
       if (adapter === 'sdxl') {
         out.push(`(${valLabel}:${num.toFixed(1)})`);
@@ -422,18 +423,20 @@
     const api = getApi();
     if (!api) return;
     const locked = api.getLockedFields?.() || new Set();
+    const fld = api.getFields()?.[fieldId];
+    const fldLabel = String((typeof fld?.label === 'function' ? fld.label(api?.ctx) : fld?.label) || fieldId);
     if (locked.has(fieldId)) {
-      toast(`${api.getFields()?.[fieldId]?.label || fieldId} is locked — unlock to roll.`);
+      toast(`${fldLabel} is locked — unlock to roll.`);
       return;
     }
-    const f = api.getFields()?.[fieldId];
+    const f = fld;
     if (!f || !Array.isArray(f.opts) || f.opts.length < 2) return;
     const cur = api.getValues()?.[fieldId];
     let pick = f.opts[Math.floor(Math.random() * f.opts.length)];
     if (pick === cur) pick = f.opts[(f.opts.indexOf(cur) + 1) % f.opts.length];
     api.pushUndoSnapshot?.();
     api.setValues({ [fieldId]: pick });
-    toast(`🎲 ${f.label}: ${pick.label}`);
+    toast(`🎲 ${fldLabel}: ${pick.label}`);
   }
 
   // --- Feature 9: Natural-Language Prompt Parser ("Paste & Hydrate") ---
@@ -461,7 +464,8 @@
       });
       if (best && bestScore >= 4) {
         patch[id] = best;
-        matchedLabels.push(`${f.label}: ${best.label}`);
+        const fLbl = String((typeof f?.label === 'function' ? f.label(api?.ctx) : f?.label) || id);
+        matchedLabels.push(`${fLbl}: ${best.label}`);
       }
     });
 
@@ -534,7 +538,9 @@
       const st = fStatus[k];
       const stTag = st?.status === 'ignored' ? ' ⊘' : (st?.status === 'overridden' ? ' ⚡' : (st?.status === 'rewritten' ? ' ↻' : ''));
       const stTitle = st?.reason ? `${st.status}: ${st.reason}` : 'Active in prompt';
-      chips.push({ label: fields[k]?.label || k, val: `${lk}${v.label}${w}${stTag}`, fieldId: k, sec: fields[k]?.section, cls: st?.status || 'active', title: stTitle });
+      const fDef = fields[k];
+      const fLbl = String((typeof fDef?.label === 'function' ? fDef.label(api?.ctx) : fDef?.label) || k);
+      chips.push({ label: fLbl, val: `${lk}${v.label}${w}${stTag}`, fieldId: k, sec: fDef?.section, cls: st?.status || 'active', title: stTitle });
     });
     if (state.palette !== 'none') chips.push({ label: 'Palette', val: PALETTES.find(p => p.id === state.palette)?.label || '', fieldId: '', cls: 'active', title: 'Active palette grade' });
     if (state.time !== 'none') chips.push({ label: 'Time', val: TIMES.find(t => t.id === state.time)?.label || '', fieldId: '', cls: 'active', title: 'Active time/atmosphere' });

@@ -788,7 +788,8 @@
             const hairArch = detectHairArchitecture(values.haircut);
             const hairVeilRule = getVeilRule(veilTier, hairArch);
             const directive = hairVeilRule?.primary || hairVeilRule?.strict;
-            if (directive) lines.push(`  - Face-Behind-Hair Veil (${values.hairFaceCoverage.label}): ${directive}`);
+            const cleanVeilLbl = (values.hairFaceCoverage.label || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').trim();
+            if (directive) lines.push(`  - Face-Behind-Hair Veil (${cleanVeilLbl}): ${directive}`);
           }
           lines.push('');
         }

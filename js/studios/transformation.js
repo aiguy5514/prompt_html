@@ -229,7 +229,7 @@
 
     if (isCollage && window.AfterglowCollages) {
       const panels = window.AfterglowCollages.getResolvedPanels('transformation', col.packKey, col.gridLayout) || [];
-      lines.push('', `2×2 TRANSFORMATION COLLAGE PANELS (${col.gridLayout.toUpperCase()}):`);
+      lines.push('', `TRANSFORMATION COLLAGE PANELS (${col.gridLayout.toUpperCase()}):`);
       panels.forEach(pl => lines.push('• ' + cleanAi(pl)));
       const ovC = window.AfterglowCollages.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
       if (ovC) lines.push(ovC);
@@ -275,15 +275,14 @@
     const fieldStatus = {};
     const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
     if (wardrobeMode === 'separates') {
-      mark('tfOutfit', 'ignored', 'Separates mode active', 'wardrobe');
-      mark('tfOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+      mark('tfAfterOutfit', 'ignored', 'Separates mode active', 'wardrobe');
     } else {
       ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
     }
-    if (hairMoisture === 'wet') mark('tfHair', 'rewritten', 'Wet hair physics applied', 'moisture');
-    else if (hairMoisture === 'damp') mark('tfHair', 'rewritten', 'Damp texture applied', 'moisture');
+    if (hairMoisture === 'wet') mark('tfAfterHair', 'rewritten', 'Wet hair physics applied', 'moisture');
+    else if (hairMoisture === 'damp') mark('tfAfterHair', 'rewritten', 'Damp texture applied', 'moisture');
     if (veilTier === '80_85' || veilTier === '95_100') {
-      mark('tfExpression', 'ignored', `Occluded by ${veilTier.replace('_', '–')}% Hair Veil`, 'veil');
+      mark('tfExpressionShift', 'ignored', `Occluded by ${veilTier.replace('_', '–')}% Hair Veil`, 'veil');
     }
     if (window.AfterglowRefPicker?.isFieldLocked) {
       Object.keys(ctx.fields || {}).forEach(id => {

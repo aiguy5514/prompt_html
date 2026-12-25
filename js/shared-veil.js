@@ -100,12 +100,13 @@ function sanitizeMakeupForVeil(makeupText, tier){
   if(!makeupText) return makeupText;
   if(['65_70', '80_85', '95_100'].includes(tier)){
     let out = makeupText
-      .replace(/\b(?:winged black eyeliner|winged eyeliner|dramatic eyeliner|smoky eye shadow|smoky eyeshadow|smoky eyes|kohl-rimmed eyes|kohl-lined eyes|mascara|defined dark eyebrows|sculpted brows|feathered brow emphasis|fluttery false eyelashes|false eyelashes|eyelashes)\b/gi, 'subtle skin-matched finish')
-      .replace(/\b(?:[\w-]+\s+)?(?:eyeshadow|eyeliner|eyelids?|eye\s+makeup|eye\s+accent|cat-eye|eyebrows?)\b/gi, 'subtle skin-matched finish')
+      .replace(/\b(?:winged black eyeliner|winged eyeliner|dramatic eyeliner|smoky eye shadow|smoky eyeshadow|smoky eyes|kohl-rimmed eyes|kohl-lined eyes|mascara|defined dark eyebrows|sculpted brows|feathered brow emphasis|feathered brows|fluttery false eyelashes|false eyelashes|eyelashes)\b/gi, 'subtle skin-matched finish')
+      .replace(/\b(?:[\w-]+\s+){0,2}(?:eyeshadow|eyeliner|eyelids?|eye\s+makeup|eye\s+accent|eye\s+look|cat-eye|eyebrows?)\b/gi, 'subtle skin-matched finish')
+      .replace(/\b(?:curled|thick|lush|dense)\s+subtle skin-matched finish\b/gi, 'subtle skin-matched finish')
       .replace(/subtle skin-matched finish(?:\s*(?:,|with|and|&|\/)\s*subtle skin-matched finish)+/gi, 'subtle skin-matched finish');
     if(tier === '95_100'){
       out = out
-        .replace(/\b(?:[\w-]+\s+){0,2}(?:lipstick|lip\s+tint|lip\s+gloss|lip\s+stain|lip\s+balm|lip\s+color|lips?)\b/gi, 'hidden behind full hair veil')
+        .replace(/\b(?:[\w-]+\s+){0,3}(?:lipstick|lip\s+tint|lip\s+gloss|lip\s+stain|lip\s+balm|lip\s+color|lips?)\b/gi, 'hidden behind full hair veil')
         .replace(/hidden behind full hair veil(?:\s*(?:,|with|and|&|\/)\s*hidden behind full hair veil)+/gi, 'hidden behind full hair veil');
     }
     return out.replace(/ {2,}/g, ' ').trim();
@@ -123,7 +124,7 @@ function sanitizeHiddenFaceText(text, hideEyes, veilTier, obfuscMode){
   const isObfusc = !!(obfuscMode && obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
   if(hideEyes || deepVeil || isObfusc){
     out = out
-      .replace(/holding direct, confident eye contact with [^,.]+,?/gi, 'keeping serene facial composure,')
+      .replace(/holding direct, confident eye contact with [^,.]+([,.]?)/gi, (_, punct) => `keeping serene facial composure${punct || ''}`)
       .replace(/holding direct, confident eye contact/gi, 'keeping serene facial composure')
       .replace(/direct eye contact/gi, 'relaxed serene composure')
       .replace(/eye contact/gi, 'poised composure')
@@ -149,20 +150,24 @@ function sanitizeHiddenFaceText(text, hideEyes, veilTier, obfuscMode){
       .replace(/\bside-eye\b/gi, 'poised composure')
       .replace(/\b(?:heavy-lidded|wide-eyed|misty-eyed)\b/gi, 'serene')
       .replace(/\b(?:eyelids?|wink(?:ing)?)\b/gi, 'serene poise')
-      .replace(/\b(?:peeking|glancing|gazing|eyeing)\b/gi, 'angled calmly')
-      .replace(/\b(?:both\s+)?eyes\s+(?:closed|shut|cast\s+down|lowered|downcast|averted|fixed\s+away)\b/gi, 'serene hidden stillness')
-      .replace(/\b(?:dark|brown|black|blue|green|hazel|amber|grey|gray|doe|almond|bright|soft|warm|narrowed|wide|open|focused|relaxed|expressive|heavy|tired|deep|piercing)\s+(?:one\s+)?eyes?\b/gi, 'serene composure')
+      .replace(/\b(?:peeking|glancing|gazing|eyeing)(?:\s+(?:gently|softly|calmly|quietly|warmly|shyly|lightly|steadily|slowly))?\b/gi, 'angled calmly')
+      .replace(/\b(?:(?:both|her|his)\s+)?eyes?\s+(?:closed|shut|open|cast\s+down|lowered|downcast|averted|fixed\s+away)\b/gi, 'serene hidden stillness')
+      .replace(/\b(?:closed|shut)\s+eyes?\b/gi, 'serene hidden stillness')
+      .replace(/\b(?:thick|thin|bushy|arched|defined|sculpted|feathered|groomed|full|sparse|dark)\s+(?:eyebrows?|brows?)\b/gi, 'veiled upper brow area')
+      .replace(/\b(?:eyebrow|brow)\s+ring\b/gi, 'subtle upper-face adornment')
+      .replace(/\b(?:dark|brown|black|blue|green|hazel|amber|grey|gray|doe|almond|bright|soft|warm|narrowed|wide|open|focused|relaxed|expressive|heavy|tired|deep|piercing)\s+(?:one\s+)?eyes?\b(?!-)/gi, 'serene composure')
       .replace(/(?<!-)\b(?:one\s+)?eyes?\b(?!-)/gi, 'serene composure')
-      .replace(/(?<!-)\b(?:eyebrows?|brows?)\b(?!-)/gi, 'veiled upper brow area')
+      .replace(/(?<!-)(?<!veiled upper )\b(?:eyebrows?|brows?)\b(?!-)/gi, 'veiled upper brow area')
       .replace(/\bgaze\b/gi, 'poise');
     if(veilTier === '95_100' || obfuscMode === 'turned_away' || obfuscMode === 'chiaroscuro_shadow'){
       out = out
-        .replace(/\b(?:neutral\s+closed\s+lips|closed\s+mouth|lips|mouth|toothy\s+laugh|laughing|laugh|giggle|smiling|smile|smirk|grin)\b/gi, 'veiled stillness')
+        .replace(/\bwhile\s+(?:smiling|laughing|grinning|smirking)\b/gi, 'in veiled stillness')
+        .replace(/\b(?:(?:neutral\s+closed|open|soft|parted|subtle|gentle|full|warm)\s+)*(?:lips|mouth|toothy\s+laugh|laughing|laugh|giggle|smiling|smile|smirk|grin)\b/gi, 'veiled stillness')
         .replace(/veiled stillness(?:\s*(?:,|with|and)\s*veiled stillness)+/gi, 'veiled stillness');
     }
   } else if(partialVeil){
     out = out
-      .replace(/both eyes/gi, 'her single uncovered eye')
+      .replace(/\b([Bb])oth eyes\b/gi, (_, b) => (b === 'B' ? 'Her' : 'her') + ' single uncovered eye')
       .replace(/symmetrical/gi, 'asymmetric veiled')
       .replace(/hair tucked behind ears/gi, 'thick front hair pulled forward over one eye')
       .replace(/eye contact/gi, 'one-eyed gaze from behind the asymmetric hair curtain');
@@ -297,9 +302,10 @@ function getObfuscNegatives(mode){
 function sanitizeForAiFace(text){
   if(!text) return text;
   return String(text)
-    .replace(/\b(?:spontaneous\s+)?(?:candid\s+)?(?:genuine\s+)?(?:open,?\s+relaxed\s+smile\s+with\s+naturally\s+rendered\s+teeth|half-laugh|half-smile|half-smirk|subtle\s+self-assured\s+smile|subtle\s+candid\s+smile|subtle\s+smile|self-assured\s+smile|playful\s+lip-bite|lip-bite|parted\s+lips|smiling|smile|smirk|grin|laughter|laughing|laugh|giggle|gasp|beaming\s+happiness|beaming|wink)\b/gi, 'calm composed poise with neutral closed lips')
-    .replace(/\b(?:with\s+)?(?:naturally\s+rendered\s+|visible\s+)?teeth\b/gi, 'neutral closed lips')
-    .replace(/calm composed poise with neutral closed lips(?:\s*(?:,|with|and)\s*(?:calm composed poise with )?neutral closed lips)+/gi, 'calm composed poise with neutral closed lips')
+    .replace(/\b(?:spontaneous\s+)?(?:candid\s+)?(?:genuine\s+)?(?:(?:open,?\s+relaxed|warm,?\s+genuine|soft|gentle|slight|subtle|self-assured)\s+)*(?:smile(?:\s+with\s+(?:naturally\s+rendered\s+|visible\s+)?teeth)?|half-laugh|half-smile|half-smirk|playful\s+lip-bite|lip-bite|parted\s+lips|smiling|smirk|grin|laughter|laughing|laugh|giggle|gasp|beaming\s+happiness|beaming|wink)\b/gi, 'calm composed poise with neutral closed lips')
+    .replace(/\b(?:with\s+)?(?:naturally\s+rendered\s+|visible\s+)?teeth\b/gi, '')
+    .replace(/(?:calm composed poise with neutral closed lips)(?:\s*(?:,|with|and)\s*(?:calm composed poise with neutral closed lips|neutral closed lips))+/gi, 'calm composed poise with neutral closed lips')
+    .replace(/\s+([,.;])/g, '$1')
     .replace(/ {2,}/g, ' ')
     .trim();
 }
@@ -312,6 +318,7 @@ function neutralizeHeritageForAiFace(text){
       if (/\b(?:woman|women|female|girl|model|subject|person)\b/i.test(m)) return m.replace(/\b(?:South Asian|Indian)\s+/i, '');
       return 'natural photorealistic features';
     })
+    .replace(/natural photorealistic features(?:\s*(?:,|and)\s*natural photorealistic features)+/gi, 'natural photorealistic features')
     .replace(/ {2,}/g, ' ')
     .trim();
 }

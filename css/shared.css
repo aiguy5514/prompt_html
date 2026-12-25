@@ -1476,214 +1476,8 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   .builder { padding: 16px; }
 }
 
-@media (max-width: 960px) {
-  html { scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
-  .layout { grid-template-columns: minmax(0, 1fr); }
-  .layout.atelier-has-rail { grid-template-columns: minmax(0, 1fr); }
-  .atelier-rail { display: none; }
-  .atelier-rail.mobile-open {
-    display: flex;
-    position: fixed;
-    top: 54px;
-    left: 0;
-    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
-    width: min(280px, 82vw);
-    height: auto;
-    z-index: 136;
-    box-shadow: var(--shadow-lg);
-  }
-  .close-sheet { display: inline-flex; align-items: center; }
-  .preview {
-    position: fixed;
-    top: 54px;
-    left: 0;
-    right: 0;
-    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
-    height: auto;
-    max-height: calc(100vh - 54px - 58px - env(safe-area-inset-bottom, 0px));
-    max-height: calc(100dvh - 54px - 58px - env(safe-area-inset-bottom, 0px));
-    z-index: 104;
-    border-left: none;
-    display: none;
-    overflow-y: auto;
-    -webkit-overflow-scrolling: touch;
-  }
-  .preview.drawer-open {
-    display: flex;
-    padding-bottom: 12px;
-  }
-  .preview.drawer-open .preview-head {
-    padding: 8px 12px 6px;
-  }
-  .preview.drawer-open .preview-head h2 {
-    font-size: 13.5px;
-    margin: 2px 0 0;
-  }
-  .preview.drawer-open .preview-head > p {
-    font-size: 11px;
-    line-height: 1.25;
-  }
-  .preview.drawer-open .summary {
-    margin-top: 5px;
-    gap: 4px;
-    max-height: 48px;
-    overflow-y: auto;
-  }
-  .preview.drawer-open .summary-tag,
-  .preview.drawer-open .summary .pill {
-    padding: 2px 6px;
-    font-size: 10.5px;
-  }
-  .preview.drawer-open .ag-linter-wrap {
-    margin-top: 5px;
-  }
-  .preview.drawer-open .preview-body {
-    padding: 8px 12px 8px;
-    gap: 6px;
-  }
-  .preview.drawer-open .preview-toolbar {
-    padding: 6px 8px;
-    gap: 5px;
-  }
-  .preview.drawer-open .preview-toolbar .seg-btn,
-  .preview.drawer-open .preview-toolbar .ratio-chip {
-    min-height: 30px;
-    padding: 3px 7px;
-    font-size: 11px;
-  }
-  .preview.drawer-open .sb-filmstrip {
-    display: flex;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    gap: 6px;
-  }
-  .preview.drawer-open .sb-film-box {
-    flex: 0 0 132px;
-    padding: 5px 7px;
-  }
-  .preview.drawer-open .sb-film-act {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    margin-bottom: 3px;
-  }
-  .preview.drawer-open .prompt-area {
-    min-height: 120px;
-    height: 140px;
-    flex: 0 0 auto;
-    padding: 8px 10px;
-    font-size: 11.5px;
-  }
-  .preview.drawer-open .preview-help {
-    padding: 0 12px 10px;
-  }
-  .builder { padding: 12px 12px calc(88px + env(safe-area-inset-bottom, 0px)); max-width: 100%; min-width: 0; overflow-x: hidden; }
-  .step-foot .btn { scroll-margin-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
-  .step-card { padding: 14px; max-width: 100%; min-width: 0; overflow: visible; }
-  .field-grid, .checks, .collage-quadrants-grid, .preset-grid { grid-template-columns: minmax(0, 1fr); }
-  .field, .field-grid > *, .select-wrap, .custom-select, .collage-director-wrap, .ref-picker-card { min-width: 0; max-width: 100%; }
-  .custom-select button.select-trigger,
-  .custom-select button.custom-select-trigger,
-  .field select,
-  .chip,
-  .moisture-pill,
-  .seg-btn,
-  .ratio-chip,
-  .step-buttons .btn,
-  .atelier-mobile-tab { min-height: 42px; }
-  .lock-btn,
-  .ag-adapter-pill,
-  .ag-draft-tab,
-  .ag-feat-mini-btn,
-  .ag-time-chip,
-  .ag-neg-chip,
-  .ag-slot-btn,
-  .ag-role-subbtn,
-  .ag-ob-pill,
-  .ag-ob-cat-btn,
-  .ag-vault-tab { min-height: 38px; }
-  .atelier-cmd-right .btn,
-  .ag-undo-group button { min-width: 36px; min-height: 36px; }
-  .atelier-brand-link { min-width: 36px; min-height: 36px; justify-content: center; }
-  #atelierStudioSwitchBtn,
-  #agRoleContextPill,
-  #sectionLockBtn,
-  #btnToggleRefCollapse,
-  #btnQuickGrooming,
-  #preserveTextureToggleBtn,
-  #hubThemeBtn,
-  #hubVaultBtn { min-height: 36px; }
-  #hubThemeBtn { min-width: 36px; }
-  .lock-btn { min-width: 34px; display: inline-flex; align-items: center; justify-content: center; }
-  .ag-palette-swatch { min-height: 34px; }
-  .atelier-cmd-right .btn-label-hide-mobile,
-  .atelier-brand-link .btn-label-hide-mobile { display: none; }
-  .atelier-search-trigger { flex: 0 0 36px; width: 36px; height: 36px; padding: 0; justify-content: center; }
-  .atelier-search-trigger .atelier-search-left span:last-child,
-  .atelier-search-trigger .atelier-kbd { display: none; }
-
-  .atelier-mobile-nav {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: calc(58px + env(safe-area-inset-bottom, 0px));
-    background: var(--surface);
-    border-top: 1px solid var(--border);
-    z-index: 105;
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-  .atelier-mobile-tab {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    font-size: 11px;
-    font-weight: 650;
-  }
-  .atelier-mobile-tab.active { color: var(--accent-text); font-weight: 750; }
-}
-
-@media (max-width: 560px) {
-  .atelier-cmdbar { padding: 0 8px; gap: 4px; }
-  .atelier-cmd-left { gap: 4px; min-width: 0; flex: 1 1 0%; overflow: hidden; }
-  .atelier-brand-link { padding: 4px; }
-  .atelier-studio-switcher-wrap { min-width: 0; max-width: 100%; overflow: hidden; flex: 0 1 auto; }
-  .atelier-studio-btn { max-width: 100%; overflow: hidden; padding: 5px 7px; font-size: 11.5px; gap: 4px; }
-  .atelier-studio-btn > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .atelier-search-trigger { flex: 0 0 36px; width: 36px; height: 36px; padding: 0; }
-  .atelier-cmd-right { gap: 3px; flex-shrink: 0; }
-  .atelier-cmd-right .btn,
-  .atelier-cmd-right .btn-small { padding: 5px 6px; font-size: 12px; gap: 2px; }
-  .atelier-cmd-right #atelierPresetsBtn,
-  .atelier-cmd-right #atelierUiModeBtn { display: none; }
-  .atelier-cmd-left #afterglowFaceStatusPill { display: none; }
-  .atelier-studio-popover,
-  .atelier-overflow-popover,
-  .ag-handoff-popover {
-    position: fixed;
-    left: 8px;
-    right: 8px;
-    width: auto;
-    max-width: none;
-    top: 54px;
-    max-height: calc(100vh - 54px - 66px);
-    max-height: calc(100dvh - 54px - 66px);
-  }
-  .seg-btn { flex: 1 1 auto; white-space: normal; text-align: center; }
-  .sb-row-2, .sb-row-3 { grid-template-columns: minmax(0, 1fr); }
-  .doc-lock-grid { grid-template-columns: minmax(0, 1fr); }
-  .ag-more-actions-grid { grid-template-columns: minmax(0, 1fr); }
-  .step-foot { flex-direction: column; align-items: stretch; }
-  .step-buttons { width: 100%; }
-  .step-buttons .btn { flex: 1; }
-}
+/* Responsive @media (max-width: 960px) and @media (max-width: 560px) overrides
+   are placed at the end of this stylesheet so no base rule shadows them. */
 
 /* ==========================================================================
    RESTORED & HARMONIZED COMPONENT CLASSES (Group Headers, Diff Banner,
@@ -3866,6 +3660,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   white-space: pre-wrap;
   word-break: break-word;
   max-height: 55vh;
+  max-height: 55dvh;
   overflow: auto;
 }
 mark.ag-diff-add { background: rgba(58,167,109,0.26); color: inherit; border-radius: 3px; padding: 0 2px; }
@@ -4528,19 +4323,216 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
 
 .atelier-overflow-mobile-only { display: none; }
 
+@media (max-width: 960px) {
+  html { scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .layout.atelier-has-rail { grid-template-columns: minmax(0, 1fr); }
+  .atelier-rail { display: none; }
+  .atelier-rail.mobile-open {
+    display: flex;
+    position: fixed;
+    top: 54px;
+    left: 0;
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    width: min(280px, 82vw);
+    height: auto;
+    z-index: 136;
+    box-shadow: var(--shadow-lg);
+  }
+  .close-sheet { display: inline-flex; align-items: center; }
+  .preview {
+    position: fixed;
+    top: 54px;
+    left: 0;
+    right: 0;
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+    height: auto;
+    max-height: calc(100vh - 54px - 58px - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 54px - 58px - env(safe-area-inset-bottom, 0px));
+    z-index: 104;
+    border-left: none;
+    display: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .preview.drawer-open {
+    display: flex;
+    padding-bottom: 12px;
+  }
+  .preview.drawer-open .preview-head {
+    padding: 8px 12px 6px;
+  }
+  .preview.drawer-open .preview-head h2 {
+    font-size: 13.5px;
+    margin: 2px 0 0;
+  }
+  .preview.drawer-open .preview-head > p {
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  .preview.drawer-open .summary {
+    margin-top: 5px;
+    gap: 4px;
+    max-height: 48px;
+    overflow-y: auto;
+  }
+  .preview.drawer-open .summary-tag,
+  .preview.drawer-open .summary .pill {
+    padding: 2px 6px;
+    font-size: 10.5px;
+  }
+  .preview.drawer-open .ag-linter-wrap {
+    margin-top: 5px;
+  }
+  .preview.drawer-open .preview-body {
+    padding: 8px 12px 8px;
+    gap: 6px;
+  }
+  .preview.drawer-open .preview-toolbar {
+    padding: 6px 8px;
+    gap: 5px;
+  }
+  .preview.drawer-open .preview-toolbar .seg-btn,
+  .preview.drawer-open .preview-toolbar .ratio-chip {
+    min-height: 30px;
+    padding: 3px 7px;
+    font-size: 11px;
+  }
+  .preview.drawer-open .sb-filmstrip {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+  }
+  .preview.drawer-open .sb-film-box {
+    flex: 0 0 132px;
+    padding: 5px 7px;
+  }
+  .preview.drawer-open .sb-film-act {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 3px;
+  }
+  .preview.drawer-open .prompt-area {
+    min-height: 160px;
+    height: clamp(160px, 30dvh, 280px);
+    flex: 0 0 auto;
+    padding: 8px 10px;
+    font-size: 11.5px;
+  }
+  .preview.drawer-open .preview-help {
+    padding: 0 12px 10px;
+  }
+  .builder { padding: 12px 12px calc(88px + env(safe-area-inset-bottom, 0px)); max-width: 100%; min-width: 0; overflow-x: hidden; }
+  .step-foot .btn { scroll-margin-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
+  .step-card { padding: 14px; max-width: 100%; min-width: 0; overflow: visible; }
+  .field-grid, .checks, .collage-quadrants-grid, .preset-grid { grid-template-columns: minmax(0, 1fr); }
+  .field, .field-grid > *, .select-wrap, .custom-select, .collage-director-wrap, .ref-picker-card { min-width: 0; max-width: 100%; }
+  .custom-select button.select-trigger,
+  .custom-select button.custom-select-trigger,
+  .field select,
+  .chip,
+  .moisture-pill,
+  .seg-btn,
+  .ratio-chip,
+  .step-buttons .btn,
+  .atelier-mobile-tab { min-height: 42px; }
+  .lock-btn,
+  .ag-adapter-pill,
+  .ag-draft-tab,
+  .ag-feat-mini-btn,
+  .ag-time-chip,
+  .ag-neg-chip,
+  .ag-slot-btn,
+  .ag-role-subbtn,
+  .ag-ob-pill,
+  .ag-ob-cat-btn,
+  .ag-vault-tab { min-height: 38px; }
+  .atelier-cmd-right .btn,
+  .ag-undo-group button { min-width: 36px; min-height: 36px; }
+  .atelier-brand-link { min-width: 36px; min-height: 36px; justify-content: center; }
+  #atelierStudioSwitchBtn,
+  #agRoleContextPill,
+  #sectionLockBtn,
+  #btnToggleRefCollapse,
+  #btnQuickGrooming,
+  #preserveTextureToggleBtn,
+  #hubThemeBtn,
+  #hubVaultBtn { min-height: 36px; }
+  #hubThemeBtn { min-width: 36px; }
+  .lock-btn { min-width: 34px; display: inline-flex; align-items: center; justify-content: center; }
+  .ag-palette-swatch { min-height: 34px; }
+  .atelier-cmd-right .btn-label-hide-mobile,
+  .atelier-brand-link .btn-label-hide-mobile { display: none; }
+  .atelier-search-trigger { flex: 0 0 36px; width: 36px; height: 36px; padding: 0; justify-content: center; }
+  .atelier-search-trigger .atelier-search-left span:last-child,
+  .atelier-search-trigger .atelier-kbd { display: none; }
+
+  .atelier-mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: calc(58px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    z-index: 105;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .atelier-mobile-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+  }
+  .atelier-mobile-tab.active { color: var(--accent-text); font-weight: 750; }
+}
+
 @media (max-width: 560px) {
+  .hub-topbar { position: static; }
+  .atelier-cmdbar { padding: 0 8px; gap: 4px; }
+  .atelier-cmd-left { gap: 4px; min-width: 0; flex: 1 1 0%; overflow: hidden; }
+  .atelier-brand-link { padding: 4px; }
+  .atelier-studio-switcher-wrap { min-width: 0; max-width: 100%; overflow: hidden; flex: 0 1 auto; }
+  .atelier-studio-btn { max-width: 100%; overflow: hidden; padding: 5px 7px; font-size: 11.5px; gap: 4px; }
+  .atelier-studio-btn > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .atelier-search-trigger { flex: 0 0 36px; width: 36px; height: 36px; padding: 0; }
+  .atelier-cmd-right { gap: 3px; flex-shrink: 0; }
+  .atelier-cmd-right .btn,
+  .atelier-cmd-right .btn-small { padding: 5px 6px; font-size: 12px; gap: 2px; }
+  .atelier-cmd-right #atelierPresetsBtn,
+  .atelier-cmd-right #atelierUiModeBtn { display: none; }
+  .atelier-cmd-left #afterglowFaceStatusPill { display: none; }
   .atelier-overflow-mobile-only { display: flex; }
   .atelier-overflow-sep.atelier-overflow-mobile-only { display: block; }
-  .atelier-overflow-popover {
+  .atelier-studio-popover,
+  .atelier-overflow-popover,
+  .ag-handoff-popover {
     position: fixed;
     left: 8px;
     right: 8px;
-    top: 54px;
     width: auto;
     min-width: 0;
     max-width: none;
+    top: 54px;
     max-height: calc(100vh - 54px - 66px);
     max-height: calc(100dvh - 54px - 66px);
     z-index: 120;
   }
+  .seg-btn { flex: 1 1 auto; white-space: normal; text-align: center; }
+  .sb-row-2, .sb-row-3 { grid-template-columns: minmax(0, 1fr); }
+  .doc-lock-grid { grid-template-columns: minmax(0, 1fr); }
+  .ag-more-actions-grid { grid-template-columns: minmax(0, 1fr); }
+  .step-foot { flex-direction: column; align-items: stretch; }
+  .step-buttons { width: 100%; }
+  .step-buttons .btn { flex: 1; }
 }

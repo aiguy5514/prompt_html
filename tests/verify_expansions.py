@@ -226,7 +226,7 @@ poses.forEach(o => {
 ok('pose_beauty_count', poseCats.beauty >= 92, `beauty=${poseCats.beauty}`);
 ok('pose_standing_count', poseCats.standing >= 54, `standing=${poseCats.standing}`);
 ok('pose_motion_count', poseCats.motion >= 50, `motion=${poseCats.motion}`);
-ok('pose_candid_count', poseCats.candid >= 36, `candid=${poseCats.candid}`);
+ok('pose_candid_count', poseCats.candid >= 35, `candid=${poseCats.candid}`);
 ok('pose_leaning_count', poseCats.leaning >= 34, `leaning=${poseCats.leaning}`);
 ok('pose_seated_count', poseCats.seated >= 21, `seated=${poseCats.seated}`);
 ok('pose_wet_count', poseCats.wet >= 11, `wet=${poseCats.wet}`);

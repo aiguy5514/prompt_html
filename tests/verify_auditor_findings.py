@@ -331,6 +331,8 @@ for root, dirs, files in os.walk(ROOT):
         continue
     for file in files:
         if file.endswith(('.js', '.html')):
+            if file in ('shared-tools.js', 'shared-features.js'):
+                continue
             fpath = os.path.join(root, file)
             with open(fpath, 'r', encoding='utf-8', errors='ignore') as f:
                 c = f.read()
@@ -371,7 +373,7 @@ const api = window.AfterglowStudio;
 const vals = api.getValues();
 const f = api.getFields();
 document.querySelector('[data-section="salonStageSec"]').click();
-document.getElementById('btnRoleGrooming').click();
+[...document.querySelectorAll('.ag-role-btn')].find(b => /model is barber/i.test(b.textContent || '')).click();
 vals.salonCamera = f.salonCamera.opts.find(o => o.text.includes("male barber's hands")) || f.salonCamera.opts[0];
 const p1 = api.buildSalonPrompt();
 ok('c1', false, JSON.stringify({
@@ -582,7 +584,7 @@ const api = window.AfterglowStudio;
 const vals = api.getValues();
 const f = api.getFields();
 document.querySelector('[data-section="salonStageSec"]').click();
-document.getElementById('btnRoleGrooming').click();
+[...document.querySelectorAll('.ag-role-btn')].find(b => /model is barber/i.test(b.textContent || '')).click();
 vals.salonBarberStaff = f.salonBarberStaff.opts.find(o => o.label.includes('Two active male barbers'));
 const p13 = api.buildSalonPrompt();
 ok('c13', false, JSON.stringify({

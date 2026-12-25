@@ -640,12 +640,14 @@
 
     function toggleLock(id) {
       pushUndoSnapshot();
+      const rawLbl = fields[id]?.label;
+      const fLbl = String((typeof rawLbl === 'function' ? rawLbl(ctx) : rawLbl) || id);
       if (lockedFields.has(id)) {
         lockedFields.delete(id);
-        toast(`Unlocked ${fields[id]?.label || id}`);
+        toast(`Unlocked ${fLbl}`);
       } else {
         lockedFields.add(id);
-        toast(`Locked ${fields[id]?.label || id} (kept during randomize)`);
+        toast(`Locked ${fLbl} (kept during randomize)`);
       }
       save();
       renderFields();
@@ -888,7 +890,7 @@
           e.stopPropagation();
           root.AfterglowOptionBrowser.open({
             fieldId: id,
-            fieldLabel: f.label,
+            fieldLabel,
             opts: visibleOpts,
             currentOpt: values[id],
             formatCat,
@@ -1493,7 +1495,7 @@
     }
 
     function recordHistory() {
-      const txt = el('prompt')?.value?.trim();
+      const txt = (root.AfterglowTools?.getRawPrompt?.() || el('prompt')?.value || '').trim();
       if (!txt) return;
       if (promptHistory.length && promptHistory[0].text === txt) return;
       const entry = {
@@ -1708,7 +1710,7 @@
         o.k.forEach(k => lockedFields.add(k));
       }
       if (Array.isArray(o.u)) {
-        customPresets = o.u.map(p => {
+        customPresets = o.u.filter(p => p && typeof p === 'object').map(p => {
           const rec = {};
           Object.entries(p.set || {}).forEach(([k, lbl]) => {
             const m = findOptFuzzy(k, lbl);

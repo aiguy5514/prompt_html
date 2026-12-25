@@ -16,7 +16,7 @@
 
   const {
     parseVeilTier, detectHairArchitecture, getVeilRule,
-    sanitizeHiddenFaceText, sanitizeForAiFace, dedupeNegatives,
+    sanitizeHiddenFaceText, sanitizeForAiFace, neutralizeHeritageForAiFace = (s => s), dedupeNegatives,
     buildObfuscClause, getObfuscNegatives
   } = root.AfterglowVeil;
 
@@ -2647,7 +2647,8 @@
 
       lines.push('VENUE & ATMOSPHERE');
       const isSalonRefBg = root.AfterglowRefPicker?.isFeatureInherited('background');
-      const venueText = isSalonRefBg ? root.AfterglowRefPicker.getInheritedFieldText('background') : sanitizeGrooming(sanitizeStation(S(val('salonVenue'))));
+      const rawVenueText = isSalonRefBg ? root.AfterglowRefPicker.getInheritedFieldText('background') : sanitizeGrooming(sanitizeStation(S(val('salonVenue'))));
+      const venueText = isAiFace ? neutralizeHeritageForAiFace(rawVenueText) : rawVenueText;
       const designText = (val('salonDesign') && !val('salonDesign').startsWith('balanced with')) ? sanitizeStation(S(val('salonDesign'))) : '';
       const staffText = isSoloClient ? 'Solo client seated alone at her styling station' : sanitizeGrooming(sanitizeStation(S(val('salonBarberStaff'))));
       const bustleText = sanitizeGrooming(sanitizeStation(S(val('salonBustle'))));
@@ -2671,7 +2672,7 @@
       else if (isSoloClient) cameraText = sanitizeSoloClientCamera(cameraText);
       cameraText = sanitizeHiddenFaceText(cameraText, hideEyes, salonVeilTier, salonObfuscMode);
 
-      const stylistText = S(val('salonStylist'));
+      const stylistText = isAiFace ? neutralizeHeritageForAiFace(S(val('salonStylist'))) : S(val('salonStylist'));
       const lightingText = S(val('salonLighting'));
       const qualityText = S(val('salonQuality'));
       const rawExpr = (!isFemaleModelBarber && root.AfterglowRefPicker?.resolveEffectiveExpression) ? root.AfterglowRefPicker.resolveEffectiveExpression(S(val('salonExpression'))) : S(val('salonExpression'));
@@ -2747,7 +2748,7 @@
       lines.push('');
 
       if (salonLotionVal && !/\bnone\b|no lotions|dry cut focus/i.test((values.salonLotion?.label || '') + ' ' + salonLotionVal)) {
-        lines.push('BARBER LOTIONS, TONICS & SKIN TREATMENT', `• Barber treatment: ${salonLotionVal}.`, '');
+        lines.push('BARBER LOTIONS, TONICS & SKIN TREATMENT', `• Barber treatment: ${isAiFace ? neutralizeHeritageForAiFace(salonLotionVal) : salonLotionVal}.`, '');
       }
 
       const rawCapeVal = val('salonCape') || '';
@@ -2824,7 +2825,10 @@
       const checks = [];
       if (isAiFace) checks.push('• AI-Generated Facial Synthesis: Synthesize a fresh, photorealistic face autonomously with natural skin texture and visible pores.');
       else if (checkState.identity) checks.push('• Facial Identity Preservation: Faithfully preserve the recognizable facial structure, natural eye shape, jawline, and adult features of the reference woman.');
-      if (hasSalonObfusc) checks.push('• Face Privacy & Concealment: Apply strict face privacy (' + (values.salonFaceObfuscMode?.label || salonObfuscMode) + ').');
+      if (hasSalonObfusc) {
+        const cleanSalonObfLbl = (values.salonFaceObfuscMode?.label || salonObfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+        checks.push('• Face Privacy & Concealment: Apply strict face privacy (' + cleanSalonObfLbl + ').');
+      }
       if (checkState.skin) checks.push('• Authentic Skin Texture: Visible micro-pores, natural skin luster, authentic facial asymmetry.');
       if (checkState.body) checks.push(isFemaleModelBarber ? `• Female Barber Haircut Execution: Render the female model with her selected haircut (${effCutText}).` : '• Natural Seated Posture: Realistic posture and believable body proportions.');
       if (checkState.skinTone) checks.push(isAiFace ? '• Believable Skin Tone: Natural skin undertones with authentic warmth and realistic texture under venue lighting (rendered on this newly synthesized model).' : '• Consistent Skin Tone: Authentic skin undertones under venue ambient lighting.');
@@ -2907,8 +2911,8 @@
       const fieldStatus = {};
       const mark = (id, status, reason, source) => { if (ctx.fields[id]) fieldStatus[id] = { status, reason, source }; };
       if (wardrobeMode === 'separates') {
-        mark('salonOutfit', 'ignored', 'Separates mode active', 'wardrobe');
-        mark('salonOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+        mark('outfit', 'ignored', 'Separates mode active', 'wardrobe');
+        mark('outfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
       } else {
         ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
       }

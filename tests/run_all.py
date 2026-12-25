@@ -141,8 +141,17 @@ ok('shared_datasets_loaded', api.getHair().length >= 319 && api.getFields().outf
 // Moisture tests in Salon Chair, Stool, Female Barber
 const clickSeating = (mode) => {
   document.querySelector('[data-section="salonStageSec"]')?.click();
-  const idMap = { chair: 'btnSeatingChair', stool: 'btnSeatingStool', grooming_men: 'btnRoleGrooming' };
-  document.getElementById(idMap[mode]).click();
+  const roleBtns = [...document.querySelectorAll('.ag-role-btn')];
+  const subBtns = [...document.querySelectorAll('.ag-role-subbtn')];
+  if (mode === 'grooming_men') {
+    const b = roleBtns.find(el => /model is barber/i.test(el.textContent || ''));
+    if (b) b.click();
+  } else {
+    const c = roleBtns.find(el => /model is client/i.test(el.textContent || ''));
+    if (c) c.click();
+    const s = [...document.querySelectorAll('.ag-role-subbtn')].find(el => new RegExp(mode, 'i').test(el.textContent || ''));
+    if (s) s.click();
+  }
 };
 const clickMoisture = (m) => {
   document.querySelector('[data-section="salonHairSec"]')?.click();
@@ -528,7 +537,7 @@ document.getElementById('copyPositive').click();
 ok('tattoo_toast_copy_positive', document.getElementById('toast').textContent.includes('positive'));
 document.getElementById('copyNegative').click();
 ok('tattoo_toast_copy_negative', document.getElementById('toast').textContent.includes('exclusions'));
-document.getElementById('atelierQuickCopyBtn').click();
+document.getElementById('copy').click();
 ok('tattoo_fab_copy_feedback', document.getElementById('toast').textContent.includes('Copied') || document.getElementById('toast').textContent.includes('Ctrl+C'));
 api.save();
 api.getCustomPresets().length = 0;

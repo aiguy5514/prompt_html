@@ -86,7 +86,7 @@
       severity: 'warn',
       title: 'Wet hair vs. dry blow-dry finish',
       detail: 'The prompt describes soaked/wet hair alongside a dry blow-dry or heat-styled finish.',
-      fieldHints: ['moisture', 'hair finish', 'styling', 'haircut', 'hair'],
+      fieldHints: ['moisture', 'hair finish', 'styling'],
       pairs: [{
         sideA: [/\b(?:soaked|dripping\s+wet|water-clumped|wet\s+strand\s+physics|drenched\s+hair)\b/i],
         sideB: [/\b(?:fresh(?:ly)?\s+(?:salon\s+)?blow-?dry|blown-?out\s+salon\s+finish|flat[- ]ironed\s+sleek|dry\s+fluffy|bone-?dry)\b/i]
@@ -110,7 +110,7 @@
       detail: 'Heavy hair veil or face concealment may hide the eyes or lips targeted by expression/makeup cues.',
       fieldHints: ['veil', 'concealment', 'obfuscation', 'eye-line', 'gaze', 'lip', 'expression'],
       pairs: [{
-        sideA: [/\b(?:(?:75%|80%|90%|100%)\s+of\s+(?:her\s+)?face\s+(?:hidden|covered|veiled)|completely\s+obscur(?:ed|ing)\s+(?:her\s+)?face|full\s+face\s+concealment|opaque\s+face\s+mask)\b/i],
+        sideA: [/\b(?:(?:75%|80%|80[–-]85%|90%|95[–-]100%|100%)\s+of\s+(?:her\s+)?face\s+(?:hidden|covered|veiled)|80[–-]85%\s+UPPER-FACE\s+LOCKDOWN|95[–-]100%\s+FULL\s+SILHOUETTE|completely\s+obscur(?:ed|ing)\s+(?:her\s+)?face|full\s+face\s+concealment|opaque\s+face\s+mask)\b/i],
         sideB: [/\b(?:direct\s+eye\s+contact\s+with\s+the\s+lens|unobstructed\s+clear\s+eyes|classic\s+red\s+lip|glossy\s+lip\s+macro|playful\s+smirk\s+and\s+confident\s+eyes)\b/i]
       }]
     }),
