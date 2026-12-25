@@ -92,7 +92,11 @@
     ['Overhead barbell rack pause tightening ponytail or brushing sweat', 'standing calmly beneath steel rack uprights between sets brushing damp temple strands upward', 'recovery'],
     ['Side-plank oblique sculpt hold on sunlit cork mat', 'holding a crisp elongated side plank on a minimalist mat with calm focused breath', 'warmup'],
     ['Walking lunges down sunlit turf lane with light dumbbells', 'mid-stride controlled walking lunge capturing dynamic leg line and authentic balance', 'peak'],
-    ['Seated cross-legged cooldown breathing with forearms resting on knees', 'quiet post-session calm seated on mat with softened shoulders and flushed glowing skin', 'recovery']
+    ['Seated cross-legged cooldown breathing with forearms resting on knees', 'quiet post-session calm seated on mat with softened shoulders and flushed glowing skin', 'recovery'],
+    ['🥊 Model as Coach · Female model (trainer) holding leather boxing focus mitts for male client', 'coach/trainer role: the adult female model stands grounded in athletic stance wearing securely strapped leather boxing focus mitts at chest/shoulder height, smiling with calm focus as her male client throws a crisp punch into the mitts', 'peak'],
+    ['🏋️ Model as Coach · Female model (trainer) attentively spotting male client\'s bench press', 'coach/trainer role: the adult female model stands calmly behind the flat bench in athletic stance spotting the male client\'s barbell bench press with attentive poised hands ready beneath the bar and natural encouraging focus', 'peak'],
+    ['⏱️ Model as Coach · Female model (trainer) timing male client\'s sled sprint with stopwatch', 'coach/trainer role: the adult female model stands beside the dark turf sprint lane holding a matte stopwatch near waist height while gesturing an encouraging form cue with a bright candid smile as her male client drives the weighted sled forward', 'peak'],
+    ['🧘 Model as Coach · Female model (trainer) guiding posture alignment for male client', 'coach/trainer role: the adult female model stands beside the training mat/reformer offering a calm hands-off verbal posture cue to her male client with warm approachable presence and natural athletic beauty', 'warmup']
   ]);
 
   const gymEquipments = expandOpts([
@@ -135,6 +139,20 @@
     O('Single editorial athletic shot', 'single'),
     O('2×2 Editorial Workout Series Collage', 'collage')
   ];
+
+  let gymRoleMode = 'solo'; // 'solo' | 'coach'
+  function syncGymMovementWithRole(ctx) {
+    const opts = ctx.fields.gymMovement?.opts || [];
+    if (!opts.length) return;
+    const isCoachOpt = Boolean(ctx.values.gymMovement?.label?.includes('Model as Coach'));
+    if (gymRoleMode === 'coach' && !isCoachOpt) {
+      const m = opts.find(o => o.label.includes('Model as Coach'));
+      if (m) ctx.values.gymMovement = m;
+    } else if (gymRoleMode !== 'coach' && isCoachOpt) {
+      const m = opts.find(o => !o.label.includes('Model as Coach'));
+      if (m) ctx.values.gymMovement = m;
+    }
+  }
 
   const col = {
     gridLayout: '2x2', packKey: 'gym_reformer_pilates', hideBust: false,
@@ -276,9 +294,19 @@
     lines.push(`• Sweat & Skin Realism: ${sweatT}; unretouched pores, natural shoulder muscle tone, zero airbrushed sheen.`);
     lines.push(`• Activewear & Footwear: ${outfitText}; ${values.gymFootwear?.text || 'flat athletic training shoes'}${ov.glassesDesc ? '; Eyewear: ' + ov.glassesDesc : ''}.`);
 
+    const isCoachRole = gymRoleMode === 'coach';
+    const isTwoP = isCoachRole || (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('gym', col.packKey));
     lines.push('', 'WORKOUT ACTION, SPACE & OPTICS:');
+    if (isCoachRole) {
+      lines.push('• Dual-Role Scene — Model as Coach / Personal Trainer: Our adult female model leads the session candidly coaching, spotting, or holding focus mitts for a male client; keep her face, natural sweat glow, hair, and authentic expression clearly featured as the star of the frame.');
+    }
     lines.push(`• Venue & Architecture: ${venueT}; ${archT}; ${atmosT}.`);
     lines.push(`• Action & Equipment: ${phaseT} — ${moveT}; featuring ${equipT}; ${exprT}.`);
+    lines.push(`• Realism & Scale Lock: ${R.getBodyProportionBullet({ isAiFace, isTwoPerson: isTwoP, scaleContext: 'gym' })}`);
+    if (isCoachRole && R.getBimanualToolSpec) {
+      const gTool = /mitts|boxing/i.test(moveT) ? 'focus_mitts' : (/stopwatch|timing/i.test(moveT) ? 'stopwatch' : '');
+      if (gTool) lines.push(`• Active Gear Hand Spec: ${R.getBimanualToolSpec(gTool, { pronoun: 'her' })}`);
+    }
     lines.push(`• Lighting & Camera: ${values.gymLighting?.text || 'directional natural daylight'}, ${values.gymFraming?.text || 'three-quarter athletic portrait'}, ${values.gymAngle?.text || 'eye-level camera'}, ${values.gymLens?.text || '50mm f/2.0 sharp prime'}, ${values.aspect?.text || '3:4 portrait'}.`);
 
     if (numMode === 'collage' && window.AfterglowCollages) {
@@ -295,7 +323,11 @@
     if (getCustomDirection().trim()) lines.push('', `Additional Creative Direction: ${getCustomDirection().trim()}`);
     if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
 
-    const negs = ['waxy plastic skin, fake airbrushed abs, extra fingers, distorted footwear, CGI render look'];
+    const negs = ['waxy plastic skin, fake airbrushed abs, extra fingers, distorted footwear, CGI render look', ...R.getAntiAiNegatives({ isAiFace, isTwoPerson: isTwoP, moisture: hairMoisture })];
+    if (isCoachRole && R.getToolNegatives) {
+      const gTool = /mitts|boxing/i.test(moveT) ? ['focus_mitts'] : (/stopwatch|timing/i.test(moveT) ? ['stopwatch'] : []);
+      if (gTool.length) negs.push(...R.getToolNegatives(gTool));
+    }
     if (checkState.identity && !isAiFace) lines.push('• Identity Preservation: Keep exact facial identity and authentic athletic proportions from the reference photo.');
     if (checkState.skinTexture) lines.push('• Sweat & Skin Texture: Retain authentic skin micro-pores, natural exertion flush, and realistic muscle definition.');
     if (checkState.straightGear) { lines.push('• Equipment Geometry Lock: Render straight true-axis barbells, uniform circular plates, and rigid gym framing.'); negs.push('warped gym weights, bent barbells'); }
@@ -360,6 +392,19 @@
     defaultRatio: '3:4',
     ratios: ['9:16', '4:5', '3:4', '1:1', '3:2'],
     modeToggle: { idA: 'btnSingleMode', labelA: 'Single shot', idB: 'btnLookbookMode', labelB: '✦ 2×2 Workout Series' },
+    roleToggle: {
+      title: 'Who Is the Model?',
+      desc: 'Main feature — capture her training solo or coaching & spotting a male client.',
+      getValue: () => gymRoleMode,
+      onSelect: (id, ctx) => {
+        gymRoleMode = id === 'coach' ? 'coach' : 'solo';
+        syncGymMovementWithRole(ctx);
+      },
+      options: [
+        { id: 'solo', label: '🏋️ Solo Workout', sub: 'Model training' },
+        { id: 'coach', label: '🥊 Model is Coach', sub: 'Training male client' }
+      ]
+    },
     refSectionId: 'gymPhysiqueSec',
     moistureSectionId: 'gymPhysiqueSec',
     moistureAfterFieldId: 'gymHairFaceCoverage',
@@ -393,11 +438,43 @@
       negPlaceholder: 'e.g., high heels, gold chain necklace…'
     },
     rerenderFieldIds: new Set(['numImages']),
-    serializeState: () => ({ col }),
+    serializeState: () => ({ col, gymRoleMode }),
     deserializeState: (o) => {
+      if (o.gymRoleMode === 'coach' || o.gymRoleMode === 'solo') gymRoleMode = o.gymRoleMode;
       if (o.col) Object.assign(col, o.col);
     },
-    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'gym_reformer_pilates', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
+    onReset: () => { gymRoleMode = 'solo'; Object.assign(col, { gridLayout: '2x2', packKey: 'gym_reformer_pilates', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }); },
+    renderBeforeFields: (secId, slot, ctx) => {
+      if (secId === 'gymWorkoutSec') {
+        syncGymMovementWithRole(ctx);
+        const isCoach = gymRoleMode === 'coach';
+        const sw = document.createElement('div');
+        sw.className = 'salon-seating-switch-card';
+        sw.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;width:100%;">
+            <div><strong style="font-size:13px;display:block;">Gym Session Role</strong><span style="font-size:11px;color:var(--muted);">Choose solo training or the model coaching / spotting a male client.</span></div>
+            <div class="seg-control">
+              <button type="button" class="seg-btn ${!isCoach ? 'active' : ''}" id="btnGymRoleSolo">🏋️ Solo Workout (Model)</button>
+              <button type="button" class="seg-btn ${isCoach ? 'active' : ''}" id="btnGymRoleCoach">🥊 Model as Coach / Trainer (Male Client)</button>
+            </div>
+          </div>`;
+        sw.querySelector('#btnGymRoleSolo')?.addEventListener('click', () => {
+          gymRoleMode = 'solo';
+          syncGymMovementWithRole(ctx);
+          window.AfterglowGym?.syncRoleBar?.();
+          ctx.renderFields();
+          ctx.buildPrompt();
+        });
+        sw.querySelector('#btnGymRoleCoach')?.addEventListener('click', () => {
+          gymRoleMode = 'coach';
+          syncGymMovementWithRole(ctx);
+          window.AfterglowGym?.syncRoleBar?.();
+          ctx.renderFields();
+          ctx.buildPrompt();
+        });
+        slot.appendChild(sw);
+      }
+    },
     renderSpecialSection: (secId, host, ctx) => {
       if (secId === 'finish') {
         const chkNoMirror = host.querySelector('#finishChecks input[data-check="noMirror"]');

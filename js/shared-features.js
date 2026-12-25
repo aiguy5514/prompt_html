@@ -56,6 +56,22 @@
     { id: 'camera', label: 'Camera Notes' }
   ];
 
+  const MOMENT_TONES = [
+    { id: 'none', label: 'Auto', directive: '' },
+    { id: 'candid', label: 'Candid & Craft', directive: 'MOMENT TONE (Candid & Craft): Prioritize genuine unposed documentary realism, focused hands at work, natural quiet smiles, and unhurried authentic body language—zero forced posing or theatrical glamour.' },
+    { id: 'balanced', label: 'Balanced Mix', directive: 'MOMENT TONE (Balanced Mix): Blend focused artisan craft with warm approachable charm—soft genuine half-smiles, comfortable shared presence, and effortless natural beauty in the moment.' },
+    { id: 'warm', label: 'Warm & Playful', directive: 'MOMENT TONE (Warm & Playful): Capture light affectionate warmth, coy knowing half-smiles, playful glance through the mirror or across the frame, and relaxed breezy chemistry.' },
+    { id: 'intimate', label: 'Intimate & Moody', directive: 'MOMENT TONE (Intimate & Moody): Lean into tender magnetic closeness, soft heavy-lidded eye contact, quiet breathy stillness, and velvety shadow depth with authentic skin texture.' }
+  ];
+
+  const PROXIMITIES = [
+    { id: 'none', label: 'Auto', directive: '' },
+    { id: 'wide', label: 'Spacious / Wide', directive: 'PROXIMITY & FRAMING (Spacious Environmental): Maintain generous breathing room showing full room architecture, surroundings, and natural distance (35mm environmental documentary perspective).' },
+    { id: 'standard', label: 'Working Distance', directive: 'PROXIMITY & FRAMING (Natural Working Distance): Frame at a comfortable natural waist-up or chest-up distance keeping both posture and craft clearly legible (50mm candid perspective).' },
+    { id: 'close', label: 'Close & Attentive', directive: 'PROXIMITY & FRAMING (Close & Attentive): Frame closely at shoulder-level leaning-in proximity, highlighting facial expressions, eyes, hair strands, and active hands with shallow depth of field (50mm–85mm f/1.8).' },
+    { id: 'macro', label: 'Ultra-Close / Macro', directive: 'PROXIMITY & FRAMING (Ultra-Close Macro Detail): Tight intimate macro framing focused razor-sharp on hands, tools, skin micro-pores, and subtle nearby gaze with creamy bokeh falloff (85mm–100mm macro f/2.0–2.8).' }
+  ];
+
   const SLOT_RULES = [
     { key: 'hair', label: 'Hair', re: /hair(?:cut|style|len)?|cut\b/i },
     { key: 'outfit', label: 'Outfit', re: /outfit|wardrobe|dress|gown|top\b|garment|look\b/i },
@@ -71,6 +87,8 @@
     time: 'none',
     negPresets: [],
     tone: 'standard',
+    momentTone: 'none',
+    proximity: 'none',
     weights: {}, // fieldId -> 0.7 | 1 | 1.3
     xray: false
   };
@@ -122,6 +140,8 @@
           time: TIMES.some(t => t.id === raw.time) ? raw.time : 'none',
           negPresets: Array.isArray(raw.negPresets) ? raw.negPresets.filter(id => NEG_PRESETS.some(n => n.id === id)) : [],
           tone: TONES.some(t => t.id === raw.tone) ? raw.tone : 'standard',
+          momentTone: MOMENT_TONES.some(m => m.id === raw.momentTone) ? raw.momentTone : 'none',
+          proximity: PROXIMITIES.some(p => p.id === raw.proximity) ? raw.proximity : 'none',
           weights: raw.weights && typeof raw.weights === 'object' ? raw.weights : {},
           xray: false
         };
@@ -218,12 +238,16 @@
     const api = getApi();
     const adapter = root.AfterglowTools?.getActiveAdapter?.() || 'raw';
     const hasWeights = Object.values(state.weights || {}).some(w => Number(w) && Math.abs(Number(w) - 1) >= 0.01);
-    if (state.palette === 'none' && state.time === 'none' && state.tone === 'standard' && !state.negPresets.length && !hasWeights) {
+    if (state.palette === 'none' && state.time === 'none' && state.tone === 'standard' && state.momentTone === 'none' && state.proximity === 'none' && !state.negPresets.length && !hasWeights) {
       return source;
     }
     let { pos, neg } = splitPosNeg(source);
 
     const extraPos = [];
+    const mt = MOMENT_TONES.find(m => m.id === state.momentTone);
+    if (mt?.directive) extraPos.push(mt.directive);
+    const pr = PROXIMITIES.find(p => p.id === state.proximity);
+    if (pr?.directive) extraPos.push(pr.directive);
     const pal = PALETTES.find(p => p.id === state.palette);
     if (pal?.directive) extraPos.push(pal.directive);
     const tm = TIMES.find(t => t.id === state.time);
@@ -273,6 +297,8 @@
       time: state.time,
       negPresets: [...state.negPresets],
       tone: state.tone,
+      momentTone: state.momentTone,
+      proximity: state.proximity,
       weights: { ...state.weights }
     };
   }
@@ -289,6 +315,8 @@
       state.time = next.time || 'none';
       state.negPresets = Array.isArray(next.negPresets) ? next.negPresets : [];
       state.tone = next.tone || 'standard';
+      state.momentTone = MOMENT_TONES.some(m => m.id === next.momentTone) ? next.momentTone : 'none';
+      state.proximity = PROXIMITIES.some(p => p.id === next.proximity) ? next.proximity : 'none';
       state.weights = next.weights && typeof next.weights === 'object' ? next.weights : {};
       api.setValues(next.vals || {});
     }
@@ -495,6 +523,8 @@
     document.querySelectorAll('.ag-draft-tab').forEach(b => b.classList.toggle('active', b.dataset.draft === state.activeDraft));
     document.querySelectorAll('.ag-palette-swatch').forEach(b => b.classList.toggle('active', b.dataset.palette === state.palette));
     document.querySelectorAll('.ag-time-chip').forEach(b => b.classList.toggle('active', b.dataset.time === state.time));
+    document.querySelectorAll('.ag-moment-tone-chip').forEach(b => b.classList.toggle('active', b.dataset.momentTone === state.momentTone));
+    document.querySelectorAll('.ag-proximity-chip').forEach(b => b.classList.toggle('active', b.dataset.proximity === state.proximity));
     document.querySelectorAll('.ag-neg-chip').forEach(b => b.classList.toggle('active', state.negPresets.includes(b.dataset.neg)));
     const toneSel = document.getElementById('agToneSelect');
     if (toneSel) toneSel.value = state.tone;
@@ -575,8 +605,20 @@
     drawer.className = 'ag-features-drawer';
     drawer.id = 'agFeaturesDrawer';
     drawer.innerHTML = `
-      <summary>⚙ Creative Controls <small>Slots · Palette · Time · Tone · Exclusions</small></summary>
+      <summary>⚙ Creative Controls <small>Vibe · Proximity · Palette · Time · Tone · Exclusions</small></summary>
       <div class="ag-features-body">
+        <div class="ag-feat-row">
+          <span class="ag-feat-title">Mood / Vibe</span>
+          <div class="ag-chip-strip">
+            ${MOMENT_TONES.map(m => `<button type="button" class="ag-time-chip ag-moment-tone-chip ${m.id === state.momentTone ? 'active' : ''}" data-moment-tone="${m.id}">${escapeHtml(m.label)}</button>`).join('')}
+          </div>
+        </div>
+        <div class="ag-feat-row">
+          <span class="ag-feat-title">Proximity</span>
+          <div class="ag-chip-strip">
+            ${PROXIMITIES.map(p => `<button type="button" class="ag-time-chip ag-proximity-chip ${p.id === state.proximity ? 'active' : ''}" data-proximity="${p.id}">${escapeHtml(p.label)}</button>`).join('')}
+          </div>
+        </div>
         ${slots.length ? `
           <div class="ag-feat-row">
             <span class="ag-feat-title">Slot Roll</span>
@@ -629,12 +671,28 @@
         toast(`Palette: ${PALETTES.find(p => p.id === state.palette)?.label}`);
         return;
       }
-      const tmBtn = e.target.closest('.ag-time-chip');
+      const tmBtn = e.target.closest('.ag-time-chip[data-time]');
       if (tmBtn) {
         state.time = tmBtn.dataset.time;
         saveFeatState();
         syncFeatureControls();
         toast(`Atmosphere: ${TIMES.find(t => t.id === state.time)?.label}`);
+        return;
+      }
+      const mtBtn = e.target.closest('.ag-moment-tone-chip');
+      if (mtBtn) {
+        state.momentTone = mtBtn.dataset.momentTone;
+        saveFeatState();
+        syncFeatureControls();
+        toast(`Mood / Vibe: ${MOMENT_TONES.find(m => m.id === state.momentTone)?.label}`);
+        return;
+      }
+      const prBtn = e.target.closest('.ag-proximity-chip');
+      if (prBtn) {
+        state.proximity = prBtn.dataset.proximity;
+        saveFeatState();
+        syncFeatureControls();
+        toast(`Proximity: ${PROXIMITIES.find(p => p.id === state.proximity)?.label}`);
         return;
       }
       const negBtn = e.target.closest('.ag-neg-chip');
@@ -672,7 +730,7 @@
 
     updateFrameGuide();
     enhanceFieldWeights();
-    if (state.palette !== 'none' || state.time !== 'none' || state.negPresets.length || state.tone !== 'standard' || Object.keys(state.weights).length) {
+    if (state.palette !== 'none' || state.time !== 'none' || state.negPresets.length || state.tone !== 'standard' || state.momentTone !== 'none' || state.proximity !== 'none' || Object.keys(state.weights).length) {
       applyFeatureTransforms();
     }
   }
@@ -686,7 +744,11 @@
     PALETTES,
     TIMES,
     NEG_PRESETS,
-    TONES
+    TONES,
+    MOMENT_TONES,
+    PROXIMITIES,
+    getMomentTone: () => state.momentTone,
+    getProximity: () => state.proximity
   };
 
   if (document.readyState === 'loading') {

@@ -123,7 +123,14 @@
       duster: `${p} right hand sweeps a wooden horsehair neck duster down the neck and collar while ${p} left hand holds the cape edge.`,
       mirror_reveal: `${p} hands hold ONE framed handheld mirror cleanly by its handle or rim behind the client.`,
       makeup_brush: `${p} right hand holds ONE fine makeup brush like a pen with pinky resting lightly on outer cheek; ${p} left hand rests calmly clear of nose and lips.`,
-      tattoo_machine: `Gloved right hand grips ONE rotary tattoo pen around its sterile collar with palm braced on dry skin; gloved left fingers stretch surrounding skin flat.`
+      tattoo_machine: `Gloved right hand grips ONE rotary tattoo pen around its sterile collar with palm braced on dry skin; gloved left fingers stretch surrounding skin flat.`,
+      stencil_pen: `Gloved right hand holds a purple thermal transfer sheet flat against the skin while gloved left fingertips align the edge cleanly along natural anatomy.`,
+      tattoo_wipe: `Gloved right hand sweeps a folded damp green-soap sterile cloth gently across fresh ink while gloved left hand steadies the limb comfortably.`,
+      gua_sha: `${p} right hand holds ONE smooth stone gua sha tool flat at a gentle 15-degree angle gliding along the jawline while ${p} left fingertips anchor light skin tension near the chin.`,
+      hot_towel: `Both of ${p} hands cradle and press a steaming folded white cotton herbal towel gently along the client's cheeks and jawline, leaving the breathing area comfortable.`,
+      facial_brush: `${p} right hand holds ONE soft wooden-handle facial brush or applicator while ${p} left hand lightly supports the chair headrest or towel edge.`,
+      focus_mitts: `Both of ${p} hands wear securely strapped leather boxing focus mitts held at chest/shoulder height, elbows tucked cleanly with athletic braced stance as the client strikes.`,
+      stopwatch: `${p} right hand holds a matte stopwatch or phone timer near waist height while ${p} left hand gestures an encouraging form cue with natural grounded posture.`
     };
     return Object.prototype.hasOwnProperty.call(specs, toolId) ? specs[toolId] : '';
   }
@@ -144,7 +151,14 @@
       duster: 'scissors held with neck duster',
       mirror_reveal: 'shears held with handheld mirror',
       makeup_brush: 'two brushes in same hand',
-      tattoo_machine: 'two tattoo machines, ungloved needle hand'
+      tattoo_machine: 'two tattoo machines, ungloved needle hand',
+      stencil_pen: 'warped stencil paper, smeared ink blobs, ungloved hands',
+      tattoo_wipe: 'ungloved hands wiping fresh ink, blood splatter',
+      gua_sha: 'broken stone tool, two gua sha tools fused together',
+      hot_towel: 'suffocating towel covering full face harshly, dry wrinkled rag',
+      facial_brush: 'duplicate brushes fused in one hand',
+      focus_mitts: 'fused boxing mitts, backwards gloves, floating pads',
+      stopwatch: 'gibberish timer numbers, extra fingers gripping phone'
     };
     const out = ['floating limbs, hovering claw fingers'];
     ids.forEach(id => {

@@ -158,7 +158,11 @@
     ['💆 Spa Facial · Cooling ice-globe massage gliding under cheekbones', 'the aesthetician gliding chilled frosted glass facial globes smoothly beneath her cheekbones and jawline for crisp lymphatic glow', 'spa_ritual'],
     ['🧖 Spa Facial · Peeling off glossy hydrogel gold eye patches', 'gently lifting shimmering gold hydrogel under-eye patches away from fresh dewy skin in soft morning vanity light', 'spa_ritual'],
     ['💨 Hair Prep · Diffusing damp natural curls with warm low-speed airflow', 'cupping damp natural curls upward in a wide bowl diffuser attachment to set bouncy, frizz-free spirals', 'hair_prep'],
-    ['🪞 Solo Vanity · Testing velvet blush warmth on back of hand before dabbing cheeks', 'seated before the warm vanity bulbs tapping cream blush lightly from the back of her hand onto apples of cheeks', 'solo']
+    ['🪞 Solo Vanity · Testing velvet blush warmth on back of hand before dabbing cheeks', 'seated before the warm vanity bulbs tapping cream blush lightly from the back of her hand onto apples of cheeks', 'solo'],
+    ['💄 Model as Artist · Female model (MUA) applying matte grooming powder to male client', 'makeup artist role: the adult female model stands attentively beside the vanity chair acting as the skilled MUA, holding one soft wooden-handle powder brush in her right hand to lightly dust translucent anti-shine powder along the seated male client\'s cheekbone with natural focus and effortless beauty', 'mua'],
+    ['♨️ Model as Facialist · Female model (aesthetician) pressing steaming herbal towel on male client', 'spa facialist role: the adult female model leans calmly beside the facial bed cradling a steaming folded white cotton herbal towel gently against the seated male client\'s jawline and cheeks while gentle steam wisps rise into soft warm daylight', 'skincare'],
+    ['💆 Model as Facialist · Female model (practitioner) performing relaxing champi scalp massage on male client', 'holistic spa role: the adult female model stands poised behind the seated male client performing a soothing warm Ayurvedic champi scalp and temple massage with relaxed rhythmic fingertips and a gentle serene smile', 'skincare'],
+    ['💎 Model as Facialist · Female model (aesthetician) gliding jade gua sha along male client\'s jawline', 'skincare craft role: the adult female model leans in gently holding one smooth pale-green jade gua sha stone at a calm 15-degree angle gliding along the reclined male client\'s jawline while steadying skin softly with her opposite fingertips', 'skincare']
   ]);
 
   const prepPractitioners = expandOpts([
@@ -271,6 +275,27 @@
     ['Collage / Multi-Panel Grid', 'collage']
   ]);
 
+  let prepRoleMode = 'client'; // 'client' | 'artist'
+  function syncPrepActionWithRole(ctx) {
+    const opts = ctx.fields.prepActiveAction?.opts || [];
+    if (!opts.length) return;
+    const isArtistOpt = Boolean(ctx.values.prepActiveAction?.label?.includes('Model as Artist') || ctx.values.prepActiveAction?.label?.includes('Model as Facialist'));
+    if (prepRoleMode === 'artist' && !isArtistOpt) {
+      const m = opts.find(o => o.label.includes('Model as Artist') || o.label.includes('Model as Facialist'));
+      if (m) ctx.values.prepActiveAction = m;
+    } else if (prepRoleMode !== 'artist' && isArtistOpt) {
+      const m = opts.find(o => !o.label.includes('Model as Artist') && !o.label.includes('Model as Facialist'));
+      if (m) ctx.values.prepActiveAction = m;
+    }
+  }
+  function sanitizePrepArtist(text) {
+    if (prepRoleMode !== 'artist' || !text) return text;
+    return text
+      .replace(/\bmale makeup artist\b/gi, 'female model (makeup artist)')
+      .replace(/\bmale holistic aesthetician\b/gi, 'female model (facialist)')
+      .replace(/\bmale practitioner\b/gi, 'female model (practitioner)');
+  }
+
   const col = { gridLayout: '2x2', packKey: 'prep_vanity_arc', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' };
 
   const fields = {
@@ -350,7 +375,8 @@
     const covLbl = values.prepHairFaceCoverage?.label || '', covVal = val('prepHairFaceCoverage');
     const tier = parseVeilTier(covLbl), hairArch = detectHairArchitecture(values.prepHair, hairText), veilRule = getVeilRule(tier, hairArch);
     const actionText = S(val('prepActiveAction')), practitionerText = val('prepPractitioner');
-    const isSolo = practitionerText.includes('Strictly solitary') || values.prepActiveAction?.cat === 'solo';
+    const isPrepArtist = prepRoleMode === 'artist';
+    const isSolo = !isPrepArtist && (practitionerText.includes('Strictly solitary') || values.prepActiveAction?.cat === 'solo');
     const poseText = S(val('prepPose')), camText = S(val('prepCamera'));
     const isFaceHidden = /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|hand raised.*temple|turned away.*concealed|face remains concealed/i.test(poseText + ' ' + camText);
     const obfMode = values.prepFaceObfuscMode?.text || 'none', hasObf = obfMode !== 'none' && obfMode !== 'hair_veil';
@@ -367,7 +393,7 @@
     const lightText = S(val('prepLighting')), filmText = isAiFace ? neutralizeHeritageForAiFace(val('prepFilmFeel')) : val('prepFilmFeel');
     const numMode = val('numImages');
     const safeAction = hideEyes ? sanitizeHiddenFaceText(actionText, true, tier, obfMode) : actionText;
-    const effAction = (isSolo && /male makeup artist|makeup artist|\bmua\b/i.test(safeAction)) ? 'calm self-directed solo skincare and beauty prep moment' : safeAction;
+    const effAction = sanitizePrepArtist((isSolo && /male makeup artist|makeup artist|\bmua\b/i.test(safeAction)) ? 'calm self-directed solo skincare and beauty prep moment' : safeAction);
     const safePose = hideEyes ? sanitizeHiddenFaceText(poseText, true, tier, obfMode) : poseText;
 
     let apparelText = wardrobeMode === 'separates'
@@ -411,8 +437,10 @@
     else if (!isExplicitWetCut) lines.push('• Dry Blown-Out Hair Physics: Completely dry, soft airy hair strands pinned cleanly or falling smoothly with natural bounce and zero wet clumping.');
     lines.push('');
 
-    const isTwoP = numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('makeup_spa', col.packKey);
-    if (!isSolo || isTwoP) {
+    const isTwoP = isPrepArtist || (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('makeup_spa', col.packKey));
+    if (isPrepArtist) {
+      lines.push('DUAL-ROLE SCENE — MODEL AS MUA / FACIALIST:', '• Our adult female model is the skilled makeup artist / holistic facialist attending attentively to a seated or reclined male client; capture her natural beauty, hair, hands, and warm focused expression clearly as the visual star of the shot. Strictly zero secondary women in frame.', '');
+    } else if (!isSolo || isTwoP) {
       lines.push('SOLITARY FEMALE MODEL & PRACTITIONER DISCIPLINE:', `• ${isTwoP && isSolo ? 'Female model alongside one male MUA/spa practitioner as depicted in the collage panels' : practitionerText}. Strictly zero secondary women, female assistants, or female bystanders anywhere in the frame or background.`, '');
     } else {
       lines.push('SOLO PROTAGONIST RULE:', `• ${/strictly solitary/i.test(practitionerText) ? practitionerText : 'Strictly solitary female model preparing alone at the vanity with zero makeup artist or assistant present'}.`, '');
@@ -461,7 +489,10 @@
     if (checkState.retouch) checks.push(R.getSkinRealismBullet());
     checks.push(R.getBodyProportionBullet({ isAiFace, isTwoPerson: !isSolo || isTwoP }));
     if (checkState.hands) checks.push('All artist/model hands naturally articulated with zero floating limbs or disembodied fingers.');
-    if ((!isSolo || isTwoP) && R.getBimanualToolSpec) checks.push(R.getBimanualToolSpec('makeup_brush', { pronoun: 'his' }));
+    if ((!isSolo || isTwoP) && R.getBimanualToolSpec) {
+      const toolId = /hot towel|steaming/i.test(effAction) ? 'hot_towel' : (/gua sha/i.test(effAction) ? 'gua_sha' : (/brush|powder/i.test(effAction) ? 'facial_brush' : 'makeup_brush'));
+      checks.push(R.getBimanualToolSpec(toolId, { pronoun: isPrepArtist ? 'her' : 'his' }));
+    }
     if (checkState.hairStrands) checks.push(R.getHairRealismBullet({ moisture: hairMoisture }));
     checks.push(R.getDocumentaryPhotoBullet());
     if (numMode === 'collage' && R.getMultiFrameRealismBullet) checks.push(R.getMultiFrameRealismBullet({ frameCount: col.gridLayout === '2x3' ? 6 : (col.gridLayout === 'triptych' ? 3 : 4), isSalon: false }));
@@ -471,7 +502,7 @@
     lines.push('', 'IDENTITY & REALISM SAFEGUARDS:');
     checks.forEach(c => lines.push('• ' + c));
 
-    const negs = ['secondary women, multiple women in background, female makeup artist, female aesthetician', ...R.getAntiAiNegatives({ isAiFace, isTwoPerson: !isSolo || isTwoP, moisture: hairMoisture }), 'warped brushes, distorted dropper bottles'];
+    const negs = [isPrepArtist ? 'secondary women, multiple women in background' : 'secondary women, multiple women in background, female makeup artist, female aesthetician', ...R.getAntiAiNegatives({ isAiFace, isTwoPerson: !isSolo || isTwoP, moisture: hairMoisture }), 'warped brushes, distorted dropper bottles'];
     if (isAiFace && refDir?.negativeAdditions?.length) negs.push(...refDir.negativeAdditions);
     if (isSolo && !isTwoP) negs.push('second person standing behind chair, extra hands touching face');
     if (isFaceHidden) negs.push('visible front facial view, frontal eye contact, revealing turned-away face');
@@ -484,7 +515,10 @@
     if (checkState.noText) negs.push('text overlays, brand names, cosmetic packaging fonts, watermarks');
     if (numMode === 'collage' && col.overlapGlasses && col.glassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses, spectacles');
     if (numMode === 'collage' && window.AfterglowCollages?.getBustNegatives) negs.push(...window.AfterglowCollages.getBustNegatives(col.hideBust));
-    if ((!isSolo || isTwoP) && R.getToolNegatives) negs.push(...R.getToolNegatives(['makeup_brush']));
+    if ((!isSolo || isTwoP) && R.getToolNegatives) {
+      const tIds = /hot towel|steaming/i.test(effAction) ? ['hot_towel'] : (/gua sha/i.test(effAction) ? ['gua_sha'] : (/brush|powder/i.test(effAction) ? ['facial_brush'] : ['makeup_brush']));
+      negs.push(...R.getToolNegatives(tIds));
+    }
     if (numMode === 'collage' && R.getMultiFrameNegatives) negs.push(...R.getMultiFrameNegatives({ isSalon: false }));
     if (getExtraNegative().trim()) negs.push(getExtraNegative().trim());
 
@@ -537,6 +571,19 @@
     defaultRatio: '3:4',
     ratios: ['9:16', '4:5', '3:4', '1:1', '3:2'],
     modeToggle: { idA: 'btnSingleMode', labelA: 'Single shot', idB: 'btnLookbookMode', labelB: '✦ 2×2 Prep Collage' },
+    roleToggle: {
+      title: 'Who Is the Model?',
+      desc: 'Main feature — capture her receiving glam/spa care or attending a male client.',
+      getValue: () => prepRoleMode,
+      onSelect: (id, ctx) => {
+        prepRoleMode = id === 'artist' ? 'artist' : 'client';
+        syncPrepActionWithRole(ctx);
+      },
+      options: [
+        { id: 'client', label: '✨ Receiving Care', sub: 'Model is client' },
+        { id: 'artist', label: '💄 Model is MUA / Spa', sub: 'Grooming male client' }
+      ]
+    },
     refSectionId: 'prepHairWardrobeSec',
     moistureSectionId: 'prepHairWardrobeSec',
     moistureAfterFieldId: 'prepHairFaceCoverage',
@@ -556,11 +603,43 @@
     ],
     finishConfig: { hideDetailLevel: true, customDirLabel: 'Additional Creative Direction', customDirPlaceholder: 'e.g., silver rosewater spritzer on counter…', negLabel: 'Extra Exclusions (Negative)', negPlaceholder: 'e.g., heavy cake makeup, sunglasses…' },
     rerenderFieldIds: new Set(['numImages']),
-    serializeState: () => ({ col }),
+    serializeState: () => ({ col, prepRoleMode }),
     deserializeState: (o) => {
+      if (o.prepRoleMode === 'artist' || o.prepRoleMode === 'client') prepRoleMode = o.prepRoleMode;
       if (o.col) Object.assign(col, { gridLayout: o.col.g || o.col.gridLayout || '2x2', packKey: o.col.p || o.col.packKey || 'prep_vanity_arc', hideBust: !!(o.col.hb ?? o.col.hideBust), lockHair: (o.col.lh ?? o.col.lockHair) !== false, lockOutfit: (o.col.lo ?? o.col.lockOutfit) !== false, overlapHair: !!(o.col.oh ?? o.col.overlapHair), overlapOutfit: !!(o.col.oo ?? o.col.overlapOutfit), overlapGlasses: !!(o.col.og ?? o.col.overlapGlasses), hairKey: o.col.hk || 'butterfly', outfitKey: o.col.ok || 'charcoal_zip', glassesKey: o.col.gk || 'clear_frames' });
     },
-    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'prep_vanity_arc', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
+    onReset: () => { prepRoleMode = 'client'; Object.assign(col, { gridLayout: '2x2', packKey: 'prep_vanity_arc', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }); },
+    renderBeforeFields: (secId, slot, ctx) => {
+      if (secId === 'prepRitualSec') {
+        syncPrepActionWithRole(ctx);
+        const isArtist = prepRoleMode === 'artist';
+        const sw = document.createElement('div');
+        sw.className = 'salon-seating-switch-card';
+        sw.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;width:100%;">
+            <div><strong style="font-size:13px;display:block;">Vanity &amp; Spa Role</strong><span style="font-size:11px;color:var(--muted);">Choose whether the model is receiving glam/spa care or acting as MUA / facialist for a male client.</span></div>
+            <div class="seg-control">
+              <button type="button" class="seg-btn ${!isArtist ? 'active' : ''}" id="btnPrepRoleClient">✨ Receiving Glam / Spa (Client)</button>
+              <button type="button" class="seg-btn ${isArtist ? 'active' : ''}" id="btnPrepRoleArtist">💄 Model as MUA / Facialist (Male Client)</button>
+            </div>
+          </div>`;
+        sw.querySelector('#btnPrepRoleClient')?.addEventListener('click', () => {
+          prepRoleMode = 'client';
+          syncPrepActionWithRole(ctx);
+          window.AfterglowMakeupSpa?.syncRoleBar?.();
+          ctx.renderFields();
+          ctx.buildPrompt();
+        });
+        sw.querySelector('#btnPrepRoleArtist')?.addEventListener('click', () => {
+          prepRoleMode = 'artist';
+          syncPrepActionWithRole(ctx);
+          window.AfterglowMakeupSpa?.syncRoleBar?.();
+          ctx.renderFields();
+          ctx.buildPrompt();
+        });
+        slot.appendChild(sw);
+      }
+    },
     renderSpecialSection: (secId, host, ctx) => {
       if (secId === 'finish') {
         const chkNoMirror = host.querySelector('#finishChecks input[data-check="noMirror"]');

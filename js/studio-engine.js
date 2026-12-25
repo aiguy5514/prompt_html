@@ -146,9 +146,27 @@
         ${cfg.lookbookFormats.map((f, i) => `<button type="button" class="seg-btn ${i === 0 ? 'active' : ''}" data-format="${escapeHtml(f.id)}">${escapeHtml(f.label)}</button>`).join('')}
       </div>` : '';
 
+    const roleBarHtml = cfg.roleToggle ? `
+      <section class="ag-role-bar" id="agRoleBar" aria-label="${escapeHtml(cfg.roleToggle.title || 'Dual Role Selector')}">
+        <div class="ag-role-bar-meta">
+          <span class="ag-role-kicker">✦ Dual-Role Feature</span>
+          <strong class="ag-role-title">${escapeHtml(cfg.roleToggle.title || 'Choose Model Role')}</strong>
+          <span class="ag-role-sub">${escapeHtml(cfg.roleToggle.desc || 'Switch who leads the moment—always visible.')}</span>
+        </div>
+        <div class="ag-role-options" role="group" aria-label="Role options">
+          ${(cfg.roleToggle.options || []).map(o => `
+            <button type="button" class="ag-role-btn" data-role-id="${escapeHtml(o.id)}">
+              <span class="ag-role-btn-main">${escapeHtml(o.label)}</span>
+              ${o.sub ? `<span class="ag-role-btn-sub">${escapeHtml(o.sub)}</span>` : ''}
+            </button>
+          `).join('')}
+        </div>
+      </section>` : '';
+
     shell.innerHTML = `
       <div class="layout">
         <main class="builder">
+          ${roleBarHtml}
           <section class="preset-strip" id="presetStrip">
             <div class="strip-head">
               <div>
@@ -1832,9 +1850,32 @@
     load();
     loadHistory();
     loadFromHash();
+    function syncRoleBar() {
+      if (!cfg.roleToggle) return;
+      const cur = typeof cfg.roleToggle.getValue === 'function' ? cfg.roleToggle.getValue() : '';
+      document.querySelectorAll('#agRoleBar .ag-role-btn').forEach(btn => {
+        const isAct = btn.dataset.roleId === cur;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+      });
+    }
+
+    if (cfg.roleToggle) {
+      document.querySelectorAll('#agRoleBar .ag-role-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rid = btn.dataset.roleId;
+          if (typeof cfg.roleToggle.onSelect === 'function') cfg.roleToggle.onSelect(rid, ctx);
+          syncRoleBar();
+          renderFields();
+          buildPrompt();
+        });
+      });
+    }
+
     renderTabs();
     renderPresets();
     goSection(activeSection, false);
+    syncRoleBar();
     buildPrompt();
 
     if (root.AfterglowRefPicker) {
@@ -1871,6 +1912,7 @@
       getItemCategory,
       goSection,
       renderTabs,
+      syncRoleBar,
       renderFields,
       renderPresets,
       buildPrompt,

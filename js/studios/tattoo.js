@@ -220,7 +220,11 @@
     ['🧤 Gloved Artist · Gloved artist checking symmetry with wooden ruler & surgical marker', 'pre-ink alignment: an artist\'s black nitrile-gloved hand holding a fine purple surgical skin marker checking exact centerline alignment before needle work', 'fresh_session'],
     ['👤 Solo Model · Arching bare back slightly to showcase fresh spine linework', 'solo studio reveal: turning her back three-quarters toward the lens with hair gathered high in one hand to display crisp fresh spine ink', 'fresh_new'],
     ['🧤 Gloved Artist · Gloved artist leaning close comparing stencil photo on tablet', 'consultation check: black-gloved artist holding sketch reference beside the purple stencil on her collarbone discussing exact angle', 'fresh_session'],
-    ['👤 Solo Model · Resting forearm casually along leather armrest admiring detail', 'relaxed solo studio pause leaning chin softly on opposite hand gazing down at fresh fine-line forearm ink', 'fresh_new']
+    ['👤 Solo Model · Resting forearm casually along leather armrest admiring detail', 'relaxed solo studio pause leaning chin softly on opposite hand gazing down at fresh fine-line forearm ink', 'fresh_new'],
+    ['🧤 Model as Artist · Female model (artist) inking fine-line forearm piece on male client', 'tattoo artist role: the adult female model acts as the skilled tattoo artist seated beside the matte leather bench, wearing sterile black nitrile gloves—right hand gripping one wireless rotary tattoo pen around its collar while left fingertips stretch skin gently on the seated male client\'s forearm with focused natural beauty and calm concentration', 'fresh_session'],
+    ['🧤 Model as Artist · Female model (artist) aligning purple thermal stencil on male client\'s shoulder', 'tattoo artist prep: the adult female model leans in attentively wearing black nitrile gloves, aligning and peeling a crisp purple carbon stencil cleanly along the male client\'s bare shoulder/upper arm while glancing up with a warm candid half-smile', 'fresh_session'],
+    ['🧤 Model as Artist · Female model (artist) wiping fresh ink with damp green-soap cloth on male client', 'live ink reveal: the adult female model, wearing sterile black nitrile gloves, gently wipes dark ink residue off the male client\'s freshly tattooed forearm using a damp lint-free green-soap cloth, revealing crisp fine-line detail beneath warm studio light', 'fresh_session'],
+    ['🧤 Model as Artist · Female model (artist) consulting flash sheet sketches beside male client', 'artist consultation moment: the adult female model leans casually over a sunlit wooden studio worktable comparing delicate fine-line botanical flash sketches beside her seated male client, holding a fine marker and smiling naturally in candid conversation', 'fresh_session']
   ]);
 
   const tattooExpressions = expandOpts([
@@ -326,6 +330,28 @@
     ['Square 1:1 · Balanced geometric feed', 'balanced 1:1 square aspect ratio composition centering the macro subject'],
     ['Landscape 3:2 · Cinematic horizontal', 'horizontal 3:2 cinematic aspect ratio framing the macro skin landscape and environment']
   ]);
+
+  let tattooRoleMode = 'client'; // 'client' | 'artist'
+  function syncTattooInteractionWithRole(ctx) {
+    const opts = ctx.fields.tattooInteraction?.opts || [];
+    if (!opts.length) return;
+    const isArtistOpt = Boolean(ctx.values.tattooInteraction?.label?.includes('Model as Artist'));
+    if (tattooRoleMode === 'artist' && !isArtistOpt) {
+      const m = opts.find(o => o.label.includes('Model as Artist'));
+      if (m) ctx.values.tattooInteraction = m;
+    } else if (tattooRoleMode !== 'artist' && isArtistOpt) {
+      const m = opts.find(o => !o.label.includes('Model as Artist'));
+      if (m) ctx.values.tattooInteraction = m;
+    }
+  }
+  function sanitizeTattooArtist(text) {
+    if (tattooRoleMode !== 'artist' || !text) return text;
+    return text
+      .replace(/\ban artist's gloved\b/gi, 'our female model (tattoo artist)\'s gloved')
+      .replace(/\bthe artist's\b/gi, 'our female model (tattoo artist)\'s')
+      .replace(/\bmale tattoo artist\b/gi, 'female model (tattoo artist)')
+      .replace(/\bher bare nape and upper back ink canvas\b/gi, 'his forearm or shoulder ink canvas');
+  }
 
   const col = {
     gridLayout: '2x2', packKey: 'tattoo_macro_context', hideBust: false, lockHair: true, lockOutfit: true,
@@ -494,9 +520,14 @@
       lines.push('', 'HAIR VEIL DIRECTIVE (MANDATORY — STRICT FACIAL COVERAGE ENFORCEMENT):', `• Selected Tier: ${covLbl}`, `• Drape & Coverage: ${covVal}`, `• Strict Enforcement: ${veilRule?.strict || ''}`, `• Silhouette Integrity: Strictly keep the chosen haircut (${ov.hairLabel || (isRefHair ? 'the reference haircut' : (values.tattooHair?.label || 'selected style'))}) authentic in length, crown, and shape—integrate this cohesive veil cleanly without spawning mismatched loose strings.`, '');
     }
 
-    const isTwoP = numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('tattoo', col.packKey);
-    const act = val('tattooInteraction');
-    const effAct = (isTwoP && /solitary female model is alone/i.test(act)) ? 'close two-person tattoo studio session with the female model and male tattoo artist / partner as depicted in the collage panels' : act;
+    const isArtistRole = tattooRoleMode === 'artist';
+    const isTwoP = isArtistRole || (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('tattoo', col.packKey));
+    const rawAct = val('tattooInteraction');
+    const act = sanitizeTattooArtist(rawAct);
+    const effAct = (isTwoP && !isArtistRole && /solitary female model is alone/i.test(act)) ? 'close two-person tattoo studio session with the female model and male tattoo artist / partner as depicted in the collage panels' : act;
+    if (isArtistRole) {
+      lines.push('DUAL-ROLE SCENE — MODEL AS TATTOO ARTIST:', '• Our adult female model is the skilled, approachable tattoo artist leading the session in sterile black nitrile gloves, captured candidly while working on a seated male client (keeping her face, hair, natural skin texture, and authentic expression clearly featured in the frame).');
+    }
     lines.push(`Session moment: ${effAct}. Shoot location & environment: ${effLoc}.`);
     lines.push(`Camera direction & optics (MANDATORY CAMERA OVERRIDE — ignore reference photo's camera angle & crop; re-shoot from this exact position): ${safeCam}. Color grade & film feel: ${val('tattooFilm')}.`);
     lines.push(`Lighting & ambiance: ${val('tattooLighting')}.${val('aspect') ? ' Aspect ratio: ' + val('aspect') + '.' : ''}`);
@@ -511,7 +542,10 @@
     if (checkState.retouch) checks.push(R.getSkinRealismBullet());
     if (checkState.body) checks.push(R.getBodyProportionBullet({ isAiFace, isTwoPerson: isTwoP }));
     checks.push(R.getHairRealismBullet({ moisture: hairMoisture }), R.getDocumentaryPhotoBullet());
-    if ((isTwoP || /artist|needle|machine|stencil/i.test(effAct)) && R.getBimanualToolSpec) checks.push(R.getBimanualToolSpec('tattoo_machine', { pronoun: 'his' }));
+    if ((isTwoP || /artist|needle|machine|stencil/i.test(effAct)) && R.getBimanualToolSpec) {
+      const toolId = /stencil/i.test(effAct) ? 'stencil_pen' : (/wipe|green-soap/i.test(effAct) ? 'tattoo_wipe' : 'tattoo_machine');
+      checks.push(R.getBimanualToolSpec(toolId, { pronoun: isArtistRole ? 'her' : 'his' }));
+    }
     if (numMode === 'collage' && R.getMultiFrameRealismBullet) checks.push(R.getMultiFrameRealismBullet({ frameCount: col.gridLayout === '2x3' ? 6 : (col.gridLayout === 'triptych' ? 3 : 4), isSalon: false }));
     if (checkState.noText) checks.push('Strictly zero artificial text overlays, graphic watermarks, logo stamps, or digital font typography.');
     checks.push('Subdermal single-needle micro-stippling with authentic skin pore integration, organic ink diffusion, and realistic physical dermal interaction.');
@@ -530,7 +564,10 @@
     else if (!isExplicitWetCut) negs.push('soaked wet hair, dripping hair, wet slicked scalp, waterlogged clumps');
     if (numMode === 'collage' && col.overlapGlasses && col.glassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses, spectacles');
     if (numMode === 'collage' && window.AfterglowCollages?.getBustNegatives) negs.push(...window.AfterglowCollages.getBustNegatives(col.hideBust));
-    if ((isTwoP || /artist|needle|machine|stencil/i.test(effAct)) && R.getToolNegatives) negs.push(...R.getToolNegatives(['tattoo_machine']));
+    if ((isTwoP || /artist|needle|machine|stencil/i.test(effAct)) && R.getToolNegatives) {
+      const tIds = /stencil/i.test(effAct) ? ['stencil_pen'] : (/wipe|green-soap/i.test(effAct) ? ['tattoo_wipe'] : ['tattoo_machine']);
+      negs.push(...R.getToolNegatives(tIds));
+    }
     if (numMode === 'collage' && R.getMultiFrameNegatives) negs.push(...R.getMultiFrameNegatives({ isSalon: false }));
     if (getExtraNegative().trim()) negs.push(getExtraNegative().trim());
 
@@ -580,6 +617,19 @@
     ratios: ['9:16', '4:5', '3:4', '1:1', '3:2'],
     defaultWardrobeMode: 'separates',
     modeToggle: { idA: 'btnSingleMode', labelA: 'Single shot', idB: 'btnLookbookMode', labelB: '✦ 2×2 Macro Collage' },
+    roleToggle: {
+      title: 'Who Is the Model?',
+      desc: 'Main feature — capture her getting inked or working as the gloved tattoo artist.',
+      getValue: () => tattooRoleMode,
+      onSelect: (id, ctx) => {
+        tattooRoleMode = id === 'artist' ? 'artist' : 'client';
+        syncTattooInteractionWithRole(ctx);
+      },
+      options: [
+        { id: 'client', label: '🖋️ Getting Inked', sub: 'Model is client' },
+        { id: 'artist', label: '🧤 Model is Artist', sub: 'Inking male client' }
+      ]
+    },
     refSectionId: 'tattooSubjectSec',
     moistureSectionId: 'tattooSubjectSec',
     moistureAfterFieldId: 'tattooHairFaceCoverage',
@@ -597,9 +647,10 @@
     ],
     finishConfig: { hideDetailLevel: true, customDirLabel: 'Additional Ink & Creative Direction', customDirPlaceholder: 'e.g., silver rosewater mist on collarbone…', negLabel: 'Extra Exclusions (Negative)', negPlaceholder: 'e.g., heavy blowout lines, scarred skin…' },
     rerenderFieldIds: new Set(['numImages']),
-    serializeState: () => ({ col }),
+    serializeState: () => ({ col, tattooRoleMode }),
     deserializeState: (o) => {
       if (o.wm === 'ensemble' || o.wm === 'separates') { /* handled by engine */ }
+      if (o.tattooRoleMode === 'artist' || o.tattooRoleMode === 'client') tattooRoleMode = o.tattooRoleMode;
       if (o.col) Object.assign(col, { gridLayout: o.col.g || o.col.gridLayout || '2x2', packKey: o.col.p || o.col.packKey || 'tattoo_macro_context', hideBust: !!(o.col.hb ?? o.col.hideBust), lockHair: (o.col.lh ?? o.col.lockHair) !== false, lockOutfit: (o.col.lo ?? o.col.lockOutfit) !== false, overlapHair: !!(o.col.oh ?? o.col.overlapHair), overlapOutfit: !!(o.col.oo ?? o.col.overlapOutfit), overlapGlasses: !!(o.col.og ?? o.col.overlapGlasses), hairKey: o.col.hk || 'butterfly', outfitKey: o.col.ok || 'charcoal_zip', glassesKey: o.col.gk || 'clear_frames' });
     },
     onApplyPreset: (p, ctx) => {
@@ -614,9 +665,38 @@
       if (src.outfit && !src.outfitCategory && !ctx.lockedFields.has('outfitCategory')) ctx.values.outfitCategory = ctx.fields.outfitCategory.opts[0];
       if (src.tattooLocation && !src.tattooLocationCategory && !ctx.lockedFields.has('tattooLocationCategory')) ctx.values.tattooLocationCategory = ctx.fields.tattooLocationCategory.opts[0];
     },
-    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'tattoo_macro_context', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
+    onReset: () => { tattooRoleMode = 'client'; Object.assign(col, { gridLayout: '2x2', packKey: 'tattoo_macro_context', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }); },
     onShufflePresets: (ctx) => { ctx.renderPresets(); ctx.toast('✦ Curated ink looks refreshed.'); },
     renderBeforeFields: (secId, slot, ctx) => {
+      if (secId === 'tattooSessionSec') {
+        syncTattooInteractionWithRole(ctx);
+        const isArtist = tattooRoleMode === 'artist';
+        const sw = document.createElement('div');
+        sw.className = 'salon-seating-switch-card';
+        sw.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;width:100%;">
+            <div><strong style="font-size:13px;display:block;">Tattoo Session Role</strong><span style="font-size:11px;color:var(--muted);">Choose whether the model is getting inked or working as the tattoo artist on a male client.</span></div>
+            <div class="seg-control">
+              <button type="button" class="seg-btn ${!isArtist ? 'active' : ''}" id="btnTattooRoleClient">🖋️ Getting Inked (Client)</button>
+              <button type="button" class="seg-btn ${isArtist ? 'active' : ''}" id="btnTattooRoleArtist">🧤 Model as Tattoo Artist (Male Client)</button>
+            </div>
+          </div>`;
+        sw.querySelector('#btnTattooRoleClient')?.addEventListener('click', () => {
+          tattooRoleMode = 'client';
+          syncTattooInteractionWithRole(ctx);
+          window.AfterglowTattoo?.syncRoleBar?.();
+          ctx.renderFields();
+          ctx.buildPrompt();
+        });
+        sw.querySelector('#btnTattooRoleArtist')?.addEventListener('click', () => {
+          tattooRoleMode = 'artist';
+          syncTattooInteractionWithRole(ctx);
+          window.AfterglowTattoo?.syncRoleBar?.();
+          ctx.renderFields();
+          ctx.buildPrompt();
+        });
+        slot.appendChild(sw);
+      }
       [['tattooHairCategory', 'tattooHair'], ['tattooMotifCategory', 'tattooMotif'], ['tattooLocationCategory', 'tattooLocation'], ['outfitCategory', 'outfit'], ['topCategory', 'topPiece'], ['bottomCategory', 'bottomPiece']].forEach(([cId, tId]) => {
         const cat = ctx.values[cId]?.text;
         const tField = ctx.fields[tId];

@@ -1896,6 +1896,20 @@
         { value: 'collage', label: 'Collage / Multi-Panel Grid' }
       ]
     },
+    roleToggle: {
+      title: 'Who Is the Model?',
+      desc: 'Main feature — switch between getting styled or cutting & shaving male clients.',
+      getValue: () => salonSeatingMode,
+      onSelect: (id, ctx) => {
+        salonSeatingMode = id;
+        syncSalonStageWithSeatingMode(ctx);
+      },
+      options: [
+        { id: 'chair', label: '💈 Classic Chair', sub: 'Model is client' },
+        { id: 'stool', label: '🪑 Stool Close-Up', sub: 'Close barber contact' },
+        { id: 'grooming_men', label: '✂️ Model is Barber', sub: 'Grooming male client' }
+      ]
+    },
     finishChecks: [
       { id: 'identity', label: 'Preserve recognizable facial identity', detail: 'Keep the same adult woman; no face replacement or identity drift.', checked: true },
       { id: 'hairTexturePreserve', label: 'Preserve original reference hair texture', detail: 'Strictly preserve original natural hair strand texture, thickness, density and organic movement across all haircuts.', checked: true },
@@ -1949,18 +1963,21 @@
         sw.querySelector('#btnSeatingChair')?.addEventListener('click', () => {
           salonSeatingMode = 'chair';
           syncSalonStageWithSeatingMode(ctx);
+          window.AfterglowSalon?.syncRoleBar?.();
           ctx.renderFields();
           ctx.buildPrompt();
         });
         sw.querySelector('#btnSeatingStool')?.addEventListener('click', () => {
           salonSeatingMode = 'stool';
           syncSalonStageWithSeatingMode(ctx);
+          window.AfterglowSalon?.syncRoleBar?.();
           ctx.renderFields();
           ctx.buildPrompt();
         });
         sw.querySelector('#btnRoleGrooming')?.addEventListener('click', () => {
           salonSeatingMode = 'grooming_men';
           syncSalonStageWithSeatingMode(ctx);
+          window.AfterglowSalon?.syncRoleBar?.();
           ctx.renderFields();
           ctx.buildPrompt();
         });
@@ -2251,6 +2268,8 @@
           .replace(/\bmale barber\b/gi, 'female model (barber)')
           .replace(/\bhis other hand\b/gi, 'her other hand')
           .replace(/\bhis free hand\b/gi, 'her free hand')
+          .replace(/\bhis right hand\b/gi, 'her right hand')
+          .replace(/\bhis left hand\b/gi, 'her left hand')
           .replace(/\bhis (?:focused |skilled )?hands\b/gi, 'her skilled hands')
           .replace(/\bhis (?:warm )?fingers\b/gi, 'her skilled fingers')
           .replace(/\bhis(?: own)?\s+(stainless\s+steel\s+|brushed[- ]silver\s+|precision\s+|Japanese\s+|miniature\s+|heavy\s+)?(shears|scissors|razor|blade|clippers?|trimmers?|shaver|comb|brush|dryer|wrists?|arms?|knuckles|fingertips|palms?|apron|shirt)\b/gi, 'her $1$2')
