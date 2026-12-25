@@ -234,6 +234,15 @@
   }
 
   // --- Feature Layer (runs inside unified AfterglowTools pipeline) ---
+  function isSceneFullOverrideActive() {
+    const api = getApi();
+    const studioKey = document.body?.dataset?.studio || api?.id || '';
+    const activeScene = root.AfterglowScenes?.getActiveScene?.(studioKey) || null;
+    if (!activeScene || !activeScene.overrideAll) return false;
+    const hasFormatPicker = Array.isArray(api?.ctx?.cfg?.finishConfig?.outputFormats) && api.ctx.cfg.finishConfig.outputFormats.length > 0;
+    return !hasFormatPicker || api?.getOutputType?.() === 'premade_scene';
+  }
+
   function applyFeatureLayer(source) {
     const api = getApi();
     const adapter = root.AfterglowTools?.getActiveAdapter?.() || 'raw';
@@ -241,30 +250,35 @@
     if (state.palette === 'none' && state.time === 'none' && state.tone === 'standard' && state.momentTone === 'none' && state.proximity === 'none' && !state.negPresets.length && !hasWeights) {
       return source;
     }
+    const suppressCreative = isSceneFullOverrideActive();
     let { pos, neg } = splitPosNeg(source);
 
-    const extraPos = [];
-    const mt = MOMENT_TONES.find(m => m.id === state.momentTone);
-    if (mt?.directive) extraPos.push(mt.directive);
-    const pr = PROXIMITIES.find(p => p.id === state.proximity);
-    if (pr?.directive) extraPos.push(pr.directive);
-    const pal = PALETTES.find(p => p.id === state.palette);
-    if (pal?.directive) extraPos.push(pal.directive);
-    const tm = TIMES.find(t => t.id === state.time);
-    if (tm?.directive) extraPos.push(tm.directive);
-    const wDirs = getWeightedDirectives(api, adapter);
-    if (wDirs.length) extraPos.push(adapter === 'sdxl' ? `Emphasis: ${wDirs.join(', ')}` : wDirs.join('. ') + '.');
+    if (!suppressCreative) {
+      const extraPos = [];
+      const mt = MOMENT_TONES.find(m => m.id === state.momentTone);
+      if (mt?.directive) extraPos.push(mt.directive);
+      const pr = PROXIMITIES.find(p => p.id === state.proximity);
+      if (pr?.directive) extraPos.push(pr.directive);
+      const pal = PALETTES.find(p => p.id === state.palette);
+      if (pal?.directive) extraPos.push(pal.directive);
+      const tm = TIMES.find(t => t.id === state.time);
+      if (tm?.directive) extraPos.push(tm.directive);
+      const wDirs = getWeightedDirectives(api, adapter);
+      if (wDirs.length) extraPos.push(adapter === 'sdxl' ? `Emphasis: ${wDirs.join(', ')}` : wDirs.join('. ') + '.');
 
-    if (extraPos.length) {
-      pos = pos ? `${pos}\n\n${extraPos.join('\n')}` : extraPos.join('\n');
+      if (extraPos.length) {
+        pos = pos ? `${pos}\n\n${extraPos.join('\n')}` : extraPos.join('\n');
+      }
+      pos = rewriteTone(pos, state.tone);
     }
-    pos = rewriteTone(pos, state.tone);
 
-    const negExtras = state.negPresets
-      .map(id => NEG_PRESETS.find(n => n.id === id)?.text || '')
-      .filter(Boolean);
-    if (negExtras.length) {
-      neg = neg ? `${neg}, ${negExtras.join(', ')}` : negExtras.join(', ');
+    if (!suppressCreative) {
+      const negExtras = state.negPresets
+        .map(id => NEG_PRESETS.find(n => n.id === id)?.text || '')
+        .filter(Boolean);
+      if (negExtras.length) {
+        neg = neg ? `${neg}, ${negExtras.join(', ')}` : negExtras.join(', ');
+      }
     }
     return neg ? `${pos}\n\nAVOID / NEGATIVE GUIDANCE:\n${neg}` : pos;
   }
@@ -291,8 +305,16 @@
     if (!api?.getValues) return null;
     const vals = {};
     Object.entries(api.getValues()).forEach(([k, v]) => { if (v?.label) vals[k] = v.label; });
+    const ctx = api.ctx;
     return {
       vals,
+      customDirection: ctx?.getCustomDirection?.() || '',
+      extraNegative: ctx?.getExtraNegative?.() || '',
+      hairMoisture: ctx?.getMoisture?.() || 'dry',
+      wardrobeMode: ctx?.getWardrobeMode?.() || 'ensemble',
+      outputType: ctx?.getOutputType?.() || 'single',
+      detailLevel: ctx?.getDetailLevel?.() || 'full',
+      lockedFields: Array.from(api.getLockedFields?.() || []),
       palette: state.palette,
       time: state.time,
       negPresets: [...state.negPresets],
@@ -318,6 +340,20 @@
       state.momentTone = MOMENT_TONES.some(m => m.id === next.momentTone) ? next.momentTone : 'none';
       state.proximity = PROXIMITIES.some(p => p.id === next.proximity) ? next.proximity : 'none';
       state.weights = next.weights && typeof next.weights === 'object' ? next.weights : {};
+      const ctx = api.ctx;
+      if (ctx) {
+        if (typeof next.customDirection === 'string') ctx.setCustomDirection?.(next.customDirection);
+        if (typeof next.extraNegative === 'string') ctx.setExtraNegative?.(next.extraNegative);
+        if (typeof next.hairMoisture === 'string') ctx.setMoisture?.(next.hairMoisture);
+        if (next.wardrobeMode === 'ensemble' || next.wardrobeMode === 'separates') ctx.setWardrobeMode?.(next.wardrobeMode);
+        if (typeof next.outputType === 'string') ctx.setOutputType?.(next.outputType);
+        if (typeof next.detailLevel === 'string') ctx.setDetailLevel?.(next.detailLevel);
+      }
+      if (Array.isArray(next.lockedFields) && api.getLockedFields) {
+        const locked = api.getLockedFields();
+        locked.clear();
+        next.lockedFields.forEach(k => locked.add(k));
+      }
       api.setValues(next.vals || {});
     }
     saveDrafts(drafts);
@@ -599,14 +635,14 @@
       });
     }
 
-    // 3. Collapsible Creative Strip (Slots · Palette · Time/Weather · Neg Bundles · Tone)
-    const slots = resolveSlots();
-    const drawer = document.createElement('details');
-    drawer.className = 'ag-features-drawer';
-    drawer.id = 'agFeaturesDrawer';
-    drawer.innerHTML = `
-      <summary>⚙ Creative Controls <small>Vibe · Proximity · Palette · Time · Tone · Exclusions</small></summary>
-      <div class="ag-features-body">
+    // 3. Always-visible compact Mood / Vibe & Proximity strip (Simple + Pro modes)
+    const adapterBar = document.getElementById('agAdapterBar');
+    const mountAnchor = adapterBar || promptEl;
+    if (!document.getElementById('agQuickMoodBar')) {
+      const quickBar = document.createElement('div');
+      quickBar.className = 'ag-quick-mood-bar';
+      quickBar.id = 'agQuickMoodBar';
+      quickBar.innerHTML = `
         <div class="ag-feat-row">
           <span class="ag-feat-title">Mood / Vibe</span>
           <div class="ag-chip-strip">
@@ -619,6 +655,35 @@
             ${PROXIMITIES.map(p => `<button type="button" class="ag-time-chip ag-proximity-chip ${p.id === state.proximity ? 'active' : ''}" data-proximity="${p.id}">${escapeHtml(p.label)}</button>`).join('')}
           </div>
         </div>
+      `;
+      quickBar.addEventListener('click', (e) => {
+        const mtBtn = e.target.closest('.ag-moment-tone-chip');
+        if (mtBtn) {
+          state.momentTone = mtBtn.dataset.momentTone;
+          saveFeatState();
+          syncFeatureControls();
+          toast(`Mood / Vibe: ${MOMENT_TONES.find(m => m.id === state.momentTone)?.label}`);
+          return;
+        }
+        const prBtn = e.target.closest('.ag-proximity-chip');
+        if (prBtn) {
+          state.proximity = prBtn.dataset.proximity;
+          saveFeatState();
+          syncFeatureControls();
+          toast(`Proximity: ${PROXIMITIES.find(p => p.id === state.proximity)?.label}`);
+        }
+      });
+      mountAnchor.parentElement.insertBefore(quickBar, mountAnchor);
+    }
+
+    // 4. Collapsible Pro Creative Strip (Slots · Palette · Time/Weather · Neg Bundles · Tone)
+    const slots = resolveSlots();
+    const drawer = document.createElement('details');
+    drawer.className = 'ag-features-drawer';
+    drawer.id = 'agFeaturesDrawer';
+    drawer.innerHTML = `
+      <summary>⚙ Creative Controls <small>Slots · Palette · Time · Tone · Exclusions</small></summary>
+      <div class="ag-features-body">
         ${slots.length ? `
           <div class="ag-feat-row">
             <span class="ag-feat-title">Slot Roll</span>
@@ -656,9 +721,7 @@
         </div>
       </div>
     `;
-    const adapterBar = document.getElementById('agAdapterBar');
-    if (adapterBar) adapterBar.parentElement.insertBefore(drawer, adapterBar);
-    else promptEl.parentElement.insertBefore(drawer, promptEl);
+    mountAnchor.parentElement.insertBefore(drawer, mountAnchor);
 
     drawer.addEventListener('click', (e) => {
       const slotBtn = e.target.closest('.ag-slot-btn');
@@ -735,12 +798,24 @@
     }
   }
 
+  function getActiveProLabels() {
+    const out = [];
+    if (state.palette !== 'none') out.push(`Palette: ${PALETTES.find(p => p.id === state.palette)?.label || state.palette}`);
+    if (state.time !== 'none') out.push(`Time: ${TIMES.find(t => t.id === state.time)?.label || state.time}`);
+    if (state.negPresets.length) out.push(`Avoid ×${state.negPresets.length}`);
+    if (state.tone !== 'standard') out.push(`Tone: ${TONES.find(t => t.id === state.tone)?.label || state.tone}`);
+    const wc = Object.values(state.weights || {}).filter(w => Number(w) && Math.abs(Number(w) - 1) >= 0.01).length;
+    if (wc) out.push(`Weights ×${wc}`);
+    return out;
+  }
+
   root.AfterglowFeatures = {
     init: mountUI,
     parsePromptIntoStudio,
     rewriteTone,
     applyFeatureTransforms,
     switchDraft,
+    getActiveProLabels,
     PALETTES,
     TIMES,
     NEG_PRESETS,

@@ -139,8 +139,11 @@
     const b = document.getElementById('hubThemeBtn');
     if (b) b.textContent = mode === 'dark' ? '☀' : '☾';
   };
-  let saved = 'light';
-  try { saved = localStorage.getItem(THEME_KEY) || 'light'; } catch (e) {}
+  let saved = '';
+  try { saved = localStorage.getItem(THEME_KEY) || ''; } catch (e) {}
+  if (saved !== 'dark' && saved !== 'light') {
+    saved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+  }
   apply(saved);
 
   document.getElementById('hubThemeBtn')?.addEventListener('click', () => {

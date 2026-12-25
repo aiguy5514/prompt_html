@@ -3605,7 +3605,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   border-radius: 6px;
   border: 1px solid var(--border, rgba(128,128,128,0.28));
   background: var(--surface, transparent);
-  color: var(--fg, inherit);
+  color: var(--ink, inherit);
 }
 .ag-tighten-btn {
   font-size: 11px;
@@ -3614,7 +3614,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   border-radius: 6px;
   border: 1px solid var(--border, rgba(128,128,128,0.32));
   background: var(--surface, transparent);
-  color: var(--fg, inherit);
+  color: var(--ink, inherit);
   cursor: pointer;
 }
 .ag-tighten-btn.active {
@@ -3643,7 +3643,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   overflow: hidden;
   flex-direction: column;
   background: var(--panel, var(--surface, #1a1a1f));
-  color: var(--fg, #f4f4f6);
+  color: var(--ink, var(--text, #1c1a17));
   border: 1px solid var(--border, rgba(128,128,128,0.3));
   border-radius: 14px;
   box-shadow: 0 24px 60px rgba(0,0,0,0.45);
@@ -3798,7 +3798,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   border-radius: 6px;
   border: 1px solid var(--border, rgba(128,128,128,0.28));
   background: var(--surface, transparent);
-  color: var(--fg, inherit);
+  color: var(--ink, inherit);
 }
 .ag-vault-boards {
   padding: 12px 18px 18px;
@@ -3836,7 +3836,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   border-radius: 6px;
   border: 1px solid var(--border, rgba(128,128,128,0.22));
   background: var(--surface, transparent);
-  color: var(--fg, inherit);
+  color: var(--ink, inherit);
 }
 .ag-board-shot-btns { display: flex; gap: 2px; }
 
@@ -3882,7 +3882,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   border-radius: 7px;
   border: 1px solid var(--border, rgba(128,128,128,0.28));
   background: var(--surface, transparent);
-  color: var(--fg, inherit);
+  color: var(--ink, inherit);
   cursor: pointer;
 }
 .ag-draft-tab.active, .ag-feat-mini-btn.active {
@@ -3964,7 +3964,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   border-radius: 6px;
   border: 1px solid var(--border, rgba(128,128,128,0.28));
   background: var(--surface, transparent);
-  color: var(--fg, inherit);
+  color: var(--ink, inherit);
   cursor: pointer;
 }
 .ag-time-chip.active, .ag-neg-chip.active {
@@ -4022,7 +4022,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   border-radius: 6px;
   border: 1px solid var(--border, rgba(128,128,128,0.28));
   background: var(--surface, transparent);
-  color: var(--fg, inherit);
+  color: var(--ink, inherit);
   cursor: pointer;
 }
 .ag-xray-chip span { color: var(--muted, #888); }
@@ -4064,7 +4064,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   border-radius: 6px;
   border: 1px solid var(--border, rgba(128,128,128,0.28));
   background: var(--surface, transparent);
-  color: var(--fg, inherit);
+  color: var(--ink, inherit);
 }
 .ag-shot-seed {
   width: 96px;
@@ -4073,7 +4073,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   border-radius: 6px;
   border: 1px solid var(--border, rgba(128,128,128,0.22));
   background: var(--surface, transparent);
-  color: var(--fg, inherit);
+  color: var(--ink, inherit);
 }
 
 /* Per-category Premade Scene Override Toggles */
@@ -4109,7 +4109,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
 .ag-scene-ov-chip input { margin: 0; }
 .ag-scene-ov-chip.active {
   border-color: var(--accent, #c9a27e);
-  color: var(--fg, inherit);
+  color: var(--ink, inherit);
   background: color-mix(in srgb, var(--accent, #c9a27e) 16%, transparent);
 }
 .ag-scene-mode-pill.is-selective {
@@ -4200,6 +4200,35 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
 [data-ui-mode="simple"] #agXrayPanel,
 [data-ui-mode="simple"] .ag-weight-btn {
   display: none !important;
+}
+[data-ui-mode="pro"] #agProActivePill {
+  display: none !important;
+}
+.ag-quick-mood-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.ag-pro-active-pill {
+  width: 100%;
+  margin: 0 0 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px dashed var(--accent, #c9a27e);
+  background: color-mix(in srgb, var(--accent, #c9a27e) 10%, transparent);
+  color: var(--ink);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.ag-pro-active-pill:hover {
+  background: color-mix(in srgb, var(--accent, #c9a27e) 18%, transparent);
 }
 
 .atelier-uimode-btn.active {

@@ -324,7 +324,8 @@
       .trim();
   }
 
-  function compressPrompt(text, targetTokens) {
+  function compressPrompt(text, targetTokens, opts) {
+    const keepStructure = !!(opts && opts.keepStructure);
     let out = String(text || '');
     const fillerPatterns = [
       /\b(?:ultra-detailed|hyper-detailed|highly detailed|extremely realistic|photorealistic masterpiece|stunning editorial quality|editorial-grade|magazine-quality|award-winning|breathtaking|seamless photographic realism|authentic photographic realism|natural lived-in realism|rich tactile micro-detail|impeccable composition)\b[,\s]*/gi,
@@ -332,11 +333,10 @@
       /\b(?:IMPORTANT|MANDATORY|NOTE|REMINDER):\s*/g
     ];
     fillerPatterns.forEach(re => { out = out.replace(re, ' '); });
-    out = flattenProse(out)
-      .replace(/\s+([,.;:])/g, '$1')
+    out = (keepStructure ? out.replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n') : flattenProse(out))
+      .replace(/[ \t]+([,.;:])/g, '$1')
       .replace(/,\s*,+/g, ',')
       .replace(/\.\s*\.+/g, '.')
-      .replace(/\s{2,}/g, ' ')
       .trim();
 
     if (targetTokens && targetTokens > 0) {
@@ -383,7 +383,11 @@
     }
 
     if (useTighten) {
-      positive = compressPrompt(positive, budget > 0 ? Math.max(40, budget - (negative && mode !== 'flux' ? 20 : 0)) : 0);
+      positive = compressPrompt(
+        positive,
+        budget > 0 ? Math.max(40, budget - (negative && mode !== 'flux' ? 20 : 0)) : 0,
+        { keepStructure: mode === 'raw' }
+      );
       if (negative) {
         negative = negative.split(/[,;\n]+/).map(x => x.trim()).filter(Boolean).slice(0, 14).join(', ');
       }
@@ -481,7 +485,9 @@
       const idText = buildIdentityText();
       if (idText) {
         const sp = splitPositiveNegative(staged);
-        staged = sp.neg ? `${idText}\n\n${sp.pos}\n\nAVOID / NEGATIVE GUIDANCE:\n${sp.neg}` : `${idText}\n\n${sp.pos}`;
+        staged = sp.negative
+          ? `${idText}\n\n${sp.positive}\n\nAVOID / NEGATIVE GUIDANCE:\n${sp.negative}`
+          : `${idText}\n\n${sp.positive}`;
       }
     }
     registeredLayers.forEach(layer => {
@@ -516,6 +522,7 @@
       isApplyingDisplay = false;
     }
     updateBudgetMeter(formatted);
+    syncProActivePill();
     const healthEl = document.getElementById('agHealthPill');
     if (healthEl) {
       const notes = analyzePromptHealth(formatted);
@@ -1381,14 +1388,54 @@
     registerPwa();
   }
 
+  function getActiveProTransformLabels() {
+    const out = [];
+    if (activeAdapter && activeAdapter !== 'raw') {
+      const lbl = ADAPTERS.find(a => a.id === activeAdapter)?.label || activeAdapter;
+      out.push(`Format: ${lbl}`);
+    }
+    if (tightenOn) out.push('Tighten');
+    if (isIdentityEnabled()) out.push('Identity');
+    const featLabels = root.AfterglowFeatures?.getActiveProLabels?.() || [];
+    return out.concat(featLabels);
+  }
+
+  function syncProActivePill() {
+    const bar = document.getElementById('agAdapterBar');
+    let pill = document.getElementById('agProActivePill');
+    const labels = getActiveProTransformLabels();
+    if (!labels.length) {
+      if (pill) pill.classList.add('hidden');
+      return;
+    }
+    if (!pill) {
+      const metaEl = document.querySelector('.preview-body .prompt-meta');
+      if (!metaEl) return;
+      pill = document.createElement('button');
+      pill.type = 'button';
+      pill.id = 'agProActivePill';
+      pill.className = 'ag-pro-active-pill';
+      pill.title = 'Hidden Pro transforms are active on this prompt — click to switch to Pro Mode';
+      pill.addEventListener('click', () => {
+        if (root.AfterglowShell?.applyUiMode) root.AfterglowShell.applyUiMode('pro');
+      });
+      metaEl.parentElement.insertBefore(pill, metaEl);
+    }
+    pill.classList.remove('hidden');
+    pill.textContent = `⚙ Pro active: ${labels.slice(0, 3).join(' · ')}${labels.length > 3 ? ` +${labels.length - 3}` : ''}`;
+  }
+
   root.AfterglowTools = {
     init,
     registerLayer,
+    runPipeline,
     formatPrompt,
     compressPrompt,
     computeWordDiff,
     analyzePromptHealth,
     buildIdentityText,
+    getActiveProTransformLabels,
+    syncProActivePill,
     openDiffModal,
     openVariationsModal,
     openPinsModal,

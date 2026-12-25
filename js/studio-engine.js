@@ -478,6 +478,7 @@
         const prev = undoStack.pop();
         applyStatePayload(JSON.parse(prev));
         renderTabs();
+        syncRoleBar();
         goSection(activeSection, false);
         buildPrompt();
         syncUndoButtons();
@@ -499,6 +500,7 @@
         const next = redoStack.pop();
         applyStatePayload(JSON.parse(next));
         renderTabs();
+        syncRoleBar();
         goSection(activeSection, false);
         buildPrompt();
         syncUndoButtons();
@@ -1293,6 +1295,7 @@
 
       activePreset = presetObj ? '' : id;
       renderPresets();
+      syncRoleBar();
       renderFields();
       buildPrompt();
 
@@ -1502,6 +1505,7 @@
         if (item?.state) {
           applyStatePayload(item.state);
           renderTabs();
+          syncRoleBar();
           goSection(activeSection, false);
           buildPrompt();
           closeHistory();
@@ -1728,6 +1732,7 @@
       activePreset = '';
       if (typeof cfg.onReset === 'function') cfg.onReset(ctx);
       renderPresets();
+      syncRoleBar();
       renderFields();
       buildPrompt();
       toast(lockedFields.size > 0 ? '↺ Reset choices to defaults (locked choices kept).' : '↺ Studio reset to defaults.');
@@ -1836,7 +1841,7 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open, #atelierSearchModal.open')) return;
+          if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open, #atelierSearchModal.open, #agDiffModal.open, #agVariationsModal.open, #agPinsModal.open, #agShortcutsModal.open, #agIdentityModal.open, #agParserModal.open')) return;
           document.querySelectorAll('.custom-select.open').forEach(c => {
             c.classList.remove('open');
             c.querySelector('.select-trigger')?.setAttribute('aria-expanded', 'false');
@@ -1864,6 +1869,7 @@
       document.querySelectorAll('#agRoleBar .ag-role-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const rid = btn.dataset.roleId;
+          pushUndoSnapshot();
           if (typeof cfg.roleToggle.onSelect === 'function') cfg.roleToggle.onSelect(rid, ctx);
           syncRoleBar();
           renderFields();

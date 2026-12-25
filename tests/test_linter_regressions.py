@@ -138,6 +138,30 @@ assert(hPlaceholder.length >= 1, 'Placeholder prompt should trigger health warni
 const hDup = window.AfterglowTools.analyzePromptHealth('soft golden window key light portrait and soft golden window key light portrait.');
 assert(hDup.some(n => /Repeated phrase/i.test(n)), 'Repeated 5-word phrase should trigger health warning');
 
+// 8. Identity Card pipeline must preserve prompt body and negatives (no literal "undefined")
+localStorage.setItem('afterglow_identity_v1', JSON.stringify({ age: 'mid-20s', eyes: 'dark brown' }));
+localStorage.setItem('afterglow_identity_on_v1_photoshoot', '1');
+const idOut = window.AfterglowTools.runPipeline('Editorial bob portrait\n\nAVOID / NEGATIVE GUIDANCE:\nblurry');
+assert(idOut.staged.includes('Model Identity Anchor'), 'Identity anchor should be prepended');
+assert(idOut.staged.includes('Editorial bob portrait'), 'Prompt body must be preserved when Identity is enabled');
+assert(idOut.staged.includes('blurry'), 'Negative guidance must be preserved when Identity is enabled');
+assert(!idOut.staged.includes('undefined'), 'Identity pipeline must not emit literal undefined');
+localStorage.removeItem('afterglow_identity_on_v1_photoshoot');
+
+// 9. compressPrompt keepStructure preserves line breaks in raw mode
+const kept = window.AfterglowTools.compressPrompt('Line one\n\nLine two', 0, { keepStructure: true });
+assert(kept.includes('\n\n'), 'keepStructure should preserve paragraph breaks');
+
+// 10. Vault importJsonData preserves Campaign Board shot status & seed
+const addedB = window.AfterglowVault.importJsonData({
+  items: [{ id: 'p_keep', prompt: 'Keeper shot prompt', title: 'Keeper Shot' }],
+  boards: [{ name: 'Preserved Board', shots: [{ promptId: 'p_keep', status: 'Keeper', seed: '98765', note: 'hero' }] }]
+});
+assert(addedB === 1, 'Expected 1 imported prompt');
+const savedBoard = window.AfterglowVault.getBoards().find(b => b.name === 'Preserved Board');
+assert(savedBoard && savedBoard.shots[0].status === 'Keeper' && savedBoard.shots[0].seed === '98765',
+  `Board shot status/seed lost on import: ${JSON.stringify(savedBoard)}`);
+
 console.log(JSON.stringify({ ok: errors.length === 0, errors }));
 process.exit(errors.length ? 1 : 0);
 """
@@ -147,10 +171,35 @@ process.exit(errors.length ? 1 : 0);
     return []
 
 
+def test_extra_regressions():
+    failures = []
+    with open(os.path.join(ROOT, 'js', 'shared-shell.js'), encoding='utf-8') as f:
+        shell_src = f.read()
+    if 'prefers-color-scheme: dark' not in shell_src:
+        failures.append('shared-shell.js missing OS dark-mode fallback')
+    if '#agDiffModal.open' not in shell_src:
+        failures.append('shared-shell.js Escape guard missing tool modals')
+    with open(os.path.join(ROOT, 'index.html'), encoding='utf-8') as f:
+        idx_src = f.read()
+    if 'prefers-color-scheme: dark' not in idx_src:
+        failures.append('index.html missing OS dark-mode fallback')
+    with open(os.path.join(ROOT, 'js', 'studio-engine.js'), encoding='utf-8') as f:
+        eng_src = f.read()
+    if eng_src.count('syncRoleBar()') < 6:
+        failures.append('studio-engine.js missing syncRoleBar() calls in undo/redo/reset/preset/history')
+    with open(os.path.join(ROOT, 'sw.js'), encoding='utf-8') as f:
+        sw_src = f.read()
+    for studio_file in ['photoshoot.html', 'salon.html', 'js/studios/photoshoot.js', 'js/studios/salon.js']:
+        if studio_file not in sw_src:
+            failures.append(f'sw.js missing precache entry for {studio_file}')
+    return failures
+
+
 def main():
     failures = []
     failures.extend(test_html_and_pwa_wiring())
     failures.extend(test_js_node_checks())
+    failures.extend(test_extra_regressions())
     if failures:
         print('FAILURES:')
         for msg in failures:

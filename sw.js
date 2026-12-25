@@ -1,4 +1,4 @@
-const CACHE_NAME = 'afterglow-atelier-v3';
+const CACHE_NAME = 'afterglow-atelier-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -21,7 +21,29 @@ const CORE_ASSETS = [
   './js/shared-linter.js',
   './js/shared-synergy.js',
   './js/shared-tools.js',
-  './js/shared-features.js'
+  './js/shared-features.js',
+  './photoshoot.html',
+  './salon.html',
+  './tattoo.html',
+  './makeup_spa.html',
+  './video.html',
+  './storyboard.html',
+  './romance.html',
+  './gym.html',
+  './beach_resort.html',
+  './transformation.html',
+  './image_doctor.html',
+  './js/studios/photoshoot.js',
+  './js/studios/salon.js',
+  './js/studios/tattoo.js',
+  './js/studios/makeup_spa.js',
+  './js/studios/video.js',
+  './js/studios/storyboard.js',
+  './js/studios/romance.js',
+  './js/studios/gym.js',
+  './js/studios/beach_resort.js',
+  './js/studios/transformation.js',
+  './js/studios/image_doctor.js'
 ];
 
 self.addEventListener('install', (event) => {
@@ -42,18 +64,16 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+  // Network-first for app assets so updates take effect immediately, with offline cache fallback
   event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetched = fetch(event.request)
-        .then((resp) => {
-          if (resp && resp.ok) {
-            const copy = resp.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
-          }
-          return resp;
-        })
-        .catch(() => cached);
-      return cached || fetched;
-    })
+    fetch(event.request)
+      .then((resp) => {
+        if (resp && resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+        }
+        return resp;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

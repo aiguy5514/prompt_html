@@ -300,7 +300,12 @@
           boards.push({
             id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: String(b.name).slice(0, 80),
-            shots: b.shots.filter(s => s && s.promptId).map(s => ({ promptId: String(s.promptId), note: String(s.note || '').slice(0, 200) }))
+            shots: b.shots.filter(s => s && s.promptId).map(s => ({
+              promptId: String(s.promptId),
+              status: ['Planned', 'Generated', 'Keeper', 'Redo'].includes(s.status) ? s.status : 'Planned',
+              seed: String(s.seed || '').slice(0, 60),
+              note: String(s.note || '').slice(0, 200)
+            }))
           });
           bNames.add(String(b.name).toLowerCase());
         }
