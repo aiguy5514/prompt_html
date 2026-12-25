@@ -214,17 +214,96 @@ def test_extra_regressions():
     return failures
 
 
+def _extract_js_block(src, marker):
+    idx = src.find(marker)
+    if idx == -1:
+        return None
+    brace_start = src.find('{', idx)
+    if brace_start == -1:
+        return None
+    depth = 0
+    for i in range(brace_start, len(src)):
+        ch = src[i]
+        if ch == '{':
+            depth += 1
+        elif ch == '}':
+            depth -= 1
+            if depth == 0:
+                return src[brace_start:i + 1]
+    return None
+
+
+def test_salon_2x3_role_station():
+    failures = []
+    salon_path = os.path.join(ROOT, 'js', 'studios', 'salon.js')
+    with open(salon_path, 'r', encoding='utf-8') as f:
+        src = f.read()
+
+    # 1. roleToggle.subToggle exposes chair, stool, and standing for BOTH roles (no isVisible hiding it from barber mode)
+    sub_block = _extract_js_block(src, 'subToggle:')
+    if not sub_block:
+        failures.append('salon.js missing roleToggle.subToggle block')
+    else:
+        for opt_val in ('chair', 'stool', 'standing'):
+            if f"id: '{opt_val}'" not in sub_block and f'id: "{opt_val}"' not in sub_block:
+                failures.append(f"salon.js roleToggle.subToggle.options missing '{opt_val}'")
+        if 'isVisible' in sub_block:
+            failures.append('salon.js roleToggle.subToggle must not define isVisible (must stay visible in barber mode)')
+
+    # 2. Required new arrays, fields, and sanitizer helper
+    for symbol in (
+        'salonStandingClientPoses',
+        'salonStandingBarberPoses',
+        'salonBarberStoolProximity',
+        'salonStandingPose',
+        'sanitizeStanding',
+    ):
+        if symbol not in src:
+            failures.append(f'salon.js missing required symbol: {symbol}')
+
+    # 3. Orthogonal 2x3 (salonRole x salonStation) state, combinations, and standing negatives
+    for state_var in ('let salonRole', 'let salonStation'):
+        if state_var not in src:
+            failures.append(f'salon.js missing orthogonal state declaration: {state_var}')
+    if 'salonSeatingMode' in src:
+        failures.append('salon.js still contains leftover salonSeatingMode reference')
+
+    for role_val in ('client', 'barber'):
+        if f"salonRole === '{role_val}'" not in src and f'salonRole === "{role_val}"' not in src:
+            failures.append(f"salon.js missing salonRole === '{role_val}' handling")
+    for station_val in ('chair', 'stool', 'standing'):
+        if f"salonStation === '{station_val}'" not in src and f'salonStation === "{station_val}"' not in src:
+            failures.append(f"salon.js missing salonStation === '{station_val}' handling")
+
+    lower_src = src.lower()
+    for neg_term in ('barber chair', 'stool', 'seated client'):
+        if neg_term not in lower_src:
+            failures.append(f"salon.js missing standing negative guidance term: '{neg_term}'")
+
+    # 4. Legacy localStorage migration (ssm: 'grooming_men' | 'stool' | 'chair') preserved
+    for legacy_val in ('grooming_men', 'stool', 'chair'):
+        if f"'{legacy_val}'" not in src and f'"{legacy_val}"' not in src:
+            failures.append(f"salon.js missing legacy ssm migration value: '{legacy_val}'")
+    if 'ssm' not in src:
+        failures.append('salon.js missing legacy ssm serialization/migration key')
+    if 'getLegacySeatingMode' not in src:
+        failures.append('salon.js missing getLegacySeatingMode helper')
+
+    return failures
+
+
 def main():
     failures = []
     failures.extend(test_html_and_pwa_wiring())
     failures.extend(test_js_node_checks())
     failures.extend(test_extra_regressions())
+    failures.extend(test_salon_2x3_role_station())
     if failures:
         print('FAILURES:')
         for msg in failures:
             print(' -', msg)
         sys.exit(1)
-    print('PASS: test_linter_regressions.py (HTML/PWA wiring, linter, adapters, compressor, diff, vault preview)')
+    print('PASS: test_linter_regressions.py (HTML/PWA wiring, linter, adapters, compressor, diff, vault preview, salon 2x3)')
 
 
 if __name__ == '__main__':
