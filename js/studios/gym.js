@@ -166,10 +166,17 @@
     gymAtmosphere: { label: 'Training Atmosphere', opts: gymAtmospheres, hasCats: true },
     gymArchitecture: { label: 'Surface & Materiality', opts: gymArchitectures },
 
-    gymPhase: { label: 'Workout Phase', opts: gymPhases, hasCats: true },
-    gymMovement: { label: 'Exercise / Posture', opts: gymMovements, hasCats: true },
-    gymEquipment: { label: 'Props & Equipment', opts: gymEquipments },
-    gymExpression: { label: 'Focus & Expression', opts: expression, hasCats: true },
+    gymPhase: { label: () => (gymRoleMode === 'coach' ? 'Coaching Session Phase' : 'Workout Phase'), opts: gymPhases, hasCats: true },
+    gymMovement: {
+      label: () => (gymRoleMode === 'coach' ? 'Coaching / Spotting Action' : 'Exercise / Posture'),
+      opts: gymMovements,
+      hasCats: true,
+      filterOpts: (opts) => gymRoleMode === 'coach'
+        ? opts.filter(o => /Model as Coach/i.test(o.label))
+        : opts.filter(o => !/Model as Coach/i.test(o.label))
+    },
+    gymEquipment: { label: () => (gymRoleMode === 'coach' ? 'Coaching Gear & Equipment' : 'Props & Equipment'), opts: gymEquipments },
+    gymExpression: { label: () => (gymRoleMode === 'coach' ? 'Coach Focus & Expression' : 'Focus & Expression'), opts: expression, hasCats: true },
 
     gymHairCategory: { label: 'Haircut Family', kind: 'cat', target: 'gymHair', opts: HAIR_FAMILIES, rerenderOnChange: true },
     gymHair: { label: 'Hairstyle & Cut', opts: hair, hasCats: true, categoryField: 'gymHairCategory' },
@@ -298,7 +305,15 @@
     const isTwoP = isCoachRole || (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('gym', col.packKey));
     lines.push('', 'WORKOUT ACTION, SPACE & OPTICS:');
     if (isCoachRole) {
-      lines.push('• Dual-Role Scene — Model as Coach / Personal Trainer: Our adult female model leads the session candidly coaching, spotting, or holding focus mitts for a male client; keep her face, natural sweat glow, hair, and authentic expression clearly featured as the star of the frame.');
+      lines.push(
+        '• Dual-Role Scene — Model as Coach / Personal Trainer (Dedicated Blueprint): Our adult female model leads the session candidly coaching, spotting, cueing form, or holding focus mitts for an adult male client; keep her face, natural sweat glow, hair, and authentic encouraging expression clearly featured as the star of the frame.',
+        '• Male Client Subject: Adult male client actively executing the exercise or pad work under her guidance, naturally scaled beside her with clear anatomical separation.'
+      );
+      const rn = (ctx.getRoleNote?.() || '').trim();
+      if (rn) lines.push(`• Male Client Note: ${rn}`);
+    } else {
+      const rn = (ctx.getRoleNote?.() || '').trim();
+      if (rn) lines.push(`• Session Note: ${rn}`);
     }
     lines.push(`• Venue & Architecture: ${venueT}; ${archT}; ${atmosT}.`);
     lines.push(`• Action & Equipment: ${phaseT} — ${moveT}; featuring ${equipT}; ${exprT}.`);
@@ -324,6 +339,9 @@
     if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
 
     const negs = ['waxy plastic skin, fake airbrushed abs, extra fingers, distorted footwear, CGI render look', ...R.getAntiAiNegatives({ isAiFace, isTwoPerson: isTwoP, moisture: hairMoisture })];
+    if (isCoachRole) {
+      negs.push('female model working out completely alone, missing male client, unsafe spotting hand placement, role reversal with male coach');
+    }
     if (isCoachRole && R.getToolNegatives) {
       const gTool = /mitts|boxing/i.test(moveT) ? ['focus_mitts'] : (/stopwatch|timing/i.test(moveT) ? ['stopwatch'] : []);
       if (gTool.length) negs.push(...R.getToolNegatives(gTool));
@@ -393,6 +411,7 @@
     ratios: ['9:16', '4:5', '3:4', '1:1', '3:2'],
     modeToggle: { idA: 'btnSingleMode', labelA: 'Single shot', idB: 'btnLookbookMode', labelB: '✦ 2×2 Workout Series' },
     roleToggle: {
+      sectionId: 'gymWorkoutSec',
       title: 'Who Is the Model?',
       desc: 'Main feature — capture her training solo or coaching & spotting a male client.',
       getValue: () => gymRoleMode,
@@ -403,7 +422,13 @@
       options: [
         { id: 'solo', label: '🏋️ Solo Workout', sub: 'Model training' },
         { id: 'coach', label: '🥊 Model is Coach', sub: 'Training male client' }
-      ]
+      ],
+      clientNote: {
+        label: () => (gymRoleMode === 'coach' ? 'Male client note:' : 'Workout note:'),
+        placeholder: () => (gymRoleMode === 'coach'
+          ? 'Optional: describe the male client (build, gear, drill intensity)…'
+          : 'Optional: describe gym mood, effort, or lighting cue…')
+      }
     },
     refSectionId: 'gymPhysiqueSec',
     moistureSectionId: 'gymPhysiqueSec',
@@ -447,32 +472,6 @@
     renderBeforeFields: (secId, slot, ctx) => {
       if (secId === 'gymWorkoutSec') {
         syncGymMovementWithRole(ctx);
-        const isCoach = gymRoleMode === 'coach';
-        const sw = document.createElement('div');
-        sw.className = 'salon-seating-switch-card';
-        sw.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;width:100%;">
-            <div><strong style="font-size:13px;display:block;">Gym Session Role</strong><span style="font-size:11px;color:var(--muted);">Choose solo training or the model coaching / spotting a male client.</span></div>
-            <div class="seg-control">
-              <button type="button" class="seg-btn ${!isCoach ? 'active' : ''}" id="btnGymRoleSolo">🏋️ Solo Workout (Model)</button>
-              <button type="button" class="seg-btn ${isCoach ? 'active' : ''}" id="btnGymRoleCoach">🥊 Model as Coach / Trainer (Male Client)</button>
-            </div>
-          </div>`;
-        sw.querySelector('#btnGymRoleSolo')?.addEventListener('click', () => {
-          gymRoleMode = 'solo';
-          syncGymMovementWithRole(ctx);
-          window.AfterglowGym?.syncRoleBar?.();
-          ctx.renderFields();
-          ctx.buildPrompt();
-        });
-        sw.querySelector('#btnGymRoleCoach')?.addEventListener('click', () => {
-          gymRoleMode = 'coach';
-          syncGymMovementWithRole(ctx);
-          window.AfterglowGym?.syncRoleBar?.();
-          ctx.renderFields();
-          ctx.buildPrompt();
-        });
-        slot.appendChild(sw);
       }
     },
     renderSpecialSection: (secId, host, ctx) => {

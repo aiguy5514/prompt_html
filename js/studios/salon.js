@@ -1510,6 +1510,7 @@
 
   // --- State ---
   let salonSeatingMode = 'chair';
+  let lastClientSeatingMode = 'chair';
   let preserveHairTexture = true;
   let styleRef = null;
   const transferToggles = { hair: true, outfit: true, background: true, pose: false };
@@ -1553,7 +1554,13 @@
     salonLotion: { label: 'Barber lotion, scalp tonic & treatment', section: 'salonStageSec', opts: salonLotions, def: 0, fineTune: true },
 
     salonHairCategory: { label: 'Haircut style family', section: 'salonHairSec', opts: HAIR_FAMILIES, def: 0, fineTune: true },
-    salonHaircut: { label: 'Haircut being cut', section: 'salonHairSec', opts: hair, def: 0, filterOpts: filterCat('hair', 'salonHairCategory') },
+    salonHaircut: {
+      label: () => (salonSeatingMode === 'grooming_men' ? "Model's own hairstyle (barber)" : 'Haircut being cut'),
+      section: 'salonHairSec',
+      opts: hair,
+      def: 0,
+      filterOpts: filterCat('hair', 'salonHairCategory')
+    },
     salonFaceHairCoverage: { label: '% of face behind hair (veil coverage)', section: 'salonHairSec', opts: hairFaceCoverageOpts, def: 0 },
     salonFaceObfuscMode: { label: 'Face concealment method', section: 'salonHairSec', opts: faceObfuscModeOpts, def: 0, fineTune: true },
     salonHairTexture: { label: 'Hair texture & density', section: 'salonHairSec', opts: salonHairTexture, def: 0 },
@@ -1897,18 +1904,45 @@
       ]
     },
     roleToggle: {
+      sectionId: 'salonStageSec',
       title: 'Who Is the Model?',
-      desc: 'Main feature — switch between getting styled or cutting & shaving male clients.',
-      getValue: () => salonSeatingMode,
+      desc: 'Main feature — choose whether she is getting styled or cutting & shaving a male client.',
+      getValue: () => (salonSeatingMode === 'grooming_men' ? 'grooming_men' : 'client'),
       onSelect: (id, ctx) => {
-        salonSeatingMode = id;
+        if (id === 'grooming_men') {
+          if (salonSeatingMode === 'chair' || salonSeatingMode === 'stool') {
+            lastClientSeatingMode = salonSeatingMode;
+          }
+          salonSeatingMode = 'grooming_men';
+        } else {
+          salonSeatingMode = lastClientSeatingMode || 'chair';
+        }
         syncSalonStageWithSeatingMode(ctx);
       },
       options: [
-        { id: 'chair', label: '💈 Classic Chair', sub: 'Model is client' },
-        { id: 'stool', label: '🪑 Stool Close-Up', sub: 'Close barber contact' },
-        { id: 'grooming_men', label: '✂️ Model is Barber', sub: 'Grooming male client' }
-      ]
+        { id: 'client', label: '💇 Model is Client', sub: 'Getting her hair styled' },
+        { id: 'grooming_men', label: '✂️ Model is Barber', sub: 'Cutting & shaving male client' }
+      ],
+      subToggle: {
+        label: 'Client seating:',
+        isVisible: () => salonSeatingMode !== 'grooming_men',
+        getValue: () => (salonSeatingMode === 'stool' ? 'stool' : 'chair'),
+        onSelect: (id, ctx) => {
+          salonSeatingMode = id === 'stool' ? 'stool' : 'chair';
+          lastClientSeatingMode = salonSeatingMode;
+          syncSalonStageWithSeatingMode(ctx);
+        },
+        options: [
+          { id: 'chair', label: '💈 Classic Chair', hint: 'Hydraulic barber chair · standard working distance' },
+          { id: 'stool', label: '🪑 Stool Close-Up', hint: 'Low backless stool · closer face-to-face styling' }
+        ]
+      },
+      clientNote: {
+        label: () => (salonSeatingMode === 'grooming_men' ? 'Male client note:' : 'Session note:'),
+        placeholder: () => (salonSeatingMode === 'grooming_men'
+          ? 'Optional: describe the male client (age, fade/beard, vibe)…'
+          : 'Optional: describe cape fit, barber proximity, or mirror mood…')
+      }
     },
     finishChecks: [
       { id: 'identity', label: 'Preserve recognizable facial identity', detail: 'Keep the same adult woman; no face replacement or identity drift.', checked: true },
@@ -1946,42 +1980,6 @@
     renderBeforeFields(secId, slot, ctx) {
       if (secId === 'salonStageSec') {
         syncSalonStageWithSeatingMode(ctx);
-        const isStool = salonSeatingMode === 'stool';
-        const isGrooming = salonSeatingMode === 'grooming_men';
-        const isChair = !isStool && !isGrooming;
-        const sw = document.createElement('div');
-        sw.className = 'salon-seating-switch-card';
-        sw.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;width:100%;">
-            <div><strong style="font-size:13px;display:block;">Barber Role, Seating &amp; Presence</strong><span style="font-size:11px;color:var(--muted);">Choose chair client, backless stool close-contact, or female model grooming men.</span></div>
-            <div class="seg-control">
-              <button type="button" class="seg-btn ${isChair ? 'active' : ''}" id="btnSeatingChair">💈 Classic Chair (Client)</button>
-              <button type="button" class="seg-btn ${isStool ? 'active' : ''}" id="btnSeatingStool">🪑 Stool &amp; Close Barber (Client)</button>
-              <button type="button" class="seg-btn ${isGrooming ? 'active' : ''}" id="btnRoleGrooming">✂️ Model Grooming Men (Barber)</button>
-            </div>
-          </div>`;
-        sw.querySelector('#btnSeatingChair')?.addEventListener('click', () => {
-          salonSeatingMode = 'chair';
-          syncSalonStageWithSeatingMode(ctx);
-          window.AfterglowSalon?.syncRoleBar?.();
-          ctx.renderFields();
-          ctx.buildPrompt();
-        });
-        sw.querySelector('#btnSeatingStool')?.addEventListener('click', () => {
-          salonSeatingMode = 'stool';
-          syncSalonStageWithSeatingMode(ctx);
-          window.AfterglowSalon?.syncRoleBar?.();
-          ctx.renderFields();
-          ctx.buildPrompt();
-        });
-        sw.querySelector('#btnRoleGrooming')?.addEventListener('click', () => {
-          salonSeatingMode = 'grooming_men';
-          syncSalonStageWithSeatingMode(ctx);
-          window.AfterglowSalon?.syncRoleBar?.();
-          ctx.renderFields();
-          ctx.buildPrompt();
-        });
-        slot.appendChild(sw);
       } else if (secId === 'salonHairSec') {
         const card = document.createElement('div');
         card.className = 'hair-texture-protect-card';
@@ -2716,6 +2714,10 @@
       if (extraNegative.trim()) salonNegatives.push(extraNegative.trim());
       if (refDirectives?.negativeAdditions?.length) salonNegatives.push(...refDirectives.negativeAdditions);
 
+      const roleNoteText = (ctx.getRoleNote?.() || '').trim();
+      if (roleNoteText) {
+        lines.push(isFemaleModelBarber ? `MALE CLIENT BRIEF: ${roleNoteText}` : `SESSION NOTE: ${roleNoteText}`);
+      }
       lines.push('AVOID / NEGATIVE GUIDANCE', dedupeNegatives(salonNegatives).map(x => '• ' + x).join('\n'));
 
       const outText = lines.join('\n').replace(/\n{3,}/g, '\n\n');
@@ -2724,7 +2726,10 @@
         : (isStool
           ? ['mode', 'salonVenue', 'salonTime', 'salonStoolType', 'salonBarberProximity', 'salonStage', 'salonStoolModelPosture', 'salonHaircut', 'salonFaceHairCoverage', 'salonClipperGuard', 'salonCape', 'salonCamera']
           : ['mode', 'salonVenue', 'salonTime', 'salonStage', 'salonChairPose', 'salonStylist', 'salonExpression', 'salonHaircut', 'salonFaceHairCoverage', 'salonClipperGuard', 'salonCape', 'salonCamera']);
-      const summaryTags = sumIds.filter(id => ctx.fields[id] && values[id]).map(id => ({ label: ctx.fields[id].label, value: values[id].label }));
+      const summaryTags = sumIds.filter(id => ctx.fields[id] && values[id]).map(id => ({
+        label: typeof ctx.fields[id].label === 'function' ? ctx.fields[id].label(ctx) : ctx.fields[id].label,
+        value: values[id].label
+      }));
       const mLabels = { dry: 'Dry & Blown-out', damp: 'Damp / Misted', wet: 'Soaked Wet' };
       summaryTags.splice(6, 0, { label: 'Moisture', value: mLabels[salonHairMoisture] || 'Damp' });
 

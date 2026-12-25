@@ -146,21 +146,44 @@
         ${cfg.lookbookFormats.map((f, i) => `<button type="button" class="seg-btn ${i === 0 ? 'active' : ''}" data-format="${escapeHtml(f.id)}">${escapeHtml(f.label)}</button>`).join('')}
       </div>` : '';
 
-    const roleBarHtml = cfg.roleToggle ? `
-      <section class="ag-role-bar" id="agRoleBar" aria-label="${escapeHtml(cfg.roleToggle.title || 'Dual Role Selector')}">
-        <div class="ag-role-bar-meta">
-          <span class="ag-role-kicker">✦ Dual-Role Feature</span>
-          <strong class="ag-role-title">${escapeHtml(cfg.roleToggle.title || 'Choose Model Role')}</strong>
-          <span class="ag-role-sub">${escapeHtml(cfg.roleToggle.desc || 'Switch who leads the moment—always visible.')}</span>
-        </div>
-        <div class="ag-role-options" role="group" aria-label="Role options">
-          ${(cfg.roleToggle.options || []).map(o => `
-            <button type="button" class="ag-role-btn" data-role-id="${escapeHtml(o.id)}">
-              <span class="ag-role-btn-main">${escapeHtml(o.label)}</span>
-              ${o.sub ? `<span class="ag-role-btn-sub">${escapeHtml(o.sub)}</span>` : ''}
+    const subToggleHtml = cfg.roleToggle?.subToggle ? `
+      <div class="ag-role-subrow" id="agRoleSubRow">
+        <span class="ag-role-subrow-label">${escapeHtml(cfg.roleToggle.subToggle.label || 'Style:')}</span>
+        <div class="ag-role-subrow-pills" role="group" aria-label="${escapeHtml(cfg.roleToggle.subToggle.label || 'Role options')}">
+          ${(cfg.roleToggle.subToggle.options || []).map(o => `
+            <button type="button" class="ag-role-subbtn" data-sub-id="${escapeHtml(o.id)}" title="${escapeHtml(o.hint || '')}">
+              ${escapeHtml(o.label)}
             </button>
           `).join('')}
         </div>
+        <span class="ag-role-subrow-hint" id="agRoleSubHint"></span>
+      </div>` : '';
+
+    const roleNoteHtml = cfg.roleToggle?.clientNote ? `
+      <div class="ag-role-note-wrap" id="agRoleNoteWrap">
+        <label class="ag-role-note-label" for="agRoleNoteInput" id="agRoleNoteLabel">${escapeHtml(cfg.roleToggle.clientNote.label || 'Role / Client Note')}</label>
+        <input type="text" class="ag-role-note-input" id="agRoleNoteInput" placeholder="${escapeHtml(cfg.roleToggle.clientNote.placeholder || '')}">
+      </div>` : '';
+
+    const roleBarHtml = cfg.roleToggle ? `
+      <section class="ag-role-bar" id="agRoleBar" aria-label="${escapeHtml(cfg.roleToggle.title || 'Dual Role Selector')}">
+        <div class="ag-role-bar-top">
+          <div class="ag-role-bar-meta">
+            <span class="ag-role-kicker">✦ Dual-Role Feature</span>
+            <strong class="ag-role-title">${escapeHtml(cfg.roleToggle.title || 'Choose Model Role')}</strong>
+            <span class="ag-role-sub">${escapeHtml(cfg.roleToggle.desc || 'Switch who leads the moment—always visible.')}</span>
+          </div>
+          <div class="ag-role-options" role="group" aria-label="Role options">
+            ${(cfg.roleToggle.options || []).map(o => `
+              <button type="button" class="ag-role-btn" data-role-id="${escapeHtml(o.id)}">
+                <span class="ag-role-btn-main">${escapeHtml(o.label)}</span>
+                ${o.sub ? `<span class="ag-role-btn-sub">${escapeHtml(o.sub)}</span>` : ''}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        ${subToggleHtml}
+        ${roleNoteHtml}
       </section>` : '';
 
     shell.innerHTML = `
@@ -192,7 +215,8 @@
                 <h2 id="stepTitle">Studio</h2>
                 <p id="stepDescription"></p>
               </div>
-              <div class="step-head-right" style="display:flex;align-items:center;gap:8px;">
+              <div class="step-head-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
+                ${cfg.roleToggle ? `<button type="button" class="ag-role-context-pill hidden" id="agRoleContextPill" title="Jump to role selector to change mode"></button>` : ''}
                 <button type="button" class="btn btn-quiet btn-small ag-sec-lock-btn" id="sectionLockBtn" title="Lock or unlock all fields in this section during randomize">🔓 Lock section</button>
                 <div class="step-icon" id="stepIcon">✦</div>
               </div>
@@ -296,6 +320,7 @@
     let promptHistory = [];
     let customDirection = '';
     let extraNegative = '';
+    let roleNote = '';
     let hairMoisture = cfg.defaultMoisture || 'dry';
     let wardrobeMode = cfg.defaultWardrobeMode || 'ensemble';
     let outputType = cfg.defaultOutputType || 'single';
@@ -356,6 +381,8 @@
       setCustomDirection: (v) => { customDirection = String(v || ''); },
       getExtraNegative: () => extraNegative,
       setExtraNegative: (v) => { extraNegative = String(v || ''); },
+      getRoleNote: () => roleNote,
+      setRoleNote: (v) => { roleNote = String(v || ''); },
       getMoisture: () => hairMoisture,
       setMoisture: (m) => { hairMoisture = m; },
       getWardrobeMode: () => wardrobeMode,
@@ -559,6 +586,7 @@
         nextBtn.textContent = idx === secs.length - 1 ? `Back to ${secs[0]?.short || secs[0]?.name || secs[0]?.label || 'start'} ↺` : 'Next step →';
       }
       renderFields();
+      syncRoleBar();
       syncSectionLockBtn();
       if (shouldScroll && el('stepCard')) {
         window.scrollTo({ top: Math.max(0, el('stepCard').getBoundingClientRect().top + window.scrollY - 64), behavior: 'smooth' });
@@ -664,12 +692,13 @@
       wrap.className = 'field' + (f.fullWidth || ['pose', 'background'].includes(id) ? ' full' : '');
       wrap.dataset.fieldId = id;
 
+      const fieldLabel = typeof f.label === 'function' ? f.label(ctx) : f.label;
       const lab = document.createElement('div');
       lab.className = 'label-row';
       const titleWrap = document.createElement('div');
       titleWrap.className = 'label-title-wrap';
       const label = document.createElement('label');
-      label.textContent = f.label;
+      label.textContent = fieldLabel;
       label.htmlFor = 'field-' + id;
 
       const isRefLocked = !!(root.AfterglowRefPicker?.isFieldLocked?.(id));
@@ -681,7 +710,7 @@
       lockBtn.type = 'button';
       lockBtn.className = 'lock-btn' + (isLocked ? ' locked' : '');
       lockBtn.title = isLocked ? 'Locked (click to unlock)' : 'Lock choice during randomize';
-      lockBtn.setAttribute('aria-label', `${isLocked ? 'Unlock' : 'Lock'} ${f.label}`);
+      lockBtn.setAttribute('aria-label', `${isLocked ? 'Unlock' : 'Lock'} ${fieldLabel}`);
       lockBtn.setAttribute('aria-pressed', String(isLocked));
       lockBtn.textContent = isLocked ? '🔒' : '🔓';
       lockBtn.addEventListener('click', () => toggleLock(id));
@@ -702,7 +731,7 @@
             root.AfterglowRefPicker.setFeature(feat, false);
             renderFields();
             buildPrompt();
-            toast(`Unlocked ${f.label} from reference inheritance`);
+            toast(`Unlocked ${fieldLabel} from reference inheritance`);
           }
         });
         titleWrap.append(badge, unlockBtn);
@@ -740,7 +769,7 @@
 
       const menu = document.createElement('div');
       menu.className = 'select-menu';
-      menu.innerHTML = `<div class="select-menu-toolbar"><input class="select-search" type="search" aria-label="Search ${escapeHtml(f.label)}" placeholder="Search ${escapeHtml(f.label.toLowerCase())}…"><span class="select-match-count"></span>${visibleOpts.length >= 25 ? `<button type="button" class="select-browse-btn" title="Open Option Browser">⤢ Browse</button>` : ''}</div><div class="option-list" role="listbox" aria-label="${escapeHtml(f.label)} options"></div>`;
+      menu.innerHTML = `<div class="select-menu-toolbar"><input class="select-search" type="search" aria-label="Search ${escapeHtml(fieldLabel)}" placeholder="Search ${escapeHtml(fieldLabel.toLowerCase())}…"><span class="select-match-count"></span>${visibleOpts.length >= 25 ? `<button type="button" class="select-browse-btn" title="Open Option Browser">⤢ Browse</button>` : ''}</div><div class="option-list" role="listbox" aria-label="${escapeHtml(fieldLabel)} options"></div>`;
 
       const list = menu.querySelector('.option-list');
 
@@ -771,7 +800,7 @@
         trigger.setAttribute('aria-expanded', 'false');
         root.AfterglowOptionBrowser?.open({
           fieldId: id,
-          fieldLabel: f.label,
+          fieldLabel,
           opts: visibleOpts,
           currentOpt: values[id],
           formatCat,
@@ -1625,6 +1654,7 @@
         c: { ...checkState },
         d: customDirection,
         n: extraNegative,
+        rn: roleNote,
         hm: hairMoisture,
         wm: wardrobeMode,
         o: outputType,
@@ -1659,6 +1689,7 @@
       }
       if (typeof o.d === 'string') customDirection = o.d;
       if (typeof o.n === 'string') extraNegative = o.n;
+      if (typeof o.rn === 'string') roleNote = o.rn;
       if (typeof o.hm === 'string') hairMoisture = o.hm;
       if (o.wm === 'ensemble' || o.wm === 'separates') wardrobeMode = o.wm;
       if (typeof o.o === 'string') outputType = o.o;
@@ -1723,6 +1754,7 @@
       if (Array.isArray(cfg.finishChecks)) cfg.finishChecks.forEach(c => { checkState[c.id] = !!c.checked; });
       customDirection = '';
       extraNegative = '';
+      roleNote = '';
       hairMoisture = cfg.defaultMoisture || 'dry';
       wardrobeMode = cfg.defaultWardrobeMode || 'ensemble';
       outputType = cfg.defaultOutputType || 'single';
@@ -1855,14 +1887,62 @@
     load();
     loadHistory();
     loadFromHash();
+    function isRoleSectionActive() {
+      const sid = cfg.roleToggle?.sectionId;
+      if (!sid) return true;
+      return Array.isArray(sid) ? sid.includes(activeSection) : activeSection === sid;
+    }
+
     function syncRoleBar() {
       if (!cfg.roleToggle) return;
       const cur = typeof cfg.roleToggle.getValue === 'function' ? cfg.roleToggle.getValue() : '';
+      const roleBar = el('agRoleBar');
+      const onRoleTab = isRoleSectionActive();
+      if (roleBar) roleBar.classList.toggle('hidden', !onRoleTab);
+
       document.querySelectorAll('#agRoleBar .ag-role-btn').forEach(btn => {
         const isAct = btn.dataset.roleId === cur;
         btn.classList.toggle('active', isAct);
         btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
       });
+
+      const sub = cfg.roleToggle.subToggle;
+      const subRow = el('agRoleSubRow');
+      let subLabel = '';
+      if (sub && subRow) {
+        const show = typeof sub.isVisible === 'function' ? !!sub.isVisible(ctx) : true;
+        subRow.classList.toggle('hidden', !show);
+        const subVal = typeof sub.getValue === 'function' ? sub.getValue() : '';
+        subRow.querySelectorAll('.ag-role-subbtn').forEach(btn => {
+          const isAct = btn.dataset.subId === subVal;
+          btn.classList.toggle('active', isAct);
+          btn.setAttribute('aria-pressed', isAct ? 'true' : 'false');
+        });
+        const hintEl = el('agRoleSubHint');
+        const activeOpt = (sub.options || []).find(o => o.id === subVal);
+        if (hintEl) hintEl.textContent = activeOpt?.hint || '';
+        if (show && activeOpt) subLabel = activeOpt.label;
+      }
+
+      const pill = el('agRoleContextPill');
+      if (pill) {
+        const showPill = !onRoleTab && !!cfg.roleToggle.sectionId;
+        pill.classList.toggle('hidden', !showPill);
+        if (showPill) {
+          const activeRole = (cfg.roleToggle.options || []).find(o => o.id === cur);
+          const lbl = activeRole ? activeRole.label : cur;
+          pill.textContent = `${lbl}${subLabel ? ' · ' + subLabel : ''} ⇄`;
+        }
+      }
+
+      const noteInput = el('agRoleNoteInput');
+      const noteLabel = el('agRoleNoteLabel');
+      const noteCfg = cfg.roleToggle.clientNote;
+      if (noteInput && noteCfg) {
+        if (noteInput.value !== roleNote) noteInput.value = roleNote;
+        if (typeof noteCfg.label === 'function' && noteLabel) noteLabel.textContent = noteCfg.label(ctx);
+        if (typeof noteCfg.placeholder === 'function') noteInput.placeholder = noteCfg.placeholder(ctx);
+      }
     }
 
     if (cfg.roleToggle) {
@@ -1875,6 +1955,29 @@
           renderFields();
           buildPrompt();
         });
+      });
+      if (cfg.roleToggle.subToggle) {
+        document.querySelectorAll('#agRoleBar .ag-role-subbtn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sid = btn.dataset.subId;
+            pushUndoSnapshot();
+            if (typeof cfg.roleToggle.subToggle.onSelect === 'function') cfg.roleToggle.subToggle.onSelect(sid, ctx);
+            syncRoleBar();
+            renderFields();
+            buildPrompt();
+          });
+        });
+      }
+      el('agRoleContextPill')?.addEventListener('click', () => {
+        const sid = Array.isArray(cfg.roleToggle.sectionId) ? cfg.roleToggle.sectionId[0] : cfg.roleToggle.sectionId;
+        if (sid) goSection(sid, true);
+      });
+      el('agRoleNoteInput')?.addEventListener('input', (e) => {
+        roleNote = e.target.value;
+        buildPrompt._skipSave = true;
+        buildPrompt();
+        buildPrompt._skipSave = false;
+        scheduleSave();
       });
     }
 

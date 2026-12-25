@@ -192,6 +192,25 @@ def test_extra_regressions():
     for studio_file in ['photoshoot.html', 'salon.html', 'js/studios/photoshoot.js', 'js/studios/salon.js']:
         if studio_file not in sw_src:
             failures.append(f'sw.js missing precache entry for {studio_file}')
+    if 'agRoleContextPill' not in eng_src:
+        failures.append('studio-engine.js missing compact role context pill for non-role tabs')
+    for fname, expected_sec in [
+        ('salon.js', "sectionId: 'salonStageSec'"),
+        ('tattoo.js', "sectionId: 'tattooSessionSec'"),
+        ('makeup_spa.js', "sectionId: 'prepRitualSec'"),
+        ('gym.js', "sectionId: 'gymWorkoutSec'")
+    ]:
+        with open(os.path.join(ROOT, 'js', 'studios', fname), encoding='utf-8') as f:
+            s_src = f.read()
+        if 'salon-seating-switch-card' in s_src:
+            failures.append(f'{fname} still contains duplicate salon-seating-switch-card')
+        if expected_sec not in s_src:
+            failures.append(f'{fname} missing roleToggle {expected_sec}')
+    for fname in ['tattoo.js', 'makeup_spa.js', 'gym.js']:
+        with open(os.path.join(ROOT, 'js', 'studios', fname), encoding='utf-8') as f:
+            s_src = f.read()
+        if 'filterOpts:' not in s_src:
+            failures.append(f'{fname} missing role-based filterOpts on primary action field')
     return failures
 
 

@@ -359,8 +359,8 @@
   };
 
   const fields = {
-    tattooPose: { label: 'Model Pose & Posture', opts: tattooModelPoses, def: 0, section: 'tattooSubjectSec', group: 'Model & Posture' },
-    tattooExpression: { label: 'Model Facial Expression', opts: tattooExpressions, def: 0, section: 'tattooSubjectSec', group: 'Model & Posture' },
+    tattooPose: { label: () => (tattooRoleMode === 'artist' ? 'Model (Artist) Working Posture' : 'Model Pose & Posture'), opts: tattooModelPoses, def: 0, section: 'tattooSubjectSec', group: 'Model & Posture' },
+    tattooExpression: { label: () => (tattooRoleMode === 'artist' ? 'Artist Expression & Focus' : 'Model Facial Expression'), opts: tattooExpressions, def: 0, section: 'tattooSubjectSec', group: 'Model & Posture' },
     outfitCategory: { label: 'Ensemble Outfit Family', opts: OUTFIT_FAMILIES, def: 0, section: 'tattooSubjectSec', group: 'Wardrobe & Apparel', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = outfit.find(x => x.cat === o.text || x.label.toLowerCase().includes(o.text)); if (m) ctx.values.outfit = m; } } },
     outfit: { label: 'Full Outfit Ensemble (Dresses, Casual, Streetwear, Sets)', opts: outfit, def: 0, section: 'tattooSubjectSec', group: 'Wardrobe & Apparel', filterOpts: (opts, ctx) => { const c = ctx.values.outfitCategory?.text; return (!c || c === 'all') ? opts : opts.filter(o => o.cat === c || o.label.toLowerCase().includes(c)); } },
     topCategory: { label: 'Top Piece Category', opts: TOP_FAMILIES, def: 0, section: 'tattooSubjectSec', group: 'Two-Piece Separates', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = topPieces.find(x => x.cat === o.text); if (m) ctx.values.topPiece = m; } } },
@@ -373,8 +373,8 @@
     tattooHairFaceCoverage: { label: '% of face behind hair (veil coverage)', opts: hairFaceCoverageOpts, def: 0, section: 'tattooSubjectSec', group: 'Haircut & Styling' },
     tattooFaceObfuscMode: { label: 'Face concealment method', opts: faceObfuscModeOpts, def: 0, section: 'tattooSubjectSec', group: 'Haircut & Styling', fineTune: true },
 
-    tattooPlacement: { label: 'Anatomical Body Placement', opts: tattooPlacements, def: 0, section: 'tattooPlacementSec', group: 'Anatomical Placement', fullWidth: true },
-    tattooSecondaryPlacement: { label: 'Secondary / Dual Placement Layer', opts: tattooSecondaryPlacements, def: 0, section: 'tattooPlacementSec', group: 'Anatomical Placement', fineTune: true },
+    tattooPlacement: { label: () => (tattooRoleMode === 'artist' ? "Male Client's Tattoo Placement Zone" : 'Anatomical Body Placement'), opts: tattooPlacements, def: 0, section: 'tattooPlacementSec', group: 'Anatomical Placement', fullWidth: true },
+    tattooSecondaryPlacement: { label: () => (tattooRoleMode === 'artist' ? "Male Client's Secondary Placement" : 'Secondary / Dual Placement Layer'), opts: tattooSecondaryPlacements, def: 0, section: 'tattooPlacementSec', group: 'Anatomical Placement', fineTune: true },
     tattooContour: { label: 'Skeletal Contour & Alignment', opts: tattooContourFlows, def: 0, section: 'tattooPlacementSec', group: 'Anatomical Placement', fineTune: true },
     tattooSkinSensory: { label: 'Skin Canvas & Pore Detail', opts: tattooSkinSensories, def: 0, section: 'tattooPlacementSec', group: 'Anatomical Placement' },
 
@@ -383,8 +383,17 @@
     tattooStyle: { label: 'Technique & Line Weight', opts: tattooStyles, def: 0, section: 'tattooArtSec', group: 'Tattoo Art & Technique' },
     tattooScale: { label: 'Tattoo Scale & Density', opts: tattooScales, def: 0, section: 'tattooArtSec', group: 'Tattoo Art & Technique', fineTune: true },
 
-    tattooFreshness: { label: 'Tattoo Freshness & Skin State', opts: tattooFreshnesses, def: 0, section: 'tattooSessionSec', group: 'Session & Skin State' },
-    tattooInteraction: { label: 'Artist Interaction & Process', opts: tattooInteractions, def: 0, section: 'tattooSessionSec', group: 'Session & Skin State' },
+    tattooFreshness: { label: () => (tattooRoleMode === 'artist' ? "Male Client's Ink Stage / Freshness" : 'Tattoo Freshness & Skin State'), opts: tattooFreshnesses, def: 0, section: 'tattooSessionSec', group: 'Session & Skin State' },
+    tattooInteraction: {
+      label: () => (tattooRoleMode === 'artist' ? 'Artist-on-Client Ink Action' : 'Artist Interaction & Process'),
+      opts: tattooInteractions,
+      def: 0,
+      section: 'tattooSessionSec',
+      group: 'Session & Skin State',
+      filterOpts: (opts) => tattooRoleMode === 'artist'
+        ? opts.filter(o => /Model as Artist/i.test(o.label))
+        : opts.filter(o => !/Model as Artist/i.test(o.label))
+    },
     tattooLocationCategory: { label: 'Location Family Filter', opts: tattooLocationCategories, def: 0, section: 'tattooSessionSec', group: 'Location & Atmosphere', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = tattooLocations.find(x => x.cat === o.text); if (m) ctx.values.tattooLocation = m; } } },
     tattooLocation: { label: 'Shoot Location & Setting', opts: tattooLocations, def: 0, section: 'tattooSessionSec', group: 'Location & Atmosphere', categoryField: 'tattooLocationCategory', fullWidth: true },
 
@@ -526,7 +535,17 @@
     const act = sanitizeTattooArtist(rawAct);
     const effAct = (isTwoP && !isArtistRole && /solitary female model is alone/i.test(act)) ? 'close two-person tattoo studio session with the female model and male tattoo artist / partner as depicted in the collage panels' : act;
     if (isArtistRole) {
-      lines.push('DUAL-ROLE SCENE — MODEL AS TATTOO ARTIST:', '• Our adult female model is the skilled, approachable tattoo artist leading the session in sterile black nitrile gloves, captured candidly while working on a seated male client (keeping her face, hair, natural skin texture, and authentic expression clearly featured in the frame).');
+      lines.push(
+        'DUAL-ROLE SCENE — MODEL AS TATTOO ARTIST (DEDICATED BLUEPRINT):',
+        '• Practitioner Subject (Star of Frame): Our adult female model is the skilled tattoo artist leading the session, wearing sterile black nitrile gloves and studio-ready attire with her hair clear of the needle zone. Keep her face, hair, natural skin texture, and focused authentic expression clearly featured.',
+        '• Client Subject (Canvas): A seated or reclined adult male client occupies the tattoo chair/bed presenting the requested placement area (forearm, shoulder, upper arm, or back); keep him secondary and naturally scaled relative to her.',
+        `• Male Client Placement & Ink Brief: ${values.tattooPlacement?.label || 'forearm/shoulder'} — ${values.tattooMotif?.label || 'fine-line botanical motif'}.`
+      );
+      const rn = (ctx.getRoleNote?.() || '').trim();
+      if (rn) lines.push(`• Male Client Note: ${rn}`);
+    } else {
+      const rn = (ctx.getRoleNote?.() || '').trim();
+      if (rn) lines.push(`• Session Note: ${rn}`);
     }
     lines.push(`Session moment: ${effAct}. Shoot location & environment: ${effLoc}.`);
     lines.push(`Camera direction & optics (MANDATORY CAMERA OVERRIDE — ignore reference photo's camera angle & crop; re-shoot from this exact position): ${safeCam}. Color grade & film feel: ${val('tattooFilm')}.`);
@@ -555,6 +574,7 @@
     if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
 
     const negs = ['secondary women, multiple women', 'blurry distorted tattoo lines, misspelled lettering', ...R.getAntiAiNegatives({ isAiFace, isTwoPerson: isTwoP, moisture: hairMoisture }), isHealedMatte ? 'fresh red inflammation, shiny oily bandage ointment gloss' : 'faded chalky washed-out ink when fresh ink requested'];
+    if (isArtistRole) negs.push('female model seated as client, ungloved hands holding tattoo machine, tattoo appearing on wrong person, male artist replacing female model, missing male client');
     if (isAiFace && refDir?.negativeAdditions?.length) negs.push(...refDir.negativeAdditions);
     if (isFaceHidden) negs.push('visible front facial view, frontal eye contact, revealing turned-away face');
     negs.push(...getObfuscNegatives(obfMode));
@@ -618,6 +638,7 @@
     defaultWardrobeMode: 'separates',
     modeToggle: { idA: 'btnSingleMode', labelA: 'Single shot', idB: 'btnLookbookMode', labelB: '✦ 2×2 Macro Collage' },
     roleToggle: {
+      sectionId: 'tattooSessionSec',
       title: 'Who Is the Model?',
       desc: 'Main feature — capture her getting inked or working as the gloved tattoo artist.',
       getValue: () => tattooRoleMode,
@@ -628,7 +649,13 @@
       options: [
         { id: 'client', label: '🖋️ Getting Inked', sub: 'Model is client' },
         { id: 'artist', label: '🧤 Model is Artist', sub: 'Inking male client' }
-      ]
+      ],
+      clientNote: {
+        label: () => (tattooRoleMode === 'artist' ? 'Male client note:' : 'Session note:'),
+        placeholder: () => (tattooRoleMode === 'artist'
+          ? 'Optional: describe the male client (age, arm/shoulder canvas, vibe)…'
+          : 'Optional: describe artist framing, chair rest, or ink mood…')
+      }
     },
     refSectionId: 'tattooSubjectSec',
     moistureSectionId: 'tattooSubjectSec',
@@ -670,32 +697,6 @@
     renderBeforeFields: (secId, slot, ctx) => {
       if (secId === 'tattooSessionSec') {
         syncTattooInteractionWithRole(ctx);
-        const isArtist = tattooRoleMode === 'artist';
-        const sw = document.createElement('div');
-        sw.className = 'salon-seating-switch-card';
-        sw.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;width:100%;">
-            <div><strong style="font-size:13px;display:block;">Tattoo Session Role</strong><span style="font-size:11px;color:var(--muted);">Choose whether the model is getting inked or working as the tattoo artist on a male client.</span></div>
-            <div class="seg-control">
-              <button type="button" class="seg-btn ${!isArtist ? 'active' : ''}" id="btnTattooRoleClient">🖋️ Getting Inked (Client)</button>
-              <button type="button" class="seg-btn ${isArtist ? 'active' : ''}" id="btnTattooRoleArtist">🧤 Model as Tattoo Artist (Male Client)</button>
-            </div>
-          </div>`;
-        sw.querySelector('#btnTattooRoleClient')?.addEventListener('click', () => {
-          tattooRoleMode = 'client';
-          syncTattooInteractionWithRole(ctx);
-          window.AfterglowTattoo?.syncRoleBar?.();
-          ctx.renderFields();
-          ctx.buildPrompt();
-        });
-        sw.querySelector('#btnTattooRoleArtist')?.addEventListener('click', () => {
-          tattooRoleMode = 'artist';
-          syncTattooInteractionWithRole(ctx);
-          window.AfterglowTattoo?.syncRoleBar?.();
-          ctx.renderFields();
-          ctx.buildPrompt();
-        });
-        slot.appendChild(sw);
       }
       [['tattooHairCategory', 'tattooHair'], ['tattooMotifCategory', 'tattooMotif'], ['tattooLocationCategory', 'tattooLocation'], ['outfitCategory', 'outfit'], ['topCategory', 'topPiece'], ['bottomCategory', 'bottomPiece']].forEach(([cId, tId]) => {
         const cat = ctx.values[cId]?.text;

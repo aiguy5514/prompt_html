@@ -319,14 +319,34 @@
 
     prepDiscipline: { label: 'Ritual Discipline Filter', opts: prepRitualCategories, def: 0, section: 'prepRitualSec', group: 'Active Application & Spa Ritual', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = prepActions.find(x => x.cat === o.text); if (m) ctx.values.prepActiveAction = m; } } },
     prepPhase: { label: 'Treatment Phase Stage', opts: prepPhases, def: 0, section: 'prepRitualSec', group: 'Active Application & Spa Ritual', fineTune: true },
-    prepActiveAction: { label: 'Primary Makeup / Spa Moment', opts: prepActions, def: 0, section: 'prepRitualSec', group: 'Active Application & Spa Ritual', categoryField: 'prepDiscipline', fullWidth: true, rerenderOnChange: true, onChange: (o, ctx) => { if (o.cat === 'solo') ctx.values.prepPractitioner = prepPractitioners[0]; else if (o.cat === 'mua' && ctx.values.prepPractitioner?.text.includes('Zero')) ctx.values.prepPractitioner = prepPractitioners[1]; else if (o.cat === 'spa_ritual' && ctx.values.prepPractitioner?.text.includes('Zero')) ctx.values.prepPractitioner = prepPractitioners[2]; } },
-    prepPractitioner: { label: 'Artist / Spa Practitioner Setup', opts: prepPractitioners, def: 1, section: 'prepRitualSec', group: 'Active Application & Spa Ritual' },
+    prepActiveAction: {
+      label: () => (prepRoleMode === 'artist' ? 'MUA / Facialist Action on Male Client' : 'Primary Makeup / Spa Moment'),
+      opts: prepActions,
+      def: 0,
+      section: 'prepRitualSec',
+      group: 'Active Application & Spa Ritual',
+      categoryField: 'prepDiscipline',
+      fullWidth: true,
+      rerenderOnChange: true,
+      filterOpts: (opts) => prepRoleMode === 'artist'
+        ? opts.filter(o => /Model as Artist|Model as Facialist/i.test(o.label))
+        : opts.filter(o => !/Model as Artist|Model as Facialist/i.test(o.label)),
+      onChange: (o, ctx) => { if (prepRoleMode === 'artist') return; if (o.cat === 'solo') ctx.values.prepPractitioner = prepPractitioners[0]; else if (o.cat === 'mua' && ctx.values.prepPractitioner?.text.includes('Zero')) ctx.values.prepPractitioner = prepPractitioners[1]; else if (o.cat === 'spa_ritual' && ctx.values.prepPractitioner?.text.includes('Zero')) ctx.values.prepPractitioner = prepPractitioners[2]; }
+    },
+    prepPractitioner: {
+      label: 'Artist / Spa Practitioner Setup',
+      opts: prepPractitioners,
+      def: 1,
+      section: 'prepRitualSec',
+      group: 'Active Application & Spa Ritual',
+      isVisible: () => prepRoleMode !== 'artist'
+    },
 
-    prepPose: { label: 'Chair / Treatment Bed Posture', opts: prepPoses, def: 0, section: 'prepGlamSec', group: 'Posture & Composure' },
-    prepExpression: { label: 'Facial Expression & Mood', opts: prepExpressions, def: 0, section: 'prepGlamSec', group: 'Posture & Composure' },
-    prepSkinFinish: { label: 'Complexion & Skin Finish', opts: prepSkinFinishes, def: 0, section: 'prepGlamSec', group: 'Skin, Lips & Eye Prep' },
-    prepLipLook: { label: 'Lip Prep / Pigment Tone', opts: prepLipLooks, def: 0, section: 'prepGlamSec', group: 'Skin, Lips & Eye Prep', fineTune: true },
-    prepEyeDetail: { label: 'Eye Prep & Liner Focus', opts: prepEyeLooks, def: 1, section: 'prepGlamSec', group: 'Skin, Lips & Eye Prep', fineTune: true },
+    prepPose: { label: () => (prepRoleMode === 'artist' ? 'Model (MUA / Facialist) Stance' : 'Chair / Treatment Bed Posture'), opts: prepPoses, def: 0, section: 'prepGlamSec', group: 'Posture & Composure' },
+    prepExpression: { label: () => (prepRoleMode === 'artist' ? 'Practitioner Expression & Focus' : 'Facial Expression & Mood'), opts: prepExpressions, def: 0, section: 'prepGlamSec', group: 'Posture & Composure' },
+    prepSkinFinish: { label: () => (prepRoleMode === 'artist' ? "Male Client's Skin Finish" : 'Complexion & Skin Finish'), opts: prepSkinFinishes, def: 0, section: 'prepGlamSec', group: 'Skin, Lips & Eye Prep' },
+    prepLipLook: { label: 'Lip Prep / Pigment Tone', opts: prepLipLooks, def: 0, section: 'prepGlamSec', group: 'Skin, Lips & Eye Prep', fineTune: true, isVisible: () => prepRoleMode !== 'artist' },
+    prepEyeDetail: { label: 'Eye Prep & Liner Focus', opts: prepEyeLooks, def: 1, section: 'prepGlamSec', group: 'Skin, Lips & Eye Prep', fineTune: true, isVisible: () => prepRoleMode !== 'artist' },
 
     prepCamera: { label: 'Macro Framing & Perspective', opts: prepCameras, def: 0, section: 'prepCameraSec', group: 'Optics & Vanity Lighting' },
     prepLighting: { label: 'Lighting & Practicals', opts: prepLightings, def: 0, section: 'prepCameraSec', group: 'Optics & Vanity Lighting' },
@@ -439,7 +459,15 @@
 
     const isTwoP = isPrepArtist || (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('makeup_spa', col.packKey));
     if (isPrepArtist) {
-      lines.push('DUAL-ROLE SCENE — MODEL AS MUA / FACIALIST:', '• Our adult female model is the skilled makeup artist / holistic facialist attending attentively to a seated or reclined male client; capture her natural beauty, hair, hands, and warm focused expression clearly as the visual star of the shot. Strictly zero secondary women in frame.', '');
+      const rn = (ctx.getRoleNote?.() || '').trim();
+      lines.push(
+        'DUAL-ROLE SCENE — MODEL AS MUA / FACIALIST (DEDICATED BLUEPRINT):',
+        '• Practitioner Subject (Star of Frame): Our adult female model is the skilled makeup artist / holistic facialist attending attentively to a seated or reclined adult male client; keep her face, natural beauty, hair, hands, and warm focused expression clearly featured as the visual star of the shot.',
+        '• Client Subject: An adult male client seated in the vanity chair or reclined on the spa bed receiving care (secondary framing, natural scale, zero female makeup applied unless subtle grooming matte finish).',
+        rn ? `• Male Client Note: ${rn}` : '',
+        '• Strictly zero secondary women in frame.',
+        ''
+      );
     } else if (!isSolo || isTwoP) {
       lines.push('SOLITARY FEMALE MODEL & PRACTITIONER DISCIPLINE:', `• ${isTwoP && isSolo ? 'Female model alongside one male MUA/spa practitioner as depicted in the collage panels' : practitionerText}. Strictly zero secondary women, female assistants, or female bystanders anywhere in the frame or background.`, '');
     } else {
@@ -502,7 +530,7 @@
     lines.push('', 'IDENTITY & REALISM SAFEGUARDS:');
     checks.forEach(c => lines.push('• ' + c));
 
-    const negs = [isPrepArtist ? 'secondary women, multiple women in background' : 'secondary women, multiple women in background, female makeup artist, female aesthetician', ...R.getAntiAiNegatives({ isAiFace, isTwoPerson: !isSolo || isTwoP, moisture: hairMoisture }), 'warped brushes, distorted dropper bottles'];
+    const negs = [isPrepArtist ? 'secondary women, multiple women in background, female model receiving facial, heavy lipstick on male client, female model wearing spa sheet mask, male artist replacing female model, missing male client' : 'secondary women, multiple women in background, female makeup artist, female aesthetician', ...R.getAntiAiNegatives({ isAiFace, isTwoPerson: !isSolo || isTwoP, moisture: hairMoisture }), 'warped brushes, distorted dropper bottles'];
     if (isAiFace && refDir?.negativeAdditions?.length) negs.push(...refDir.negativeAdditions);
     if (isSolo && !isTwoP) negs.push('second person standing behind chair, extra hands touching face');
     if (isFaceHidden) negs.push('visible front facial view, frontal eye contact, revealing turned-away face');
@@ -572,6 +600,7 @@
     ratios: ['9:16', '4:5', '3:4', '1:1', '3:2'],
     modeToggle: { idA: 'btnSingleMode', labelA: 'Single shot', idB: 'btnLookbookMode', labelB: '✦ 2×2 Prep Collage' },
     roleToggle: {
+      sectionId: 'prepRitualSec',
       title: 'Who Is the Model?',
       desc: 'Main feature — capture her receiving glam/spa care or attending a male client.',
       getValue: () => prepRoleMode,
@@ -582,7 +611,13 @@
       options: [
         { id: 'client', label: '✨ Receiving Care', sub: 'Model is client' },
         { id: 'artist', label: '💄 Model is MUA / Spa', sub: 'Grooming male client' }
-      ]
+      ],
+      clientNote: {
+        label: () => (prepRoleMode === 'artist' ? 'Male client note:' : 'Session note:'),
+        placeholder: () => (prepRoleMode === 'artist'
+          ? 'Optional: describe the male client (skin tone, beard, spa vibe)…'
+          : 'Optional: describe mirror mood, lighting, or treatment feel…')
+      }
     },
     refSectionId: 'prepHairWardrobeSec',
     moistureSectionId: 'prepHairWardrobeSec',
@@ -612,32 +647,6 @@
     renderBeforeFields: (secId, slot, ctx) => {
       if (secId === 'prepRitualSec') {
         syncPrepActionWithRole(ctx);
-        const isArtist = prepRoleMode === 'artist';
-        const sw = document.createElement('div');
-        sw.className = 'salon-seating-switch-card';
-        sw.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;width:100%;">
-            <div><strong style="font-size:13px;display:block;">Vanity &amp; Spa Role</strong><span style="font-size:11px;color:var(--muted);">Choose whether the model is receiving glam/spa care or acting as MUA / facialist for a male client.</span></div>
-            <div class="seg-control">
-              <button type="button" class="seg-btn ${!isArtist ? 'active' : ''}" id="btnPrepRoleClient">✨ Receiving Glam / Spa (Client)</button>
-              <button type="button" class="seg-btn ${isArtist ? 'active' : ''}" id="btnPrepRoleArtist">💄 Model as MUA / Facialist (Male Client)</button>
-            </div>
-          </div>`;
-        sw.querySelector('#btnPrepRoleClient')?.addEventListener('click', () => {
-          prepRoleMode = 'client';
-          syncPrepActionWithRole(ctx);
-          window.AfterglowMakeupSpa?.syncRoleBar?.();
-          ctx.renderFields();
-          ctx.buildPrompt();
-        });
-        sw.querySelector('#btnPrepRoleArtist')?.addEventListener('click', () => {
-          prepRoleMode = 'artist';
-          syncPrepActionWithRole(ctx);
-          window.AfterglowMakeupSpa?.syncRoleBar?.();
-          ctx.renderFields();
-          ctx.buildPrompt();
-        });
-        slot.appendChild(sw);
       }
     },
     renderSpecialSection: (secId, host, ctx) => {
