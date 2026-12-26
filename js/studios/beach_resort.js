@@ -10,7 +10,7 @@
   } = D;
   const {
     parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeHairForVeil,
-    sanitizeMakeupForVeil, dedupeNegatives, buildObfuscClause, getObfuscNegatives,
+    sanitizeMakeupForVeil, sanitizeHiddenFaceText, dedupeNegatives, buildObfuscClause, getObfuscNegatives,
     sanitizeForAiFace, neutralizeHeritageForAiFace
   } = V;
 
@@ -195,7 +195,7 @@
     { id: 'beachVenueSec', label: 'Coast & Pool', icon: '🏝️', title: '1 · Beach, Pool & Yacht Setting', desc: 'Select Mediterranean cliffside pools, tropical coves, black-sand beaches, or yachts.', fields: ['beachVenueCategory', 'beachVenue', 'beachTime'] },
     { id: 'beachActionSec', label: 'Pose & Mood', icon: '🌊', title: '2 · Action, Gaze & Vibes', desc: 'Set natural emerging-from-water motion, poolside lounging, and sunlit mood.', fields: ['beachAction', 'beachExpression', 'beachVibe'] },
     { id: 'beachPhysiqueSec', label: 'Hair & Water', icon: '💧', title: '3 · Hair Moisture & Sunlit Skin', desc: 'Control salt-mist or pool-soaked wet hair physics, droplets, and privacy framing.', fields: ['beachHairCategory', 'beachHair', 'beachHairFaceCoverage', 'beachSkinState', 'beachFaceObfuscMode'], fineTuneFields: ['beachFaceObfuscMode'] },
-    { id: 'beachWardrobeSec', label: 'Swim & Resort', icon: '👙', title: '4 · Swimwear & Resort Separates', desc: 'Pick 30 sculpted swim & resort looks or pair coastal two-piece separates.', fields: ['beachOutfitCategory', 'beachOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'beachAccessory'], fineTuneFields: ['beachAccessory'] },
+    { id: 'beachWardrobeSec', label: 'Swim & Resort', icon: '👙', title: '4 · Swimwear & Resort Separates', desc: 'Pick 38 sculpted swim & resort looks or pair coastal two-piece separates.', fields: ['beachOutfitCategory', 'beachOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'beachAccessory'], fineTuneFields: ['beachAccessory'] },
     { id: 'beachCameraSec', label: 'Light & Optics', icon: '📷', title: '5 · Sun Reflections & Film Optics', desc: 'Fine-tune sunlight bounce, water sparkle, camera lens, and 2×2 resort layout.', fields: ['beachLighting', 'beachFraming', 'beachAngle', 'beachLens', 'aspect'], fineTuneFields: ['beachAngle', 'beachLens', 'aspect'] },
     { id: 'finish', label: 'Finish & Collage', icon: '✦', title: '6 · Finish & Safeguards', desc: 'Toggle Single shot vs 2×2 Resort Series collage and review realism checks.', fields: [] }
   ];
@@ -219,11 +219,12 @@
     const veilRaw = values.beachHairFaceCoverage?.label || '';
     const veilTier = parseVeilTier(veilRaw);
     const obfuscObj = values.beachFaceObfuscMode || faceObfuscModeOpts[0];
-    const obfuscMode = obfuscObj.id || 'none';
-    const isHidden = veilTier !== '0' || (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
+    const obfuscMode = obfuscObj.text || 'none';
+    const isHidden = ['65_70', '80_85', '95_100'].includes(veilTier) || (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
     const refDir = rp ? rp.getPromptDirectives({ studio: 'beach_resort', veilTier, obfuscMode, hideEyes: isHidden }) : null;
     const isAiFace = !!(refDir && refDir.isAiFace);
     const cleanAi = (s) => isAiFace ? sanitizeForAiFace(neutralizeHeritageForAiFace(s || '')) : (s || '');
+    const hideWrap = (s) => isHidden ? sanitizeHiddenFaceText(s, true, veilTier, obfuscMode) : s;
 
     const ov = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
       ? window.AfterglowCollages.getOverlapOverrides({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey)
@@ -235,7 +236,7 @@
       : (rp?.isFeatureInherited('haircut')
         ? rp.getInheritedFieldText('haircut')
         : (values.beachHair?.text || 'effortless salt-tousled hair'));
-    hairText = sanitizeHairForVeil(hairText, veilTier);
+    hairText = hideWrap(cleanAi(sanitizeHairForVeil(hairText, veilTier)));
 
     let outfitText = '';
     if (ov.outfitDesc) {
@@ -250,6 +251,13 @@
     } else {
       outfitText = values.beachOutfit?.text || 'sculpted terracotta matte bikini';
     }
+    outfitText = cleanAi(outfitText);
+
+    const skinStateT = hideWrap(cleanAi(values.beachSkinState?.text || 'glistening water droplets and real sun-warmed skin micro-pores'));
+    const accessoryT = hideWrap(cleanAi(values.beachAccessory?.text || 'delicate gold beach jewelry'));
+    const venueT = hideWrap(cleanAi(values.beachVenue?.text || 'Aegean infinity pool'));
+    const actionT = hideWrap(cleanAi(values.beachAction?.text || 'relaxed poolside poise'));
+    const vibeT = hideWrap(cleanAi(values.beachVibe?.text || 'effortless coastal luxury'));
 
     const exprT = isHidden
       ? 'face concealed per selected veil/privacy setting'
@@ -281,12 +289,12 @@
     if (veilRule?.primary) lines.push(veilRule.primary);
     if (veilRule?.strict) lines.push(`• Veil & Hair Coverage: ${veilRule.strict}`);
     if (obfClause) lines.push(`• Privacy & Obfuscation Direction: ${obfClause}`);
-    lines.push(`• Skin & Water Realism: ${values.beachSkinState?.text || 'glistening water droplets and real sun-warmed skin micro-pores'}.`);
-    lines.push(`• Swimwear & Resort Styling: ${outfitText}; ${values.beachAccessory?.text || 'delicate gold beach jewelry'}${ov.glassesDesc ? '; Eyewear: ' + ov.glassesDesc : ''}.`);
+    lines.push(`• Skin & Water Realism: ${skinStateT}.`);
+    lines.push(`• Swimwear & Resort Styling: ${outfitText}; ${accessoryT}${ov.glassesDesc ? '; Eyewear: ' + ov.glassesDesc : ''}.`);
 
     lines.push('', 'VENUE, ACTION & OPTICS:');
-    lines.push(`• Coastal Setting & Time: ${values.beachVenue?.text || 'Aegean infinity pool'}, ${values.beachTime?.text || 'golden hour sun'}.`);
-    lines.push(`• Pose & Vibe: ${values.beachAction?.text || 'relaxed poolside poise'}; ${exprT}; ${values.beachVibe?.text || 'effortless coastal luxury'}.`);
+    lines.push(`• Coastal Setting & Time: ${venueT}, ${values.beachTime?.text || 'golden hour sun'}.`);
+    lines.push(`• Pose & Vibe: ${actionT}; ${exprT}; ${vibeT}.`);
     lines.push(`• Light & Film Camera: ${values.beachLighting?.text || 'warm golden coastal bounce'}, ${values.beachFraming?.text || 'medium-full editorial portrait'}, ${values.beachAngle?.text || 'eye-level lens'}, ${values.beachLens?.text || '50mm f/1.8 prime'}, ${values.aspect?.text || '3:4 portrait'}, authentic 35mm film grain.`);
 
     if (numMode === 'collage' && window.AfterglowCollages) {
@@ -303,12 +311,14 @@
     if (getCustomDirection().trim()) lines.push('', `Additional Creative Direction: ${getCustomDirection().trim()}`);
     if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
 
-    const negs = ['plastic bronze spray tan, waxy CGI skin, artificial neon ocean water, distorted hands or feet, six toes, floating swimwear'];
+    const negs = ['plastic bronze spray tan, waxy CGI skin, artificial neon ocean water, distorted hands or feet, six toes, floating swimwear', ...R.getAntiAiNegatives({ isAiFace, moisture: hairMoisture })];
     lines.push('', 'REALISM & SAFEGUARDS:');
     if (checkState.identity && !isAiFace) lines.push('• Identity Preservation: Keep exact facial identity, bone structure, and natural body proportions from the reference photo.');
-    if (checkState.waterSkin) lines.push('• Real Water Caustics: Natural sunlight refractions and glistening skin droplets with visible micro-pores.');
+    lines.push('• ' + R.getBodyProportionBullet({ isAiFace }));
+    if (checkState.waterSkin) lines.push('• ' + R.getSkinRealismBullet());
     if (checkState.horizon) { lines.push('• Horizon & Shadow Lock: Keep ocean/pool horizon strictly level with physically coherent sun shadows.'); negs.push('warped horizon line, tilted ocean'); }
-    if (checkState.hairPhysics) lines.push('• Hair Physics Lock: Authentic salt-mist weight, wet strand separation, and natural coastal wind motion.');
+    if (checkState.hairPhysics) lines.push('• ' + R.getHairRealismBullet({ moisture: hairMoisture }));
+    lines.push('• ' + R.getDocumentaryPhotoBullet());
     if (checkState.noWatermark) negs.push('watermarks, resort signage, text overlays, brand logos');
     if (refDir?.negativeAdditions) negs.push(...refDir.negativeAdditions);
     if (hairMoisture === 'wet') negs.push('dry hair, fluffy blown-out dry volume');

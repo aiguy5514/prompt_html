@@ -9,34 +9,9 @@
 (function (root) {
   'use strict';
 
-  function splitPositiveNegative(raw) {
-    if (root.AfterglowUtils?.splitPositiveNegative) {
-      return root.AfterglowUtils.splitPositiveNegative(raw, false);
-    }
-    const text = String(raw || '');
-    const negMarkers = [
-      /(?:^|\n)[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE|Avoid|Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid)\s*:/im
-    ];
-    let splitIdx = -1;
-    for (const re of negMarkers) {
-      const m = re.exec(text);
-      if (m && (splitIdx === -1 || m.index < splitIdx)) {
-        splitIdx = m.index;
-      }
-    }
-    if (splitIdx === -1) {
-      return { positive: text, negative: '' };
-    }
-    return {
-      positive: text.slice(0, splitIdx),
-      negative: text.slice(splitIdx)
-    };
-  }
-
-  function isNegatedAt(text, index) {
-    const prefix = text.slice(Math.max(0, index - 38), index);
-    return /\b(?:zero|no|not|without|avoid|never|free\s+of|prevent)\b[^.,;\n]{0,20}$/i.test(prefix);
-  }
+  const splitPositiveNegative = (raw) => root.AfterglowUtils.splitPositiveNegative(raw, false);
+  const isNegatedAt = (text, index) => root.AfterglowUtils.isNegatedAt(text, index);
+  const escapeHtml = (s) => root.AfterglowUtils.escapeHtml(s);
 
   const COMPILED_CACHE = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
   function getGlobalRe(p) {
@@ -290,7 +265,6 @@
   }
 
   let _ctxCacheKey = '';
-  let _ctxCacheOther = '';
   let _ctxCacheSideMatches = null;
 
   function getOptionConflict(candidateText, currentFieldText, overridePromptText) {
@@ -308,14 +282,12 @@
       h = Math.imul(h, 16777619);
     }
     const cacheKey = (h >>> 0).toString(36) + ':' + rawPrompt.length + '|' + curKey;
-    let otherContext;
     let sideMatches;
     if (cacheKey === _ctxCacheKey && _ctxCacheSideMatches) {
-      otherContext = _ctxCacheOther;
       sideMatches = _ctxCacheSideMatches;
     } else {
       const { positive } = splitPositiveNegative(rawPrompt);
-      otherContext = stripCurrentField(positive, curKey);
+      const otherContext = stripCurrentField(positive, curKey);
       sideMatches = [];
       for (const rule of LINT_RULES) {
         if (!rule.pairs) continue;
@@ -328,7 +300,6 @@
         }
       }
       _ctxCacheKey = cacheKey;
-      _ctxCacheOther = otherContext;
       _ctxCacheSideMatches = sideMatches;
     }
 
@@ -344,14 +315,7 @@
   }
 
   function showBlockedToast(reason) {
-    const toastEl = document.getElementById('toast');
-    const msg = `🚫 Blocked: conflicts with "${reason}"`;
-    if (toastEl) {
-      toastEl.textContent = msg;
-      toastEl.classList.add('show');
-      clearTimeout(toastEl._agTimer);
-      toastEl._agTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
-    }
+    root.AfterglowUtils.toast(`🚫 Blocked: conflicts with "${reason}"`);
   }
 
   function guardCustomSelectMenu(customSelectEl) {
@@ -395,9 +359,13 @@
       const conflict = getOptionConflict(opt.textContent, currentText);
       opt.disabled = !!conflict;
       if (conflict) {
+        if (opt.dataset.origTitle === undefined) {
+          opt.dataset.origTitle = opt.title || '';
+        }
         opt.title = `Blocked: conflicts with "${conflict.conflictingPhrase}"`;
-      } else if (opt.title && opt.title.startsWith('Blocked:')) {
-        opt.title = '';
+      } else if (opt.dataset.origTitle !== undefined) {
+        opt.title = opt.dataset.origTitle;
+        delete opt.dataset.origTitle;
       }
     });
   }
@@ -580,13 +548,20 @@
     return false;
   }
 
-  function escapeHtml(s) {
-    return String(s ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
+  function findAutoFixField(item) {
+    const api = root.AfterglowUtils.getActiveStudioApi();
+    if (!api || typeof api.setValues !== 'function') return null;
+    const fields = api.getFields?.() || {};
+    const hints = Array.isArray(item?.fieldHints) ? item.fieldHints : [];
+    const locked = api.getLockedFields?.() || new Set();
+    for (const h of hints) {
+      const hl = String(h || '').toLowerCase();
+      const found = Object.keys(fields).find(k => !locked.has(k) && (k.toLowerCase() === hl || String(fields[k]?.label || '').toLowerCase().includes(hl)));
+      if (found && Array.isArray(fields[found]?.opts) && fields[found].opts.length) {
+        return { api, fields, key: found };
+      }
+    }
+    return null;
   }
 
   function initLinter() {
@@ -633,12 +608,14 @@
       pill.classList.add(hasError ? 'is-error' : 'is-warn');
       labelEl.textContent = `⚠ ${findings.length} ${findings.length === 1 ? 'conflict' : 'conflicts'}`;
 
-      panel.innerHTML = findings.map((f, idx) => `
+      panel.innerHTML = findings.map((f, idx) => {
+        const canFix = !!findAutoFixField(f);
+        return `
         <div class="ag-linter-item sev-${escapeHtml(f.severity)}">
           <div class="ag-linter-item-head">
             <strong>${escapeHtml(f.title)}</strong>
             <div style="display:flex;gap:4px;">
-              <button type="button" class="btn btn-secondary btn-small ag-linter-fix" data-idx="${idx}" title="Reset hinted field to default">Auto-fix</button>
+              ${canFix ? `<button type="button" class="btn btn-secondary btn-small ag-linter-fix" data-idx="${idx}" title="Reset hinted field to default">Auto-fix</button>` : ''}
               <button type="button" class="btn btn-quiet btn-small ag-linter-jump" data-idx="${idx}">Locate ↗</button>
             </div>
           </div>
@@ -649,7 +626,8 @@
             <code>${escapeHtml(f.foundB)}</code>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
 
       panel.querySelectorAll('.ag-linter-jump').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -661,27 +639,15 @@
       panel.querySelectorAll('.ag-linter-fix').forEach(btn => {
         btn.addEventListener('click', () => {
           const item = findings[Number(btn.dataset.idx)];
-          if (!item) return;
-          const api = (root.AfterglowEngine && root.AfterglowEngine.getActive?.()) || root.AfterglowStudio;
-          const fields = api?.getFields?.() || {};
-          const hints = Array.isArray(item.fieldHints) ? item.fieldHints : [];
-          const locked = api?.getLockedFields?.() || new Set();
-          let fixedKey = null;
-          for (const h of hints) {
-            const hl = String(h || '').toLowerCase();
-            const found = Object.keys(fields).find(k => !locked.has(k) && (k.toLowerCase() === hl || String(fields[k]?.label || '').toLowerCase().includes(hl)));
-            if (found && Array.isArray(fields[found]?.opts) && fields[found].opts.length) {
-              fixedKey = found;
-              break;
-            }
-          }
-          if (fixedKey && api?.setValues) {
+          const match = item ? findAutoFixField(item) : null;
+          if (match) {
+            const { api, fields, key } = match;
             api.pushUndoSnapshot?.();
-            const defOpt = fields[fixedKey].opts[fields[fixedKey].def || 0] || fields[fixedKey].opts[0];
-            api.setValues({ [fixedKey]: defOpt });
-            api.toast?.(`Auto-fixed: reset ${fields[fixedKey].label} to default.`);
+            const defOpt = fields[key].opts[fields[key].def || 0] || fields[key].opts[0];
+            api.setValues({ [key]: defOpt });
+            root.AfterglowUtils.toast(`Auto-fixed: reset ${fields[key].label} to default.`);
             setTimeout(render, 60);
-          } else {
+          } else if (item) {
             jumpToHint(item.fieldHints);
           }
         });
@@ -692,6 +658,15 @@
       isOpen = !isOpen;
       panel.hidden = !isOpen;
       pill.setAttribute('aria-expanded', String(isOpen));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) {
+        isOpen = false;
+        panel.hidden = true;
+        pill.setAttribute('aria-expanded', 'false');
+        pill.focus();
+      }
     });
 
     // Proactive click blocker & menu guard (capture phase)
@@ -744,9 +719,15 @@
       new MutationObserver(scheduleLint).observe(wordCountEl, { childList: true, characterData: true, subtree: true });
     }
     document.addEventListener('change', scheduleLint);
+    const IGNORED_INPUT_IDS = new Set([
+      'atelierSearchInput', 'agVaultSearchInput', 'agVaultTitleInput', 'agVaultTagsInput',
+      'agPinTitle', 'agPinCat', 'agPinText',
+      'agIdAge', 'agIdSkin', 'agIdEyes', 'agIdBuild', 'agIdMarks',
+      'agParserInput', 'agBoardNameInp'
+    ]);
     document.addEventListener('input', (e) => {
       const t = e.target;
-      if (t && (t.classList?.contains('select-search') || t.classList?.contains('ag-ob-search') || t.id === 'atelierSearchInput' || t.id === 'agVaultSearchInput')) return;
+      if (t && (t.classList?.contains('select-search') || t.classList?.contains('ag-ob-search') || IGNORED_INPUT_IDS.has(t.id))) return;
       scheduleLint();
     });
     document.addEventListener('click', (e) => {

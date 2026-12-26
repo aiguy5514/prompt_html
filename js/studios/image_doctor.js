@@ -145,8 +145,8 @@
     ['📐 115° Angle · Sculpted 115-degree editorial jaw angle', 'carve a structured 115-degree mandibular jaw angle with clean editorial authority and defined submental plane', 'sharp'],
     ['🌸 Feminine · Soft feminine tapered jaw & petite chin', 'soften jawline into a graceful feminine taper leading to a delicate, rounded chin with smooth contours', 'soft'],
     ['🌸 Pointed · Dainty pointed micro-chin', 'refine the lower face with a dainty tapered micro-chin and smooth submental transition', 'soft'],
-    ['🏛️ Runway Square · Defined square runway chin', 'sculpt a firm, slightly squared-off runway chin profile with clean horizontal symmetry', 'structural'],
-    ['✨ Cleft Chin · Subtle cleft chin indentation', 'add a faint, elegant central cleft chin indentation with realistic natural skin shadowing', 'structural'],
+    ['🏛️ Runway Square · Defined square runway chin', 'sculpt a firm, slightly squared-off runway chin profile with clean horizontal symmetry', 'structured'],
+    ['✨ Cleft Chin · Subtle cleft chin indentation', 'add a faint, elegant central cleft chin indentation with realistic natural skin shadowing', 'structured'],
     ['💎 V-Line · Sleek V-line tapered chin & jaw', 'sculpt a sleek, slender V-line jawline tapering smoothly from ear to a refined centered chin', 'sharp'],
     ['🏛️ Contoured · Crisp clean submental neck-to-jaw shadow', 'tighten and define the submental transition with a clean shadow line separating jawline from neck', 'sharp'],
     ['🌸 Soft Oval · Balanced gentle curved jaw & chin', 'shape a harmonious, softly curved jawline and balanced chin with natural unforced softness', 'soft']
@@ -880,6 +880,9 @@
           if (vRule?.neg) negs.push(vRule.neg);
         }
       }
+      if (window.AfterglowRealism?.getAntiAiNegatives) {
+        negs.push(...window.AfterglowRealism.getAntiAiNegatives({ moisture }));
+      }
       const extraNeg = ctx.getExtraNegative();
       if (extraNeg && extraNeg.trim()) negs.push(extraNeg.trim());
       const deduped = dedupeNegatives(negs);
@@ -901,12 +904,11 @@
       const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
       if (ctx.getWardrobeMode?.() === 'separates') {
         mark('outfit', 'ignored', 'Separates mode active', 'wardrobe');
-        mark('outfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
       } else {
-        ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
+        ['topPiece', 'bottomPiece', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
       }
-      if (ctx.getMoisture?.() === 'wet') mark('hair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
-      else if (ctx.getMoisture?.() === 'damp') mark('hair', 'rewritten', 'Damp misted texture applied', 'moisture');
+      if (ctx.getMoisture?.() === 'wet') mark('haircut', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+      else if (ctx.getMoisture?.() === 'damp') mark('haircut', 'rewritten', 'Damp misted texture applied', 'moisture');
       if (window.AfterglowRefPicker?.isFieldLocked) {
         Object.keys(ctx.fields || {}).forEach(id => {
           if (window.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');

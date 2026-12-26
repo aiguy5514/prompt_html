@@ -567,15 +567,7 @@
     }
   }
 
-  function escapeHtml(str) {
-    if (!str) return '';
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-  }
+  const escapeHtml = (str) => root.AfterglowUtils.escapeHtml(str);
 
   // Generate prompt directives
   function getPromptDirectives(opts = {}) {
@@ -898,6 +890,8 @@
     card.id = 'refPickerCard';
 
     function renderContent() {
+      const tipWasOpen = !!card.querySelector('.ref-tip-details')?.open;
+      const morePresetsWasOpen = !!card.querySelector('.ref-more-presets')?.open;
       const isAi = (state.faceMode === 'ai_generated');
       const activeCount = Object.values(state.features).filter(Boolean).length;
       card.classList.toggle('is-collapsed', isCollapsed);
@@ -1085,6 +1079,11 @@
       `;
 
       // Event listeners
+      const nextTip = card.querySelector('.ref-tip-details');
+      if (nextTip && tipWasOpen) nextTip.open = true;
+      const nextMorePresets = card.querySelector('.ref-more-presets');
+      if (nextMorePresets && morePresetsWasOpen) nextMorePresets.open = true;
+
       card.querySelectorAll('[data-face]').forEach(btn => {
         btn.addEventListener('click', () => {
           setFaceMode(btn.dataset.face);
@@ -1253,14 +1252,10 @@
           const file = e.target.files && e.target.files[0];
           if (!file) return;
           if (!file.type || !file.type.startsWith('image/')) {
-            const toastEl = document.getElementById('toast');
-            if (toastEl) { toastEl.textContent = 'Please select a valid image file.'; toastEl.classList.add('show'); clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2200); }
+            root.AfterglowUtils.toast('Please select a valid image file.');
             return;
           }
-          const notifyErr = (msg) => {
-            const toastEl = document.getElementById('toast');
-            if (toastEl) { toastEl.textContent = msg; toastEl.classList.add('show'); clearTimeout(toastEl._t); toastEl._t = setTimeout(() => toastEl.classList.remove('show'), 2400); }
-          };
+          const notifyErr = (msg) => root.AfterglowUtils.toast(msg);
           const reader = new FileReader();
           reader.onerror = () => notifyErr('Could not read the selected image file.');
           reader.onload = (revt) => {
@@ -1281,10 +1276,13 @@
         canvas.addEventListener('click', (e) => {
           if (!sanitizerImg) return;
           const rect = canvas.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
           const scaleX = canvas.width / rect.width;
           const scaleY = canvas.height / rect.height;
-          sanitizerMaskCenter.x = ((e.clientX - rect.left) * scaleX) / canvas.width;
-          sanitizerMaskCenter.y = ((e.clientY - rect.top) * scaleY) / canvas.height;
+          const nx = ((e.clientX - rect.left) * scaleX) / canvas.width;
+          const ny = ((e.clientY - rect.top) * scaleY) / canvas.height;
+          sanitizerMaskCenter.x = Math.min(1, Math.max(0, nx));
+          sanitizerMaskCenter.y = Math.min(1, Math.max(0, ny));
           sanitizerIsMasked = true;
           drawSanitizer();
         });
@@ -1322,7 +1320,9 @@
             link.download = 'sanitized_hair_reference.png';
             link.href = canvas.toDataURL('image/png');
             link.click();
-          } catch (e) {} finally {
+          } catch (e) {
+            root.AfterglowUtils.toast('Could not export sanitized image.');
+          } finally {
             drawSanitizer(false);
           }
         });
@@ -1449,7 +1449,8 @@
   };
 
   // Enable mouse-wheel & click-drag horizontal scrolling on horizontal chip/tab strips
-  if (typeof document !== 'undefined') {
+  if (typeof document !== 'undefined' && !root.__agRefStripScrollBound) {
+    root.__agRefStripScrollBound = true;
     const STRIP_SEL = '.select-category-bar, .section-tabs, .summary, .suite-nav, .preset-grid';
     document.addEventListener('wheel', (e) => {
       const el = (e.target && e.target.nodeType === 3) ? e.target.parentElement : e.target;
@@ -1466,6 +1467,7 @@
     document.addEventListener('mousedown', (e) => {
       if (e.button !== 0) return;
       const el = (e.target && e.target.nodeType === 3) ? e.target.parentElement : e.target;
+      if (el && el.closest && el.closest('input, textarea, select, a')) return;
       const strip = el && el.closest && el.closest(STRIP_SEL);
       if (strip && strip.scrollWidth > strip.clientWidth) {
         dragStrip = strip;

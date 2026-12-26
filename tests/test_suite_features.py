@@ -46,36 +46,24 @@ def check_static():
 
 def check_js_logic():
     node_script = r"""
-const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
-
-// Minimal browser shim
-const store = {};
-global.localStorage = {
-  getItem: k => (k in store ? store[k] : null),
-  setItem: (k, v) => { store[k] = String(v); },
-  removeItem: k => { delete store[k]; },
-  get length() { return Object.keys(store).length; },
-  key: i => Object.keys(store)[i] || null
+const root = process.argv[1];
+const { createDomContext, loadScript } = require(path.join(root, 'tests', '_node_dom.js'));
+const ctx = createDomContext(root, { pathname: '/photoshoot.html', studio: 'photoshoot', readyState: 'complete' });
+const global = ctx;
+const store = {
+  get afterglow_handoff_v1() { return ctx.localStorage.getItem('afterglow_handoff_v1'); },
 };
-global.location = { pathname: '/photoshoot.html', search: '', hash: '', href: '' };
-global.document = {
-  readyState: 'complete',
-  addEventListener: () => {},
-  querySelector: () => null,
-  querySelectorAll: () => [],
-  getElementById: () => null
-};
-global.window = global;
 
 // Load modules
-eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-linter.js'), 'utf8'));
-eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-synergy.js'), 'utf8'));
-eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-handoff.js'), 'utf8'));
-eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-vault.js'), 'utf8'));
-eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-option-browser.js'), 'utf8'));
-eval(fs.readFileSync(path.join(process.argv[1], 'js/shared-realism.js'), 'utf8'));
+loadScript(ctx, 'js/shared-utils.js');
+loadScript(ctx, 'js/shared-linter.js');
+loadScript(ctx, 'js/shared-synergy.js');
+loadScript(ctx, 'js/shared-handoff.js');
+loadScript(ctx, 'js/shared-vault.js');
+loadScript(ctx, 'js/shared-option-browser.js');
+loadScript(ctx, 'js/shared-realism.js');
 
 // 1. Linter tests
 const L = global.AfterglowLinter;

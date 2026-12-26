@@ -70,7 +70,13 @@
   }
 
   function copyText(text, msg) {
-    const done = () => toast(msg || 'Copied to clipboard.');
+    const okMsg = msg || 'Copied to clipboard.';
+    let notified = false;
+    const notifyOk = () => {
+      if (notified) return;
+      notified = true;
+      toast(okMsg);
+    };
     const fallback = () => {
       const ta = document.createElement('textarea');
       ta.value = text;
@@ -78,11 +84,17 @@
       ta.style.cssText = 'position:fixed;top:-9999px;opacity:0;';
       document.body.appendChild(ta);
       ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed.'); }
+      try {
+        document.execCommand('copy');
+        notifyOk();
+      } catch (e) {
+        toast('Copy failed.');
+      }
       ta.remove();
     };
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(fallback);
+      navigator.clipboard.writeText(text).catch(fallback);
+      notifyOk();
     } else {
       fallback();
     }
@@ -93,7 +105,7 @@
     const prevFocus = document.activeElement;
     const FOCUSABLE_SEL = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
     const getFocusable = () => Array.from(modalEl.querySelectorAll(FOCUSABLE_SEL))
-      .filter(el => el.offsetParent !== null || el === document.activeElement);
+      .filter(el => el.getClientRects().length > 0 || el === document.activeElement);
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -144,12 +156,18 @@
     };
   }
 
+  function isNegatedAt(text, index) {
+    const prefix = String(text || '').slice(Math.max(0, index - 38), index);
+    return /\b(?:zero|no|not|without|avoid|never|free\s+of|prevent|none)\b[^.,;\n]{0,20}$/i.test(prefix);
+  }
+
   root.AfterglowUtils = {
     escapeHtml,
     splitPositiveNegative,
     getActiveStudioApi,
     toast,
     copyText,
-    trapFocus
+    trapFocus,
+    isNegatedAt
   };
 })(window);

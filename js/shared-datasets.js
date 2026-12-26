@@ -16,10 +16,10 @@ const addOptions = (target, items) => {
   });
 };
 const HAIR_FAMILIES = expandOpts([
-  ["✦ All Styles (319 options)","all"], ["⚡ Clippers, Fades & Buzz (16 variations)","fade"], ["🦋 Layers & Blowouts (61 variations)","layer"],
-  ["💇‍♀️ Bobs & Lobs (90 variations)","bob"], ["🐎 Ponytails & Updos (42 variations)","pony"], ["🐺 Shags & Mullets (30 variations)","shag"],
-  ["💧 Wet-Look & Aquatic (7 variations)","wet"], ["👑 Braids & Buns (24 variations)","braid"], ["🌀 Curls, Coils & Afro (18 variations)","curl"],
-  ["✂️ Pixies & Crops (20 variations)","pixie"], ["🌊 Waves & Lengths (11 variations)","wave"]
+  ["✦ All Styles (355 options)","all"], ["⚡ Clippers, Fades & Buzz (26 variations)","fade"], ["🦋 Layers & Blowouts (65 variations)","layer"],
+  ["💇‍♀️ Bobs & Lobs (95 variations)","bob"], ["🐎 Ponytails & Updos (45 variations)","pony"], ["🐺 Shags & Mullets (31 variations)","shag"],
+  ["💧 Wet-Look & Aquatic (7 variations)","wet"], ["👑 Braids & Buns (27 variations)","braid"], ["🌀 Curls, Coils & Afro (21 variations)","curl"],
+  ["✂️ Pixies & Crops (24 variations)","pixie"], ["🌊 Waves & Lengths (14 variations)","wave"]
 ]);
 const hair = expandOpts([
   ["Shoulder-length bob + wispy bangs","a freshly cut shoulder-length bob with soft wispy bangs, a deep side part and naturally feathered ends","bob"],
@@ -1947,7 +1947,7 @@ const background = expandOpts([
   ["Alpine wildflower meadow with distant snowcapped peaks","a vibrant high-altitude meadow blooming with mountain flora under crisp, clear sunlight with blue mountain silhouettes","all"],
   ["Kyoto Arashiyama bamboo grove with morning sunbeams","towering emerald bamboo stalks filtering vertical rays of soft morning light onto a moss-carpeted earthen footpath","all"],
   ["Chandigarh Le Corbusier raw concrete pavilion with geometric cutouts","an iconic modernist monument with textured board-marked concrete, sculptural shadows, and monumental geometric windows","all"],
-  ["Museum of Contemporary Art soaring spiral concrete ramp","an architectural masterpiece featuring a sweeping curving white spiral ramp, overhead circular skylight, and pristine spatial clarity","all"],
+  ["Museum of Contemporary Art soaring spiral concrete ramp","an iconic architectural space featuring a sweeping curving white spiral ramp, overhead circular skylight, and pristine spatial clarity","all"],
   ["Travertine stone colonnade overlooking reflecting basin","monumental pale beige travertine stone columns with crisp linear shadows cast across a mirror-still shallow water pool","all"],
   ["Minimalist concrete loft with 20-foot glass walls & city view","an expansive double-height urban loft with polished concrete floors, minimalist floating staircase, and floor-to-ceiling glass","all"],
   ["Art Deco presidential penthouse with curved panoramic windows","a grand luxury penthouse suite featuring dark fluted wood, custom brass bar cart, geometric floor rugs, and breathtaking skyline vistas","all"],
@@ -2592,7 +2592,7 @@ const maleInteractionOpts = expandOpts([
   ["Male hairstylist sculpting sleek S-waves with aluminum duckbill clips","backstage pin-wave styling: male hairstylist combing gleaming glossed hair around her cheekbone into smooth S-waves and pinning flat matte metal duckbill clips delicately along the curve","crew_prep","Male Creative Crew & Stylists"],
   ["Male hairstylist sweeping cut hair wisps off bare collarbone with neck duster","on-set grooming cleanup: male hairstylist lightly dusting clinging dark cut hair snippets off her exposed collarbone and neck skin using a soft wooden-handled talc horsehair neck duster","crew_prep","Male Creative Crew & Stylists"],
   ["Collaborative male crew: one styling hair, one touching up lip gloss","collaborative male styling team: two male creative crew members working simultaneously—one male stylist adjusting hair layers from behind while a male makeup artist delicately touches up her lips","crew_prep","Male Creative Crew & Stylists"],
-  ["Male wardrobe stylist adjusting gown plunge neckline & straps","wardrobe styling adjustment: professional male fashion stylist carefully adjusting the shoulder straps and deep plunge neckline of her outfit, ensuring flawless fabric draping across her collarbones","crew_prep","Male Creative Crew & Stylists"],
+  ["Male wardrobe stylist adjusting gown plunge neckline & straps","wardrobe styling adjustment: professional male fashion stylist carefully adjusting the shoulder straps and deep plunge neckline of her outfit, ensuring clean, even drape across her collarbones","crew_prep","Male Creative Crew & Stylists"],
   ["Male stylist kneeling to smooth gown hem & high leg slit","wardrobe hem adjustment: meticulous male stylist kneeling on the studio floor, smoothing the fluid fabric folds and high slit of her gown so the hem falls gracefully","crew_prep","Male Creative Crew & Stylists"],
   ["Male fashion stylist pinning garment waistline from behind","backstage garment tailoring: male fashion stylist standing behind her, using dressmaker pins to snatch and adjust the garment waistline for an impeccable custom fit","crew_prep","Male Creative Crew & Stylists"],
   ["Male photographer demonstrating pose and speaking encouragingly","photographer interaction: charismatic male photographer holding a medium-format camera lowered to his chest, demonstrating an editorial pose while speaking encouragingly to her as she reacts naturally","crew_prep","Male Creative Crew & Stylists"],

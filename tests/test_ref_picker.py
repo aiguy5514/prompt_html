@@ -2,7 +2,7 @@
 """
 Comprehensive test suite for the Selective Reference Transfer and Autonomous AI Face Direction Hub.
 Validates:
-1. Script tags and UI elements across all 7 studio pages:
+1. Script tags and UI elements across all 11 studio pages:
    - photoshoot.html
    - salon.html
    - tattoo.html
@@ -10,9 +10,13 @@ Validates:
    - video.html
    - storyboard.html
    - romance.html
+   - gym.html
+   - beach_resort.html
+   - transformation.html
+   - image_doctor.html
 2. CSS styling in css/shared.css for picker card, face mode segments, chips, and field locks.
 3. Decoupling and independence of features (e.g. Haircut vs Hair Texture vs Hair Color vs Wardrobe).
-4. Headless browser verification of prompt output across all 7 studio pages in:
+4. Headless browser verification of prompt output across all 11 studio pages in:
    - Default reference mode (zero regression)
    - Selective haircut preservation
    - Selective hair texture preservation
@@ -30,12 +34,9 @@ import subprocess
 import sys
 import tempfile
 
+from _browser import find_browser
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CHROME_CANDIDATES = [
-    r'C:\Program Files\Google\Chrome\Application\chrome.exe',
-    r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
-    r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
-]
 
 STUDIO_FILES = [
     'photoshoot.html',
@@ -45,15 +46,11 @@ STUDIO_FILES = [
     'video.html',
     'storyboard.html',
     'romance.html',
-    'gym.html'
+    'gym.html',
+    'beach_resort.html',
+    'transformation.html',
+    'image_doctor.html',
 ]
-
-
-def find_browser():
-    for path in CHROME_CANDIDATES:
-        if os.path.exists(path):
-            return path
-    raise RuntimeError('No headless Chromium/Chrome binary found in standard Windows locations.')
 
 
 def run_page_test(browser, rel_path, test_js):
@@ -154,10 +151,14 @@ def test_static_markup():
             studio_js = f.read()
 
         has_script = 'src="js/shared-ref-picker.js"' in content and 'src="js/studio-engine.js"' in content
-        has_ref_sec = 'refSectionId' in studio_js
+        requires_ref_sec = fname != 'image_doctor.html'
+        has_ref_sec = ('refSectionId' in studio_js) if requires_ref_sec else True
 
         print(f"  [{'PASS' if has_script else 'FAIL'}] {fname}: shared-ref-picker.js & studio-engine.js script tags")
-        print(f"  [{'PASS' if has_ref_sec else 'FAIL'}] js/studios/{studio_js_name}: declares refSectionId for #btnToggleRefPicker")
+        if requires_ref_sec:
+            print(f"  [{'PASS' if has_ref_sec else 'FAIL'}] js/studios/{studio_js_name}: declares refSectionId for #btnToggleRefPicker")
+        else:
+            print(f"  [PASS] js/studios/{studio_js_name}: optional refSectionId skipped (photo-repair studio)")
         if not (has_script and has_ref_sec):
             all_passed = False
 

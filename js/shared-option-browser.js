@@ -144,13 +144,7 @@
     return tokens.every(t => hay.includes(t));
   }
 
-  function escapeHtml(s) {
-    return String(s || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+  const escapeHtml = (s) => window.AfterglowUtils.escapeHtml(s);
 
   const QUICK_PILL_DEFS = [
     // Tools & Grooming
@@ -253,19 +247,20 @@
 
   let activeModal = null;
   let focusTimer = null;
-  let lastFocused = null;
+  let releaseModalFocus = null;
 
   function closeModal() {
     clearTimeout(focusTimer);
     focusTimer = null;
+    if (releaseModalFocus) {
+      const fn = releaseModalFocus;
+      releaseModalFocus = null;
+      fn();
+    }
     if (activeModal) {
       activeModal.remove();
       activeModal = null;
       document.removeEventListener('keydown', onModalKeyDown, true);
-      if (lastFocused && typeof lastFocused.focus === 'function') {
-        try { lastFocused.focus(); } catch (e) {}
-      }
-      lastFocused = null;
     }
   }
 
@@ -277,6 +272,10 @@
       closeModal();
       return;
     }
+    const activeEl = document.activeElement;
+    const isSearchFocused = activeEl?.classList?.contains('ag-ob-search');
+    const isCardFocused = !!(activeEl && activeEl.closest && activeEl.closest('.ag-ob-card'));
+    if (!isSearchFocused && !isCardFocused) return;
     const cards = Array.from(activeModal.querySelectorAll('.ag-ob-card:not(.ag-ob-card-blocked)'));
     if (!cards.length) return;
     const curIdx = cards.findIndex(c => c.classList.contains('kbd-active'));
@@ -288,7 +287,7 @@
       return Math.max(1, n);
     };
     if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
-      if (document.activeElement?.classList.contains('ag-ob-search') && e.key === 'ArrowRight') return;
+      if (isSearchFocused && e.key === 'ArrowRight') return;
       e.preventDefault();
       const step = e.key === 'ArrowDown' ? getCols() : 1;
       const next = curIdx < 0 ? 0 : Math.min(cards.length - 1, curIdx + step);
@@ -296,14 +295,14 @@
       cards[next].classList.add('kbd-active');
       cards[next].scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
-      if (document.activeElement?.classList.contains('ag-ob-search') && e.key === 'ArrowLeft') return;
+      if (isSearchFocused && e.key === 'ArrowLeft') return;
       e.preventDefault();
       const step = e.key === 'ArrowUp' ? getCols() : 1;
       const prev = curIdx <= 0 ? 0 : Math.max(0, curIdx - step);
       cards.forEach(c => c.classList.remove('kbd-active'));
       cards[prev].classList.add('kbd-active');
       cards[prev].scrollIntoView({ block: 'nearest' });
-    } else if (e.key === 'Enter' && document.activeElement?.classList.contains('ag-ob-search')) {
+    } else if (e.key === 'Enter' && isSearchFocused) {
       e.preventDefault();
       const target = cards[curIdx >= 0 ? curIdx : 0];
       if (target) target.click();
@@ -497,29 +496,30 @@
       const badgesHtml = badges.map(b => `<span class="ag-ob-tag ${b.cls}">${escapeHtml(b.label)}</span>`).join('');
       const hasMeta = !!(badgesHtml || isSel || conflict || synergy);
 
+      const isDisabled = !!o.disabled;
+      const isBlocked = !!(conflict || isDisabled);
       const card = document.createElement('div');
-      card.className = 'ag-ob-card' + (isSel ? ' selected' : '') + (conflict ? ' ag-ob-card-blocked' : '') + (synergy ? ' ag-ob-card-synergy' : '');
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', conflict ? '-1' : '0');
+      card.className = 'ag-ob-card' + (isSel ? ' selected' : '') + (isBlocked ? ' ag-ob-card-blocked' : '') + (synergy ? ' ag-ob-card-synergy' : '');
       if (conflict) {
-        card.setAttribute('aria-disabled', 'true');
         card.title = `${conflict.title} (conflicts with: ${conflict.conflictingPhrase})`;
+      } else if (isDisabled) {
+        card.title = o.text || 'This option is currently unavailable.';
       } else if (synergy) {
         card.title = synergy.reason;
       }
       card.innerHTML = `
         <div class="ag-ob-card-top">
-          <div class="ag-ob-card-titles">
+          <div class="ag-ob-card-titles" role="button" tabindex="${isBlocked ? '-1' : '0'}" aria-disabled="${isBlocked ? 'true' : 'false'}">
             ${kicker ? `<div class="ag-ob-card-sub">${escapeHtml(kicker)}</div>` : ''}
             <div class="ag-ob-card-title">${escapeHtml(title)}</div>
           </div>
           <button type="button" class="ag-ob-star ${isFav ? 'fav' : ''}" title="${isFav ? 'Remove from Starred' : 'Add to Starred'}" aria-label="${isFav ? 'Remove from Starred' : 'Add to Starred'}">${isFav ? '★' : '☆'}</button>
         </div>
         ${preview ? `<div class="ag-ob-card-preview">${escapeHtml(preview)}</div>` : ''}
-        ${hasMeta ? `
+        ${hasMeta || isDisabled ? `
           <div class="ag-ob-card-meta">
             <span class="ag-ob-tags">${badgesHtml}</span>
-            ${conflict ? `<span class="ag-ob-block-badge">🚫 ${escapeHtml(conflict.conflictingPhrase)}</span>` : (isSel ? `<span class="ag-ob-card-sel">✓ Active</span>` : (synergy ? `<span class="ag-ob-synergy-badge" title="${escapeHtml(synergy.reason)}">✨ Pairs w/ ${escapeHtml(synergy.shortTarget)}</span>` : ''))}
+            ${conflict ? `<span class="ag-ob-block-badge">🚫 ${escapeHtml(conflict.conflictingPhrase)}</span>` : (isDisabled ? `<span class="ag-ob-block-badge">Unavailable</span>` : (isSel ? `<span class="ag-ob-card-sel">✓ Active</span>` : (synergy ? `<span class="ag-ob-synergy-badge" title="${escapeHtml(synergy.reason)}">✨ Pairs w/ ${escapeHtml(synergy.shortTarget)}</span>` : '')))}
           </div>
         ` : ''}
       `;
@@ -533,9 +533,13 @@
 
       card.addEventListener('click', (e) => {
         if (e.target.closest('.ag-ob-star')) return;
-        if (conflict) {
+        if (isBlocked) {
           e.preventDefault();
           e.stopPropagation();
+          const reason = conflict
+            ? `Blocked: conflicts with "${conflict.conflictingPhrase}"`
+            : (o.text || 'This option is currently disabled.');
+          window.AfterglowUtils.toast(reason);
           return;
         }
         closeModal();
@@ -624,12 +628,12 @@
       renderGrid();
     });
 
-    lastFocused = document.activeElement;
     document.body.appendChild(backdrop);
     activeModal = backdrop;
     renderSidebar();
     renderPills();
     renderGrid();
+    releaseModalFocus = window.AfterglowUtils.trapFocus(backdrop.querySelector('.ag-opt-browser'), closeModal);
     document.addEventListener('keydown', onModalKeyDown, true);
     focusTimer = setTimeout(() => { if (activeModal === backdrop) searchEl.focus(); }, 10);
   }
@@ -726,7 +730,8 @@
         value: opt.value,
         index: idx,
         cat: grp || 'all',
-        text: opt.title || ''
+        text: opt.title || '',
+        disabled: !!opt.disabled
       };
     });
     const escId = (v) => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&');
@@ -791,17 +796,19 @@
     window.__agBrowseInterceptorBound = true;
     document.addEventListener('mousedown', (e) => {
       const sel = e.target.closest ? e.target.closest('select') : null;
-      if (sel && !sel.disabled && shouldBrowseNativeSelect(sel)) {
+      if (sel && !sel.disabled && !sel.closest('.field.ref-locked') && shouldBrowseNativeSelect(sel)) {
         e.preventDefault();
+        e.stopPropagation();
         openForNativeSelect(sel);
       }
     }, true);
     document.addEventListener('keydown', (e) => {
       if (e.ctrlKey || e.altKey || e.metaKey) return;
       const sel = e.target.closest ? e.target.closest('select') : null;
-      if (sel && !sel.disabled && shouldBrowseNativeSelect(sel)) {
+      if (sel && !sel.disabled && !sel.closest('.field.ref-locked') && shouldBrowseNativeSelect(sel)) {
         if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
           e.preventDefault();
+          e.stopPropagation();
           openForNativeSelect(sel);
         }
       }

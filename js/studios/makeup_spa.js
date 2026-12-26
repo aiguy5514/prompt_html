@@ -106,8 +106,8 @@
   ]);
 
   const prepRitualCategories = [
-    O('✦ All Makeup & Spa Rituals (40 options)', 'all'), O('🖌️ Live Makeup Artist Chair (10 options)', 'mua'),
-    O('❄️ Glass-Skin Skincare, Serums & Cryo Tools (8 options)', 'skincare'), O('🧖‍♀️ Facial Spa, Steam & Hot Towel (8 options)', 'spa_ritual'),
+    O('✦ All Makeup & Spa Rituals (44 options)', 'all'), O('🖌️ Live Makeup Artist Chair (11 options)', 'mua'),
+    O('❄️ Glass-Skin Skincare, Serums & Cryo Tools (9 options)', 'skincare'), O('🧖‍♀️ Facial Spa, Steam & Hot Towel (10 options)', 'spa_ritual'),
     O('💆 Hair Prep, Champi & Heat Styling (7 options)', 'hair_prep'), O('💄 Solo Vanity Touch-Up & Mirror Prep (7 options)', 'solo')
   ];
 
@@ -404,17 +404,21 @@
 
     const refDir = window.AfterglowRefPicker?.getPromptDirectives({ studio: 'makeup_spa', veilTier: tier, hideEyes, obfuscMode: obfMode });
     const isAiFace = refDir?.isAiFace;
+    const cleanAi = (s) => isAiFace ? neutralizeHeritageForAiFace(s || '') : (s || '');
 
-    let exprText = hideEyes ? '' : (isAiFace ? sanitizeForAiFace(val('prepExpression')) : val('prepExpression'));
+    let exprText = hideEyes ? '' : (isAiFace ? sanitizeForAiFace(S(val('prepExpression'))) : S(val('prepExpression')));
     if (exprText) exprText = sanitizeHiddenFaceText(exprText, false, tier, obfMode);
-    const rawLip = val('prepLipLook');
+    const rawLip = cleanAi(val('prepLipLook'));
     const lipText = (tier === '95_100' || obfMode === 'turned_away' || obfMode === 'chiaroscuro_shadow') ? '' : (hideEyes ? sanitizeHiddenFaceText(rawLip, true, tier, obfMode) : rawLip);
-    const eyeText = sanitizeMakeupForVeil(val('prepEyeDetail'), tier);
+    const eyeText = cleanAi(sanitizeMakeupForVeil(val('prepEyeDetail'), tier));
+    const skinFinishText = cleanAi(val('prepSkinFinish'));
     const lightText = S(val('prepLighting')), filmText = isAiFace ? neutralizeHeritageForAiFace(val('prepFilmFeel')) : val('prepFilmFeel');
     const numMode = val('numImages');
-    const safeAction = hideEyes ? sanitizeHiddenFaceText(actionText, true, tier, obfMode) : actionText;
+    const safeAction = cleanAi(hideEyes ? sanitizeHiddenFaceText(actionText, true, tier, obfMode) : actionText);
     const effAction = sanitizePrepArtist((isSolo && /male makeup artist|makeup artist|\bmua\b/i.test(safeAction)) ? 'calm self-directed solo skincare and beauty prep moment' : safeAction);
     const safePose = hideEyes ? sanitizeHiddenFaceText(poseText, true, tier, obfMode) : poseText;
+    const safeCamText = hideEyes ? sanitizeHiddenFaceText(camText, true, tier, obfMode) : camText;
+    const safeLoc = cleanAi(loc);
 
     let apparelText = wardrobeMode === 'separates'
       ? `a casual getting-ready two-piece separates pairing featuring ${val('topPiece') || 'a minimalist cream crop cami'} with ${val('bottomPiece') || 'relaxed cutoff shorts'}, with ${val('midriffStyling') || 'bare midriff with natural texture'}`
@@ -491,10 +495,10 @@
     lines.push('');
 
     const isRefBg = window.AfterglowRefPicker?.isFeatureInherited('background'), isRefHair = window.AfterglowRefPicker?.isFeatureInherited('haircut'), isRefWard = window.AfterglowRefPicker?.isFeatureInherited('wardrobe'), isRefMk = window.AfterglowRefPicker?.isFeatureInherited('makeup'), isRefPose = window.AfterglowRefPicker?.isFeatureInherited('pose');
-    const effLoc = isRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `${loc}. Atmosphere: ${atmo}. Room humidity: ${steam}.`;
+    const effLoc = isRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `${safeLoc}. Atmosphere: ${atmo}. Room humidity: ${steam}.`;
     const effHair = ov.hairDesc ? `${ov.hairLabel} (${ov.hairDesc})` : (isRefHair ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : `${hairText}; styled with ${hairHold}`);
     const effWardrobe = ov.outfitDesc ? `Wearing ${ov.outfitDesc}` : (isRefWard ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `Wearing ${apparelText}`);
-    const effMakeup = isRefMk ? window.AfterglowRefPicker.getInheritedFieldText('makeup') : `${val('prepSkinFinish')}.${lipText ? ' Lip finish: ' + lipText + '.' : ''}${!hideEyes ? ' Eye detail: ' + eyeText + '.' : ''}`;
+    const effMakeup = isRefMk ? window.AfterglowRefPicker.getInheritedFieldText('makeup') : `${skinFinishText}.${(!isPrepArtist && lipText) ? ' Lip finish: ' + lipText + '.' : ''}${(!isPrepArtist && !hideEyes) ? ' Eye detail: ' + eyeText + '.' : ''}`;
     const effPose = isRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : safePose;
     const safePrepAct = numMode === 'collage' ? 'multi-panel beauty and spa preparation sequence as depicted in the collage panels below' : ((isTwoP && /seated comfortably alone|solo skincare/i.test(effAction)) ? 'intimate two-person vanity and spa preparation session as depicted in the collage panels' : effAction);
 
@@ -506,7 +510,7 @@
     if (covVal && tier !== 'auto') {
       lines.push('HAIR VEIL DIRECTIVE (MANDATORY — STRICT FACIAL COVERAGE ENFORCEMENT):', `• Selected Tier: ${covLbl}`, `• Drape & Coverage: ${covVal}`, `• Strict Enforcement: ${veilRule?.strict || ''}`, `• Silhouette Integrity: Preserve chosen haircut (${ov.hairLabel || (isRefHair ? 'the reference haircut' : (values.prepHair?.label || 'cut'))}) architecture cleanly.`, '');
     }
-    lines.push('CAMERA, OPTICS & LIGHTING', `MANDATORY CAMERA OVERRIDE (ignore reference photo's camera angle & crop; re-shoot from this exact position): Camera: ${camText}. Lighting: ${lightText}. Film character: ${filmText}. Aspect ratio: ${val('aspect')}.`);
+    lines.push('CAMERA, OPTICS & LIGHTING', `MANDATORY CAMERA OVERRIDE (ignore reference photo's camera angle & crop; re-shoot from this exact position): Camera: ${safeCamText}. Lighting: ${lightText}. Film character: ${filmText}. Aspect ratio: ${val('aspect')}.`);
     if (getCustomDirection().trim()) lines.push('', 'ADDITIONAL CREATIVE DIRECTION', getCustomDirection().trim());
 
     const checks = [];
@@ -577,7 +581,9 @@
     if (hairMoisture === 'wet') mark('prepHair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
     else if (hairMoisture === 'damp') mark('prepHair', 'rewritten', 'Damp misted texture applied', 'moisture');
     if (isFaceHidden) {
-      mark('prepMakeup', 'ignored', 'Face concealed', 'veil');
+      mark('prepSkinFinish', 'ignored', 'Face concealed', 'veil');
+      mark('prepLipLook', 'ignored', 'Face concealed', 'veil');
+      mark('prepEyeDetail', 'ignored', 'Face concealed', 'veil');
       mark('prepExpression', 'ignored', 'Face concealed', 'veil');
     }
     if (window.AfterglowRefPicker?.isFieldLocked) {

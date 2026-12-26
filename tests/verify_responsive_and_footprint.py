@@ -19,12 +19,9 @@ import tempfile
 import time
 import urllib.request
 
+from _browser import find_browser
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CHROME_CANDIDATES = [
-    r'C:\Program Files\Google\Chrome\Application\chrome.exe',
-    r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
-    r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
-]
 
 STUDIO_FILES = [
     'photoshoot.html',
@@ -69,13 +66,6 @@ BASELINE = {
     'scratch_bytes': 649069,
     'scratch_tokens': 160994,
 }
-
-
-def find_browser():
-    for path in CHROME_CANDIDATES:
-        if os.path.exists(path):
-            return path
-    raise RuntimeError('No Chromium/Chrome binary found in standard Windows locations.')
 
 
 def file_url(rel_path, query=''):

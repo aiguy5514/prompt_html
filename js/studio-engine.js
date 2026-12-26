@@ -5,9 +5,33 @@
 (function (root) {
   'use strict';
 
-  const escapeHtml = (s) => String(s == null ? '' : s)
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const escapeHtml = (s) => root.AfterglowUtils.escapeHtml(s);
   const el = (id) => document.getElementById(id);
+
+  function sanitizePresetFields(raw, idFallback, titleFallback, subFallback, setObj) {
+    return {
+      id: typeof raw?.id === 'string' && raw.id ? raw.id : idFallback,
+      title: String(raw?.title || raw?.name || titleFallback).slice(0, 80),
+      sub: typeof raw?.sub === 'string' ? raw.sub : (typeof raw?.desc === 'string' ? raw.desc : subFallback),
+      icon: typeof raw?.icon === 'string' ? raw.icon : '⭐',
+      isCustom: true,
+      ...(typeof raw?.wardrobeMode === 'string' ? { wardrobeMode: raw.wardrobeMode } : {}),
+      ...(typeof raw?.hairMoisture === 'string' ? { hairMoisture: raw.hairMoisture } : {}),
+      ...(typeof raw?.ratio === 'string' ? { ratio: raw.ratio } : {}),
+      ...(typeof raw?.role === 'string' ? { role: raw.role } : {}),
+      ...(typeof raw?.roleMode === 'string' ? { roleMode: raw.roleMode } : {}),
+      ...(raw?.frames && Array.isArray(raw.frames) ? { frames: raw.frames } : {}),
+      ...(raw?.locks && typeof raw.locks === 'object' && !Array.isArray(raw.locks) ? { locks: raw.locks } : {}),
+      ...(typeof raw?.frameCount === 'number' ? { frameCount: raw.frameCount } : {}),
+      ...(typeof raw?.lookbookFormat === 'string' ? { lookbookFormat: raw.lookbookFormat } : {}),
+      set: setObj
+    };
+  }
+
+  function makeRatioRegex(r) {
+    const escR = r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`(?:^|[^0-9])${escR}(?:$|[^0-9])`);
+  }
 
   let activeApi = null;
   const registries = {};
@@ -70,7 +94,7 @@
     return { changes, allSettings };
   }
 
-  function showAppliedPresetBanner(presetTitle, diffResult, _unusedSelector, onSavePreset) {
+  function showAppliedPresetBanner(presetTitle, diffResult, onSavePreset) {
     const host = el('appliedPresetBannerSlot') || document.querySelector('.builder');
     if (!host) return;
     document.querySelectorAll('.applied-preset-diff').forEach(n => n.remove());
@@ -290,10 +314,10 @@
         </aside>
       </div>
       <div class="drawer-backdrop" id="drawerBackdrop"></div>
-      <div class="history-modal" id="historyModal" role="dialog" aria-modal="true" aria-label="Prompt History">
+      <div class="history-modal" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
         <div class="history-head">
           <div>
-            <h3>Prompt History</h3>
+            <h3 id="historyModalTitle">Prompt History</h3>
             <p>Recent prompts and looks from this session.</p>
           </div>
           <div class="history-head-actions">
@@ -431,12 +455,20 @@
       save, load, buildPrompt, renderFields, renderTabs, renderPresets, goSection, toggleLock, applyPreset, recordHistory
     };
 
+    // Precompute ratio regexes once
+    const ratioRegexMap = new Map();
+    document.querySelectorAll('#ratioChips .ratio-chip').forEach(c => {
+      const r = c.dataset.ratio || '';
+      if (r && !ratioRegexMap.has(r)) ratioRegexMap.set(r, makeRatioRegex(r));
+    });
+
     function syncRatioChips() {
       const cur = values.aspect?.label || values.aspect?.text || '';
       document.querySelectorAll('#ratioChips .ratio-chip').forEach(c => {
         const r = c.dataset.ratio || '';
-        const escR = r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        const matched = cur === r || (r && new RegExp(`(?:^|[^0-9])${escR}(?:$|[^0-9])`).test(cur));
+        let rx = ratioRegexMap.get(r);
+        if (r && !rx) { rx = makeRatioRegex(r); ratioRegexMap.set(r, rx); }
+        const matched = cur === r || (!!rx && rx.test(cur));
         c.classList.toggle('active', matched);
         c.setAttribute('aria-pressed', String(matched));
       });
@@ -445,14 +477,13 @@
     function getExtractedPositive() {
       const txt = el('prompt')?.value || '';
       if (root.AfterglowVeil?.extractPositivePrompt) return root.AfterglowVeil.extractPositivePrompt(txt);
-      return txt.split(/AVOID \/ NEGATIVE GUIDANCE/i)[0].trim();
+      return root.AfterglowUtils.splitPositiveNegative(txt, true).positive;
     }
 
     function getExtractedNegative() {
       const txt = el('prompt')?.value || '';
       if (root.AfterglowVeil?.extractNegativePrompt) return root.AfterglowVeil.extractNegativePrompt(txt);
-      const idx = txt.search(/AVOID \/ NEGATIVE GUIDANCE/i);
-      return idx >= 0 ? txt.slice(idx).trim() : '';
+      return root.AfterglowUtils.splitPositiveNegative(txt, false).negative.trim();
     }
 
     function buildPrompt() {
@@ -534,6 +565,7 @@
         const prev = undoStack.pop();
         applyStatePayload(JSON.parse(prev));
         renderTabs();
+        renderPresets();
         syncRoleBar();
         goSection(activeSection, false);
         buildPrompt();
@@ -556,6 +588,7 @@
         const next = redoStack.pop();
         applyStatePayload(JSON.parse(next));
         renderTabs();
+        renderPresets();
         syncRoleBar();
         goSection(activeSection, false);
         buildPrompt();
@@ -580,7 +613,7 @@
       if (!tabsEl) return;
       const secs = getSections();
       tabsEl.innerHTML = secs.map((s, i) => `
-        <button type="button" class="tab ${s.id === activeSection ? 'active' : ''}" data-section="${escapeHtml(s.id)}">
+        <button type="button" class="tab ${s.id === activeSection ? 'active' : ''}" data-section="${escapeHtml(s.id)}"${s.id === activeSection ? ' aria-current="step"' : ''}>
           <span class="tab-no">${String(i + 1).padStart(2, '0')}</span>
           <span class="tab-text-wrap">
             <span>${escapeHtml(s.name || s.label || s.id)}</span>
@@ -598,7 +631,12 @@
       const sec = secs.find(s => s.id === id) || secs[0];
       if (!sec) return;
       activeSection = sec.id;
-      document.querySelectorAll('#tabs .tab').forEach(b => b.classList.toggle('active', b.dataset.section === activeSection));
+      document.querySelectorAll('#tabs .tab').forEach(b => {
+        const act = b.dataset.section === activeSection;
+        b.classList.toggle('active', act);
+        if (act) b.setAttribute('aria-current', 'step');
+        else b.removeAttribute('aria-current');
+      });
       const idx = secs.indexOf(sec);
       if (el('stepEyebrow')) el('stepEyebrow').textContent = sec.eyebrow || (`Creative direction · ${String(idx + 1).padStart(2, '0')}`);
       if (el('stepTitle')) el('stepTitle').textContent = sec.title || sec.name || sec.label || sec.id;
@@ -665,15 +703,26 @@
       pushUndoSnapshot();
       const rawLbl = fields[id]?.label;
       const fLbl = String((typeof rawLbl === 'function' ? rawLbl(ctx) : rawLbl) || id);
-      if (lockedFields.has(id)) {
-        lockedFields.delete(id);
-        toast(`Unlocked ${fLbl}`);
-      } else {
+      const isNowLocked = !lockedFields.has(id);
+      if (isNowLocked) {
         lockedFields.add(id);
         toast(`Locked ${fLbl} (kept during randomize)`);
+      } else {
+        lockedFields.delete(id);
+        toast(`Unlocked ${fLbl}`);
+      }
+      const fieldWrap = document.querySelector(`.field[data-field-id="${(typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(id) : String(id).replace(/["\\]/g, '\\$&')}"]`);
+      const lockBtn = fieldWrap?.querySelector('.lock-btn');
+      if (lockBtn) {
+        lockBtn.classList.toggle('locked', isNowLocked);
+        lockBtn.title = isNowLocked ? 'Locked (click to unlock)' : 'Lock choice during randomize';
+        lockBtn.setAttribute('aria-label', `${isNowLocked ? 'Unlock' : 'Lock'} ${fLbl}`);
+        lockBtn.setAttribute('aria-pressed', String(isNowLocked));
+        lockBtn.textContent = isNowLocked ? '🔒' : '🔓';
+      } else {
+        renderFields();
       }
       save();
-      renderFields();
       syncSectionLockBtn();
     }
 
@@ -700,12 +749,13 @@
     function updateCustom(custom, id) {
       const curr = custom.querySelector('.current');
       const isRefLocked = !!(root.AfterglowRefPicker?.isFieldLocked?.(id));
+      const fOpts = fields[id]?.opts;
       if (curr) {
         curr.textContent = isRefLocked ? '📷 Preserved from Reference Photo' : (values[id]?.label || '');
       }
       custom.querySelectorAll('.choice').forEach(b => {
         const idx = Number(b.dataset.index);
-        const active = !isRefLocked && idx >= 0 && fields[id].opts[idx] === values[id];
+        const active = !isRefLocked && idx >= 0 && Array.isArray(fOpts) && fOpts[idx] === values[id];
         b.classList.toggle('selected', active);
         b.setAttribute('aria-selected', String(active));
         b.querySelector('.checkmark')?.remove();
@@ -723,7 +773,7 @@
       wrap.className = 'field' + (f.fullWidth || ['pose', 'background'].includes(id) ? ' full' : '');
       wrap.dataset.fieldId = id;
 
-      const fieldLabel = typeof f.label === 'function' ? f.label(ctx) : f.label;
+      const fieldLabel = String((typeof f.label === 'function' ? f.label(ctx) : f.label) || id);
       const lab = document.createElement('div');
       lab.className = 'label-row';
       const titleWrap = document.createElement('div');
@@ -757,9 +807,9 @@
         unlockBtn.textContent = '✕ Unlock';
         unlockBtn.addEventListener('click', (e) => {
           e.stopPropagation();
-          const feat = root.AfterglowRefPicker.getFeatureForField(id);
+          const feat = root.AfterglowRefPicker?.getFeatureForField?.(id);
           if (feat) {
-            root.AfterglowRefPicker.setFeature(feat, false);
+            root.AfterglowRefPicker?.setFeature?.(feat, false);
             renderFields();
             buildPrompt();
             toast(`Unlocked ${fieldLabel} from reference inheritance`);
@@ -769,7 +819,7 @@
       }
 
       const visibleOpts = getVisibleOpts(id);
-      if (visibleOpts.length && !visibleOpts.includes(values[id])) values[id] = visibleOpts[0];
+      const currentVal = (visibleOpts.length && !visibleOpts.includes(values[id])) ? visibleOpts[0] : values[id];
 
       const count = document.createElement('span');
       count.className = 'option-count';
@@ -780,18 +830,20 @@
       custom.className = 'custom-select';
       custom.dataset.id = id;
 
+      const listboxId = 'listbox-' + id;
       const trigger = document.createElement('button');
       trigger.type = 'button';
       trigger.className = 'select-trigger';
       trigger.id = 'field-' + id;
       trigger.setAttribute('aria-expanded', 'false');
       trigger.setAttribute('aria-haspopup', 'listbox');
+      trigger.setAttribute('aria-controls', listboxId);
       if (isExtraLocked) trigger.disabled = true;
       trigger.innerHTML = `<span class="current"></span><span class="chevron">⌄</span>`;
 
       const menu = document.createElement('div');
       menu.className = 'select-menu';
-      menu.innerHTML = `<div class="select-menu-toolbar"><input class="select-search" type="search" aria-label="Search ${escapeHtml(fieldLabel)}" placeholder="Search ${escapeHtml(fieldLabel.toLowerCase())}…"><span class="select-match-count"></span>${visibleOpts.length >= 25 ? `<button type="button" class="select-browse-btn" title="Open Option Browser">⤢ Browse</button>` : ''}</div><div class="option-list" role="listbox" aria-label="${escapeHtml(fieldLabel)} options"></div>`;
+      menu.innerHTML = `<div class="select-menu-toolbar"><input class="select-search" type="search" aria-label="Search ${escapeHtml(fieldLabel)}" aria-controls="${escapeHtml(listboxId)}" placeholder="Search ${escapeHtml(fieldLabel.toLowerCase())}…"><span class="select-match-count"></span>${visibleOpts.length >= 25 ? `<button type="button" class="select-browse-btn" title="Open Option Browser">⤢ Browse</button>` : ''}</div><div class="option-list" id="${escapeHtml(listboxId)}" role="listbox" aria-label="${escapeHtml(fieldLabel)} options"></div>`;
 
       const list = menu.querySelector('.option-list');
 
@@ -808,9 +860,14 @@
         updateCustom(custom, id);
         custom.classList.remove('open');
         trigger.setAttribute('aria-expanded', 'false');
+        const inpEl = menu.querySelector('.select-search');
+        if (inpEl) inpEl.removeAttribute('aria-activedescendant');
         if (f.rerenderOnChange || cfg.rerenderFieldIds?.has?.(id)) renderFields();
         buildPrompt();
         updateFineTuneBadge();
+        if (typeof trigger.focus === 'function' && document.contains(trigger)) {
+          try { trigger.focus({ preventScroll: true }); } catch (e) {}
+        }
         document.dispatchEvent(new CustomEvent('afterglow:option-selected', {
           detail: { fieldId: id, option: o, sourceEl: wrap }
         }));
@@ -824,44 +881,53 @@
           fieldId: id,
           fieldLabel,
           opts: visibleOpts,
-          currentOpt: values[id],
+          currentOpt: currentVal,
           formatCat,
           onSelect: applyChoice
         });
       });
 
-      const cats = [];
-      const seenCats = new Set();
+      const catGroups = new Map();
+      const ungroupedOpts = [];
       visibleOpts.forEach(opt => {
-        if (opt.cat && opt.cat !== 'all' && opt.cat !== 'General' && !seenCats.has(opt.cat)) {
-          seenCats.add(opt.cat);
-          cats.push(opt.cat);
+        if (opt.cat && opt.cat !== 'all' && opt.cat !== 'General') {
+          let arr = catGroups.get(opt.cat);
+          if (!arr) { arr = []; catGroups.set(opt.cat, arr); }
+          arr.push(opt);
+        } else {
+          ungroupedOpts.push(opt);
         }
       });
+      const cats = Array.from(catGroups.keys());
 
       if (cats.length >= 2) {
         const catBar = document.createElement('div');
         catBar.className = 'select-category-bar';
-        catBar.innerHTML = `<button type="button" class="select-category-chip active" data-cat="all">✦ All (${visibleOpts.length})</button>` +
-          cats.map(c => `<button type="button" class="select-category-chip" data-cat="${escapeHtml(c)}">${escapeHtml(formatCat(c))} (${visibleOpts.filter(o => o.cat === c).length})</button>`).join('');
+        catBar.innerHTML = `<button type="button" class="select-category-chip active" data-cat="all" aria-pressed="true">✦ All (${visibleOpts.length})</button>` +
+          cats.map(c => `<button type="button" class="select-category-chip" data-cat="${escapeHtml(c)}" aria-pressed="false">${escapeHtml(formatCat(c))} (${catGroups.get(c).length})</button>`).join('');
         catBar.addEventListener('click', (e) => {
           const chip = e.target.closest('.select-category-chip');
           if (!chip) return;
-          catBar.querySelectorAll('.select-category-chip').forEach(c => c.classList.remove('active'));
-          chip.classList.add('active');
+          catBar.querySelectorAll('.select-category-chip').forEach(c => {
+            const act = c === chip;
+            c.classList.toggle('active', act);
+            c.setAttribute('aria-pressed', String(act));
+          });
           filterChoices(menu, menu.querySelector('.select-search')?.value || '', chip.dataset.cat || 'all');
         });
         menu.insertBefore(catBar, list);
       }
 
+      let optSeq = 0;
       const makeChoiceBtn = (o) => {
         const lbl = String(o.label ?? '');
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'choice' + (values[id] === o ? ' selected' : '');
+        b.id = `${listboxId}-opt-${optSeq++}`;
+        b.className = 'choice' + (currentVal === o ? ' selected' : '');
         b.setAttribute('role', 'option');
-        b.setAttribute('aria-selected', String(values[id] === o));
-        b.dataset.index = f.opts.indexOf(o);
+        b.setAttribute('aria-selected', String(currentVal === o));
+        b.dataset.index = Array.isArray(f.opts) ? f.opts.indexOf(o) : -1;
         b.dataset.label = lbl;
         b.dataset.text = o.text || '';
         if (o.cat) b.dataset.cat = o.cat;
@@ -880,8 +946,7 @@
       };
 
       if (cats.length >= 2) {
-        cats.forEach(c => {
-          const cOpts = visibleOpts.filter(o => o.cat === c);
+        catGroups.forEach((cOpts, c) => {
           if (!cOpts.length) return;
           const grp = document.createElement('div');
           grp.className = 'choice-group-header';
@@ -890,7 +955,7 @@
           list.appendChild(grp);
           cOpts.forEach(o => list.appendChild(makeChoiceBtn(o)));
         });
-        visibleOpts.filter(o => !o.cat || o.cat === 'all' || o.cat === 'General').forEach(o => list.appendChild(makeChoiceBtn(o)));
+        ungroupedOpts.forEach(o => list.appendChild(makeChoiceBtn(o)));
       } else {
         visibleOpts.forEach(o => list.appendChild(makeChoiceBtn(o)));
       }
@@ -906,7 +971,7 @@
             fieldId: id,
             fieldLabel,
             opts: visibleOpts,
-            currentOpt: values[id],
+            currentOpt: currentVal,
             formatCat,
             onSelect: applyChoice
           });
@@ -935,6 +1000,7 @@
       inp.addEventListener('input', () => {
         const chip = menu.querySelector('.select-category-chip.active');
         filterChoices(menu, inp.value, chip ? chip.dataset.cat : 'all');
+        inp.removeAttribute('aria-activedescendant');
       });
       inp.addEventListener('keydown', (e) => {
         const visible = Array.from(menu.querySelectorAll('.choice:not(.hidden)'));
@@ -945,6 +1011,7 @@
           const next = e.key === 'ArrowDown' ? (cur < 0 ? 0 : Math.min(visible.length - 1, cur + 1)) : (cur <= 0 ? 0 : cur - 1);
           visible.forEach(x => x.classList.remove('kbd-active'));
           visible[next].classList.add('kbd-active');
+          if (visible[next].id) inp.setAttribute('aria-activedescendant', visible[next].id);
           visible[next].scrollIntoView({ block: 'nearest' });
         } else if (e.key === 'Enter') {
           e.preventDefault();
@@ -953,12 +1020,18 @@
           e.preventDefault();
           custom.classList.remove('open');
           trigger.setAttribute('aria-expanded', 'false');
+          inp.removeAttribute('aria-activedescendant');
+          trigger.focus({ preventScroll: true });
         }
       });
 
       custom.append(trigger, menu);
       wrap.append(lab, custom);
       updateCustom(custom, id);
+      if (!isRefLocked && currentVal && currentVal !== values[id]) {
+        const curr = custom.querySelector('.current');
+        if (curr) curr.textContent = currentVal.label || '';
+      }
       return wrap;
     }
 
@@ -982,6 +1055,7 @@
       `;
       card.querySelectorAll('.moisture-pill').forEach(btn => {
         btn.addEventListener('click', () => {
+          pushUndoSnapshot();
           hairMoisture = btn.dataset.moisture;
           if (typeof cfg.onMoistureChange === 'function') cfg.onMoistureChange(hairMoisture, ctx);
           card.querySelectorAll('.moisture-pill').forEach(b => {
@@ -1006,18 +1080,20 @@
           <span style="font-size:11px;color:var(--muted);">${escapeHtml(ws.desc || 'Switch between a full one-piece outfit or modular tops & bottoms separates.')}</span>
         </div>
         <div class="seg-control">
-          <button type="button" class="seg-btn ${!isSep ? 'active' : ''}" id="${escapeHtml(ws.ensembleId || 'btnEnsemble')}">${escapeHtml(ws.ensembleLabel || '👗 Full Ensemble')}</button>
-          <button type="button" class="seg-btn ${isSep ? 'active' : ''}" id="${escapeHtml(ws.separatesId || 'btnSeparates')}">${escapeHtml(ws.separatesLabel || '👚 Tops & Bottoms Separates')}</button>
+          <button type="button" class="seg-btn ${!isSep ? 'active' : ''}" id="${escapeHtml(ws.ensembleId || 'btnEnsemble')}" aria-pressed="${!isSep}">${escapeHtml(ws.ensembleLabel || '👗 Full Ensemble')}</button>
+          <button type="button" class="seg-btn ${isSep ? 'active' : ''}" id="${escapeHtml(ws.separatesId || 'btnSeparates')}" aria-pressed="${isSep}">${escapeHtml(ws.separatesLabel || '👚 Tops & Bottoms Separates')}</button>
         </div>
       `;
       const escId = (v) => (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(v) : String(v).replace(/["\\]/g, '\\$&');
       card.querySelector('#' + escId(ws.ensembleId || 'btnEnsemble'))?.addEventListener('click', () => {
+        pushUndoSnapshot();
         wardrobeMode = 'ensemble';
         if (typeof ws.onChange === 'function') ws.onChange('ensemble', ctx);
         renderFields();
         buildPrompt();
       });
       card.querySelector('#' + escId(ws.separatesId || 'btnSeparates'))?.addEventListener('click', () => {
+        pushUndoSnapshot();
         wardrobeMode = 'separates';
         if (typeof ws.onChange === 'function') ws.onChange('separates', ctx);
         renderFields();
@@ -1138,14 +1214,27 @@
       const en = el('extraNegInput');
       if (cd) {
         cd.value = customDirection;
-        cd.addEventListener('input', e => { customDirection = e.target.value; buildPrompt._skipSave = true; buildPrompt(); buildPrompt._skipSave = false; scheduleSave(); });
+        cd.addEventListener('input', e => {
+          customDirection = e.target.value;
+          buildPrompt._skipSave = true;
+          buildPrompt();
+          buildPrompt._skipSave = false;
+          scheduleSave();
+        });
       }
       if (en) {
         en.value = extraNegative;
-        en.addEventListener('input', e => { extraNegative = e.target.value; buildPrompt._skipSave = true; buildPrompt(); buildPrompt._skipSave = false; scheduleSave(); });
+        en.addEventListener('input', e => {
+          extraNegative = e.target.value;
+          buildPrompt._skipSave = true;
+          buildPrompt();
+          buildPrompt._skipSave = false;
+          scheduleSave();
+        });
       }
       wrap.querySelectorAll('#finishChecks input[data-check]').forEach(chk => {
         chk.addEventListener('change', () => {
+          pushUndoSnapshot();
           checkState[chk.dataset.check] = chk.checked;
           if (typeof cfg.onCheckChange === 'function') cfg.onCheckChange(chk.dataset.check, chk.checked, ctx);
           buildPrompt();
@@ -1153,8 +1242,11 @@
       });
       const ni = el('numImages');
       if (ni) {
-        ni.value = outputType;
+        const hasOpt = Array.from(ni.options).some(opt => opt.value === outputType);
+        ni.value = hasOpt ? outputType : (ni.options[0]?.value || outputType);
+        if (!hasOpt && ni.options[0]) outputType = ni.options[0].value;
         ni.addEventListener('change', e => {
+          pushUndoSnapshot();
           outputType = e.target.value;
           if (typeof cfg.onOutputTypeChange === 'function') cfg.onOutputTypeChange(outputType, ctx);
           renderFields();
@@ -1164,8 +1256,10 @@
       }
       const dl = el('detailLevel');
       if (dl) {
-        dl.value = detailLevel;
-        dl.addEventListener('change', e => { detailLevel = e.target.value; buildPrompt(); });
+        const hasOpt = Array.from(dl.options).some(opt => opt.value === detailLevel);
+        dl.value = hasOpt ? detailLevel : (dl.options[0]?.value || detailLevel);
+        if (!hasOpt && dl.options[0]) detailLevel = dl.options[0].value;
+        dl.addEventListener('change', e => { pushUndoSnapshot(); detailLevel = e.target.value; buildPrompt(); });
       }
     }
 
@@ -1253,7 +1347,7 @@
             <div class="fine-tune-title">
               <span class="fine-tune-icon">✦</span>
               <strong>Fine-tune &amp; micro-controls (${secondary.length} options)</strong>
-              <span id="fineTuneActiveCount"></span>
+              <span id="fineTuneActiveCount" aria-live="polite"></span>
             </div>
             <span class="fine-tune-chevron">⌄</span>
           </summary>
@@ -1294,28 +1388,29 @@
       const starters = ctx.getStarterPresets();
       const all = [...customPresets.map(p => ({ ...p, isCustom: true })), ...starters];
       host.innerHTML = all.map(p => `
-        <button type="button" class="preset ${p.isCustom ? 'custom-preset' : ''} ${p.id === activePreset ? 'active' : ''}" data-preset="${escapeHtml(p.id)}">
-          <div style="display:flex;align-items:center;gap:6px;width:100%;">
-            <span class="preset-icon">${escapeHtml(p.icon || '✦')}</span>
-            <strong>${escapeHtml(p.title)}</strong>
-            ${p.isCustom ? `<span class="preset-del" data-del="${escapeHtml(p.id)}" title="Delete preset">✕</span>` : ''}
-          </div>
-          <small>${escapeHtml(p.sub || p.desc || '')}</small>
-        </button>
+        <div class="preset-item" style="display:flex;align-items:stretch;gap:4px;">
+          <button type="button" class="preset ${p.isCustom ? 'custom-preset' : ''} ${p.id === activePreset ? 'active' : ''}" data-preset="${escapeHtml(p.id)}" aria-pressed="${p.id === activePreset}" style="flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;width:100%;">
+              <span class="preset-icon">${escapeHtml(p.icon || '✦')}</span>
+              <strong>${escapeHtml(p.title)}</strong>
+            </div>
+            <small>${escapeHtml(p.sub || p.desc || '')}</small>
+          </button>
+          ${p.isCustom ? `<button type="button" class="preset-del" data-del="${escapeHtml(p.id)}" title="Delete preset" aria-label="Delete preset ${escapeHtml(p.title)}">✕</button>` : ''}
+        </div>
       `).join('');
 
-      host.querySelectorAll('.preset').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          const del = e.target.closest('.preset-del');
-          if (del) {
-            e.stopPropagation();
-            customPresets = customPresets.filter(x => x.id !== del.dataset.del);
-            save();
-            renderPresets();
-            return;
-          }
-          applyPreset(btn.dataset.preset);
+      host.querySelectorAll('.preset-del').forEach(del => {
+        del.addEventListener('click', (e) => {
+          e.stopPropagation();
+          customPresets = customPresets.filter(x => x.id !== del.dataset.del);
+          save();
+          renderPresets();
         });
+      });
+
+      host.querySelectorAll('.preset').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
       });
     }
 
@@ -1351,7 +1446,7 @@
       buildPrompt();
 
       const diffResult = summarizePresetChanges(p, prevValues, fields);
-      showAppliedPresetBanner(p.title, diffResult, '.builder', onSavePreset || null);
+      showAppliedPresetBanner(p.title, diffResult, onSavePreset || null);
       if (diffResult.changes.length) {
         const sum = diffResult.changes.slice(0, 3).join(' · ') + (diffResult.changes.length > 3 ? ` (+${diffResult.changes.length - 3} more)` : '');
         toast(`✓ Applied “${p.title}”! Updated: ${sum}`);
@@ -1451,7 +1546,14 @@
         if (raw.id && customPresets.some(p => p.id === raw.id)) return;
         let finalTitle = String(title).slice(0, 80);
         if (customPresets.some(p => p.title === finalTitle)) finalTitle += ` (${added + 1})`;
-        const np = { ...raw, id: raw.id || ('user_' + Date.now() + '_' + added), title: finalTitle, sub: raw.sub || 'Imported look', icon: raw.icon || '⭐', isCustom: true, set: setObj };
+        const np = sanitizePresetFields(
+          raw,
+          'user_' + Date.now() + '_' + added,
+          finalTitle,
+          'Imported look',
+          setObj
+        );
+        np.title = finalTitle;
         customPresets.unshift(np);
         added++;
       });
@@ -1473,17 +1575,18 @@
         throw new Error('No valid look found in preset JSON');
       }
 
-      const lookToApply = {
-        ...lookSource,
-        id: lookSource.id || ('imported_' + Date.now()),
-        title: String(lookSource.title || parsed.title || 'Imported Look').slice(0, 80),
-        set: hydrateSet(lookSource.set || lookSource.values || lookSource.v || lookSource.edits)
-      };
+      const lookToApply = sanitizePresetFields(
+        lookSource,
+        'imported_' + Date.now(),
+        parsed.title || 'Imported Look',
+        'Imported look',
+        hydrateSet(lookSource.set || lookSource.values || lookSource.v || lookSource.edits)
+      );
 
       const onSave = isStandalone ? () => {
         const chosen = root.prompt('Save this imported look as a preset:', lookToApply.title);
         if (!chosen || !chosen.trim()) return false;
-        customPresets.unshift({ ...lookToApply, id: 'user_' + Date.now(), title: chosen.trim(), isCustom: true });
+        customPresets.unshift(sanitizePresetFields({ ...lookToApply, title: chosen.trim() }, 'user_' + Date.now(), chosen.trim(), lookToApply.sub, lookToApply.set));
         save();
         renderPresets();
         toast(`Saved “${chosen.trim()}” to presets.`);
@@ -1502,8 +1605,10 @@
 
     function loadHistory() {
       try {
-        promptHistory = JSON.parse(localStorage.getItem(cfg.historyKey) || '[]');
-        if (!Array.isArray(promptHistory)) promptHistory = [];
+        const raw = JSON.parse(localStorage.getItem(cfg.historyKey) || '[]');
+        promptHistory = Array.isArray(raw)
+          ? raw.filter(item => item && typeof item === 'object' && !Array.isArray(item) && typeof item.text === 'string')
+          : [];
       } catch (e) { promptHistory = []; }
       updateHistoryBadge();
     }
@@ -1523,7 +1628,11 @@
       };
       promptHistory.unshift(entry);
       if (promptHistory.length > 20) promptHistory.pop();
-      try { localStorage.setItem(cfg.historyKey, JSON.stringify(promptHistory)); } catch (e) {}
+      try { localStorage.setItem(cfg.historyKey, JSON.stringify(promptHistory)); }
+      catch (e) {
+        console.warn('[AfterglowEngine] History save failed (storage quota?):', e);
+        toast('Could not save history (browser storage may be full).');
+      }
       updateHistoryBadge();
     }
 
@@ -1540,12 +1649,12 @@
             <strong class="history-item-title">${escapeHtml(item.title)}</strong>
             <span class="history-item-time">${escapeHtml(item.time)}</span>
           </div>
-          <div class="history-item-sub">${escapeHtml(item.sub)} · ${item.words} words</div>
+          <div class="history-item-sub">${escapeHtml(item.sub)} · ${Number(item.words) || 0} words</div>
           <div class="history-item-actions">
             <button class="btn btn-secondary btn-small restore-hist" data-idx="${idx}" type="button">Restore ↺</button>
             <button class="btn btn-secondary btn-small diff-hist" data-idx="${idx}" type="button">⇄ Compare</button>
             <button class="btn btn-primary btn-small copy-hist" data-idx="${idx}" type="button">Copy ▣</button>
-            <button class="btn-quiet btn-small del-hist" data-idx="${idx}" type="button" title="Delete">✕</button>
+            <button class="btn-quiet btn-small del-hist" data-idx="${idx}" type="button" title="Delete" aria-label="Delete history entry">✕</button>
           </div>
           <div class="history-diff-box hidden" id="histDiff${idx}" style="margin-top:8px;padding:8px;border-radius:6px;background:var(--surface);border:1px solid var(--border);font:11px/1.45 ui-monospace,monospace;max-height:180px;overflow:auto;"></div>
         </div>
@@ -1623,23 +1732,9 @@
     }
 
     // --- Clipboard, Download, Share ---
-    function fallbackCopy(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.cssText = 'position:fixed;opacity:0;';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); toast('Copied to clipboard.'); } catch (e) { toast('Select the text and press Ctrl+C.'); }
-      ta.remove();
-    }
-
     function copy(text, opts) {
       if (!opts?.skipHistory) recordHistory();
-      if (navigator.clipboard && root.isSecureContext) {
-        navigator.clipboard.writeText(text).then(() => toast('Copied to clipboard.')).catch(() => fallbackCopy(text));
-      } else {
-        fallbackCopy(text);
-      }
+      root.AfterglowUtils.copyText(text, opts?.msg || 'Copied to clipboard.');
     }
 
     function download() {
@@ -1662,8 +1757,7 @@
         const str = JSON.stringify(buildSavePayload(false));
         const b64 = btoa(encodeURIComponent(str).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode('0x' + p1)));
         const url = root.location.href.split('#')[0] + '#look=' + encodeURIComponent(b64);
-        copy(url, { skipHistory: true });
-        toast('🔗 Shareable look link copied to clipboard!');
+        copy(url, { skipHistory: true, msg: '🔗 Shareable look link copied to clipboard!' });
       } catch (e) {
         toast('Could not generate share link.');
       }
@@ -1676,7 +1770,10 @@
         const str = decodeURIComponent(Array.prototype.map.call(atob(raw), c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
         applyStatePayload(JSON.parse(str));
         toast('Shared look loaded from URL!');
-      } catch (e) {}
+      } catch (e) {
+        console.warn('[AfterglowEngine] Invalid #look= URL payload:', e);
+        toast('Could not load shared look link (invalid or corrupted URL).');
+      }
     }
 
     // --- Persistence ---
@@ -1694,6 +1791,8 @@
         dl: detailLevel,
         lb: lookbookMode,
         lf: lookbookFormat,
+        ap: activePreset,
+        as: activeShot,
         sec: activeSection,
         k: [...lockedFields]
       };
@@ -1712,7 +1811,8 @@
     function applyStatePayload(o) {
       if (!o || typeof o !== 'object') return;
       Object.entries(o.v || {}).forEach(([k, lbl]) => {
-        const m = fields[k] && fields[k].opts?.find(x => x.label === lbl);
+        if (!fields[k]) return;
+        const m = fields[k].opts?.find(x => x.label === lbl) || findOptFuzzy(k, lbl);
         if (m) values[k] = m;
       });
       if (o.c && typeof o.c === 'object' && !Array.isArray(o.c)) {
@@ -1729,26 +1829,32 @@
       if (typeof o.dl === 'string') detailLevel = o.dl;
       if (o.lb !== undefined) lookbookMode = !!o.lb;
       if (typeof o.lf === 'string') lookbookFormat = o.lf;
+      if (typeof o.ap === 'string') activePreset = o.ap;
+      if (typeof o.as === 'string') activeShot = o.as;
       if (o.sec && getSections().some(s => s.id === o.sec)) activeSection = o.sec;
       if (Array.isArray(o.k)) {
         lockedFields.clear();
-        o.k.forEach(k => lockedFields.add(k));
+        o.k.filter(k => typeof k === 'string' && fields[k]).forEach(k => lockedFields.add(k));
       }
       if (Array.isArray(o.u)) {
-        customPresets = o.u.filter(p => p && typeof p === 'object').map(p => {
+        customPresets = o.u.filter(p => p && typeof p === 'object' && !Array.isArray(p)).map((p, idx) => {
           const rec = {};
           Object.entries(p.set || {}).forEach(([k, lbl]) => {
             const m = findOptFuzzy(k, lbl);
             if (m) rec[k] = m;
           });
-          return { ...p, isCustom: true, set: rec };
+          return sanitizePresetFields(p, 'user_' + Date.now() + '_' + idx, 'Custom Look', '', rec);
         });
       }
       if (typeof cfg.deserializeState === 'function') cfg.deserializeState(o, ctx);
     }
 
     function save() {
-      try { localStorage.setItem(cfg.storageKey, JSON.stringify(buildSavePayload(true))); } catch (e) {}
+      try { localStorage.setItem(cfg.storageKey, JSON.stringify(buildSavePayload(true))); }
+      catch (e) {
+        console.warn('[AfterglowEngine] State save failed (storage quota?):', e);
+        toast('Could not save settings (browser storage may be full).');
+      }
     }
 
     function load() {
@@ -1781,6 +1887,7 @@
 
     function resetAll() {
       pushUndoSnapshot();
+      recordHistory();
       Object.entries(fields).forEach(([id, f]) => {
         if (!lockedFields.has(id) && Array.isArray(f.opts) && f.opts.length) {
           values[id] = f.opts[f.def || 0] || f.opts[0];
@@ -1795,6 +1902,7 @@
       outputType = cfg.defaultOutputType || 'single';
       detailLevel = cfg.defaultDetailLevel || 'full';
       lookbookMode = !!cfg.defaultLookbookMode;
+      lookbookFormat = cfg.defaultLookbookFormat || 'campaign_4';
       activeShot = 'all';
       activePreset = '';
       if (typeof cfg.onReset === 'function') cfg.onReset(ctx);
@@ -1813,88 +1921,93 @@
       document.querySelector('.atelier-mobile-tab[data-mtab="build"]')?.click();
     }
 
-    el('closeDrawer')?.addEventListener('click', closeMobileDrawer);
-    el('drawerBackdrop')?.addEventListener('click', closeMobileDrawer);
-    el('sectionLockBtn')?.addEventListener('click', toggleSectionLock);
-    el('copy')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
-    el('copyPositive')?.addEventListener('click', () => {
-      copy(getExtractedPositive() || el('prompt')?.value || '', { skipHistory: true });
-      toast('✓ Copied positive prompt only (exclusions omitted).');
-    });
-    el('copyNegative')?.addEventListener('click', () => {
-      const neg = getExtractedNegative();
-      if (!neg) { toast('No negative guidance found.'); return; }
-      copy(neg, { skipHistory: true });
-      toast('✓ Copied exclusions only to clipboard.');
-    });
-    el('download')?.addEventListener('click', download);
-    el('shareLookBtn')?.addEventListener('click', generateShareUrl);
-    el('selectPrompt')?.addEventListener('click', () => {
-      const p = el('prompt');
-      if (p) { p.focus(); p.select(); toast('Prompt selected. Press Ctrl+C to copy.'); }
-    });
-    el('prevStep')?.addEventListener('click', () => {
-      const secs = getSections();
-      const i = secs.findIndex(s => s.id === activeSection);
-      if (i > 0) goSection(secs[i - 1].id);
-    });
-    el('nextStep')?.addEventListener('click', () => {
-      const secs = getSections();
-      if (!secs.length) return;
-      const i = secs.findIndex(s => s.id === activeSection);
-      goSection(secs[(i + 1) % secs.length].id);
-    });
-    document.querySelectorAll('#ratioChips .ratio-chip').forEach(chip => {
-      chip.addEventListener('click', () => {
-        const r = chip.dataset.ratio || '';
-        if (fields.aspect?.opts && r) {
-          const escR = r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const rx = new RegExp(`(?:^|[^0-9])${escR}(?:$|[^0-9])`);
-          const m = fields.aspect.opts.find(o => o.text === r || rx.test(o.label || ''));
-          if (m) values.aspect = m;
-        }
-        if (typeof cfg.onRatioChange === 'function') cfg.onRatioChange(r, ctx);
-        buildPrompt();
-        toast(`Aspect ratio set to ${r}.`);
+    const shellEl = document.querySelector('.shell');
+    if (!shellEl || !shellEl.dataset.agBound) {
+      if (shellEl) shellEl.dataset.agBound = '1';
+      el('closeDrawer')?.addEventListener('click', closeMobileDrawer);
+      el('drawerBackdrop')?.addEventListener('click', closeMobileDrawer);
+      el('sectionLockBtn')?.addEventListener('click', toggleSectionLock);
+      el('copy')?.addEventListener('click', () => copy(el('prompt')?.value || ''));
+      el('copyPositive')?.addEventListener('click', () => {
+        copy(getExtractedPositive() || el('prompt')?.value || '', { skipHistory: true, msg: '✓ Copied positive prompt only (exclusions omitted).' });
       });
-    });
-    el('openHistoryBtn')?.addEventListener('click', openHistory);
-    el('closeHistoryBtn')?.addEventListener('click', closeHistory);
-    el('clearHistoryBtn')?.addEventListener('click', clearHistory);
-    el('historyBackdrop')?.addEventListener('click', closeHistory);
+      el('copyNegative')?.addEventListener('click', () => {
+        const neg = getExtractedNegative();
+        if (!neg) { toast('No negative guidance found.'); return; }
+        copy(neg, { skipHistory: true, msg: '✓ Copied exclusions only to clipboard.' });
+      });
+      el('download')?.addEventListener('click', download);
+      el('shareLookBtn')?.addEventListener('click', generateShareUrl);
+      el('selectPrompt')?.addEventListener('click', () => {
+        const p = el('prompt');
+        if (p) { p.focus(); p.select(); toast('Prompt selected. Press Ctrl+C to copy.'); }
+      });
+      el('prevStep')?.addEventListener('click', () => {
+        const secs = getSections();
+        const i = secs.findIndex(s => s.id === activeSection);
+        if (i > 0) goSection(secs[i - 1].id);
+      });
+      el('nextStep')?.addEventListener('click', () => {
+        const secs = getSections();
+        if (!secs.length) return;
+        const i = secs.findIndex(s => s.id === activeSection);
+        goSection(secs[(i + 1) % secs.length].id);
+      });
+      document.querySelectorAll('#ratioChips .ratio-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          pushUndoSnapshot();
+          const r = chip.dataset.ratio || '';
+          if (fields.aspect?.opts && r) {
+            let rx = ratioRegexMap.get(r);
+            if (!rx) { rx = makeRatioRegex(r); ratioRegexMap.set(r, rx); }
+            const m = fields.aspect.opts.find(o => o.text === r || rx.test(o.label || ''));
+            if (m) values.aspect = m;
+            const aspectCustom = document.querySelector('.custom-select[data-id="aspect"]');
+            if (aspectCustom) updateCustom(aspectCustom, 'aspect');
+          }
+          if (typeof cfg.onRatioChange === 'function') cfg.onRatioChange(r, ctx);
+          buildPrompt();
+          toast(`Aspect ratio set to ${r}.`);
+        });
+      });
+      el('openHistoryBtn')?.addEventListener('click', openHistory);
+      el('closeHistoryBtn')?.addEventListener('click', closeHistory);
+      el('clearHistoryBtn')?.addEventListener('click', clearHistory);
+      el('historyBackdrop')?.addEventListener('click', closeHistory);
 
-    el('saveCustomLook')?.addEventListener('click', () => saveCustomPreset());
-    el('shuffleLooks')?.addEventListener('click', () => {
-      if (typeof cfg.onShufflePresets === 'function') cfg.onShufflePresets(ctx);
-      else randomize();
-    });
-    el('exportPresetsBtn')?.addEventListener('click', () => exportPresets());
-    if (el('importPresetsBtn') && el('importPresetsInput')) {
-      el('importPresetsBtn').addEventListener('click', () => el('importPresetsInput').click());
-      el('importPresetsInput').addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try { importPresetsFromData(JSON.parse(String(reader.result || '{}'))); }
-          catch (err) { toast('Could not import presets: invalid .json file.'); }
-          finally { e.target.value = ''; }
-        };
-        reader.readAsText(file);
+      el('saveCustomLook')?.addEventListener('click', () => saveCustomPreset());
+      el('shuffleLooks')?.addEventListener('click', () => {
+        if (typeof cfg.onShufflePresets === 'function') cfg.onShufflePresets(ctx);
+        else randomize();
+      });
+      el('exportPresetsBtn')?.addEventListener('click', () => exportPresets());
+      if (el('importPresetsBtn') && el('importPresetsInput')) {
+        el('importPresetsBtn').addEventListener('click', () => el('importPresetsInput').click());
+        el('importPresetsInput').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try { importPresetsFromData(JSON.parse(String(reader.result || '{}'))); }
+            catch (err) { toast('Could not import presets: invalid .json file.'); }
+            finally { e.target.value = ''; }
+          };
+          reader.readAsText(file);
+        });
+      }
+
+      el('btnToggleRefPicker')?.addEventListener('click', () => {
+        if (document.querySelector('.preview.drawer-open')) closeMobileDrawer();
+        const targetSec = Array.isArray(cfg.refSectionId) ? cfg.refSectionId[0] : cfg.refSectionId;
+        if (targetSec && activeSection !== targetSec) goSection(targetSec);
+        const card = el('refPickerCard');
+        if (card) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          card.classList.add('pulse-highlight');
+          setTimeout(() => card.classList.remove('pulse-highlight'), 1200);
+        }
       });
     }
-
-    el('btnToggleRefPicker')?.addEventListener('click', () => {
-      if (document.querySelector('.preview.drawer-open')) closeMobileDrawer();
-      const targetSec = Array.isArray(cfg.refSectionId) ? cfg.refSectionId[0] : cfg.refSectionId;
-      if (targetSec && activeSection !== targetSec) goSection(targetSec);
-      const card = el('refPickerCard');
-      if (card) {
-        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        card.classList.add('pulse-highlight');
-        setTimeout(() => card.classList.remove('pulse-highlight'), 1200);
-      }
-    });
 
     if (!root.__agGlobalSelectKeysBound) {
       root.__agGlobalSelectKeysBound = true;
@@ -1908,7 +2021,7 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open, #atelierSearchModal.open, #agDiffModal.open, #agVariationsModal.open, #agPinsModal.open, #agShortcutsModal.open, #agIdentityModal.open, #agParserModal.open')) return;
+          if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open, #atelierSearchModal.open, #agDiffModal.open, #agVariationsModal.open, #agPinsModal.open, #agShortcutsModal.open, #agIdentityModal.open, #agParserModal.open, [data-ag-modal].open, [role="dialog"][aria-modal="true"].open')) return;
           document.querySelectorAll('.custom-select.open').forEach(c => {
             c.classList.remove('open');
             c.querySelector('.select-trigger')?.setAttribute('aria-expanded', 'false');
@@ -2007,12 +2120,22 @@
         const sid = Array.isArray(cfg.roleToggle.sectionId) ? cfg.roleToggle.sectionId[0] : cfg.roleToggle.sectionId;
         if (sid) goSection(sid, true);
       });
+      let roleNoteTimer = null;
+      let roleNoteUndoPushed = false;
       el('agRoleNoteInput')?.addEventListener('input', (e) => {
+        if (!roleNoteUndoPushed) {
+          pushUndoSnapshot();
+          roleNoteUndoPushed = true;
+        }
         roleNote = e.target.value;
-        buildPrompt._skipSave = true;
-        buildPrompt();
-        buildPrompt._skipSave = false;
-        scheduleSave();
+        clearTimeout(roleNoteTimer);
+        roleNoteTimer = setTimeout(() => {
+          roleNoteUndoPushed = false;
+          buildPrompt._skipSave = true;
+          buildPrompt();
+          buildPrompt._skipSave = false;
+          scheduleSave();
+        }, 120);
       });
     }
 
@@ -2038,6 +2161,7 @@
       getVisibleOpts,
       setValues: (patch) => {
         if (!patch || typeof patch !== 'object') return;
+        pushUndoSnapshot();
         Object.entries(patch).forEach(([k, v]) => {
           if (!fields[k]) return;
           values[k] = typeof v === 'string' ? findOptFuzzy(k, v) : v;
@@ -2050,11 +2174,11 @@
       getFieldStatus: () => lastFieldStatus,
       getCheckState: () => checkState,
       getMoisture: () => hairMoisture,
-      setMoisture: (m) => { hairMoisture = m; cfg.onMoistureChange?.(m, ctx); renderFields(); buildPrompt(); },
+      setMoisture: (m) => { pushUndoSnapshot(); hairMoisture = m; cfg.onMoistureChange?.(m, ctx); renderFields(); buildPrompt(); },
       getWardrobeMode: () => wardrobeMode,
-      setWardrobeMode: (m) => { wardrobeMode = m; cfg.wardrobeSeparates?.onChange?.(m, ctx); renderFields(); buildPrompt(); },
+      setWardrobeMode: (m) => { pushUndoSnapshot(); wardrobeMode = m; cfg.wardrobeSeparates?.onChange?.(m, ctx); renderFields(); buildPrompt(); },
       getOutputType: () => outputType,
-      setOutputType: (t) => { outputType = t; cfg.onOutputTypeChange?.(t, ctx); renderFields(); buildPrompt(); },
+      setOutputType: (t) => { pushUndoSnapshot(); outputType = t; cfg.onOutputTypeChange?.(t, ctx); renderFields(); buildPrompt(); },
       getItemCategory,
       goSection,
       renderTabs,
@@ -2067,7 +2191,7 @@
       exportPresets,
       importPresetsFromData,
       summarizePresetChanges: (p, prev) => summarizePresetChanges(p, prev, fields),
-      showAppliedPresetBanner: (t, d, sel, cb) => showAppliedPresetBanner(t, d, sel, cb),
+      showAppliedPresetBanner: (t, d, cb) => showAppliedPresetBanner(t, d, cb),
       getCustomPresets: () => customPresets,
       getStarterPresets: ctx.getStarterPresets,
       getExtractedPositive,

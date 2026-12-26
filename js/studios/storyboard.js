@@ -827,7 +827,12 @@
       const sbGlobalObfuscMode = values.sbFaceObfuscMode?.text || 'none';
       const hasSbGlobalObfusc = (sbGlobalObfuscMode !== 'none' && sbGlobalObfuscMode !== 'hair_veil');
       const isSbGlobalHideEyes = ['65_70', '80_85', '95_100'].includes(sbGlobalVeilTier) || hasSbGlobalObfusc;
-      const refDirectives = root.AfterglowRefPicker?.getPromptDirectives({ studio: 'storyboard', veilTier: sbGlobalVeilTier, hideEyes: isSbGlobalHideEyes, obfuscMode: sbGlobalObfuscMode });
+      const resolved = [];
+      for (let i = 0; i < frameCount; i++) resolved.push(resolveFrameDetails(i, ctx));
+      const VEIL_RANK = { auto: 0, '0': 0, '10_15': 1, '25_30': 2, '40_45': 3, '50': 4, '65_70': 5, '80_85': 6, '95_100': 7 };
+      const maxVeilTier = resolved.reduce((best, d) => ((VEIL_RANK[d.veilTier] || 0) > (VEIL_RANK[best] || 0) ? d.veilTier : best), sbGlobalVeilTier);
+      const anyPanelConcealed = isSbGlobalHideEyes || resolved.some(d => d.isConcealed);
+      const refDirectives = root.AfterglowRefPicker?.getPromptDirectives({ studio: 'storyboard', veilTier: maxVeilTier, hideEyes: anyPanelConcealed, obfuscMode: sbGlobalObfuscMode });
       const isAiFace = refDirectives?.isAiFace;
 
       const isSbRefWardrobe = root.AfterglowRefPicker?.isFeatureInherited('wardrobe');
@@ -844,7 +849,8 @@
         ? root.AfterglowCollages.getOverlapOverrides({ hair: sbOverlapHair, outfit: sbOverlapOutfit, glasses: sbOverlapGlasses }, sbHairKey, sbOutfitKey, sbGlassesKey)
         : {};
       const activePreset = ctx.getActivePreset();
-      const isTwoPersonSb = /flirt|afterhours|candlelight-tease|morning-after|date-night/i.test(activePreset || '') || frames.slice(0, frameCount).some(f => /\b(barber|partner|artist|mua|coach)\b/i.test(f?.note || ''));
+      const twoPersonCueRe = /\b(barber|partner|artist|mua|coach|couple|duo|whisper|embrace|kiss|date|together|both|his hand|his arm)\b/i;
+      const isTwoPersonSb = /flirt|afterhours|candlelight-tease|morning-after|date-night/i.test(activePreset || '') || resolved.some(d => twoPersonCueRe.test(`${d.note || ''} ${d.action?.label || ''} ${d.action?.text || ''}`));
       const checks = [];
       if (hasSbGlobalObfusc) {
         const cleanSbObfuscLbl = (values.sbFaceObfuscMode?.label || sbGlobalObfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
@@ -853,7 +859,7 @@
       if (isAiFace) {
         checks.push('Synthesize a fresh, photorealistic, unique face autonomously with natural skin texture, visible pores, and authentic facial proportions across all panels, completely decoupled from reference facial identity.');
       } else if (sbChecks.strictIdentity) {
-        checks.push('Strictly preserve identical facial features, Indian skin tone, and bone structure from the reference image.');
+        checks.push('Strictly preserve identical facial features, natural skin tone, and bone structure from the reference image.');
       }
       const activeSbHairLabel = sbOv.hairLabel || (isSbRefHaircut ? 'from reference' : hairLabel);
       if (sbChecks.strictWardrobe) checks.push(`Keep the exact same haircut (${activeSbHairLabel}) and core wardrobe unbroken across all frames.`);
@@ -888,8 +894,10 @@
         return negs;
       };
 
-      const effSbWardrobe = sbOv.outfitDesc || (isSbRefWardrobe ? root.AfterglowRefPicker.getInheritedFieldText('wardrobe') : wardrobeFull);
-      const effSbHair = sbOv.hairDesc ? `${sbOv.hairLabel} (${sbOv.hairDesc})` : (isSbRefHaircut ? root.AfterglowRefPicker.getInheritedFieldText('haircut') : `${hairLabel} — ${hairText}`);
+      const rawEffSbWardrobe = sbOv.outfitDesc || (isSbRefWardrobe ? root.AfterglowRefPicker.getInheritedFieldText('wardrobe') : wardrobeFull);
+      const effSbWardrobe = isAiFace ? neutralizeHeritageForAiFace(rawEffSbWardrobe) : rawEffSbWardrobe;
+      const rawEffSbHair = sbOv.hairDesc ? `${sbOv.hairLabel} (${sbOv.hairDesc})` : (isSbRefHaircut ? root.AfterglowRefPicker.getInheritedFieldText('haircut') : `${hairLabel} — ${hairText}`);
+      const effSbHair = isAiFace ? neutralizeHeritageForAiFace(rawEffSbHair) : rawEffSbHair;
       const effSbVenue = isSbRefBg ? root.AfterglowRefPicker.getInheritedFieldText('background') : (isAiFace ? neutralizeHeritageForAiFace(venue) : venue);
 
       const sbEx = [];
@@ -910,8 +918,6 @@
       const sbBustNegs = (outputMode === 'grid' && root.AfterglowCollages?.getBustNegatives) ? root.AfterglowCollages.getBustNegatives(sbHideBust) : [];
 
       const globalCtx = { hairText, hairLabel, hairStr: effSbHair, hairCol: effSbHairCol, venue: effSbVenue, grade: effSbGrade, aspect: aspectText, wardrobeFull: effSbWardrobe, glassesDesc: sbOv.glassesDesc || '', sbEx, gridClauses: sbGridClauses, bustNegs: sbBustNegs, checks, customDir: customDirection.trim(), getNegatives };
-      const resolved = [];
-      for (let i = 0; i < frameCount; i++) resolved.push(resolveFrameDetails(i, ctx));
 
       const perShotPrompts = {};
       resolved.forEach(d => { perShotPrompts[String(d.idx)] = buildShotPrompt(d, globalCtx, ctx); });

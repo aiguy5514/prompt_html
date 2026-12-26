@@ -34,43 +34,19 @@ def test_html_and_pwa_wiring():
 
 def test_js_node_checks():
     node_script = r"""
-const fs = require('fs');
 const path = require('path');
 const root = process.argv[1];
+const { createDomContext, loadScript } = require(path.join(root, 'tests', '_node_dom.js'));
+const ctx = createDomContext(root, { pathname: '/photoshoot.html', studio: 'photoshoot' });
 
-// Minimal DOM/browser mocks
-const store = new Map();
-global.localStorage = {
-  getItem: k => store.has(k) ? store.get(k) : null,
-  setItem: (k, v) => store.set(k, String(v)),
-  removeItem: k => store.delete(k),
-};
-const elStub = () => ({
-  value: '', textContent: '', innerHTML: '', dataset: {}, style: {},
-  classList: { add(){}, remove(){}, toggle(){}, contains(){ return false; } },
-  addEventListener(){}, setAttribute(){}, appendChild(){}, insertBefore(){},
-  querySelector: () => null, querySelectorAll: () => [],
-  parentElement: { insertBefore(){}, querySelector: () => null },
-});
-global.location = { pathname: '/photoshoot.html', search: '', hash: '', protocol: 'file:', hostname: '' };
-global.document = {
-  readyState: 'loading',
-  body: { appendChild(){}, append(){}, dataset: { studio: 'photoshoot' } },
-  getElementById: () => null,
-  querySelector: () => null,
-  querySelectorAll: () => [],
-  createElement: elStub,
-  addEventListener(){},
-  dispatchEvent(){},
-};
-global.window = global;
-global.CustomEvent = class { constructor(type, init){ this.type = type; this.detail = init?.detail; } };
-global.navigator = {};
+loadScript(ctx, 'js/shared-utils.js');
+loadScript(ctx, 'js/shared-linter.js');
+loadScript(ctx, 'js/shared-tools.js');
+loadScript(ctx, 'js/shared-features.js');
+loadScript(ctx, 'js/shared-vault.js');
 
-eval(fs.readFileSync(path.join(root, 'js/shared-linter.js'), 'utf8'));
-eval(fs.readFileSync(path.join(root, 'js/shared-tools.js'), 'utf8'));
-eval(fs.readFileSync(path.join(root, 'js/shared-features.js'), 'utf8'));
-eval(fs.readFileSync(path.join(root, 'js/shared-vault.js'), 'utf8'));
+const window = ctx;
+const localStorage = ctx.localStorage;
 
 const errors = [];
 const assert = (cond, msg) => { if (!cond) errors.push(msg); };
@@ -161,6 +137,85 @@ assert(addedB === 1, 'Expected 1 imported prompt');
 const savedBoard = window.AfterglowVault.getBoards().find(b => b.name === 'Preserved Board');
 assert(savedBoard && savedBoard.shots[0].status === 'Keeper' && savedBoard.shots[0].seed === '98765',
   `Board shot status/seed lost on import: ${JSON.stringify(savedBoard)}`);
+
+// 11. Vault importJsonData remaps colliding prompt IDs on imported boards
+const origEntry = window.AfterglowVault.addEntry({ title: 'Collision Host', promptText: 'Host prompt', tags: [] });
+const collideId = origEntry.id;
+window.AfterglowVault.importJsonData({
+  items: [{ id: collideId, prompt: 'Colliding imported prompt', title: 'Remapped Shot' }],
+  boards: [{ name: 'Remap Board', shots: [{ promptId: collideId, note: 'remapped' }] }]
+});
+const remappedItem = window.AfterglowVault.getAll().find(i => i.prompt === 'Colliding imported prompt');
+const remapBoard = window.AfterglowVault.getBoards().find(b => b.name === 'Remap Board');
+assert(remappedItem && remapBoard && remapBoard.shots[0].promptId === remappedItem.id,
+  `Vault board shot promptId was not remapped on ID collision: expected ${remappedItem && remappedItem.id}, got ${remapBoard && remapBoard.shots[0] && remapBoard.shots[0].promptId}`);
+
+// 12. theme-boot.js theme / UI-mode / theme-color persistence
+{
+  const tbDark = createDomContext(root, { pathname: '/index.html' });
+  tbDark.localStorage.setItem('afterglow-atelier-theme', 'dark');
+  tbDark.localStorage.setItem('afterglow-ui-mode', 'pro');
+  loadScript(tbDark, 'js/theme-boot.js');
+  assert(tbDark.document.documentElement.getAttribute('data-theme') === 'dark', 'theme-boot.js must set data-theme=dark');
+  assert(tbDark.document.documentElement.getAttribute('data-ui-mode') === 'pro', 'theme-boot.js must set data-ui-mode=pro');
+  assert(tbDark._metaTheme.getAttribute('content') === '#0c0d10', `theme-boot.js dark theme-color must be #0c0d10, got ${tbDark._metaTheme.getAttribute('content')}`);
+
+  const tbLight = createDomContext(root, { pathname: '/index.html' });
+  tbLight.localStorage.setItem('afterglow-atelier-theme', 'light');
+  tbLight.localStorage.setItem('afterglow-ui-mode', 'simple');
+  loadScript(tbLight, 'js/theme-boot.js');
+  assert(tbLight.document.documentElement.getAttribute('data-theme') === 'light', 'theme-boot.js must set data-theme=light');
+  assert(tbLight.document.documentElement.getAttribute('data-ui-mode') === 'simple', 'theme-boot.js must set data-ui-mode=simple');
+  assert(tbLight._metaTheme.getAttribute('content') === '#f6f5f1', `theme-boot.js light theme-color must be #f6f5f1, got ${tbLight._metaTheme.getAttribute('content')}`);
+}
+
+// 13. AfterglowUtils.escapeHtml escapes XSS payloads including single quotes
+{
+  const xss = '<img src=x onerror="alert(\'1\')">&';
+  const esc = window.AfterglowUtils.escapeHtml(xss);
+  assert(!esc.includes('<') && !esc.includes('>') && !esc.includes('"') && !esc.includes("'"),
+    `escapeHtml failed to escape XSS payload: ${esc}`);
+  assert(esc.includes('&lt;') && esc.includes('&gt;') && esc.includes('&quot;') && esc.includes('&#39;') && esc.includes('&amp;'),
+    `escapeHtml missing expected entities: ${esc}`);
+}
+
+// 14. AfterglowUtils.trapFocus includes position:fixed elements (offsetParent === null) and handles Escape
+{
+  const tfCtx = createDomContext(root, { pathname: '/photoshoot.html' });
+  tfCtx.setTimeout = (fn) => { fn(); return 0; };
+  loadScript(tfCtx, 'js/shared-utils.js');
+  const trigger = tfCtx.makeElement('button');
+  trigger.id = 'openTrigger';
+  tfCtx.document.body.appendChild(trigger);
+  tfCtx.document.activeElement = trigger;
+
+  const modal = tfCtx.makeElement('div');
+  const btnA = tfCtx.makeElement('button');
+  btnA.offsetParent = null; // simulates position: fixed
+  btnA.getClientRects = () => [{ width: 80, height: 32 }];
+  const btnB = tfCtx.makeElement('button');
+  btnB.offsetParent = null;
+  btnB.getClientRects = () => [{ width: 80, height: 32 }];
+  modal.appendChild(btnA);
+  modal.appendChild(btnB);
+  modal.querySelectorAll = () => [btnA, btnB];
+  tfCtx.document.body.appendChild(modal);
+
+  let closed = false;
+  if (typeof tfCtx.AfterglowUtils.trapFocus === 'function') {
+    const release = tfCtx.AfterglowUtils.trapFocus(modal, () => { closed = true; });
+    assert(btnA._focused === true, 'trapFocus must focus first fixed-position element when offsetParent is null');
+    tfCtx.document.activeElement = btnB;
+    let prevented = false;
+    tfCtx.document.dispatchEvent({ type: 'keydown', key: 'Tab', shiftKey: false, preventDefault() { prevented = true; }, stopPropagation() {} });
+    assert(prevented === true, 'trapFocus must wrap Tab on last fixed-position focusable element');
+    tfCtx.document.dispatchEvent({ type: 'keydown', key: 'Escape', preventDefault() {}, stopPropagation() {} });
+    assert(closed === true, 'trapFocus must invoke onClose on Escape');
+    if (typeof release === 'function') release();
+  } else {
+    errors.push('AfterglowUtils.trapFocus is missing');
+  }
+}
 
 console.log(JSON.stringify({ ok: errors.length === 0, errors }));
 process.exit(errors.length ? 1 : 0);
@@ -292,12 +347,92 @@ def test_salon_2x3_role_station():
     return failures
 
 
+def test_phase1_and_security_regressions():
+    failures = []
+
+    def read(rel):
+        with open(os.path.join(ROOT, rel), encoding='utf-8') as f:
+            return f.read()
+
+    # 1. obfuscMode must read obfuscObj.text (not .id) in romance, gym, beach_resort, transformation
+    for fname in ('romance.js', 'gym.js', 'beach_resort.js', 'transformation.js'):
+        src = read(os.path.join('js', 'studios', fname))
+        if "const obfuscMode = obfuscObj.id || 'none'" in src:
+            failures.append(f'{fname}: obfuscMode still reads obfuscObj.id instead of obfuscObj.text')
+        if "obfuscObj.text || 'none'" not in src:
+            failures.append(f'{fname}: missing obfuscObj.text || \'none\' fix')
+
+    # 2. transformation.js must emit REALISM & SAFEGUARDS: header
+    tf_src = read(os.path.join('js', 'studios', 'transformation.js'))
+    if 'REALISM & SAFEGUARDS:' not in tf_src:
+        failures.append('transformation.js: missing REALISM & SAFEGUARDS: header')
+
+    # 3. makeup_spa.js must gate lipText and eyeText on !isPrepArtist
+    mu_src = read(os.path.join('js', 'studios', 'makeup_spa.js'))
+    if '!isPrepArtist' not in mu_src or ('lipText' not in mu_src or 'eyeText' not in mu_src):
+        failures.append('makeup_spa.js: missing !isPrepArtist gating for lipText/eyeText')
+
+    # 4. salon.js must include salonCollageFrame5 & salonCollageFrame6 in activeSalonFrames
+    salon_src = read(os.path.join('js', 'studios', 'salon.js'))
+    af_idx = salon_src.find('activeSalonFrames')
+    af_slice = salon_src[af_idx:af_idx + 900] if af_idx != -1 else ''
+    if 'salonCollageFrame5' not in af_slice or 'salonCollageFrame6' not in af_slice:
+        failures.append('salon.js: activeSalonFrames missing salonCollageFrame5/salonCollageFrame6')
+
+    # 5. shared-tools.js openPinsModal() single-fire listener guard
+    tools_src = read(os.path.join('js', 'shared-tools.js'))
+    if '_agPinsBound' not in tools_src:
+        failures.append('shared-tools.js: missing _agPinsBound listener guard in openPinsModal()')
+
+    # 6. shared-vault.js 2-click Confirm? delete
+    vault_src = read(os.path.join('js', 'shared-vault.js'))
+    if ('dataset.armed' not in vault_src and 'data-armed' not in vault_src) or 'Confirm?' not in vault_src:
+        failures.append('shared-vault.js: missing 2-click Confirm? delete guard')
+
+    # 7. video.js & image_doctor.js mark() IDs
+    vid_src = read(os.path.join('js', 'studios', 'video.js'))
+    for expected in ("mark('vidOutfit'", "mark('vidOutfitCategory'", "mark('vidHair'", "mark('vidFacialMicroMotion'"):
+        if expected not in vid_src:
+            failures.append(f'video.js: missing {expected}')
+    doc_src = read(os.path.join('js', 'studios', 'image_doctor.js'))
+    if "mark('haircut'" not in doc_src:
+        failures.append("image_doctor.js: missing mark('haircut', ...)")
+    for dead_mark in ("mark('hair'", "mark('outfitCategory'", "mark('topCategory'", "mark('bottomCategory'"):
+        if dead_mark in doc_src:
+            failures.append(f'image_doctor.js: dead mark still present: {dead_mark}')
+
+    # 8. Keyboard navigation (ArrowDown / ArrowUp / Enter / Escape) hooks
+    ob_src = read(os.path.join('js', 'shared-option-browser.js'))
+    for key_tok in ('ArrowDown', 'ArrowUp', 'Enter', 'Escape'):
+        if key_tok not in ob_src:
+            failures.append(f'shared-option-browser.js: missing {key_tok} keyboard handler')
+    linter_src = read(os.path.join('js', 'shared-linter.js'))
+    if 'Escape' not in linter_src:
+        failures.append('shared-linter.js: missing Escape close handler')
+
+    # 9. shared-scenes.js & shared-collages.js XSS escaping
+    scenes_src = read(os.path.join('js', 'shared-scenes.js'))
+    if 'escapeHtml(s.subjects)' not in scenes_src:
+        failures.append('shared-scenes.js: s.subjects not wrapped in escapeHtml()')
+    collages_src = read(os.path.join('js', 'shared-collages.js'))
+    if 'data-pack="${escapeHtml(k)}"' not in collages_src:
+        failures.append('shared-collages.js: data-pack key not escaped with escapeHtml(k)')
+
+    # 10. shared-utils.js trapFocus uses getClientRects (not offsetParent)
+    utils_src = read(os.path.join('js', 'shared-utils.js'))
+    if 'getClientRects' not in utils_src:
+        failures.append('shared-utils.js: trapFocus missing getClientRects() visibility check')
+
+    return failures
+
+
 def main():
     failures = []
     failures.extend(test_html_and_pwa_wiring())
     failures.extend(test_js_node_checks())
     failures.extend(test_extra_regressions())
     failures.extend(test_salon_2x3_role_station())
+    failures.extend(test_phase1_and_security_regressions())
     if failures:
         print('FAILURES:')
         for msg in failures:

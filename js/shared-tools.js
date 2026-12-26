@@ -144,24 +144,35 @@
     const choices = Array.from(list.querySelectorAll('.choice'));
     choices.forEach(btn => {
       const lbl = btn.dataset.label || '';
+      const isFav = favs.has(lbl);
       if (!btn.querySelector('.ag-fav-star')) {
         const star = document.createElement('span');
-        star.className = 'ag-fav-star' + (favs.has(lbl) ? ' active' : '');
+        star.className = 'ag-fav-star' + (isFav ? ' active' : '');
+        star.setAttribute('role', 'button');
+        star.setAttribute('tabindex', '0');
+        star.setAttribute('aria-label', isFav ? `Remove ${lbl} from favorites` : `Star ${lbl} as favorite`);
+        star.setAttribute('aria-pressed', String(isFav));
         star.title = 'Star favorite option';
-        star.textContent = favs.has(lbl) ? '★' : '☆';
-        star.addEventListener('click', (e) => {
+        star.textContent = isFav ? '★' : '☆';
+        const onToggleFav = (e) => {
           e.preventDefault();
           e.stopPropagation();
           toggleFavOpt(fieldId, lbl);
           enhanceDropdownFavorites(customEl);
+        };
+        star.addEventListener('click', onToggleFav);
+        star.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') onToggleFav(e);
         });
         btn.insertBefore(star, btn.firstChild);
       } else {
         const st = btn.querySelector('.ag-fav-star');
-        st.classList.toggle('active', favs.has(lbl));
-        st.textContent = favs.has(lbl) ? '★' : '☆';
+        st.classList.toggle('active', isFav);
+        st.setAttribute('aria-label', isFav ? `Remove ${lbl} from favorites` : `Star ${lbl} as favorite`);
+        st.setAttribute('aria-pressed', String(isFav));
+        st.textContent = isFav ? '★' : '☆';
       }
-      btn.classList.toggle('ag-choice-fav', favs.has(lbl));
+      btn.classList.toggle('ag-choice-fav', isFav);
     });
     // Float starred options to top of list
     const starredBtns = choices.filter(b => favs.has(b.dataset.label || ''));
@@ -215,22 +226,14 @@
   let activeBudget = 0;
   let tightenOn = false;
   let lastRawPrompt = '';
-  let lastMountedTextarea = null;
   let isApplyingDisplay = false;
+  let suppressHairCapture = false;
 
   function pageKey() {
     return (location.pathname.split('/').pop() || 'photoshoot.html').split('?')[0].replace(/\.html$/i, '');
   }
 
-  function escapeHtml(s) {
-    if (root.AfterglowUtils?.escapeHtml) return root.AfterglowUtils.escapeHtml(s);
-    return String(s ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  const escapeHtml = (s) => root.AfterglowUtils.escapeHtml(s);
 
   function estimateTokens(text) {
     if (!text) return 0;
@@ -238,73 +241,10 @@
     return Math.ceil(String(text).length / 4);
   }
 
-  function getApi() {
-    if (root.AfterglowUtils?.getActiveStudioApi) return root.AfterglowUtils.getActiveStudioApi();
-    if (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function') {
-      const a = root.AfterglowEngine.getActive();
-      if (a) return a;
-    }
-    return root.AfterglowStudio || null;
-  }
-
-  function toast(msg) {
-    if (root.AfterglowUtils?.toast) { root.AfterglowUtils.toast(msg); return; }
-    const api = getApi();
-    if (api && typeof api.toast === 'function') { api.toast(msg); return; }
-    const t = document.getElementById('toast');
-    if (!t) return;
-    t.textContent = msg;
-    t.classList.remove('flash', 'show');
-    void t.offsetWidth;
-    t.classList.add('flash', 'show');
-    clearTimeout(t._agTimer);
-    t._agTimer = setTimeout(() => t.classList.remove('show'), 2400);
-  }
-
-  function copyText(text, msg) {
-    if (root.AfterglowUtils?.copyText) { root.AfterglowUtils.copyText(text, msg); return; }
-    const done = () => toast(msg || 'Copied to clipboard.');
-    const fallback = () => {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;top:-9999px;opacity:0;';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed.'); }
-      ta.remove();
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done).catch(fallback);
-    } else fallback();
-  }
-
-  function splitPositiveNegative(raw) {
-    if (root.AfterglowUtils?.splitPositiveNegative) {
-      return root.AfterglowUtils.splitPositiveNegative(raw, true);
-    }
-    const text = String(raw || '');
-    const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:/i;
-    const canonMatch = canonRe.exec(text);
-    if (canonMatch) {
-      const negBlock = text.slice(canonMatch.index).replace(/^\s*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i, '').trim();
-      return { positive: text.slice(0, canonMatch.index).trim(), negative: negBlock };
-    }
-    const negMarkers = [
-      /(?:^|\n)[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:/im
-    ];
-    let splitIdx = -1;
-    for (const re of negMarkers) {
-      const m = re.exec(text);
-      if (m && (splitIdx === -1 || m.index < splitIdx)) splitIdx = m.index;
-    }
-    if (splitIdx === -1) return { positive: text.trim(), negative: '' };
-    const negBlock = text.slice(splitIdx).replace(/^\s*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:\s*/i, '').trim();
-    return {
-      positive: text.slice(0, splitIdx).trim(),
-      negative: negBlock
-    };
-  }
+  const getApi = () => root.AfterglowUtils.getActiveStudioApi();
+  const toast = (msg) => root.AfterglowUtils.toast(msg);
+  const copyText = (text, msg) => root.AfterglowUtils.copyText(text, msg);
+  const splitPositiveNegative = (raw) => root.AfterglowUtils.splitPositiveNegative(raw, true);
 
   function getActiveRatio() {
     const chip = document.querySelector('.ratio-chip.active');
@@ -514,7 +454,7 @@
     }
 
     // Unified deterministic pipeline: raw -> Identity -> registered layers -> Adapter + Tighten
-    const { staged, changed: layerChanged } = runPipeline(base);
+    const { staged } = runPipeline(base);
 
     const formatted = formatPrompt(staged, activeAdapter, { tighten: tightenOn, budget: activeBudget });
     isApplyingDisplay = true;
@@ -720,6 +660,7 @@
     const results = [];
     const oldSkip = api.buildPrompt._skipSave;
     api.buildPrompt._skipSave = true;
+    suppressHairCapture = true;
     try {
       for (let i = 0; i < count; i++) {
         // Restore baseline before applying variation
@@ -729,8 +670,9 @@
           const sample = targetKeys.slice().sort(() => Math.random() - 0.5).slice(0, Math.min(3, targetKeys.length));
           sample.forEach(k => {
             const opts = getOpts(k);
-            const pick = opts[Math.floor(Math.random() * opts.length)];
-            if (pick && pick !== orig[k]) {
+            const candidates = opts.filter(o => o !== orig[k]);
+            const pick = candidates.length ? candidates[Math.floor(Math.random() * candidates.length)] : null;
+            if (pick) {
               values[k] = pick;
               const fLbl = String((typeof fields[k]?.label === 'function' ? fields[k].label(api?.ctx) : fields[k]?.label) || k);
               changes.push(`${fLbl}: ${pick.label}`);
@@ -763,6 +705,7 @@
       api.buildPrompt._skipSave = oldSkip;
       const restoredRaw = api.buildPrompt();
       applyDisplayTransform(restoredRaw);
+      suppressHairCapture = false;
     }
     return results;
   }
@@ -895,51 +838,54 @@
       `;
     }
 
-    body.addEventListener('click', (e) => {
-      if (e.target.id === 'agPinAddBtn') {
-        const title = (body.querySelector('#agPinTitle').value || '').trim();
-        const cat = (body.querySelector('#agPinCat').value || '').trim();
-        const text = (body.querySelector('#agPinText').value || '').trim();
-        if (!text) { toast('Enter a snippet phrase to pin.'); return; }
+    if (!modal._agPinsBound) {
+      modal._agPinsBound = true;
+      body.addEventListener('click', (e) => {
+        if (e.target.id === 'agPinAddBtn') {
+          const title = (body.querySelector('#agPinTitle').value || '').trim();
+          const cat = (body.querySelector('#agPinCat').value || '').trim();
+          const text = (body.querySelector('#agPinText').value || '').trim();
+          if (!text) { toast('Enter a snippet phrase to pin.'); return; }
+          const items = loadSnippets();
+          const id = 'pin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+          items.unshift({ id, title: title || text.slice(0, 32), cat, text });
+          saveSnippets(items);
+          const act = loadActiveSnippetIds();
+          act.push(id);
+          saveActiveSnippetIds(act);
+          applyDisplayTransform();
+          render();
+          toast('Pinned snippet and enabled for this studio.');
+          return;
+        }
+        const card = e.target.closest('.ag-pin-card');
+        if (!card) return;
+        const id = card.dataset.id;
         const items = loadSnippets();
-        const id = 'pin_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-        items.unshift({ id, title: title || text.slice(0, 32), cat, text });
-        saveSnippets(items);
-        const act = loadActiveSnippetIds();
-        act.push(id);
-        saveActiveSnippetIds(act);
-        applyDisplayTransform();
-        render();
-        toast('Pinned snippet and enabled for this studio.');
-        return;
-      }
-      const card = e.target.closest('.ag-pin-card');
-      if (!card) return;
-      const id = card.dataset.id;
-      const items = loadSnippets();
-      const target = items.find(x => x.id === id);
-      if (e.target.closest('.ag-pin-copy') && target) {
-        copyText(target.text, 'Copied snippet.');
-      } else if (e.target.closest('.ag-pin-del')) {
-        saveSnippets(items.filter(x => x.id !== id));
-        saveActiveSnippetIds(loadActiveSnippetIds().filter(x => x !== id));
-        applyDisplayTransform();
-        render();
-      }
-    });
+        const target = items.find(x => x.id === id);
+        if (e.target.closest('.ag-pin-copy') && target) {
+          copyText(target.text, 'Copied snippet.');
+        } else if (e.target.closest('.ag-pin-del')) {
+          saveSnippets(items.filter(x => x.id !== id));
+          saveActiveSnippetIds(loadActiveSnippetIds().filter(x => x !== id));
+          applyDisplayTransform();
+          render();
+        }
+      });
 
-    body.addEventListener('change', (e) => {
-      if (!e.target.classList.contains('ag-pin-chk')) return;
-      const card = e.target.closest('.ag-pin-card');
-      if (!card) return;
-      const id = card.dataset.id;
-      const act = new Set(loadActiveSnippetIds());
-      if (e.target.checked) act.add(id);
-      else act.delete(id);
-      saveActiveSnippetIds([...act]);
-      card.classList.toggle('active', e.target.checked);
-      applyDisplayTransform();
-    });
+      body.addEventListener('change', (e) => {
+        if (!e.target.classList.contains('ag-pin-chk')) return;
+        const card = e.target.closest('.ag-pin-card');
+        if (!card) return;
+        const id = card.dataset.id;
+        const act = new Set(loadActiveSnippetIds());
+        if (e.target.checked) act.add(id);
+        else act.delete(id);
+        saveActiveSnippetIds([...act]);
+        card.classList.toggle('active', e.target.checked);
+        applyDisplayTransform();
+      });
+    }
 
     render();
     modal._agOpen();
@@ -1018,7 +964,6 @@
     loadPrefs();
     const promptEl = document.getElementById('prompt');
     if (!promptEl || document.getElementById('agAdapterBar')) return;
-    lastMountedTextarea = promptEl;
     lastRawPrompt = promptEl.value || '';
 
     // 1. Insert Adapter + Budget + Tighten bar right before .prompt-meta
@@ -1151,10 +1096,12 @@
 
     // Hook into Afterglow:prompt-built event emitted by studio-engine.js
     document.addEventListener('afterglow:prompt-built', (e) => {
-      const curHairSig = readHairSig();
-      if (curHairSig !== lastHairSig) {
-        lastHairSig = curHairSig;
-        captureCurrentHair();
+      if (!suppressHairCapture) {
+        const curHairSig = readHairSig();
+        if (curHairSig !== lastHairSig) {
+          lastHairSig = curHairSig;
+          captureCurrentHair();
+        }
       }
       applyDisplayTransform(typeof e.detail?.rawText === 'string' ? e.detail.rawText : undefined);
     });
@@ -1393,7 +1340,7 @@
         openShortcutsModal();
         return;
       }
-      if (e.key === '[' || e.key === ']') {
+      if ((e.key === '[' || e.key === ']') && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const api = getApi();
         const secs = api?.getSections?.() || [];
         if (!secs.length) return;

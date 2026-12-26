@@ -133,7 +133,7 @@
     O('👟 Flat Canvas / Metcon Training Sneakers', 'flat-soled neutral cross-training sneakers laced cleanly for heavy lifts'),
     O('🏃 Lightweight Neutral Running Shoes', 'minimalist neutral athletic running shoes with breathable mesh uppers'),
     O('🧦 Crew Athletic Training Socks (No Shoes)', 'clean ribbed athletic crew socks for stretching, mobility, or mat work')
-  ];
+  ].filter((opt, idx, arr) => arr.findIndex(x => x.label.toLowerCase() === opt.label.toLowerCase()) === idx);
 
   const gymOutputFormats = [
     O('Single editorial athletic shot', 'single'),
@@ -230,11 +230,12 @@
     const veilRaw = values.gymHairFaceCoverage?.label || '';
     const veilTier = parseVeilTier(veilRaw);
     const obfuscObj = values.gymFaceObfuscMode || faceObfuscModeOpts[0];
-    const obfuscMode = obfuscObj.id || 'none';
-    const isHidden = veilTier !== '0' || (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
+    const obfuscMode = obfuscObj.text || 'none';
+    const isHidden = ['65_70', '80_85', '95_100'].includes(veilTier) || (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
     const refDir = rp ? rp.getPromptDirectives({ studio: 'gym', veilTier, obfuscMode, hideEyes: isHidden }) : null;
     const isAiFace = !!(refDir && refDir.isAiFace);
     const cleanAi = (s) => isAiFace ? sanitizeForAiFace(neutralizeHeritageForAiFace(s || '')) : (s || '');
+    const hideWrap = (s) => isHidden ? sanitizeHiddenFaceText(s, true, veilTier, obfuscMode) : s;
 
     const ov = (numMode === 'collage' && window.AfterglowCollages?.getOverlapOverrides)
       ? window.AfterglowCollages.getOverlapOverrides({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey)
@@ -246,7 +247,7 @@
       : (rp?.isFeatureInherited('haircut')
         ? (isAiFace ? rp.getInheritedFieldText('haircut') : 'Strictly replicate and sculpt the exact haircut, silhouette, length, and parting from the reference image.')
         : (values.gymHair?.text || 'sleek athletic hair'));
-    hairText = sanitizeHairForVeil(hairText, veilTier);
+    hairText = hideWrap(sanitizeHairForVeil(hairText, veilTier));
 
     let outfitText = '';
     if (ov.outfitDesc) {
@@ -263,12 +264,12 @@
     }
 
     const restraintT = values.gymHairRestraint?.text || 'functional workout hair styling';
-    const sweatT = values.gymSweatState?.text || 'authentic post-exertion skin warmth with natural pores';
+    const sweatT = hideWrap(sanitizeMakeupForVeil(cleanAi(values.gymSweatState?.text || 'authentic post-exertion skin warmth with natural pores'), veilTier));
     const venueT = values.gymVenue?.text || 'authentic boutique athletic gym';
     const atmosT = values.gymAtmosphere?.text || 'focused athletic grit';
     const archT = values.gymArchitecture?.text || 'concrete, matte steel, and textured floor surfaces';
     const phaseT = values.gymPhase?.text || 'mid-workout focus';
-    const moveT = rp?.isFeatureInherited('pose') ? rp.getInheritedFieldText('pose') : (values.gymMovement?.text || 'poised athletic stance');
+    const moveT = hideWrap(rp?.isFeatureInherited('pose') ? rp.getInheritedFieldText('pose') : (values.gymMovement?.text || 'poised athletic stance'));
     const equipT = values.gymEquipment?.text || 'matte black training gear';
     const exprT = isHidden
       ? 'face concealed per selected veil/privacy setting'
@@ -350,9 +351,10 @@
     }
     lines.push('', 'REALISM & SAFEGUARDS:');
     if (checkState.identity && !isAiFace) lines.push('• Identity Preservation: Keep exact facial identity and authentic athletic proportions from the reference photo.');
-    if (checkState.skinTexture) lines.push('• Sweat & Skin Texture: Retain authentic skin micro-pores, natural exertion flush, and realistic muscle definition.');
+    if (checkState.skinTexture) lines.push('• ' + R.getSkinRealismBullet());
     if (checkState.straightGear) { lines.push('• Equipment Geometry Lock: Render straight true-axis barbells, uniform circular plates, and rigid gym framing.'); negs.push('warped gym weights, bent barbells'); }
-    if (checkState.hairPhysics) lines.push('• Sweat Hair Physics: Natural humidity weight, baby hairs, and realistic athletic motion.');
+    if (checkState.hairPhysics) lines.push('• ' + R.getHairRealismBullet({ moisture: hairMoisture }));
+    lines.push('• ' + R.getDocumentaryPhotoBullet());
     if (checkState.noWatermark) negs.push('brand logos, watermarks, text overlays');
     if (refDir?.negativeAdditions) negs.push(...refDir.negativeAdditions);
     if (hairMoisture === 'wet') negs.push('dry hair, fluffy blown-out dry volume');
@@ -385,7 +387,6 @@
     const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
     if (wardrobeMode === 'separates') {
       mark('gymOutfit', 'ignored', 'Separates mode active', 'wardrobe');
-      mark('gymOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
     } else {
       ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
     }

@@ -147,13 +147,24 @@
 
   function trimVault(items) {
     if (items.length <= 200) return items;
-    const starred = items.filter(x => x && x.starred);
-    const unstarred = items.filter(x => x && !x.starred);
-    const keepUnstarred = Math.max(0, 200 - starred.length);
-    return items.filter(x => {
-      if (x && x.starred) return true;
-      return unstarred.indexOf(x) < keepUnstarred;
-    }).slice(0, Math.max(200, starred.length));
+    let starredCount = 0;
+    for (let i = 0; i < items.length; i++) {
+      if (items[i] && items[i].starred) starredCount++;
+    }
+    const keepUnstarred = Math.max(0, 200 - starredCount);
+    let keptUnstarred = 0;
+    const kept = [];
+    for (let i = 0; i < items.length; i++) {
+      const x = items[i];
+      if (!x) continue;
+      if (x.starred) {
+        kept.push(x);
+      } else if (keptUnstarred < keepUnstarred) {
+        keptUnstarred++;
+        kept.push(x);
+      }
+    }
+    return kept.slice(0, Math.max(200, starredCount));
   }
 
   function formatDateSafe(ts) {
@@ -161,14 +172,7 @@
     return Number.isNaN(d.getTime()) ? '' : d.toLocaleDateString();
   }
 
-  function escapeHtml(s) {
-    return String(s ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  const escapeHtml = (s) => root.AfterglowUtils.escapeHtml(s);
 
   function autoTitle() {
     const chips = Array.from(document.querySelectorAll('#summary .chip, #summary span'))
@@ -229,6 +233,10 @@
       JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), items, boards }, null, 2),
       'application/json'
     );
+    if (!items.length && !boards.length) {
+      showVaultNotice('Exported empty Vault backup.', false);
+      return;
+    }
     try { localStorage.setItem(LAST_EXPORT_KEY, String(Date.now())); } catch (e) {}
     const statusEl = document.getElementById('agVaultBackupStatus');
     if (statusEl) {
@@ -259,20 +267,30 @@
     const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
     if (!incoming.length) return 0;
     const existing = loadAll();
+    const promptToId = new Map(existing.map(x => [x.prompt, x.id]));
     const seen = new Set(existing.map(x => x.prompt));
     const seenIds = new Set(existing.map(x => x.id));
+    const idRemap = new Map();
     let added = 0;
     for (let i = incoming.length - 1; i >= 0; i--) {
       const item = incoming[i];
       if (!item || typeof item.prompt !== 'string' || !item.prompt.trim()) continue;
-      if (seen.has(item.prompt)) continue;
+      const oldId = typeof item.id === 'string' && item.id.trim() ? item.id.trim() : '';
+      if (seen.has(item.prompt)) {
+        if (oldId && promptToId.has(item.prompt)) {
+          idRemap.set(oldId, promptToId.get(item.prompt));
+        }
+        continue;
+      }
       seen.add(item.prompt);
       const studioFile = isValidStudioFile(item.studioFile) ? item.studioFile : 'photoshoot.html';
-      let id = typeof item.id === 'string' && item.id.trim() ? item.id.trim() : '';
+      let id = oldId;
       if (!id || seenIds.has(id)) {
         id = 'v_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
       }
+      if (oldId) idRemap.set(oldId, id);
       seenIds.add(id);
+      promptToId.set(item.prompt, id);
       const createdAtNum = Number(item.createdAt);
       existing.unshift({
         id,
@@ -300,12 +318,15 @@
           boards.push({
             id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: String(b.name).slice(0, 80),
-            shots: b.shots.filter(s => s && s.promptId).map(s => ({
-              promptId: String(s.promptId),
-              status: ['Planned', 'Generated', 'Keeper', 'Redo'].includes(s.status) ? s.status : 'Planned',
-              seed: String(s.seed || '').slice(0, 60),
-              note: String(s.note || '').slice(0, 200)
-            }))
+            shots: b.shots.filter(s => s && s.promptId).map(s => {
+              const rawPid = String(s.promptId);
+              return {
+                promptId: idRemap.get(rawPid) || rawPid,
+                status: ['Planned', 'Generated', 'Keeper', 'Redo'].includes(s.status) ? s.status : 'Planned',
+                seed: String(s.seed || '').slice(0, 60),
+                note: String(s.note || '').slice(0, 200)
+              };
+            })
           });
           bNames.add(String(b.name).toLowerCase());
         }
@@ -325,34 +346,41 @@
   }
 
   function copyText(text, btn) {
-    const flash = (label) => {
-      if (!btn) return;
+    root.AfterglowUtils.copyText(text, 'Copied prompt to clipboard.');
+    if (btn) {
       if (!btn.dataset.origText) btn.dataset.origText = btn.textContent;
-      btn.textContent = label;
+      btn.textContent = '✓ Copied';
       clearTimeout(btn._copyT);
       btn._copyT = setTimeout(() => { btn.textContent = btn.dataset.origText; }, 1200);
-    };
-    const fallbackCopy = () => {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0;';
-      document.body.appendChild(ta);
-      ta.select();
-      let ok = false;
-      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      ta.remove();
-      flash(ok ? '✓ Copied' : '⚠ Copy failed');
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(() => flash('✓ Copied')).catch(fallbackCopy);
-    } else {
-      fallbackCopy();
     }
+  }
+
+  function handleArmedDelete(btn, onConfirm) {
+    if (!btn) return;
+    if (btn.dataset.armed === 'true') {
+      clearTimeout(btn._armTimer);
+      delete btn.dataset.armed;
+      onConfirm();
+      return;
+    }
+    btn.dataset.armed = 'true';
+    btn.dataset.origLabel = btn.textContent;
+    btn.dataset.origAria = btn.getAttribute('aria-label') || '';
+    btn.textContent = 'Confirm?';
+    btn.setAttribute('aria-label', 'Click again to confirm delete');
+    clearTimeout(btn._armTimer);
+    btn._armTimer = setTimeout(() => {
+      if (btn.dataset.armed === 'true') {
+        delete btn.dataset.armed;
+        btn.textContent = btn.dataset.origLabel || '🗑';
+        if (btn.dataset.origAria) btn.setAttribute('aria-label', btn.dataset.origAria);
+      }
+    }, 3500);
   }
 
   let modalEls = null;
   let lastFocused = null;
+  let releaseVaultFocus = null;
   let cachedItems = [];
 
   function ensureModal() {
@@ -374,7 +402,7 @@
           <p>Saved prompts &amp; multi-studio lookbook boards (stored locally).</p>
         </div>
         <div class="ag-vault-head-actions">
-          <span class="ag-vault-backup-pill" id="agVaultBackupStatus">Backup: Never</span>
+          <span class="ag-vault-backup-pill" id="agVaultBackupStatus" role="button" tabindex="0" title="Click to export Vault backup JSON">Backup: Never</span>
           <button type="button" class="btn btn-secondary btn-small" id="agVaultExportBtn">⬇ Export</button>
           <button type="button" class="btn btn-secondary btn-small" id="agVaultImportBtn">⬆ Import</button>
           <input type="file" id="agVaultImportInput" accept=".json,application/json" hidden>
@@ -414,7 +442,12 @@
     const close = () => {
       backdrop.classList.remove('open');
       modal.classList.remove('open');
-      if (lastFocused && typeof lastFocused.focus === 'function') {
+      if (releaseVaultFocus) {
+        const fn = releaseVaultFocus;
+        releaseVaultFocus = null;
+        fn();
+      }
+      if (lastFocused && typeof lastFocused.focus === 'function' && document.contains(lastFocused)) {
         try { lastFocused.focus(); } catch (e) {}
       }
       lastFocused = null;
@@ -422,20 +455,6 @@
 
     backdrop.addEventListener('click', close);
     modal.querySelector('#agVaultCloseBtn').addEventListener('click', close);
-    document.addEventListener('keydown', (e) => {
-      if (!modal.classList.contains('open')) return;
-      if (e.key === 'Escape') {
-        e.stopPropagation();
-        close();
-      } else if (e.key === 'Tab') {
-        const focusables = Array.from(modal.querySelectorAll('a[href], button:not([disabled]), input:not([hidden]):not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
-          .filter(el => el.offsetParent !== null);
-        if (!focusables.length) return;
-        const first = focusables[0], last = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    }, true);
 
     const searchInp = modal.querySelector('#agVaultSearchInput');
     const studioSel = modal.querySelector('#agVaultStudioFilter');
@@ -450,6 +469,16 @@
     const importPreviewEl = modal.querySelector('#agVaultImportPreview');
     let activeVaultTab = 'prompts';
     let pendingImportData = null;
+
+    if (backupPill) {
+      backupPill.addEventListener('click', exportJson);
+      backupPill.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          exportJson();
+        }
+      });
+    }
 
     function syncBackupPill() {
       if (!backupPill) return;
@@ -491,7 +520,7 @@
                         ${['Planned', 'Generated', 'Keeper', 'Redo'].map(st => `<option value="${st}" ${(s.status || 'Planned') === st ? 'selected' : ''}>${st}</option>`).join('')}
                       </select>
                       <input type="text" class="ag-shot-seed" data-shot-idx="${idx}" value="${escapeHtml(s.seed || '')}" placeholder="Seed…" aria-label="Seed">
-                      <input type="text" class="ag-board-note" data-shot-idx="${idx}" value="${escapeHtml(s.note || '')}" placeholder="Shot note / reference label…">
+                      <input type="text" class="ag-board-note" data-shot-idx="${idx}" value="${escapeHtml(s.note || '')}" placeholder="Shot note / reference label…" aria-label="Shot note">
                     </div>
                     <div class="ag-board-shot-btns">
                       <button type="button" class="btn btn-quiet btn-small ag-s-up" ${idx === 0 ? 'disabled' : ''} title="Move up">↑</button>
@@ -548,9 +577,11 @@
       if (e.target.closest('.ag-b-exp-md')) { exportBoardMarkdown(board); return; }
       if (e.target.closest('.ag-b-exp-json')) { exportBoardJson(board); return; }
       if (e.target.closest('.ag-b-del')) {
-        boards.splice(bIdx, 1);
-        saveBoards(boards);
-        renderBoards();
+        handleArmedDelete(e.target.closest('.ag-b-del'), () => {
+          boards.splice(bIdx, 1);
+          saveBoards(boards);
+          renderBoards();
+        });
         return;
       }
       const shotEl = e.target.closest('.ag-board-shot');
@@ -660,8 +691,10 @@
       } else if (e.target.closest('.ag-v-copy')) {
         copyText(entry.prompt, e.target.closest('.ag-v-copy'));
       } else if (e.target.closest('.ag-v-del')) {
-        removeEntry(id);
-        renderList(true);
+        handleArmedDelete(e.target.closest('.ag-v-del'), () => {
+          removeEntry(id);
+          renderList(true);
+        });
       }
     });
 
@@ -758,22 +791,26 @@
       }
     });
 
-    modalEls = { backdrop, modal, renderList, close, titleInp };
+    modalEls = { backdrop, modal, renderList, close, titleInp, searchInp };
     return modalEls;
   }
 
-  function openVaultModal(focusSave) {
+  function openVaultModal(focusSave, prefillQuery) {
     lastFocused = document.activeElement;
     const els = ensureModal();
     els.backdrop.classList.add('open');
     els.modal.classList.add('open');
+    if (releaseVaultFocus) releaseVaultFocus();
+    releaseVaultFocus = root.AfterglowUtils.trapFocus(els.modal, els.close);
+    if (typeof prefillQuery === 'string' && els.searchInp) {
+      els.searchInp.value = prefillQuery;
+    }
     els.renderList(true);
     if (focusSave && els.titleInp) {
       els.titleInp.value = autoTitle();
       setTimeout(() => els.titleInp.select(), 30);
-    } else {
-      const s = els.modal.querySelector('#agVaultSearchInput');
-      if (s) setTimeout(() => s.focus(), 30);
+    } else if (els.searchInp) {
+      setTimeout(() => els.searchInp.focus(), 30);
     }
   }
 

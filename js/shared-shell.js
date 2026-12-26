@@ -66,14 +66,7 @@
     return typeof fDef.label === 'string' ? fDef.label : '';
   }
 
-  function escapeHtml(str) {
-    if (window.AfterglowUtils?.escapeHtml) return window.AfterglowUtils.escapeHtml(str);
-    return String(str || '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
+  const escapeHtml = (str) => window.AfterglowUtils.escapeHtml(str);
 
   function openAncestorDetails(node) {
     let cur = node ? node.parentElement : null;
@@ -83,14 +76,7 @@
     }
   }
 
-  function getActiveStudioApi() {
-    if (window.AfterglowUtils?.getActiveStudioApi) return window.AfterglowUtils.getActiveStudioApi();
-    if (window.AfterglowEngine && typeof window.AfterglowEngine.getActive === 'function') {
-      const api = window.AfterglowEngine.getActive();
-      if (api) return api;
-    }
-    return window.AfterglowStudio || null;
-  }
+  const getActiveStudioApi = () => window.AfterglowUtils.getActiveStudioApi();
 
   const FALLBACK_STUDIOS = [
     { file: 'photoshoot.html', label: '📸 Photoshoot' },
@@ -133,7 +119,6 @@
     const hasPresets = !!(document.getElementById('presets') || engineActive);
     const hasRandom = !!(engineActive && typeof getActiveStudioApi().randomize === 'function') || !!document.getElementById('randomTop');
     const hasReset = !!(engineActive && typeof getActiveStudioApi().resetAll === 'function') || !!document.getElementById('resetTop');
-    const hasCopy = !!(engineActive && typeof getActiveStudioApi().copyPrompt === 'function') || !!(document.getElementById('copy') || document.getElementById('copyTop'));
 
     // 2. Build Slim Command Bar
     const cmdbar = document.createElement('header');
@@ -265,11 +250,10 @@
         const showRail = (key === 'sections');
         if (rail) rail.classList.toggle('mobile-open', showRail);
         if (previewEl) {
-          previewEl.classList.toggle('drawer-open', key === 'output');
-          if (key !== 'output') {
-            document.getElementById('drawerBackdrop')?.classList.remove('active');
-            document.body.style.overflow = '';
-          }
+          const openOut = key === 'output';
+          previewEl.classList.toggle('drawer-open', openOut);
+          document.getElementById('drawerBackdrop')?.classList.toggle('active', openOut);
+          document.body.style.overflow = openOut ? 'hidden' : '';
         }
         if (key === 'search') {
           openSearch();
@@ -329,9 +313,19 @@
     const popover = document.getElementById('atelierStudioPopover');
     const overflowBtn = document.getElementById('atelierOverflowBtn');
     const overflowPop = document.getElementById('atelierOverflowPopover');
+    const syncCmdbarPopoverState = () => {
+      const anyOpen = !!(popover?.classList.contains('open') || overflowPop?.classList.contains('open'));
+      cmdbar.classList.toggle('has-open-popover', anyOpen);
+    };
     const closeOverflow = () => {
       if (overflowPop) overflowPop.classList.remove('open');
       if (overflowBtn) overflowBtn.setAttribute('aria-expanded', 'false');
+      syncCmdbarPopoverState();
+    };
+    const closeStudioPopover = () => {
+      if (popover) popover.classList.remove('open');
+      if (switchBtn) switchBtn.setAttribute('aria-expanded', 'false');
+      syncCmdbarPopoverState();
     };
     if (switchBtn && popover) {
       switchBtn.addEventListener('click', (e) => {
@@ -339,21 +333,19 @@
         closeOverflow();
         const open = popover.classList.toggle('open');
         switchBtn.setAttribute('aria-expanded', String(open));
+        syncCmdbarPopoverState();
       });
       document.addEventListener('click', (e) => {
-        if (!e.target.closest('.atelier-studio-switcher-wrap')) {
-          popover.classList.remove('open');
-          switchBtn.setAttribute('aria-expanded', 'false');
-        }
+        if (!e.target.closest('.atelier-studio-switcher-wrap')) closeStudioPopover();
       });
     }
     if (overflowBtn && overflowPop) {
       overflowBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        if (popover) popover.classList.remove('open');
-        if (switchBtn) switchBtn.setAttribute('aria-expanded', 'false');
+        closeStudioPopover();
         const open = overflowPop.classList.toggle('open');
         overflowBtn.setAttribute('aria-expanded', String(open));
+        syncCmdbarPopoverState();
       });
       overflowPop.addEventListener('click', (e) => {
         if (e.target.closest('.atelier-overflow-item')) closeOverflow();
@@ -372,8 +364,12 @@
     const presetStrip = shell.querySelector('.preset-strip');
     const presetsBtn = document.getElementById('atelierPresetsBtn');
     const closePresetsDrawer = () => {
+      const wasOpen = !!(presetStrip && presetStrip.classList.contains('atelier-presets-open'));
       if (presetStrip) presetStrip.classList.remove('atelier-presets-open');
       if (!searchModal.classList.contains('open')) backdrop.classList.remove('open');
+      if (wasOpen && presetsBtn && typeof presetsBtn.focus === 'function') {
+        try { presetsBtn.focus(); } catch (e) {}
+      }
     };
     if (presetsBtn && presetStrip) {
       // Add close button inside preset strip header if not present
@@ -668,7 +664,15 @@
           } else if (kind === 'preset' && hits.presets[idx]) {
             hits.presets[idx].el.click();
           } else if (kind === 'vault' && hits.vault && hits.vault[idx] && window.AfterglowVault) {
+            const prefillQuery = (searchInput.value || '').trim();
             window.AfterglowVault.openVaultModal(false);
+            if (prefillQuery) {
+              const vSearch = document.getElementById('agVaultSearchInput');
+              if (vSearch) {
+                vSearch.value = prefillQuery;
+                vSearch.dispatchEvent(new Event('input', { bubbles: true }));
+              }
+            }
           }
         });
       });
@@ -720,14 +724,14 @@
         if (searchModal.classList.contains('open')) closeSearch();
         else openSearch();
       } else if (e.key === 'Escape') {
-        if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open, #historyModal.active, #agDiffModal.open, #agVariationsModal.open, #agPinsModal.open, #agShortcutsModal.open, #agIdentityModal.open, #agParserModal.open')) return;
+        if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open, #historyModal.active, #agDiffModal.open, #agVariationsModal.open, #agPinsModal.open, #agShortcutsModal.open, #agIdentityModal.open, #agParserModal.open, [data-ag-modal].open, [role="dialog"][aria-modal="true"].open:not(#atelierSearchModal)')) return;
         closeOverflow();
-        if (popover && popover.classList.contains('open')) {
-          popover.classList.remove('open');
-          if (switchBtn) switchBtn.setAttribute('aria-expanded', 'false');
-        }
+        closeStudioPopover();
         if (searchModal.classList.contains('open')) closeSearch();
         else if (presetStrip && presetStrip.classList.contains('atelier-presets-open')) closePresetsDrawer();
+        else if (typeof setMobileTab === 'function' && ((rail && rail.classList.contains('mobile-open')) || document.querySelector('.preview.drawer-open'))) {
+          setMobileTab('build');
+        }
       }
     });
 

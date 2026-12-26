@@ -97,38 +97,9 @@
     return (location.pathname.split('/').pop() || 'photoshoot.html').split('?')[0].replace(/\.html$/i, '');
   }
 
-  function escapeHtml(s) {
-    if (root.AfterglowUtils?.escapeHtml) return root.AfterglowUtils.escapeHtml(s);
-    return String(s ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  function getApi() {
-    if (root.AfterglowUtils?.getActiveStudioApi) return root.AfterglowUtils.getActiveStudioApi();
-    if (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function') {
-      const a = root.AfterglowEngine.getActive();
-      if (a) return a;
-    }
-    return root.AfterglowStudio || null;
-  }
-
-  function toast(msg) {
-    if (root.AfterglowUtils?.toast) { root.AfterglowUtils.toast(msg); return; }
-    const api = getApi();
-    if (api?.toast) { api.toast(msg); return; }
-    const t = document.getElementById('toast');
-    if (!t) return;
-    t.textContent = msg;
-    t.classList.remove('flash', 'show');
-    void t.offsetWidth;
-    t.classList.add('flash', 'show');
-    clearTimeout(t._agTimer);
-    t._agTimer = setTimeout(() => t.classList.remove('show'), 2400);
-  }
+  const escapeHtml = (s) => root.AfterglowUtils.escapeHtml(s);
+  const getApi = () => root.AfterglowUtils.getActiveStudioApi();
+  const toast = (msg) => root.AfterglowUtils.toast(msg);
 
   function loadFeatState() {
     try {
@@ -165,22 +136,8 @@
   }
 
   function splitPosNeg(text) {
-    if (root.AfterglowUtils?.splitPositiveNegative) {
-      const r = root.AfterglowUtils.splitPositiveNegative(text, true);
-      return { pos: r.positive, neg: r.negative };
-    }
-    const raw = String(text || '');
-    const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:/i;
-    const cm = canonRe.exec(raw);
-    if (cm) {
-      const neg = raw.slice(cm.index).replace(/^\s*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i, '').trim();
-      return { pos: raw.slice(0, cm.index).trim(), neg };
-    }
-    const re = /(?:^|\n)[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:/im;
-    const m = re.exec(raw);
-    if (!m) return { pos: raw.trim(), neg: '' };
-    const neg = raw.slice(m.index).replace(/^\s*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:\s*/i, '').trim();
-    return { pos: raw.slice(0, m.index).trim(), neg };
+    const r = root.AfterglowUtils.splitPositiveNegative(text, true);
+    return { pos: r.positive, neg: r.negative };
   }
 
   // --- Weighted Emphasis Helper ---
@@ -269,14 +226,19 @@
 
       if (state.tone === 'tags' && extraPos.length) {
         const extraTags = extraPos
-          .map(d => d.replace(/^[•\-*]\s*/, '').replace(/\.$/, '').trim())
-          .filter(Boolean);
+          .flatMap(d => String(d || '')
+            .replace(/^[•\-*]\s*/, '')
+            .replace(/^[A-Z0-9 /&()-]+:\s*/i, '')
+            .split(/[.,;]+/))
+          .map(s => s.replace(/\s+/g, ' ').trim())
+          .filter(s => s.length > 2 && s.length <= 42)
+          .slice(0, 12);
         const baseTags = rewriteTone(pos, 'tags')
           .split(',')
           .map(s => s.trim())
           .filter(Boolean)
           .slice(0, Math.max(8, 32 - extraTags.length));
-        pos = [...baseTags, ...extraTags].join(', ');
+        pos = Array.from(new Set([...baseTags, ...extraTags])).join(', ');
       } else {
         if (extraPos.length) {
           pos = pos ? `${pos}\n\n${extraPos.join('\n')}` : extraPos.join('\n');
@@ -309,7 +271,11 @@
     } catch (e) { return {}; }
   }
   function saveDrafts(obj) {
-    try { localStorage.setItem(DRAFT_KEY_PREFIX + pageKey(), JSON.stringify(obj)); } catch (e) {}
+    try {
+      localStorage.setItem(DRAFT_KEY_PREFIX + pageKey(), JSON.stringify(obj));
+    } catch (e) {
+      toast('Storage full — could not save draft.');
+    }
   }
   function captureCurrentDraftSnapshot() {
     const api = getApi();
@@ -577,10 +543,16 @@
   function enhanceFieldWeights() {
     document.querySelectorAll('#fields .field, .fine-tune-grid .field').forEach(wrap => {
       const id = wrap.dataset.fieldId;
-      if (!id || wrap.querySelector('.ag-weight-btn')) return;
+      if (!id) return;
+      const w = Number(state.weights[id] || 1);
+      const existing = wrap.querySelector('.ag-weight-btn');
+      if (existing) {
+        existing.textContent = w === 1 ? '1.0×' : `${w.toFixed(1)}×`;
+        existing.classList.toggle('active', w !== 1);
+        return;
+      }
       const titleWrap = wrap.querySelector('.label-title-wrap');
       if (!titleWrap) return;
-      const w = Number(state.weights[id] || 1);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ag-weight-btn' + (w !== 1 ? ' active' : '');

@@ -13,19 +13,9 @@ import sys
 import tempfile
 import subprocess
 
+from _browser import find_browser
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CHROME_CANDIDATES = [
-    r'C:\Program Files\Google\Chrome\Application\chrome.exe',
-    r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
-    r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
-]
-
-
-def find_browser():
-    for path in CHROME_CANDIDATES:
-        if os.path.exists(path):
-            return path
-    raise RuntimeError('No headless Chromium/Chrome binary found in standard Windows locations.')
 
 
 def run_page_test(browser, rel_path, test_js, url_hash='', user_data_dir=None):

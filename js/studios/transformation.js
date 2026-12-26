@@ -10,7 +10,7 @@
   } = D;
   const {
     parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeHairForVeil,
-    sanitizeMakeupForVeil, dedupeNegatives, buildObfuscClause, getObfuscNegatives,
+    sanitizeMakeupForVeil, sanitizeHiddenFaceText, dedupeNegatives, buildObfuscClause, getObfuscNegatives,
     sanitizeForAiFace, neutralizeHeritageForAiFace
   } = V;
 
@@ -159,11 +159,12 @@
     const veilRaw = values.tfHairFaceCoverage?.label || '';
     const veilTier = parseVeilTier(veilRaw);
     const obfuscObj = values.tfFaceObfuscMode || faceObfuscModeOpts[0];
-    const obfuscMode = obfuscObj.id || 'none';
-    const isHidden = veilTier !== '0' || (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
+    const obfuscMode = obfuscObj.text || 'none';
+    const isHidden = ['65_70', '80_85', '95_100'].includes(veilTier) || (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
     const refDir = rp ? rp.getPromptDirectives({ studio: 'transformation', veilTier, obfuscMode, hideEyes: isHidden }) : null;
     const isAiFace = !!(refDir && refDir.isAiFace);
     const cleanAi = (s) => isAiFace ? sanitizeForAiFace(neutralizeHeritageForAiFace(s || '')) : (s || '');
+    const hideWrap = (s) => isHidden ? sanitizeHiddenFaceText(s, true, veilTier, obfuscMode) : s;
 
     const ov = (isCollage && window.AfterglowCollages?.getOverlapOverrides)
       ? window.AfterglowCollages.getOverlapOverrides({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey)
@@ -175,7 +176,7 @@
       : (rp?.isFeatureInherited('haircut')
         ? rp.getInheritedFieldText('haircut')
         : (values.tfAfterHair?.text || 'sculpted modern layered haircut'));
-    afterHairText = sanitizeHairForVeil(afterHairText, veilTier);
+    afterHairText = cleanAi(sanitizeHairForVeil(afterHairText, veilTier));
 
     let afterOutfitText = '';
     if (ov.outfitDesc) {
@@ -190,6 +191,13 @@
     } else {
       afterOutfitText = values.tfAfterOutfit?.text || 'tailored evening editorial ensemble';
     }
+    afterOutfitText = cleanAi(afterOutfitText);
+
+    const beforeAppearanceText = hideWrap(cleanAi(values.tfBeforeAppearance?.text || 'bare-faced morning prep'));
+    const afterGlowText = cleanAi(values.tfAfterGlow?.text || 'luminous real-skin radiance');
+    const revealPoseText = hideWrap(cleanAi(values.tfRevealPose?.text || 'consistent matched angle'));
+    const continuityAnchorText = cleanAi(values.tfContinuityAnchor?.text || 'Exact same woman across Before and After panels — identical bone structure, nose, eyes, and skin pores.');
+    const exprShiftText = hideWrap(cleanAi(values.tfExpressionShift?.text || 'quiet calm to poised confidence'));
 
     const afterMakeupText = rp?.isFeatureInherited('makeup')
       ? rp.getInheritedFieldText('makeup')
@@ -205,7 +213,7 @@
     } else {
       lines.push(isAiFace ? `${refDir.headerPrefix} · 2×1 SIDE-BY-SIDE BEFORE & AFTER COMPARISON` : '2×1 SIDE-BY-SIDE BEFORE & AFTER COMPARISON · SAME-PERSON TRANSFORMATION');
     }
-    lines.push(`Identity Continuity Mandate: ${values.tfContinuityAnchor?.text || 'Exact same woman across Before and After panels — identical bone structure, nose, eyes, and skin pores.'}`);
+    lines.push(`Identity Continuity Mandate: ${continuityAnchorText}`);
 
     if (refDir?.frontLoadedSubject) lines.push('', refDir.frontLoadedSubject);
     if (refDir?.primaryBullets?.length) {
@@ -215,13 +223,13 @@
 
     lines.push('', 'BEFORE STATE -> AFTER TRANSFORMATION:');
     lines.push(`• Transformation Arc: ${values.tfStoryArc?.text || 'dramatic editorial hair & styling evolution'}.`);
-    lines.push(`• BEFORE Panel(s): ${values.tfBeforeAppearance?.text || 'bare-faced morning prep'}, hair: ${values.tfBeforeHairState?.text || 'unstyled grown-out hair'}.`);
+    lines.push(`• BEFORE Panel(s): ${beforeAppearanceText}, hair: ${values.tfBeforeHairState?.text || 'unstyled grown-out hair'}.`);
     lines.push(`• AFTER Haircut & Moisture: ${afterHairText} (${hairMoisture} finish).`);
     if (veilRule?.primary) lines.push(veilRule.primary);
     if (veilRule?.strict) lines.push(`• Veil & Hair Coverage: ${veilRule.strict}`);
     if (obfClause) lines.push(`• Privacy & Obfuscation Direction: ${obfClause}`);
-    lines.push(`• AFTER Wardrobe & Glam: ${afterOutfitText}${ov.glassesDesc ? '; Eyewear: ' + ov.glassesDesc : ''}; ${isHidden ? 'natural obscured eye-veil privacy' : afterMakeupText}; ${values.tfAfterGlow?.text || 'luminous real-skin radiance'}.`);
-    lines.push(`• Choreography & Shift: ${values.tfRevealPose?.text || 'consistent matched angle'}; ${cleanAi(values.tfExpressionShift?.text || 'quiet calm to poised confidence')}.`);
+    lines.push(`• AFTER Wardrobe & Glam: ${afterOutfitText}${ov.glassesDesc ? '; Eyewear: ' + ov.glassesDesc : ''}; ${isHidden ? 'natural obscured eye-veil privacy' : afterMakeupText}; ${afterGlowText}.`);
+    lines.push(`• Choreography & Shift: ${revealPoseText}; ${exprShiftText}.`);
 
     lines.push('', 'SETTING, LIGHT & OPTICS:');
     lines.push(`• Environment: ${values.tfVenue?.text || 'architectural daylight loft'}.`);
@@ -238,8 +246,8 @@
       if (bustC) lines.push(bustC);
     } else {
       lines.push('', '2×1 SPLIT COMPARISON PANELS:');
-      lines.push(`• LEFT PANEL (BEFORE): ${values.tfBeforeAppearance?.text || 'bare un-made-up prep'} with ${values.tfBeforeHairState?.text || 'unstyled hair'} in ${values.tfVenue?.text || 'studio light'}.`);
-      lines.push(`• RIGHT PANEL (AFTER): Same woman transformed with ${afterHairText}, ${afterOutfitText}, ${isHidden ? 'natural obscured eye-veil privacy' : afterMakeupText}, and ${values.tfAfterGlow?.text || 'luminous finish'}.`);
+      lines.push(`• LEFT PANEL (BEFORE): ${beforeAppearanceText} with ${values.tfBeforeHairState?.text || 'unstyled hair'} in ${values.tfVenue?.text || 'studio light'}.`);
+      lines.push(`• RIGHT PANEL (AFTER): Same woman transformed with ${afterHairText}, ${afterOutfitText}, ${isHidden ? 'natural obscured eye-veil privacy' : afterMakeupText}, and ${afterGlowText}.`);
       if (veilRule?.strict) lines.push(`• Right Panel Veil Lock: ${veilRule.strict}`);
       if (obfClause) lines.push(`• Right Panel Privacy Lock: ${obfClause}`);
     }
@@ -247,10 +255,14 @@
     if (getCustomDirection().trim()) lines.push('', `Additional Creative Direction: ${getCustomDirection().trim()}`);
     if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
 
-    const negs = ['two different women, swapped facial identity between before and after, waxy beauty filter, distorted hands, extra panels'];
+    const negs = ['two different women, swapped facial identity between before and after, waxy beauty filter, distorted hands, extra panels', ...R.getAntiAiNegatives({ isAiFace, moisture: hairMoisture })];
+    lines.push('', 'REALISM & SAFEGUARDS:');
     if (checkState.identity && !isAiFace) lines.push('• Same-Woman Identity Lock: Keep identical bone structure, nose, eye spacing, and body build across both stages.');
     if (checkState.noTextLabels) negs.push('text labels "BEFORE"/"AFTER", captions, arrows, watermarks');
-    if (checkState.skinTexture) lines.push('• Skin Pore Realism: Retain authentic unretouched skin pores and natural micro-texture in both Before and After stages.');
+    if (checkState.skinTexture) lines.push('• ' + R.getSkinRealismBullet());
+    lines.push('• ' + R.getBodyProportionBullet({ isAiFace, isBeforeAfter: true }));
+    lines.push('• ' + R.getHairRealismBullet({ moisture: hairMoisture }));
+    lines.push('• ' + R.getDocumentaryPhotoBullet());
     if (checkState.lightMatch) lines.push('• Lighting & Perspective Match: Maintain consistent studio light direction, color temperature, and lens perspective across panels.');
     if (refDir?.negativeAdditions) negs.push(...refDir.negativeAdditions);
     if (veilRule?.neg) negs.push(veilRule.neg);
@@ -276,6 +288,7 @@
     const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
     if (wardrobeMode === 'separates') {
       mark('tfAfterOutfit', 'ignored', 'Separates mode active', 'wardrobe');
+      mark('tfOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
     } else {
       ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
     }

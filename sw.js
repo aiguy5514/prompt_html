@@ -1,4 +1,4 @@
-const CACHE_NAME = 'afterglow-atelier-v4';
+const CACHE_NAME = 'afterglow-atelier-v5';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -48,7 +48,22 @@ const CORE_ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch((err) => console.warn('SW precache failed', err))).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => Promise.allSettled(
+        CORE_ASSETS.map((asset) =>
+          cache.add(asset).catch((err) => {
+            console.warn('[SW] Precache failed for asset:', asset, err);
+            throw err;
+          })
+        )
+      ))
+      .then((results) => {
+        const failed = results.filter((r) => r.status === 'rejected').length;
+        if (failed > 0) {
+          console.warn(`[SW] Installed with ${failed} failed precache asset(s).`);
+        }
+      })
+      .then(() => self.skipWaiting())
   );
 });
 

@@ -4,7 +4,7 @@
     "id": "1",
     "title": "Wired #shuffleLooks Button in romance (studio-engine.js)",
     "status": "PASS",
-    "evidence": "#shuffleLooks is wired in studio-engine.js and randomizes romance.html without errors."
+    "evidence": "has_shuffle_listener=True, browser_checks_ok=True."
   },
   {
     "auditor": "studio_auditor",
@@ -46,7 +46,7 @@
     "id": "7",
     "title": "Dead DOM #shotTabs Removed from tattoo.html",
     "status": "PASS",
-    "evidence": "Orphaned #shotTabs markup is absent from tattoo.html and rendered DOM."
+    "evidence": "shot_tabs_present=False (html=False, js=False, dom=False)."
   },
   {
     "auditor": "datasets_auditor",
@@ -88,7 +88,7 @@
     "id": "2",
     "title": "Orphaned tattooHair Arrays Removed from tattoo",
     "status": "PASS",
-    "evidence": "Unused tattooHairCategories and tattooHairStylings have been purged."
+    "evidence": "has_hair_orphans=False (checked tattoo.html and js/studios/tattoo.js)."
   },
   {
     "auditor": "datasets_auditor",
@@ -123,7 +123,7 @@
     "id": "2",
     "title": "Solo Client Camera Absurdity Eliminated",
     "status": "PASS",
-    "evidence": "Solo client camera eliminates \"the styling station's fingers\" holding wet hair."
+    "evidence": "c2_absurd=False (checked \"styling station's fingers\" in prompt)."
   },
   {
     "auditor": "core_auditor",
@@ -193,7 +193,7 @@
     "id": "12",
     "title": "salonHairCategory & salonVenueCategory Synced in onRandomize() & onApplyPreset()",
     "status": "PASS",
-    "evidence": "js/studios/salon.js syncs salonHairCategory and salonVenueCategory during randomize and preset application."
+    "evidence": "theme_synced=True (rand_has_hair=True, rand_has_venue=True, preset_has_hair=True, preset_has_venue=True)."
   },
   {
     "auditor": "core_auditor",
@@ -228,6 +228,6 @@
     "id": "17",
     "title": "Dead Imports Removed from studio-engine.js",
     "status": "PASS",
-    "evidence": "Unused imports cleanClause, capFirst, and stripBuzzwords absent from studio-engine.js header."
+    "evidence": "cleanClause_absent=True, stripBuzzwords_absent=True."
   }
 ]

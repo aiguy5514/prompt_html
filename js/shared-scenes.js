@@ -1,6 +1,6 @@
 /* ==========================================================================
    AFTERGLOW SHARED PREMADE SINGLE-IMAGE SCENES (js/shared-scenes.js)
-   220+ unique, studio-tailored single-image premade scenes (20+ per studio).
+   572 unique, studio-tailored single-image premade scenes (50+ per studio).
    Supports Override Mode (default ON: replaces previous sections cleanly)
    and Mix & Match Mode (blends scene direction with previous selections).
    ========================================================================== */
@@ -797,7 +797,7 @@
         parts.push('', 'USER CREATIVE DIRECTION', customDir);
       }
       parts.push('', 'REALISM & IDENTITY LOCK', sceneRealism);
-      parts.push('', 'OUTPUT', 'Create one cohesive, photorealistic single image strictly following the scene blueprint above.');
+      parts.push('', 'OUTPUT', 'Create one cohesive, authentic photographic single image strictly following the scene blueprint above.');
       return { text: parts.join('\n') + negBlock, active };
     }
 
@@ -829,7 +829,7 @@
     if (ov.realism || !keptLines.some(l => /realism|identity/i.test(l))) {
       parts.push('', 'REALISM & IDENTITY LOCK', sceneRealism);
     }
-    parts.push('', 'OUTPUT', 'Create one cohesive, photorealistic single image combining the scene overrides with the preserved studio selections above.');
+    parts.push('', 'OUTPUT', 'Create one cohesive, authentic photographic single image combining the scene overrides with the preserved studio selections above.');
     return { text: parts.join('\n') + negBlock, active };
   }
 
@@ -856,7 +856,7 @@
       cats.map(cat => {
         const items = scenes.filter(s => s.cat === cat);
         return `<optgroup label="${escapeHtml(cat)}">${items.map(s =>
-          `<option value="${escapeHtml(s.id)}" title="${escapeHtml(s.text)}" ${active && active.id === s.id ? 'selected' : ''}>${escapeHtml(s.label)} [${s.subjects}]</option>`
+          `<option value="${escapeHtml(s.id)}" title="${escapeHtml(s.text)}" ${active && active.id === s.id ? 'selected' : ''}>${escapeHtml(s.label)} [${escapeHtml(s.subjects)}]</option>`
         ).join('')}</optgroup>`;
       }).join('');
 
@@ -960,7 +960,8 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   root.AfterglowScenes = {

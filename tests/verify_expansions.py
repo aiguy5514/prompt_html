@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Verification suite for Salon and Photoshoot studio expansions:
-1. Salon venues (66 total) with explicit category routing (18 barbershop, 17 studio, 16 salon, 15 parlour)
-2. Photoshoot poses (288 total) with explicit category routing
-3. Cinematic lightings (70 total) with category routing (20 daylight, 19 studio, 10 moody, 9 warm, 6 flash, 6 aquatic)
+1. Salon venues (70 total) with explicit category routing (18 barbershop, 17 studio, 16 salon, 15 parlour)
+2. Photoshoot poses (298 total) with explicit category routing
+3. Cinematic lightings (71 total) with category routing (20 daylight, 19 studio, 10 moody, 9 warm, 6 flash, 6 aquatic)
 4. 16 authentic Indian barbershop rituals & sensory stages
 5. 10 tactile cape silhouettes
 6. 8 authentic ritual lotions & tonics (18 total)
@@ -22,19 +22,9 @@ import subprocess
 import sys
 import tempfile
 
+from _browser import find_browser
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-CHROME_CANDIDATES = [
-    r'C:\Program Files\Google\Chrome\Application\chrome.exe',
-    r'C:\Program Files (x86)\Google\Chrome\Application\chrome.exe',
-    r'C:\Program Files\Microsoft\Edge\Application\msedge.exe',
-]
-
-
-def find_browser():
-    for path in CHROME_CANDIDATES:
-        if os.path.exists(path):
-            return path
-    raise RuntimeError('No headless Chromium/Chrome binary found in standard Windows locations.')
 
 
 def run_page_test(browser, rel_path, test_js):

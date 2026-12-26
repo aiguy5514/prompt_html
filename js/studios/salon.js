@@ -1276,14 +1276,14 @@
     active_towel_unwrap_flirt: ['flirt_shampoo_foam', 'flirt_towel_turban_unwrap', 'flirt_round_brush_curl', 'flirt_blowout_laugh'],
     active_scissor_comb_flirt: ['flirt_comb_cheek', 'flirt_layer_elevation', 'flirt_chin_tilt_trim', 'flirt_collar_brush'],
     active_mirror_check_flirt: ['flirt_curtain_bangs_cut', 'flirt_mirror_bangs_check', 'handheld_mirror_reveal', 'flirt_cape_unfasten'],
-    active_six_barber_craft_flirt: ['flirt_cape_clip_adjust', 'flirt_shampoo_foam', 'flirt_curtain_bangs_cut', 'flirt_mirror_bangs_check'],
+    active_six_barber_craft_flirt: ['flirt_cape_clip_adjust', 'flirt_shampoo_foam', 'flirt_curtain_bangs_cut', 'flirt_mirror_bangs_check', 'flirt_round_brush_curl', 'flirt_cape_unfasten'],
     collarbone_sweep_tease: ['postcut_collarbone_sweep', 'postcut_mirror_lipbite', 'postcut_coy_turn', 'postcut_playful_wink'],
     mirror_lipbite_allure: ['postcut_mirror_lash_peek', 'postcut_mirror_lipbite', 'postcut_arm_lift', 'postcut_playful_wink'],
     stool_legs_crossed_glam: ['postcut_stool_lean', 'postcut_arm_lift', 'postcut_coy_turn', 'postcut_leaning_smirk'],
     damp_postwash_seduction: ['postcut_towel_slip', 'flirt_ear_tuck', 'postcut_collarbone_sweep', 'postcut_mirror_lash_peek'],
     bangs_peek_seduction: ['postcut_bangs_finger_lips', 'postcut_coy_turn', 'postcut_mirror_lipbite', 'postcut_playful_wink'],
-    six_frame_salon_seduction: ['flirt_cape_collarbone', 'flirt_chair_whisper', 'flirt_chin_tilt_trim', 'flirt_mirror_fingers'],
-    six_frame_salon_makeover: ['consultation_chair', 'spray_misting', 'scissor_blunt_perimeter', 'blowout_round_brush'],
+    six_frame_salon_seduction: ['flirt_cape_collarbone', 'flirt_chair_whisper', 'flirt_chin_tilt_trim', 'flirt_mirror_fingers', 'flirt_collarbone_ends', 'flirt_cape_unfasten'],
+    six_frame_salon_makeover: ['consultation_chair', 'spray_misting', 'scissor_blunt_perimeter', 'blowout_round_brush', 'side_profile_check', 'front_mirror_admire'],
     active_basin_wash_2p: ['shampoo_basin', 'flirt_shampoo_foam', 'scalp_massage_rinse', 'towel_turban_dry'],
     active_precision_cut_2p: ['spray_misting', 'carbon_comb_parting', 'scissor_blunt_perimeter', 'scissor_point_cutting'],
     active_razor_foil_2p: ['sectioning_clips', 'feathering_razor_ends', 'flirt_nape_shaver_close', 'talcum_neck_duster'],
@@ -1317,7 +1317,7 @@
     active_ste_mist_cut_flirt_2p: ['active_flirt_cape_lean', 'active_flirt_mist_gaze', 'active_flirt_wet_cut_cape', 'active_flirt_wet_comb_back'],
     active_ste_wash_dry_flirt_2p: ['active_flirt_basin_armrest', 'active_flirt_wet_comb_back', 'active_flirt_blowdry_arch', 'active_flirt_coolshot_toss'],
     active_ste_full_cut_tease_2p: ['active_flirt_mist_collarbone', 'active_flirt_bangs_lash_peek', 'active_flirt_razor_collarbone', 'active_flirt_rear_mirror_smirk'],
-    active_ste_six_panel_seduction_2p: ['active_flirt_cape_lean', 'active_flirt_mist_gaze', 'active_flirt_bangs_lash_peek', 'active_flirt_blowdry_arch'],
+    active_ste_six_panel_seduction_2p: ['active_flirt_cape_lean', 'active_flirt_mist_gaze', 'active_flirt_bangs_lash_peek', 'active_flirt_blowdry_arch', 'active_flirt_duster_shoulder', 'active_flirt_rear_mirror_smirk'],
     active_mist_seduction_2p: ['active_flirt_mist_gaze', 'active_flirt_mist_collarbone', 'active_flirt_wet_comb_back', 'active_flirt_bangs_lash_peek'],
     active_blowdry_seduction_2p: ['flirt_towel_turban_unwrap', 'active_flirt_blowdry_arch', 'active_flirt_brush_wrist_touch', 'active_flirt_coolshot_toss'],
     active_nape_razor_seduction_2p: ['active_flirt_nape_arch_cut', 'active_flirt_razor_collarbone', 'active_flirt_duster_shoulder', 'active_flirt_rear_mirror_smirk'],
@@ -1341,7 +1341,7 @@
     active_scissor_clipper_full_2p: ['active_flirt_wet_cut_cape', 'active_flirt_clipper_comb', 'active_flirt_trimmer_sideburn', 'active_flirt_rear_mirror_smirk'],
     active_t_blade_lineup_2p: ['active_flirt_trimmer_ear', 'active_flirt_trimmer_sideburn', 'active_flirt_foil_jaw', 'active_flirt_clipper_brushoff'],
     active_stool_clipper_buzz_2p: ['stool_mist_close', 'active_flirt_clipper_nape', 'active_flirt_foil_jaw', 'active_flirt_rear_mirror_smirk'],
-    active_six_clipper_trimmer_2p: ['active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'active_flirt_trimmer_ear', 'active_flirt_foil_jaw'],
+    active_six_clipper_trimmer_2p: ['active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'active_flirt_trimmer_ear', 'active_flirt_foil_jaw', 'active_flirt_clipper_brushoff', 'active_flirt_rear_mirror_smirk'],
     active_clipper_flatiron_2p: ['active_flirt_clipper_comb', 'active_flirt_mist_collarbone', 'active_flirt_flatiron_wink', 'active_flirt_final_tousle'],
     active_afterhours_clipper_2p: ['flirt_chair_spin', 'active_flirt_undercut_buzz', 'active_flirt_clipper_brushoff', 'flirt_cape_unfasten'],
     solo_sidesweep_tease: ['side_profile_check', 'postcut_collarbone_sweep', 'postcut_coy_turn', 'postcut_playful_wink'],
@@ -1659,8 +1659,8 @@
     salonCollageFrame2: { label: 'Panel 2 Scene (Top-Right)', section: 'finish', opts: salonCollageScenes, def: 11 },
     salonCollageFrame3: { label: 'Panel 3 Scene (Bottom-Left)', section: 'finish', opts: salonCollageScenes, def: 27 },
     salonCollageFrame4: { label: 'Panel 4 Scene (Bottom-Right)', section: 'finish', opts: salonCollageScenes, def: 26 },
-    salonCollageFrame5: { label: 'Panel 5 Scene (Bottom-Center)', section: 'finish', opts: salonCollageScenes, def: 27 },
-    salonCollageFrame6: { label: 'Panel 6 Scene (Bottom-Right)', section: 'finish', opts: salonCollageScenes, def: 26 }
+    salonCollageFrame5: { label: 'Panel 5 Scene (Bottom-Center)', section: 'finish', opts: salonCollageScenes, def: 28 },
+    salonCollageFrame6: { label: 'Panel 6 Scene (Bottom-Right)', section: 'finish', opts: salonCollageScenes, def: 36 }
   };
 
   const STATION_HINTS = {
@@ -1894,7 +1894,8 @@
     const applyPresetKey = (presetKey) => {
       const p = COLLAGE_PRESETS[presetKey];
       if (!p) return;
-      ['salonCollageFrame1', 'salonCollageFrame2', 'salonCollageFrame3', 'salonCollageFrame4'].forEach((fk, i) => {
+      ['salonCollageFrame1', 'salonCollageFrame2', 'salonCollageFrame3', 'salonCollageFrame4', 'salonCollageFrame5', 'salonCollageFrame6'].forEach((fk, i) => {
+        if (!p[i]) return;
         const sc = salonCollageScenes.find(s => s.text === p[i]);
         if (sc) ctx.values[fk] = sc;
       });
@@ -2466,6 +2467,7 @@
       const stageText = sanitizeHiddenFaceText(sanitizeGrooming(sanitizeStation(rawStageText)), hideEyes, salonVeilTier, salonObfuscMode);
       const cleanUiLabel = (lbl) => String(lbl || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
       const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
+      if (salonCollageGridLayout === '2x3') activeSalonFrames.push(values.salonCollageFrame5?.text, values.salonCollageFrame6?.text);
       const stageCheckBlob = (stageLabelVal + ' ' + stageText + (outputType === 'collage' ? ' ' + activeSalonFrames.join(' ') : '')).toLowerCase();
       const hairCheckBlob = (salonHairLower + ' ' + haircutText).toLowerCase();
       const isExplicitWetStage = /spray bottle|water mist|mist soak|spray-soak|water-mist soak|towel blotting damp|towel-squeezing|towel-scrubbing|shampoo basin|shampoo bowl|conditioning mask|comb-down veil/i.test(stageCheckBlob);
@@ -2556,10 +2558,10 @@
       const salonVeilRuleObj = getVeilRule(salonVeilTier, salonHairArch);
       const salonVeilPrimaryBullet = salonVeilRuleObj?.primary || '';
       const buildSubjectBullet = (barberSuffix) => {
-        if (isFaceHidden) return '• Maintain her authentic Indian heritage features, warm skin tone, natural hair texture, and silhouette while respecting that her face is turned sideways looking away.';
-        if (isSalon95_100) return `• Maintain her authentic Indian heritage features, warm skin tone, and hair density while keeping 95–100% of her face veiled behind a sleek glossy hair sheet matched to her haircut length (ZERO visible eyes, ZERO eyebrows, ZERO nose, ZERO mouth)${barberSuffix ? ' as she concentrates on her craft' : ''}.`;
-        if (isSalon80_85) return `• Maintain her authentic Indian heritage features, warm skin tone, and hair density while hiding 80–85% of her upper face—ZERO visible eyeballs, ZERO pupils, ZERO eyebrows, ZERO bare forehead—beneath a continuous fine-tooth-combed glossy front hair sheet matched to her haircut length${barberSuffix ? ' as she focuses on her craft' : ''}.`;
-        if (isSalon65_70) return `• Maintain her authentic Indian heritage features while hiding ~65–70% of her face behind a sleek fine-tooth-combed satin sweep + 3/4 chin dip.`;
+        if (isFaceHidden) return '• Maintain her natural skin tone, hair texture, and silhouette while respecting that her face is turned sideways looking away and not clearly visible.';
+        if (isSalon95_100) return `• Maintain her natural skin tone and hair density while keeping 95–100% of her face veiled behind a sleek glossy hair sheet matched to her haircut length (ZERO visible eyes, ZERO eyebrows, ZERO nose, ZERO mouth)${barberSuffix ? ' as she concentrates on her craft' : ''}.`;
+        if (isSalon80_85) return `• Maintain her natural skin tone and hair density while hiding 80–85% of her upper face—ZERO visible eyeballs, ZERO pupils, ZERO eyebrows, ZERO bare forehead—beneath a continuous fine-tooth-combed glossy front hair sheet matched to her haircut length${barberSuffix ? ' as she focuses on her craft' : ''}.`;
+        if (isSalon65_70) return `• Maintain her natural skin tone and hair density while hiding ~65–70% of her face behind a sleek fine-tooth-combed satin sweep + 3/4 chin dip.`;
         if (salonVeilTier === '50' || salonVeilTier === '40_45') return `• Retain her recognizable identity on her exposed lower face and single uncovered eye, keeping the opposite eye 100% hidden behind a continuous diagonal hair wave matched to her haircut length.`;
         return barberSuffix ? '• Retain her recognizable facial identity, natural eye shape, and realistic skin texture with visible pores as she focuses on grooming her client.' : '• Retain her recognizable facial identity, natural eye shape, and realistic skin texture with visible pores.';
       };
@@ -2689,7 +2691,7 @@
       const rawExpr = (!isFemaleModelBarber && root.AfterglowRefPicker?.resolveEffectiveExpression) ? root.AfterglowRefPicker.resolveEffectiveExpression(S(val('salonExpression'))) : S(val('salonExpression'));
       const cleanSalonExpr = sanitizeHiddenFaceText(isAiFace ? sanitizeForAiFace(rawExpr) : rawExpr, hideEyes, salonVeilTier, salonObfuscMode);
 
-      const maleClientExpr = cleanSalonExpr.replace(/\bher\b/gi, 'his').replace(/\bshe\b/gi, 'he');
+      const maleClientExpr = cleanSalonExpr.replace(/\bherself\b/gi, 'himself').replace(/\bher\b/gi, 'his').replace(/\bshe\b/gi, 'he');
       if (isFemaleModelBarber && isStanding) {
         lines.push('STANDING GROOMING SESSION & BARBER ARTISAN ACTION');
         lines.push('Standing setup: Both the adult female model (barber) and her male client stand upright on the open salon floor / rubber anti-fatigue barber mat with natural relative height and clear stance separation (zero chair or stool in frame).');

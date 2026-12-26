@@ -23,14 +23,7 @@
     { file: 'image_doctor.html', label: '🔬 Image Doctor' }
   ];
 
-  function escapeHtml(s) {
-    return String(s ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
+  const escapeHtml = (s) => root.AfterglowUtils.escapeHtml(s);
 
   function escSel(v) {
     const s = String(v ?? '');
@@ -312,9 +305,14 @@
         const hairMatch = HAIR_FIELD_IDS.find(hf => engineCandidateFids.includes(hf));
         if (hairMatch) return hairMatch;
       }
+      if (kLow.length < 3) return null;
+      const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const kRe = new RegExp(`\\b${escRe(kLow)}\\b`, 'i');
       return engineCandidateFids.find(fid => {
-        const fLbl = resolveFieldLabel(engineFields[fid], fid).toLowerCase();
-        return fLbl.includes(kLow) || kLow.includes(fLbl);
+        const fLbl = resolveFieldLabel(engineFields[fid], fid).trim().toLowerCase();
+        if (fLbl.length < 3) return false;
+        const fRe = new RegExp(`\\b${escRe(fLbl)}\\b`, 'i');
+        return kRe.test(fLbl) || fRe.test(kLow);
       }) || null;
     };
 

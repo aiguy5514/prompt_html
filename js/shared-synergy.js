@@ -12,17 +12,14 @@
 (function (root) {
   'use strict';
 
-  const escapeHtml = (s) => String(s ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-
-  function isNegatedAt(text, index) {
-    const prefix = text.slice(Math.max(0, index - 38), index);
-    return /\b(?:zero|no|not|without|avoid|never|free\s+of|prevent)\b[^.,;\n]{0,20}$/i.test(prefix);
-  }
+  const escapeHtml = (s) => root.AfterglowUtils.escapeHtml(s);
+  const escSel = (v) => {
+    const s = String(v ?? '');
+    return (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
+      ? CSS.escape(s)
+      : s.replace(/["\\]/g, '\\$&');
+  };
+  const isNegatedAt = (text, index) => root.AfterglowUtils.isNegatedAt(text, index);
 
   function hasPositiveMatch(text, re) {
     re.lastIndex = 0;
@@ -808,7 +805,7 @@
           return true;
         }
         if (typeof document !== 'undefined') {
-          const btn = document.querySelector(`#tabs .tab[data-section="${secId}"], #tabs .tab[data-sec="${secId}"]`)
+          const btn = document.querySelector(`#tabs .tab[data-section="${escSel(secId)}"], #tabs .tab[data-sec="${escSel(secId)}"]`)
             || Array.from(document.querySelectorAll('#tabs .tab')).find(t => t.textContent.toLowerCase().includes(getSectionLabel(secId).toLowerCase()));
           if (btn) {
             btn.click();
@@ -833,7 +830,7 @@
     return v ? `${v.label || ''} ${v.text || ''}`.trim() : '';
   }
 
-  function formatRuleReason(rule, targetOpt) {
+  function formatRuleReason(rule) {
     return rule.reason;
   }
 
@@ -931,7 +928,7 @@
           sectionLabel: secId ? adapter.getSectionLabel(secId) : 'Active Settings',
           locked: adapter.isLocked(tgtFieldId),
           shortBadge: bestRule.short,
-          reason: formatRuleReason(bestRule, tgtOpt),
+          reason: formatRuleReason(bestRule),
           applied: false
         });
       }
@@ -1190,7 +1187,7 @@
   // --------------------------------------------------------------------------
   // 6. INLINE CARD RENDERER & SURGICAL DOM MOUNT
   // --------------------------------------------------------------------------
-  let isMountingDom = false;
+  let mountingDepth = 0;
 
   function removeExistingCard() {
     if (typeof document === 'undefined') return;
@@ -1273,7 +1270,8 @@
         if (!item || !item.sectionId) return;
         adapter.goSection(item.sectionId);
         setTimeout(() => {
-          const el = document.querySelector(`[data-field-id="${item.targetFieldId}"], [data-id="${item.targetFieldId}"], #field_${item.targetFieldId}, #field-${item.targetFieldId}`)?.closest('.field');
+          const eid = escSel(item.targetFieldId);
+          const el = document.querySelector(`[data-field-id="${eid}"], [data-id="${eid}"], #field_${eid}, #field-${eid}`)?.closest('.field');
           if (el) {
             let cur = el.parentElement;
             while (cur) {
@@ -1308,7 +1306,7 @@
     if (typeof document === 'undefined') return;
     const adapter = resolveAdapter();
     if (!adapter) return;
-    isMountingDom = true;
+    mountingDepth++;
     try {
       removeExistingCard();
       if (!sessionState.suggestions.length) return;
@@ -1319,9 +1317,10 @@
 
       // Anchor directly beneath source field row when visible in #fields, else bottom of #fields
       const srcId = sessionState.lastSource?.fieldId;
+      const srcEsc = srcId ? escSel(srcId) : '';
       let srcFieldEl = srcId
-        ? (host.querySelector(`.field[data-field-id="${srcId}"]`)
-          || host.querySelector(`.custom-select[data-id="${srcId}"]`)?.closest('.field')
+        ? (host.querySelector(`.field[data-field-id="${srcEsc}"]`)
+          || host.querySelector(`.custom-select[data-id="${srcEsc}"]`)?.closest('.field')
           || document.getElementById(`field_${srcId}`)?.closest('.field'))
         : null;
 
@@ -1332,7 +1331,7 @@
         host.appendChild(card);
       }
     } finally {
-      setTimeout(() => { isMountingDom = false; }, 0);
+      setTimeout(() => { mountingDepth = Math.max(0, mountingDepth - 1); }, 0);
     }
   }
 
@@ -1441,10 +1440,13 @@
     if (typeof document === 'undefined' || root.__agSynergyInitialized) return;
     root.__agSynergyInitialized = true;
 
+    let lastStructuredEventAt = 0;
+
     // 1. Structured custom event from studio-core / OptionBrowser
     document.addEventListener('afterglow:option-selected', (e) => {
       const det = e.detail || {};
       if (!det.fieldId || !det.option) return;
+      lastStructuredEventAt = Date.now();
       evaluateSelection(det.fieldId, det.option, true);
     });
 
@@ -1463,6 +1465,7 @@
       if (choiceBtn && !choiceBtn.classList.contains('ag-opt-blocked')) {
         const fid = inferFieldIdFromDom(choiceBtn);
         setTimeout(() => {
+          if (Date.now() - lastStructuredEventAt < 100) return;
           const adapter = resolveAdapter();
           if (!adapter || !fid) return;
           const opt = adapter.values[fid] || {
@@ -1526,7 +1529,7 @@
       if (!sel || sel.tagName !== 'SELECT') return;
       if (sel.id === 'collagePresetCatSelect') return;
       setTimeout(() => {
-        const fid = (sel.id || '').replace(/^field_/, '') || sel.className || 'native_select';
+        const fid = (sel.id || '').replace(/^field_/, '') || sel.name || sel.dataset?.fieldId || 'native_select';
         const adapter = resolveAdapter();
         const optObj = (adapter && adapter.values[fid]) || {
           label: sel.options[sel.selectedIndex]?.textContent?.trim() || sel.value,
@@ -1547,7 +1550,7 @@
     const host = document.getElementById('fields');
     if (host && typeof MutationObserver !== 'undefined') {
       new MutationObserver(() => {
-        if (isMountingDom) return;
+        if (mountingDepth > 0) return;
         if (sessionState.suggestions.length && !document.getElementById('agSynergyCard')) {
           setTimeout(renderCard, 0);
         }

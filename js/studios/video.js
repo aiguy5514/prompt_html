@@ -511,7 +511,7 @@
       const vidObfuscClause = buildObfuscClause(vidObfuscMode, hairArch);
 
       const isVidDeepVeil = ['65_70', '80_85', '95_100'].includes(veilTier);
-      const isVidHideEyes = isVidDeepVeil || hasVidObfusc || /shield|conceal/i.test(beatMid);
+      const isVidHideEyes = isVidDeepVeil || hasVidObfusc || /shield|conceal/i.test(`${beatStart} ${beatMid} ${beatEnd}`);
 
       const refDirectives = root.AfterglowRefPicker?.getPromptDirectives({ studio: 'video', veilTier, hideEyes: isVidHideEyes, obfuscMode: vidObfuscMode });
       const isAiFace = refDirectives?.isAiFace;
@@ -538,6 +538,8 @@
         ? root.AfterglowRefPicker.getInheritedFieldText('pose')
         : val('vidFacialMicroMotion');
       const microSafe = cleanVidText(rawMicro);
+      const envPhysicsSafe = cleanVidText(val('vidEnvPhysics'));
+      const lightingShiftSafe = cleanVidText(val('vidLightingShift'));
 
       const wardrobeText = (wardrobeMode === 'separates')
         ? `a modern separates outfit featuring ${val('topPiece')} paired with ${val('bottomPiece')} (${val('midriffStyling')})`
@@ -567,11 +569,11 @@
         if (isAiFace) {
           lines.push(`Subject: Synthesize a fresh, autonomous AI-generated face; selectively transfer from reference photo: ${refDirectives.summaryText || 'selected features'}. Wearing ${effVidWardrobe}; haircut: ${effVidHair}${covVal ? ' with veil coverage: ' + covVal : ''}. ${moistMotionClause}`);
         } else {
-          lines.push(`Subject: Preserve reference adult woman's Indian heritage identity seamlessly wearing ${effVidWardrobe}; haircut: ${effVidHair}${covVal ? ' with veil coverage: ' + covVal : ''}. ${moistMotionClause}`);
+          lines.push(`Subject: Preserve reference adult woman's recognizable identity and natural skin tone seamlessly wearing ${effVidWardrobe}; haircut: ${effVidHair}${covVal ? ' with veil coverage: ' + covVal : ''}. ${moistMotionClause}`);
         }
         lines.push(`Camera Choreography: ${camMoveSafe}. Speed: ${val('vidSpeedCurve')}.`);
         lines.push(`Action Sequence: (0–2s) ${beatStartSafe}. (2–4s) ${beatMidSafe}. (4–6s+) ${beatEndSafe}. Facial rhythm: ${microSafe}.`);
-        lines.push(`Environment & Physics: ${effVidEnv}. Ambient movement: ${val('vidEnvPhysics')}. Lighting: ${val('vidLightingShift')}. Film look: ${safeVidStyle}. Amplitude: ${val('vidAmplitude')}.`);
+        lines.push(`Environment & Physics: ${effVidEnv}. Ambient movement: ${envPhysicsSafe}. Lighting: ${lightingShiftSafe}. Film look: ${safeVidStyle}. Amplitude: ${val('vidAmplitude')}.`);
         if (veilRuleObj?.strict) lines.push(`HAIR VEIL LOCK: ${veilRuleObj.strict}`);
         if (vidObfuscClause) lines.push(`FACE PRIVACY: ${vidObfuscClause}`);
         lines.push(`Body & Realism Lock: ${root.AfterglowRealism.getBodyProportionBullet({ isAiFace })} ${root.AfterglowRealism.getSkinRealismBullet()} ${root.AfterglowRealism.getDocumentaryPhotoBullet({ isVideo: true })}`);
@@ -617,8 +619,8 @@
         lines.push('');
         lines.push('ENVIRONMENT, AMBIENT WIND & DYNAMIC LIGHTING:');
         lines.push(`• Setting: ${effVidEnv}.`);
-        lines.push(`• Secondary Ambient Motion: ${val('vidEnvPhysics')}.`);
-        lines.push(`• Light & Color Grade: ${val('vidLightingShift')}. Film stock: ${safeVidStyle}.`);
+        lines.push(`• Secondary Ambient Motion: ${envPhysicsSafe}.`);
+        lines.push(`• Light & Color Grade: ${lightingShiftSafe}. Film stock: ${safeVidStyle}.`);
         if (veilRuleObj?.strict) {
           lines.push('');
           lines.push('HAIR VEIL CONTINUITY LOCK (ALL FRAMES):');
@@ -688,15 +690,15 @@
       const fieldStatus = {};
       const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
       if (wardrobeMode === 'separates') {
-        mark('outfit', 'ignored', 'Separates mode active', 'wardrobe');
-        mark('outfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
+        mark('vidOutfit', 'ignored', 'Separates mode active', 'wardrobe');
+        mark('vidOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
       } else {
         ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
       }
-      if (vidHairMoisture === 'wet') mark('hair', 'rewritten', 'Soaked wet motion physics applied', 'moisture');
-      else if (vidHairMoisture === 'damp') mark('hair', 'rewritten', 'Damp misted motion texture applied', 'moisture');
+      if (vidHairMoisture === 'wet') mark('vidHair', 'rewritten', 'Soaked wet motion physics applied', 'moisture');
+      else if (vidHairMoisture === 'damp') mark('vidHair', 'rewritten', 'Damp misted motion texture applied', 'moisture');
       if (veilTier === '80_85' || veilTier === '95_100') {
-        mark('expression', 'ignored', `Occluded by ${veilTier.replace('_', '–')}% Hair Veil`, 'veil');
+        mark('vidFacialMicroMotion', 'ignored', `Occluded by ${veilTier.replace('_', '–')}% Hair Veil`, 'veil');
       }
       if (root.AfterglowRefPicker?.isFieldLocked) {
         Object.keys(ctx.fields || {}).forEach(id => {

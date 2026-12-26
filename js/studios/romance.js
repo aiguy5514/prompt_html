@@ -138,11 +138,12 @@
     const veilRaw = values.romanceHairFaceCoverage?.label || '';
     const veilTier = parseVeilTier(veilRaw);
     const obfuscObj = values.romanceFaceObfuscMode || faceObfuscModeOpts[0];
-    const obfuscMode = obfuscObj.id || 'none';
-    const isHidden = veilTier !== '0' || (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
+    const obfuscMode = obfuscObj.text || 'none';
+    const isHidden = ['65_70', '80_85', '95_100'].includes(veilTier) || (obfuscMode !== 'none' && obfuscMode !== 'hair_veil');
     const refDir = rp ? rp.getPromptDirectives({ studio: 'romance', veilTier, obfuscMode, hideEyes: isHidden }) : null;
     const isAiFace = !!(refDir && refDir.isAiFace);
     const cleanAi = (s) => isAiFace ? sanitizeForAiFace(neutralizeHeritageForAiFace(s || '')) : (s || '');
+    const hideWrap = (s) => isHidden ? sanitizeHiddenFaceText(s, true, veilTier, obfuscMode) : s;
 
     const ov = (romCollageMode && window.AfterglowCollages?.getOverlapOverrides)
       ? window.AfterglowCollages.getOverlapOverrides({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey)
@@ -154,7 +155,7 @@
       : (rp?.isFeatureInherited('haircut')
         ? (isAiFace ? rp.getInheritedFieldText('haircut') : 'Replicate the exact hairstyle silhouette, length, haircut, and parting directly from the reference photo.')
         : (values.romanceHair?.text || 'effortless layered hair framing her shoulders'));
-    hairText = sanitizeHairForVeil(hairText, veilTier);
+    hairText = hideWrap(cleanAi(sanitizeHairForVeil(hairText, veilTier)));
 
     const isBike = values.romanceSetting?.cat === 'bike' || /bike|highway|pillion|cruiser|diner|motorcycle/i.test(values.romanceSetting?.label || '');
     const helmetObj = values.romanceHelmetMode || helmetModeOpts[0];
@@ -172,6 +173,7 @@
     } else {
       outfitText = values.romanceOutfit?.text || 'relaxed chic evening date ensemble';
     }
+    outfitText = cleanAi(outfitText);
 
     let makeupText = rp?.isFeatureInherited('makeup')
       ? rp.getInheritedFieldText('makeup')
@@ -183,12 +185,12 @@
         ? 'calm composed natural closeness with soft neutral lips and unforced gaze'
         : cleanAi(rp?.resolveEffectiveExpression ? rp.resolveEffectiveExpression(values.romanceExpression?.text || '') : (values.romanceExpression?.text || 'warm relaxed expression')));
 
-    const partnerT = cleanAi(values.romancePartner?.text || 'a well-groomed handsome man in tailored casual attire');
-    const dynamicT = cleanAi(values.romanceDynamic?.text || 'standing close in easy unscripted conversation');
-    const touchT = cleanAi(values.romanceTouch?.text || 'relaxed affectionate hand placement');
-    const settingT = values.romanceSetting?.text || 'warm atmospheric evening backdrop';
-    const lightT = values.romanceLighting?.text || 'warm natural golden-hour light';
-    const frameT = values.romanceFraming?.text || 'medium two-shot framing';
+    const partnerT = hideWrap(cleanAi(values.romancePartner?.text || 'a well-groomed handsome man in tailored casual attire'));
+    const dynamicT = hideWrap(cleanAi(values.romanceDynamic?.text || 'standing close in easy unscripted conversation'));
+    const touchT = hideWrap(cleanAi(values.romanceTouch?.text || 'relaxed affectionate hand placement'));
+    const settingT = hideWrap(cleanAi(values.romanceSetting?.text || 'warm atmospheric evening backdrop'));
+    const lightT = hideWrap(cleanAi(values.romanceLighting?.text || 'warm natural golden-hour light'));
+    const frameT = hideWrap(values.romanceFraming?.text || 'medium two-shot framing');
     const angleT = values.romanceAngle?.text || 'eye-level candid camera angle';
     const lensT = values.romanceLens?.text || '50mm f/1.8 natural prime lens';
     const aspectT = values.aspect?.text || '3:4 vertical editorial portrait';
@@ -260,13 +262,16 @@
     if (isAiFace && refDir?.closingMandate) lines.push('', refDir.closingMandate);
 
     const negs = [
-      'fused bodies, phantom limbs, missing partner, third wheel, extra arms, distorted hands, plastic doll skin, CGI smoothness, uncanny valley'
+      'fused bodies, phantom limbs, missing partner, third wheel, extra arms, distorted hands, plastic doll skin, CGI smoothness, uncanny valley',
+      ...R.getAntiAiNegatives({ isAiFace, isTwoPerson: true, moisture: hairMoisture })
     ];
     lines.push('', 'REALISM & SAFEGUARDS:');
     if (checkState.identity && !isAiFace) lines.push('• Identity Preservation: Preserve her exact reference facial identity, natural features, and realistic proportions.');
     if (checkState.duo) lines.push('• Two-Person Separation Lock: Maintain anatomically distinct bodies, connected limbs, and realistic relative scale.');
-    if (checkState.skinTexture) lines.push('• Skin & Film Realism: Natural micro-pores, subtle film grain, and unretouched skin variation.');
-    if (checkState.hairPhysics) lines.push('• Wind & Moisture Hair Physics: Natural strand movement matching breeze and ambient humidity.');
+    lines.push('• ' + R.getBodyProportionBullet({ isAiFace, isTwoPerson: true }));
+    if (checkState.skinTexture) lines.push('• ' + R.getSkinRealismBullet());
+    if (checkState.hairPhysics) lines.push('• ' + R.getHairRealismBullet({ moisture: hairMoisture }));
+    lines.push('• ' + R.getDocumentaryPhotoBullet());
     if (checkState.authenticFabric) lines.push('• Tactile Fabric Drape: Authentic creases, weight, and natural sheen across leather, linen, and denim.');
     if (checkState.noWatermark) negs.push('watermarks, text overlays, captions, logos');
     if (refDir?.negativeAdditions) negs.push(...refDir.negativeAdditions);

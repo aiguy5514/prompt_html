@@ -940,7 +940,7 @@
               <div class="option-list">
                 ${(curCat === '__all__' ? cats : [curCat]).filter(c => byCat[c]?.length).map(c => `
                   <div class="choice-group-header">${escapeHtml(c)}</div>
-                  ${byCat[c].map(k => `<button type="button" class="choice ${k === activePackKey ? 'selected' : ''}" data-pack="${k}"><span class="choice-title">${escapeHtml(packs[k].label)}</span></button>`).join('')}
+                  ${byCat[c].map(k => `<button type="button" class="choice ${k === activePackKey ? 'selected' : ''}" data-pack="${escapeHtml(k)}"><span class="choice-title">${escapeHtml(packs[k].label)}</span></button>`).join('')}
                 `).join('')}
               </div>
             </div>
@@ -980,7 +980,7 @@
             <label for="studioCollageUploadedHairSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Haircut:</label>
             <div class="select-wrap">
               <select id="studioCollageUploadedHairSel" class="director-preset-select" aria-label="Uploaded Collage Haircut">
-                ${Object.entries(COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${k}" ${hairKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+                ${Object.entries(COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${escapeHtml(k)}" ${hairKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
               </select>
             </div>
           </div>` : ''}
@@ -989,7 +989,7 @@
             <label for="studioCollageUploadedOutfitSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Uploaded Outfit:</label>
             <div class="select-wrap">
               <select id="studioCollageUploadedOutfitSel" class="director-preset-select" aria-label="Uploaded Collage Outfit">
-                ${Object.entries(COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${k}" ${outfitKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+                ${Object.entries(COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${escapeHtml(k)}" ${outfitKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
               </select>
             </div>
           </div>` : ''}
@@ -998,7 +998,7 @@
             <label for="studioCollageUploadedGlassesSel" style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Glasses / Eyewear:</label>
             <div class="select-wrap">
               <select id="studioCollageUploadedGlassesSel" class="director-preset-select" aria-label="Uploaded Collage Glasses">
-                ${Object.entries(COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${k}" ${glassesKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
+                ${Object.entries(COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${escapeHtml(k)}" ${glassesKey === k ? 'selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}
               </select>
             </div>
           </div>` : ''}

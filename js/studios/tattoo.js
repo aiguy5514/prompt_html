@@ -4,7 +4,7 @@
   const V = window.AfterglowVeil;
   const R = window.AfterglowRealism;
   const { O, expandOpts, HAIR_FAMILIES, hair, hairFaceCoverageOpts, OUTFIT_FAMILIES, outfit, TOP_FAMILIES, topPieces, BOTTOM_FAMILIES, bottomPieces, midriffStylings, faceObfuscModeOpts } = D;
-  const { parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeHiddenFaceText, dedupeNegatives, buildObfuscClause, getObfuscNegatives, sanitizeForAiFace } = V;
+  const { parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeHiddenFaceText, dedupeNegatives, buildObfuscClause, getObfuscNegatives, sanitizeForAiFace, neutralizeHeritageForAiFace } = V;
 
   const CATS = {
     macro: '🔍 Macro & Needlework', portrait: '👤 Beauty Portrait & Silhouette', rake: '📐 Raking & Dynamic Angles',
@@ -350,7 +350,12 @@
       .replace(/\ban artist's gloved\b/gi, 'our female model (tattoo artist)\'s gloved')
       .replace(/\bthe artist's\b/gi, 'our female model (tattoo artist)\'s')
       .replace(/\bmale tattoo artist\b/gi, 'female model (tattoo artist)')
-      .replace(/\bher bare nape and upper back ink canvas\b/gi, 'his forearm or shoulder ink canvas');
+      .replace(/\bher bare nape and upper back ink canvas\b/gi, 'his forearm or shoulder ink canvas')
+      .replace(/\bher swept-up hair\b/gi, 'his swept-up hair')
+      .replace(/\bher tattoo\b/gi, "the male client's tattoo")
+      .replace(/\bher body art\b/gi, "the male client's body art")
+      .replace(/\bher ink\b/gi, "the male client's ink")
+      .replace(/\bher bare nape\b/gi, "the male client's bare nape");
   }
 
   const col = {
@@ -433,7 +438,7 @@
     const lines = [];
     const p = val('tattooPlacement'), secP = val('tattooSecondaryPlacement'), contour = val('tattooContour'), skinSensory = val('tattooSkinSensory');
     const m = val('tattooMotif'), s = val('tattooStyle'), f = val('tattooFreshness');
-    const isHealedMatte = /healed|matte|settled/i.test((values.tattooFreshness?.label || '') + ' ' + f);
+    const isHealedMatte = /healed|matte/i.test((values.tattooFreshness?.label || '') + ' ' + f) && !/day-three|three-day/i.test((values.tattooFreshness?.label || '') + ' ' + f);
     const w = wardrobeMode === 'separates'
       ? `a stylish two-piece separates ensemble featuring ${val('topPiece') || 'a minimalist white ribbed racerback crop tank top'} paired with ${val('bottomPiece') || 'high-waisted vintage wash denim cutoff shorts'}, with ${val('midriffStyling') || 'bare midriff with natural skin texture & subtle tone'}, leaving the tattoo placement completely unobstructed`
       : (val('outfit') || 'an ultra-thin black silk slip dress') + ', leaving the tattoo placement completely unobstructed';
@@ -449,6 +454,9 @@
     const hideEyes = isFaceHidden || ['65_70', '80_85', '95_100'].includes(tier) || hasObf;
     const refDir = window.AfterglowRefPicker?.getPromptDirectives({ studio: 'tattoo', veilTier: tier, hideEyes, obfuscMode: obfMode });
     const isAiFace = refDir?.isAiFace;
+    const cleanAi = (s) => isAiFace ? neutralizeHeritageForAiFace(s || '') : (s || '');
+    const effPlacement = cleanAi(tattooRoleMode === 'artist' ? p.replace(/\bher\b/gi, 'his') : p);
+    const effSkinSensory = cleanAi(skinSensory);
 
     let expr = hideEyes ? '' : (['40_45', '50'].includes(tier) ? rawExpr.replace(/both eyes/gi, 'her single uncovered eye').replace(/symmetrical/gi, 'asymmetric veiled').replace(/eye contact/gi, 'one-eyed gaze from behind the heavy hair curtain') : rawExpr);
     if (isAiFace && expr) expr = sanitizeForAiFace(expr);
@@ -506,9 +514,9 @@
     lines.push('');
 
     const packOv = (numMode === 'collage' && window.AfterglowCollages?.getPackOverrides) ? window.AfterglowCollages.getPackOverrides('tattoo', col.packKey) : { hasPlacement: false };
-    lines.push(`Photorealistic high-fashion fine-line tattoo portrait focusing on an intricate tattoo ${packOv.hasPlacement ? 'placed as specified in the collage panels below' : p}.`);
+    lines.push(`Photorealistic high-fashion fine-line tattoo portrait focusing on an intricate tattoo ${packOv.hasPlacement ? 'placed as specified in the collage panels below' : effPlacement}.`);
     if (!packOv.hasPlacement && secP && secP !== 'none') lines.push(`Dual-placement accent: ${secP}.`);
-    lines.push(`${packOv.hasPlacement ? 'Skin canvas' : `Anatomical alignment: ${contour}. Skin canvas`}: ${skinSensory}.`);
+    lines.push(`${packOv.hasPlacement ? 'Skin canvas' : `Anatomical alignment: ${contour}. Skin canvas`}: ${effSkinSensory}.`);
     lines.push(`The body art features ${m}, executed with ${s}. Scale: ${val('tattooScale')}.`);
     lines.push(`Tattoo condition & skin state: ${f}.`);
 
@@ -516,12 +524,12 @@
       : hairMoisture === 'damp' ? ' Hair moisture: evenly spray-misted damp strands with fine droplets and cool luster.'
       : (!isExplicitWetCut ? ' Hair moisture: completely dry, airy blown-out strands with zero wetness.' : '');
     const isRefPose = window.AfterglowRefPicker?.isFeatureInherited('pose'), isRefWard = window.AfterglowRefPicker?.isFeatureInherited('wardrobe'), isRefHair = window.AfterglowRefPicker?.isFeatureInherited('haircut'), isRefBg = window.AfterglowRefPicker?.isFeatureInherited('background');
-    const rawPose = isRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : pose;
+    const rawPose = isRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : sanitizeTattooArtist(pose);
     const effPose = sanitizeHiddenFaceText(isAiFace && !isRefPose ? sanitizeForAiFace(rawPose) : rawPose, hideEyes, tier, obfMode);
     const safeCam = hideEyes ? sanitizeHiddenFaceText(cam, true, tier, obfMode) : cam;
     const effWardrobe = ov.outfitDesc ? `wearing ${ov.outfitDesc}` : (isRefWard ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `wearing ${w}`);
     const effHair = ov.hairDesc ? `${ov.hairLabel} (${ov.hairDesc})` : (isRefHair ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : hairVal);
-    const effLoc = isRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : val('tattooLocation');
+    const effLoc = isRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : cleanAi(val('tattooLocation'));
 
     lines.push(`Model stance & styling: the female subject is ${effPose}, ${effWardrobe}. Haircut & styling: ${effHair}.${ov.glassesDesc ? ' Eyewear: ' + ov.glassesDesc + '.' : ''}${covVal ? ' Face-behind-hair veil: ' + covVal + ' (preserve base haircut silhouette intact).' : ''}${moistClause}`);
     if (expr) lines.push(`Model expression & attitude: ${expr}.`);
@@ -533,7 +541,8 @@
     const isTwoP = isArtistRole || (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('tattoo', col.packKey));
     const rawAct = val('tattooInteraction');
     const act = sanitizeTattooArtist(rawAct);
-    const effAct = (isTwoP && !isArtistRole && /solitary female model is alone/i.test(act)) ? 'close two-person tattoo studio session with the female model and male tattoo artist / partner as depicted in the collage panels' : act;
+    const effActBase = (isTwoP && !isArtistRole && /solitary female model is alone/i.test(act)) ? 'close two-person tattoo studio session with the female model and male tattoo artist / partner as depicted in the collage panels' : act;
+    const effAct = cleanAi(hideEyes ? sanitizeHiddenFaceText(effActBase, true, tier, obfMode) : effActBase);
     if (isArtistRole) {
       lines.push(
         'DUAL-ROLE SCENE — MODEL AS TATTOO ARTIST (DEDICATED BLUEPRINT):',
