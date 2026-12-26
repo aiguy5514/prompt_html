@@ -101,10 +101,22 @@
   const getApi = () => root.AfterglowUtils.getActiveStudioApi();
   const toast = (msg) => root.AfterglowUtils.toast(msg);
 
+  function sanitizeWeights(rawWeights) {
+    const out = {};
+    if (!rawWeights || typeof rawWeights !== 'object' || Array.isArray(rawWeights)) return out;
+    Object.entries(rawWeights).forEach(([k, v]) => {
+      const n = Number(v);
+      if (Number.isFinite(n) && n >= 0.5 && n <= 1.5 && Math.abs(n - 1) >= 0.01) {
+        out[k] = n;
+      }
+    });
+    return out;
+  }
+
   function loadFeatState() {
     try {
       const raw = JSON.parse(localStorage.getItem(FEAT_STATE_PREFIX + pageKey()) || 'null');
-      if (raw && typeof raw === 'object') {
+      if (raw && typeof raw === 'object' && !Array.isArray(raw)) {
         state = {
           activeDraft: ['A', 'B', 'C'].includes(raw.activeDraft) ? raw.activeDraft : 'A',
           palette: PALETTES.some(p => p.id === raw.palette) ? raw.palette : 'none',
@@ -113,11 +125,23 @@
           tone: TONES.some(t => t.id === raw.tone) ? raw.tone : 'standard',
           momentTone: MOMENT_TONES.some(m => m.id === raw.momentTone) ? raw.momentTone : 'none',
           proximity: PROXIMITIES.some(p => p.id === raw.proximity) ? raw.proximity : 'none',
-          weights: raw.weights && typeof raw.weights === 'object' ? raw.weights : {},
+          weights: sanitizeWeights(raw.weights),
           xray: false
         };
       }
     } catch (e) {}
+  }
+
+  function resetState() {
+    state.palette = 'none';
+    state.time = 'none';
+    state.negPresets = [];
+    state.tone = 'standard';
+    state.momentTone = 'none';
+    state.proximity = 'none';
+    state.weights = {};
+    saveFeatState();
+    syncFeatureControls();
   }
 
   function saveFeatState() {
@@ -181,12 +205,12 @@
       return `SCENE DIRECTION\n${head}\n\nCAMERA & ACTION:\n${rest || head}`;
     }
     if (toneId === 'callsheet') {
-      const items = flat.split(/(?<=[.!?])\s+/).filter(Boolean).slice(0, 8);
+      const items = flat.split(/(?<=[.!?])\s+/).filter(Boolean);
       return `PRODUCTION CALL-SHEET\n` + items.map((x, i) => `${String(i + 1).padStart(2, '0')}. ${x}`).join('\n');
     }
     if (toneId === 'camera') {
       const ratio = getActiveRatio();
-      return `CAM/OPTICS NOTES [${ratio}]: ${flat.slice(0, 1200)}`;
+      return `CAM/OPTICS NOTES [${ratio}]: ${flat}`;
     }
     return clean;
   }
@@ -288,10 +312,15 @@
       aspectRatio: getActiveRatio(),
       customDirection: ctx?.getCustomDirection?.() || '',
       extraNegative: ctx?.getExtraNegative?.() || '',
+      roleNote: ctx?.getRoleNote?.() || '',
+      checkState: ctx?.checkState && typeof ctx.checkState === 'object' ? { ...ctx.checkState } : {},
       hairMoisture: ctx?.getMoisture?.() || 'dry',
       wardrobeMode: ctx?.getWardrobeMode?.() || 'ensemble',
       outputType: ctx?.getOutputType?.() || 'single',
       detailLevel: ctx?.getDetailLevel?.() || 'full',
+      lookbookMode: !!(ctx?.getLookbookMode?.()),
+      lookbookFormat: ctx?.getLookbookFormat?.() || 'campaign_4',
+      activeShot: ctx?.getActiveShot?.() || 'all',
       lockedFields: Array.from(api.getLockedFields?.() || []),
       palette: state.palette,
       time: state.time,
@@ -313,32 +342,56 @@
     const next = drafts[targetId];
     let initializedFromPrev = false;
     if (next && api?.setValues) {
-      state.palette = next.palette || 'none';
-      state.time = next.time || 'none';
-      state.negPresets = Array.isArray(next.negPresets) ? next.negPresets : [];
-      state.tone = next.tone || 'standard';
+      state.palette = PALETTES.some(p => p.id === next.palette) ? next.palette : 'none';
+      state.time = TIMES.some(t => t.id === next.time) ? next.time : 'none';
+      state.negPresets = Array.isArray(next.negPresets) ? next.negPresets.filter(id => NEG_PRESETS.some(n => n.id === id)) : [];
+      state.tone = TONES.some(t => t.id === next.tone) ? next.tone : 'standard';
       state.momentTone = MOMENT_TONES.some(m => m.id === next.momentTone) ? next.momentTone : 'none';
       state.proximity = PROXIMITIES.some(p => p.id === next.proximity) ? next.proximity : 'none';
-      state.weights = next.weights && typeof next.weights === 'object' ? next.weights : {};
+      state.weights = sanitizeWeights(next.weights);
       const ctx = api.ctx;
+      const fields = api.getFields?.() || {};
       if (ctx) {
         if (typeof next.customDirection === 'string') ctx.setCustomDirection?.(next.customDirection);
         if (typeof next.extraNegative === 'string') ctx.setExtraNegative?.(next.extraNegative);
-        if (typeof next.hairMoisture === 'string') ctx.setMoisture?.(next.hairMoisture);
-        if (next.wardrobeMode === 'ensemble' || next.wardrobeMode === 'separates') ctx.setWardrobeMode?.(next.wardrobeMode);
-        if (typeof next.outputType === 'string') ctx.setOutputType?.(next.outputType);
+        if (typeof next.roleNote === 'string') ctx.setRoleNote?.(next.roleNote);
+        if (next.checkState && typeof next.checkState === 'object' && !Array.isArray(next.checkState) && ctx.checkState) {
+          Object.entries(next.checkState).forEach(([k, v]) => {
+            if (Object.prototype.hasOwnProperty.call(ctx.checkState, k)) ctx.checkState[k] = !!v;
+          });
+        }
+        if (typeof next.hairMoisture === 'string') {
+          ctx.setMoisture?.(next.hairMoisture);
+          ctx.cfg?.onMoistureChange?.(next.hairMoisture, ctx);
+        }
+        if (next.wardrobeMode === 'ensemble' || next.wardrobeMode === 'separates') {
+          ctx.setWardrobeMode?.(next.wardrobeMode);
+          ctx.cfg?.wardrobeSeparates?.onChange?.(next.wardrobeMode, ctx);
+        }
+        if (typeof next.outputType === 'string') {
+          ctx.setOutputType?.(next.outputType);
+          ctx.cfg?.onOutputTypeChange?.(next.outputType, ctx);
+        }
         if (typeof next.detailLevel === 'string') ctx.setDetailLevel?.(next.detailLevel);
-      }
-      if (next.aspectRatio) {
-        const chip = Array.from(document.querySelectorAll('.ratio-chip')).find(c => c.dataset?.ratio === next.aspectRatio);
-        if (chip && !chip.classList.contains('active')) chip.click();
+        if (typeof next.lookbookMode === 'boolean') ctx.setLookbookMode?.(next.lookbookMode, typeof next.activeShot === 'string' ? next.activeShot : undefined);
+        if (typeof next.lookbookFormat === 'string') ctx.setLookbookFormat?.(next.lookbookFormat);
+        if (typeof next.activeShot === 'string') ctx.setActiveShot?.(next.activeShot);
       }
       if (Array.isArray(next.lockedFields) && api.getLockedFields) {
         const locked = api.getLockedFields();
         locked.clear();
-        next.lockedFields.forEach(k => locked.add(k));
+        next.lockedFields.filter(k => typeof k === 'string' && fields[k]).forEach(k => locked.add(k));
       }
-      api.setValues(next.vals || {});
+      const patch = { ...(next.vals && typeof next.vals === 'object' && !Array.isArray(next.vals) ? next.vals : {}) };
+      if (next.aspectRatio && fields.aspect?.opts) {
+        const escR = String(next.aspectRatio).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const rx = new RegExp(`(?:^|[^0-9])${escR}(?:$|[^0-9])`);
+        const aspectOpt = fields.aspect.opts.find(o => o.text === next.aspectRatio || rx.test(o.label || ''));
+        if (aspectOpt) patch.aspect = aspectOpt;
+        ctx?.cfg?.onRatioChange?.(next.aspectRatio, ctx);
+      }
+      api.setValues(patch);
+      api.syncRoleBar?.();
     } else if (!next && curSnap) {
       drafts[targetId] = JSON.parse(JSON.stringify(curSnap));
       initializedFromPrev = true;
@@ -406,7 +459,6 @@
     const cur = api.getValues()?.[fieldId];
     let pick = opts[Math.floor(Math.random() * opts.length)];
     if (pick === cur) pick = opts[(opts.indexOf(cur) + 1) % opts.length];
-    api.pushUndoSnapshot?.();
     api.setValues({ [fieldId]: pick });
     toast(`🎲 ${fldLabel}: ${pick.label}`);
   }
@@ -422,10 +474,13 @@
     const matchedLabels = [];
 
     Object.entries(fields).forEach(([id, f]) => {
-      if (locked.has(id) || !Array.isArray(f.opts) || !f.opts.length) return;
+      if (locked.has(id)) return;
+      if (api.isFieldVisible && !api.isFieldVisible(id)) return;
+      const opts = (api.getVisibleOpts ? api.getVisibleOpts(id) : f.opts) || [];
+      if (!Array.isArray(opts) || !opts.length) return;
       let best = null;
       let bestScore = 0;
-      f.opts.forEach(o => {
+      opts.forEach(o => {
         const lbl = String(o.label || '').toLowerCase().trim();
         if (lbl.length < 4 || /^keep reference|^auto\b|^none\b/.test(lbl)) return;
         const cleanLbl = lbl.split(/[·—(]/)[0].trim();
@@ -442,7 +497,6 @@
     });
 
     if (matchedLabels.length) {
-      api.pushUndoSnapshot?.();
       api.setValues(patch);
     }
     return { matched: matchedLabels.length, fields: matchedLabels };
@@ -459,6 +513,7 @@
       modal.id = 'agParserModal';
       modal.setAttribute('role', 'dialog');
       modal.setAttribute('aria-modal', 'true');
+      modal.setAttribute('aria-label', 'Paste and Hydrate Prompt');
       modal.innerHTML = `
         <div class="ag-tool-head">
           <div>
@@ -499,12 +554,28 @@
           if (releaseFocus) releaseFocus();
           releaseFocus = root.AfterglowUtils.trapFocus(modal, close);
         }
+        setTimeout(() => {
+          try { modal.querySelector('#agParserInput')?.focus(); } catch (e) {}
+        }, 10);
       };
     }
     modal._agOpen();
   }
 
   // --- Feature 10: X-Ray View ("Why Did It Output That?") ---
+  function buildFieldSectionMap(api) {
+    const map = {};
+    const secs = api?.getSections?.() || [];
+    secs.forEach(sec => {
+      if (!sec?.id) return;
+      []
+        .concat(Array.isArray(sec.fields) ? sec.fields : [])
+        .concat(Array.isArray(sec.fineTuneFields) ? sec.fineTuneFields : [])
+        .forEach(fid => { if (fid && !map[fid]) map[fid] = sec.id; });
+    });
+    return map;
+  }
+
   function renderXray() {
     const host = document.getElementById('agXrayPanel');
     if (!host) return;
@@ -514,6 +585,7 @@
     const values = api?.getValues?.() || {};
     const locked = api?.getLockedFields?.() || new Set();
     const fStatus = (api?.getFieldStatus && api.getFieldStatus()) || {};
+    const secMap = buildFieldSectionMap(api);
     const chips = [];
     Object.entries(values).forEach(([k, v]) => {
       if (!v?.label || /^auto\b|^none\b|^keep reference/i.test(v.label)) return;
@@ -524,7 +596,7 @@
       const stTitle = st?.reason ? `${st.status}: ${st.reason}` : 'Active in prompt';
       const fDef = fields[k];
       const fLbl = String((typeof fDef?.label === 'function' ? fDef.label(api?.ctx) : fDef?.label) || k);
-      chips.push({ label: fLbl, val: `${lk}${v.label}${w}${stTag}`, fieldId: k, sec: fDef?.section, cls: st?.status || 'active', title: stTitle });
+      chips.push({ label: fLbl, val: `${lk}${v.label}${w}${stTag}`, fieldId: k, sec: secMap[k] || fDef?.section || '', cls: st?.status || 'active', title: stTitle });
     });
     if (state.palette !== 'none') chips.push({ label: 'Palette', val: PALETTES.find(p => p.id === state.palette)?.label || '', fieldId: '', cls: 'active', title: 'Active palette grade' });
     if (state.time !== 'none') chips.push({ label: 'Time', val: TIMES.find(t => t.id === state.time)?.label || '', fieldId: '', cls: 'active', title: 'Active time/atmosphere' });
@@ -574,16 +646,20 @@
   }
 
   function syncFeatureControls() {
-    document.querySelectorAll('.ag-draft-tab').forEach(b => b.classList.toggle('active', b.dataset.draft === state.activeDraft));
-    document.querySelectorAll('.ag-palette-swatch').forEach(b => b.classList.toggle('active', b.dataset.palette === state.palette));
-    document.querySelectorAll('.ag-time-chip').forEach(b => b.classList.toggle('active', b.dataset.time === state.time));
-    document.querySelectorAll('.ag-moment-tone-chip').forEach(b => b.classList.toggle('active', b.dataset.momentTone === state.momentTone));
-    document.querySelectorAll('.ag-proximity-chip').forEach(b => b.classList.toggle('active', b.dataset.proximity === state.proximity));
-    document.querySelectorAll('.ag-neg-chip').forEach(b => b.classList.toggle('active', state.negPresets.includes(b.dataset.neg)));
+    const setPressed = (b, act) => {
+      b.classList.toggle('active', act);
+      b.setAttribute('aria-pressed', String(act));
+    };
+    document.querySelectorAll('.ag-draft-tab').forEach(b => setPressed(b, b.dataset.draft === state.activeDraft));
+    document.querySelectorAll('.ag-palette-swatch').forEach(b => setPressed(b, b.dataset.palette === state.palette));
+    document.querySelectorAll('.ag-time-chip[data-time]').forEach(b => setPressed(b, b.dataset.time === state.time));
+    document.querySelectorAll('.ag-moment-tone-chip').forEach(b => setPressed(b, b.dataset.momentTone === state.momentTone));
+    document.querySelectorAll('.ag-proximity-chip').forEach(b => setPressed(b, b.dataset.proximity === state.proximity));
+    document.querySelectorAll('.ag-neg-chip').forEach(b => setPressed(b, state.negPresets.includes(b.dataset.neg)));
     const toneSel = document.getElementById('agToneSelect');
     if (toneSel) toneSel.value = state.tone;
     const xBtn = document.getElementById('agXrayBtn');
-    if (xBtn) xBtn.classList.toggle('active', state.xray);
+    if (xBtn) setPressed(xBtn, state.xray);
     updateFrameGuide();
     enhanceFieldWeights();
     applyFeatureTransforms();
@@ -612,9 +688,9 @@
       draftBar.id = 'agDraftBar';
       draftBar.innerHTML = `
         <span class="ag-draft-label">Draft:</span>
-        ${['A', 'B', 'C'].map(d => `<button type="button" class="ag-draft-tab ${d === state.activeDraft ? 'active' : ''}" data-draft="${d}">${d}</button>`).join('')}
+        ${['A', 'B', 'C'].map(d => `<button type="button" class="ag-draft-tab ${d === state.activeDraft ? 'active' : ''}" data-draft="${d}" aria-pressed="${d === state.activeDraft}">${d}</button>`).join('')}
         <button type="button" class="ag-feat-mini-btn" id="agParserOpenBtn" title="Paste any prompt to auto-fill controls">⤵ Hydrate</button>
-        <button type="button" class="ag-feat-mini-btn" id="agXrayBtn" title="Inspect what generated each part of the prompt">🔍 X-Ray</button>
+        <button type="button" class="ag-feat-mini-btn" id="agXrayBtn" aria-pressed="${state.xray}" title="Inspect what generated each part of the prompt">🔍 X-Ray</button>
       `;
       previewToolbar.insertBefore(draftBar, previewToolbar.firstChild);
       draftBar.addEventListener('click', (e) => {
@@ -623,7 +699,9 @@
         else if (e.target.closest('#agParserOpenBtn')) openParserModal();
         else if (e.target.closest('#agXrayBtn')) {
           state.xray = !state.xray;
-          e.target.closest('#agXrayBtn').classList.toggle('active', state.xray);
+          const xb = e.target.closest('#agXrayBtn');
+          xb.classList.toggle('active', state.xray);
+          xb.setAttribute('aria-pressed', String(state.xray));
           renderXray();
         }
       });
@@ -645,6 +723,7 @@
           const esc = (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(fid) : String(fid).replace(/["\\]/g, '\\$&');
           const el = document.querySelector(`[data-field-id="${esc}"]`);
           if (el) {
+            root.AfterglowShell?.openAncestorDetails?.(el);
             el.scrollIntoView({ behavior: 'smooth', block: 'center' });
             el.classList.add('atelier-flash');
             setTimeout(() => el.classList.remove('atelier-flash'), 1200);
@@ -664,13 +743,13 @@
         <div class="ag-feat-row">
           <span class="ag-feat-title">Mood / Vibe</span>
           <div class="ag-chip-strip">
-            ${MOMENT_TONES.map(m => `<button type="button" class="ag-time-chip ag-moment-tone-chip ${m.id === state.momentTone ? 'active' : ''}" data-moment-tone="${m.id}">${escapeHtml(m.label)}</button>`).join('')}
+            ${MOMENT_TONES.map(m => `<button type="button" class="ag-time-chip ag-moment-tone-chip ${m.id === state.momentTone ? 'active' : ''}" data-moment-tone="${m.id}" aria-pressed="${m.id === state.momentTone}">${escapeHtml(m.label)}</button>`).join('')}
           </div>
         </div>
         <div class="ag-feat-row">
           <span class="ag-feat-title">Proximity</span>
           <div class="ag-chip-strip">
-            ${PROXIMITIES.map(p => `<button type="button" class="ag-time-chip ag-proximity-chip ${p.id === state.proximity ? 'active' : ''}" data-proximity="${p.id}">${escapeHtml(p.label)}</button>`).join('')}
+            ${PROXIMITIES.map(p => `<button type="button" class="ag-time-chip ag-proximity-chip ${p.id === state.proximity ? 'active' : ''}" data-proximity="${p.id}" aria-pressed="${p.id === state.proximity}">${escapeHtml(p.label)}</button>`).join('')}
           </div>
         </div>
       `;
@@ -713,7 +792,7 @@
           <span class="ag-feat-title">Palette</span>
           <div class="ag-palette-strip">
             ${PALETTES.map(p => `
-              <button type="button" class="ag-palette-swatch ${p.id === state.palette ? 'active' : ''}" data-palette="${p.id}" title="${escapeHtml(p.label)}">
+              <button type="button" class="ag-palette-swatch ${p.id === state.palette ? 'active' : ''}" data-palette="${p.id}" aria-pressed="${p.id === state.palette}" title="${escapeHtml(p.label)}">
                 ${p.colors.length ? p.colors.map(c => `<i style="background:${c}"></i>`).join('') : `<span>${escapeHtml(p.label)}</span>`}
               </button>
             `).join('')}
@@ -722,13 +801,13 @@
         <div class="ag-feat-row">
           <span class="ag-feat-title">Time</span>
           <div class="ag-chip-strip">
-            ${TIMES.map(t => `<button type="button" class="ag-time-chip ${t.id === state.time ? 'active' : ''}" data-time="${t.id}">${escapeHtml(t.label)}</button>`).join('')}
+            ${TIMES.map(t => `<button type="button" class="ag-time-chip ${t.id === state.time ? 'active' : ''}" data-time="${t.id}" aria-pressed="${t.id === state.time}">${escapeHtml(t.label)}</button>`).join('')}
           </div>
         </div>
         <div class="ag-feat-row">
           <span class="ag-feat-title">Avoid</span>
           <div class="ag-chip-strip">
-            ${NEG_PRESETS.map(n => `<button type="button" class="ag-neg-chip ${state.negPresets.includes(n.id) ? 'active' : ''}" data-neg="${n.id}">${escapeHtml(n.label)}</button>`).join('')}
+            ${NEG_PRESETS.map(n => `<button type="button" class="ag-neg-chip ${state.negPresets.includes(n.id) ? 'active' : ''}" data-neg="${n.id}" aria-pressed="${state.negPresets.includes(n.id)}">${escapeHtml(n.label)}</button>`).join('')}
           </div>
         </div>
         <div class="ag-feat-row">
@@ -782,15 +861,13 @@
       root.AfterglowTools.registerLayer('features', applyFeatureLayer);
     }
 
-    // React to prompt rebuilds, ratio clicks, and section navigation
+    // React to prompt rebuilds, studio reset, and section navigation
     document.addEventListener('afterglow:prompt-built', () => {
       updateFrameGuide();
       enhanceFieldWeights();
       if (state.xray) renderXray();
     });
-    document.querySelectorAll('#ratioChips .ratio-chip').forEach(c => {
-      c.addEventListener('click', () => setTimeout(updateFrameGuide, 20));
-    });
+    document.addEventListener('afterglow:studio-reset', resetState);
     document.querySelector('#tabs')?.addEventListener('click', () => setTimeout(enhanceFieldWeights, 40));
 
     updateFrameGuide();
@@ -817,6 +894,7 @@
     rewriteTone,
     applyFeatureTransforms,
     switchDraft,
+    resetState,
     getActiveProLabels,
     PALETTES,
     TIMES,

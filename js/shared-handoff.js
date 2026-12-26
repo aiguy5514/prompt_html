@@ -137,7 +137,8 @@
     const tokens = norm.split(/[\s,/()-]+/).filter(t => t.length >= 3);
 
     // 1. Custom select (.choice)
-    const choices = Array.from(fieldEl.querySelectorAll('.custom-select .choice'));
+    const choices = Array.from(fieldEl.querySelectorAll('.custom-select .choice'))
+      .filter(c => !c.classList.contains('ag-opt-blocked'));
     if (choices.length) {
       let best = choices.find(c => c.textContent.trim().toLowerCase() === norm);
       if (!best && tokens.length) {
@@ -227,12 +228,21 @@
       || null;
   }
 
-  function applyPendingHandoff() {
+  function applyPendingHandoff(attempt = 0) {
     if (!location.hash.includes('handoff=1')) return;
+    const activeApi = (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function' && root.AfterglowEngine.getActive())
+      || root.AfterglowStudio || null;
+    const hasDomFields = document.querySelectorAll('#fields .field, #fineTuneArea .field, .step-card .field').length > 0;
+    if (!activeApi && !hasDomFields && attempt < 15) {
+      setTimeout(() => applyPendingHandoff(attempt + 1), 100);
+      return;
+    }
+
     let payload = null;
     try {
       const raw = localStorage.getItem(HANDOFF_KEY);
       if (raw) payload = JSON.parse(raw);
+      localStorage.removeItem(HANDOFF_KEY);
     } catch (e) {}
 
     // Clean hash so manual reloads don't re-trigger
@@ -246,8 +256,6 @@
 
     const customEl = document.getElementById('customDirInput') || document.getElementById('customDirection');
     const negEl = document.getElementById('extraNegInput') || document.getElementById('negative');
-    const activeApi = (root.AfterglowEngine && typeof root.AfterglowEngine.getActive === 'function' && root.AfterglowEngine.getActive())
-      || root.AfterglowStudio || null;
     const prevCustom = customEl ? customEl.value : (activeApi?.ctx?.getCustomDirection?.() || '');
     const prevNeg = negEl ? negEl.value : (activeApi?.ctx?.getExtraNegative?.() || '');
     const prevRatio = document.querySelector('.ratio-chip.active')?.dataset?.ratio || '';
@@ -255,6 +263,7 @@
       ? { ...(activeApi.getValues() || {}) }
       : null;
 
+    activeApi?.pushUndoSnapshot?.();
     let appliedCount = 0;
 
     // 1. Match aspect ratio
@@ -316,16 +325,21 @@
       }) || null;
     };
 
+    const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     Object.entries(sourceEntries).forEach(([k, val]) => {
       if (!val || typeof val !== 'string') return;
       const kLow = k.toLowerCase();
       if (k.endsWith('Category') || /category|family/i.test(kLow)) return;
+      const kRe = kLow.length >= 3 ? new RegExp(`\\b${escRe(kLow)}\\b`, 'i') : null;
       const targetField = fieldEls.find(f => {
         const csId = f.querySelector('.custom-select')?.dataset?.id || f.dataset?.fieldId || '';
         if (csId && isCategoryFilterField(csId)) return false;
-        const lbl = f.querySelector('.label-row label, :scope > label')?.textContent?.toLowerCase() || '';
+        const lbl = (f.querySelector('.label-row label, :scope > label')?.textContent || '').trim().toLowerCase();
         if (!lbl || /category|family/i.test(lbl)) return false;
-        return lbl === kLow || (kLow.length >= 3 && lbl.length >= 3 && (lbl.includes(kLow) || kLow.includes(lbl)));
+        if (lbl === kLow) return true;
+        if (!kRe || lbl.length < 3) return false;
+        const fRe = new RegExp(`\\b${escRe(lbl)}\\b`, 'i');
+        return kRe.test(lbl) || fRe.test(kLow);
       });
       if (targetField) {
         const tfKey = targetField.querySelector('.custom-select')?.dataset?.id || targetField.dataset?.fieldId || targetField.querySelector('label')?.textContent || '';
@@ -419,6 +433,8 @@
       }
       if (prevRatio) {
         document.querySelector(`.ratio-chip[data-ratio="${escSel(prevRatio)}"]`)?.click();
+      } else {
+        document.querySelectorAll('.ratio-chip.active').forEach(c => c.classList.remove('active'));
       }
     });
   }

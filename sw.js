@@ -1,4 +1,4 @@
-const CACHE_NAME = 'afterglow-atelier-v5';
+const CACHE_NAME = 'afterglow-atelier-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -46,7 +46,10 @@ const CORE_ASSETS = [
   './js/studios/image_doctor.js'
 ];
 
+let precacheIncomplete = false;
+
 self.addEventListener('install', (event) => {
+  precacheIncomplete = false;
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => Promise.allSettled(
@@ -60,6 +63,7 @@ self.addEventListener('install', (event) => {
       .then((results) => {
         const failed = results.filter((r) => r.status === 'rejected').length;
         if (failed > 0) {
+          precacheIncomplete = true;
           console.warn(`[SW] Installed with ${failed} failed precache asset(s).`);
         }
       })
@@ -69,9 +73,30 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    (async () => {
+      let safeToPrune = !precacheIncomplete;
+      if (safeToPrune) {
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          const criticalAssets = ['./', './index.html', './css/shared.css', './js/studio-engine.js'];
+          const checks = await Promise.all(
+            criticalAssets.map((asset) => cache.match(asset, { ignoreSearch: true }))
+          );
+          if (checks.some((m) => !m)) {
+            safeToPrune = false;
+            console.warn('[SW] Skipping old cache deletion: critical assets missing from', CACHE_NAME);
+          }
+        } catch (err) {
+          safeToPrune = false;
+          console.warn('[SW] Skipping old cache deletion due to cache check error:', err);
+        }
+      }
+      if (safeToPrune) {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)));
+      }
+      await self.clients.claim();
+    })()
   );
 });
 
@@ -79,16 +104,39 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
   if (url.origin !== self.location.origin) return;
+
+  // Navigation requests: network-first, cache under clean URL (no query string),
+  // and fall back ignoring search params or to ./index.html so index.html?hub=1 works offline.
+  if (event.request.mode === 'navigate') {
+    const cleanUrl = url.origin + url.pathname;
+    event.respondWith(
+      fetch(event.request)
+        .then((resp) => {
+          if (resp && resp.status === 200) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(cleanUrl, copy)).catch(() => {});
+          }
+          return resp;
+        })
+        .catch(() =>
+          caches.match(cleanUrl, { ignoreSearch: true })
+            .then((hit) => hit || caches.match(event.request, { ignoreSearch: true }))
+            .then((hit) => hit || caches.match('./index.html', { ignoreSearch: true }))
+        )
+    );
+    return;
+  }
+
   // Network-first for app assets so updates take effect immediately, with offline cache fallback
   event.respondWith(
     fetch(event.request)
       .then((resp) => {
-        if (resp && resp.ok) {
+        if (resp && resp.status === 200) {
           const copy = resp.clone();
           caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
         }
         return resp;
       })
-      .catch(() => caches.match(event.request))
+      .catch(() => caches.match(event.request, { ignoreSearch: true }))
   );
 });

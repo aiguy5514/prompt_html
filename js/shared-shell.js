@@ -106,7 +106,10 @@
     applyUiMode(getSavedUiMode());
 
     // Remember last visited studio & restore/save active section tab
-    const pageName = (location.pathname.split('/').pop() || 'photoshoot.html').split('?')[0];
+    const rawPath = (location.pathname.split('/').pop() || '').split('?')[0];
+    const pageName = rawPath || 'index.html';
+    const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent || '');
+    const kbdShortcutLabel = isMac ? '⌘K' : 'Ctrl+K';
     try { localStorage.setItem('afterglow-last-studio', pageName); } catch (e) {}
     const TAB_KEY = 'afterglow-last-tab-' + pageName;
 
@@ -136,9 +139,9 @@
             <span style="opacity:.6">▾</span>
           </button>
           <div class="atelier-studio-popover" id="atelierStudioPopover" role="menu">
-            <a href="index.html?hub=1" class="atelier-studio-item">⊞ All Studios Hub</a>
+            <a href="index.html?hub=1" class="atelier-studio-item" role="menuitem">⊞ All Studios Hub</a>
             ${studioList.map(s => `
-              <a href="${escapeHtml(s.file)}" class="atelier-studio-item ${s.file === pageName ? 'active' : ''}">
+              <a href="${escapeHtml(s.file)}" class="atelier-studio-item ${s.file === pageName ? 'active' : ''}" role="menuitem">
                 ${escapeHtml(s.label)}
               </a>
             `).join('')}
@@ -146,17 +149,17 @@
         </div>
       </div>
 
-      <button type="button" class="atelier-search-trigger" id="atelierSearchTrigger" title="Search studios, tabs, fields, options, or presets (Ctrl+K)">
+      <button type="button" class="atelier-search-trigger" id="atelierSearchTrigger" title="Search studios, tabs, fields, options, or presets (${kbdShortcutLabel})">
         <span class="atelier-search-left">
           <span>🔍</span>
           <span>Search settings, haircuts, poses, presets…</span>
         </span>
-        <span class="atelier-kbd">⌘K</span>
+        <span class="atelier-kbd">${kbdShortcutLabel}</span>
       </button>
 
       <div class="atelier-cmd-right">
         ${window.AfterglowVault ? `<button type="button" class="btn btn-secondary btn-small" id="atelierVaultBtn" title="Open Cross-Studio Prompt Vault">⭐ <span class="btn-label-hide-mobile">Vault</span> <span class="ag-vault-count"></span></button>` : ''}
-        ${hasPresets ? `<button type="button" class="btn btn-secondary btn-small" id="atelierPresetsBtn" title="Browse starter presets &amp; saved looks">🎨 <span class="btn-label-hide-mobile">Presets</span></button>` : ''}
+        ${hasPresets ? `<button type="button" class="btn btn-secondary btn-small" id="atelierPresetsBtn" aria-expanded="false" aria-controls="presetStrip" title="Browse starter presets &amp; saved looks">🎨 <span class="btn-label-hide-mobile">Presets</span></button>` : ''}
         <button type="button" class="btn btn-secondary btn-small atelier-uimode-btn ${getSavedUiMode() === 'pro' ? 'active' : ''}" id="atelierUiModeBtn" aria-pressed="${getSavedUiMode() === 'pro'}" title="${getSavedUiMode() === 'pro' ? 'Pro Mode active — click to switch to Simple Mode' : 'Switch to Pro Mode (Drafts, Adapters, Weights, Creative Controls)'}">⚙ <span class="btn-label-hide-mobile">${getSavedUiMode() === 'pro' ? 'Pro' : 'Simple'}</span></button>
         <button type="button" class="btn btn-quiet btn-small" id="atelierThemeBtn" title="Toggle Daylight / Dark theme" aria-label="Toggle Daylight / Dark theme">${getSavedTheme() === 'dark' ? '☀' : '☾'}</button>
         <div class="atelier-overflow-wrap">
@@ -335,6 +338,28 @@
         switchBtn.setAttribute('aria-expanded', String(open));
         syncCmdbarPopoverState();
       });
+      popover.addEventListener('keydown', (e) => {
+        const items = Array.from(popover.querySelectorAll('.atelier-studio-item'));
+        if (!items.length) return;
+        const idx = items.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          items[(idx + 1) % items.length].focus();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          items[(idx - 1 + items.length) % items.length].focus();
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          items[0].focus();
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          items[items.length - 1].focus();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeStudioPopover();
+          switchBtn.focus();
+        }
+      });
       document.addEventListener('click', (e) => {
         if (!e.target.closest('.atelier-studio-switcher-wrap')) closeStudioPopover();
       });
@@ -363,9 +388,16 @@
 
     const presetStrip = shell.querySelector('.preset-strip');
     const presetsBtn = document.getElementById('atelierPresetsBtn');
+    let releasePresetsFocus = null;
     const closePresetsDrawer = () => {
       const wasOpen = !!(presetStrip && presetStrip.classList.contains('atelier-presets-open'));
       if (presetStrip) presetStrip.classList.remove('atelier-presets-open');
+      if (presetsBtn) presetsBtn.setAttribute('aria-expanded', 'false');
+      if (releasePresetsFocus) {
+        const fn = releasePresetsFocus;
+        releasePresetsFocus = null;
+        fn();
+      }
       if (!searchModal.classList.contains('open')) backdrop.classList.remove('open');
       if (wasOpen && presetsBtn && typeof presetsBtn.focus === 'function') {
         try { presetsBtn.focus(); } catch (e) {}
@@ -393,7 +425,16 @@
             syncMobileNavTab();
           }
           presetStrip.classList.add('atelier-presets-open');
+          presetsBtn.setAttribute('aria-expanded', 'true');
           backdrop.classList.add('open');
+          if (window.AfterglowUtils && typeof window.AfterglowUtils.trapFocus === 'function') {
+            if (releasePresetsFocus) releasePresetsFocus();
+            releasePresetsFocus = window.AfterglowUtils.trapFocus(presetStrip, closePresetsDrawer);
+          }
+          const firstPreset = presetStrip.querySelector('#atelierClosePresetsBtn, .preset');
+          if (firstPreset && typeof firstPreset.focus === 'function') {
+            try { firstPreset.focus(); } catch (e) {}
+          }
         } else {
           closePresetsDrawer();
         }
@@ -469,7 +510,10 @@
       expBtn.addEventListener('click', () => {
         const promptEl = document.getElementById('prompt');
         const txt = promptEl ? promptEl.value : '';
-        if (!txt.trim()) return;
+        if (!txt.trim()) {
+          window.AfterglowUtils.toast('Nothing to export — prompt is empty.');
+          return;
+        }
         const panelMatches = txt.match(/^(?:PANEL \d+|• FRAME \d+|SHOT \d+)[\s\S]*?(?=^(?:PANEL \d+|• FRAME \d+|SHOT \d+|CONTINUITY LOCK|COLOR HARMONY)|(?![\s\S]))/gm);
         let out = txt;
         if (panelMatches && panelMatches.length > 1) {
@@ -486,6 +530,9 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        window.AfterglowUtils.toast(panelMatches && panelMatches.length > 1
+          ? `✓ Exported ${panelMatches.length}-shot series (.txt).`
+          : '✓ Exported series prompt (.txt).');
       });
       (moreGrid || previewBtns).appendChild(expBtn);
     }
@@ -679,6 +726,8 @@
     }
 
     let releaseSearchFocus = null;
+    let searchFocusTimer = null;
+    let searchTimer = null;
 
     function openSearch() {
       closePresetsDrawer();
@@ -694,10 +743,17 @@
       if (window.AfterglowUtils && typeof window.AfterglowUtils.trapFocus === 'function') {
         releaseSearchFocus = window.AfterglowUtils.trapFocus(searchModal, closeSearch);
       }
-      setTimeout(() => searchInput.focus(), 20);
+      clearTimeout(searchFocusTimer);
+      searchFocusTimer = setTimeout(() => {
+        try { searchInput.focus(); } catch (e) {}
+      }, 20);
     }
 
     function closeSearch() {
+      clearTimeout(searchFocusTimer);
+      searchFocusTimer = null;
+      clearTimeout(searchTimer);
+      searchTimer = null;
       if (!searchModal.classList.contains('open')) return;
       searchModal.classList.remove('open');
       if (releaseSearchFocus) { releaseSearchFocus(); releaseSearchFocus = null; }
@@ -712,10 +768,29 @@
     if (searchTrigger) searchTrigger.addEventListener('click', openSearch);
     if (searchCloseBtn) searchCloseBtn.addEventListener('click', closeSearch);
     backdrop.addEventListener('click', () => { closeSearch(); closePresetsDrawer(); });
-    let searchTimer = null;
     searchInput.addEventListener('input', () => {
       clearTimeout(searchTimer);
       searchTimer = setTimeout(() => renderSearchResults(searchInput.value), 40);
+    });
+    searchInput.addEventListener('keydown', (e) => {
+      const hits = Array.from(searchResults.querySelectorAll('.atelier-search-hit'));
+      if (!hits.length) return;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const cur = hits.findIndex(h => h.classList.contains('kbd-active'));
+        const next = e.key === 'ArrowDown'
+          ? (cur < 0 ? 0 : Math.min(hits.length - 1, cur + 1))
+          : (cur <= 0 ? 0 : cur - 1);
+        hits.forEach(h => h.classList.remove('kbd-active'));
+        hits[next].classList.add('kbd-active');
+        hits[next].scrollIntoView({ block: 'nearest' });
+      } else if (e.key === 'Enter') {
+        const active = hits.find(h => h.classList.contains('kbd-active')) || hits[0];
+        if (active) {
+          e.preventDefault();
+          active.click();
+        }
+      }
     });
 
     document.addEventListener('keydown', (e) => {
@@ -724,7 +799,7 @@
         if (searchModal.classList.contains('open')) closeSearch();
         else openSearch();
       } else if (e.key === 'Escape') {
-        if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open, #historyModal.active, #agDiffModal.open, #agVariationsModal.open, #agPinsModal.open, #agShortcutsModal.open, #agIdentityModal.open, #agParserModal.open, [data-ag-modal].open, [role="dialog"][aria-modal="true"].open:not(#atelierSearchModal)')) return;
+        if (window.AfterglowUtils.hasOpenModal('#atelierSearchModal')) return;
         closeOverflow();
         closeStudioPopover();
         if (searchModal.classList.contains('open')) closeSearch();

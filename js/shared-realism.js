@@ -51,14 +51,14 @@
   function getAntiAiNegatives(opts) {
     const { isAiFace = false, isTwoPerson = false, moisture = 'dry' } = opts || {};
     const negs = [
-      'unrequested facial feature changes, body reshaping, unrequested slimming, waist pinching, exaggerated hourglass anatomy, elongated limbs',
+      'body reshaping, unrequested slimming, waist pinching, exaggerated hourglass anatomy, elongated limbs',
       'cartoon, anime, 3d render, CGI rendering, CGI plastic skin, over-smoothed waxy skin, digital doll skin, heavy beauty filters, fake studio glamour glow, AI-upscaled face, copy-pasted selfie face, over-sharpened facial features',
       'synthetic hair clumps, wig-like hairline, painted-on scalp part, plastic mannequin hair, uniform CGI hair sheen, fused solid hair helmet',
       'distorted hands, extra fingers, missing fingers, malformed limbs, floating hands, disembodied limbs',
       'stiff stock-photo posing, vacant expression, excessive saturation, oversharpening, fake-looking AI lighting'
     ];
     if (!isAiFace) {
-      negs.push('identity drift, altered body size or weight');
+      negs.push('identity drift, unrequested facial feature changes, altered body size or weight');
     }
     if (isTwoPerson) {
       negs.push('body fusion, conjoined limbs, mismatched human scale');

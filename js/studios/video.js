@@ -114,7 +114,7 @@
   ]);
 
   const vidActionDomains = [
-    O('✦ All Motion Domains (80+ beat actions)', 'all'),
+    O('✦ All Motion Domains (75+ beat actions)', 'all'),
     O('✂️ Haircut, Barber & Salon Chair', 'salon'),
     O('💃 Editorial Fashion & Stride', 'editorial'),
     O('💄 Makeup Chair, Serums & Spa Steam', 'spa'),
@@ -572,7 +572,7 @@
           lines.push(`Subject: Preserve reference adult woman's recognizable identity and natural skin tone seamlessly wearing ${effVidWardrobe}; haircut: ${effVidHair}${covVal ? ' with veil coverage: ' + covVal : ''}. ${moistMotionClause}`);
         }
         lines.push(`Camera Choreography: ${camMoveSafe}. Speed: ${val('vidSpeedCurve')}.`);
-        lines.push(`Action Sequence: (0–2s) ${beatStartSafe}. (2–4s) ${beatMidSafe}. (4–6s+) ${beatEndSafe}. Facial rhythm: ${microSafe}.`);
+        lines.push(`Action Sequence: (0–2s) ${beatStartSafe}. (2–4s) ${beatMidSafe}. (4–6s+) ${beatEndSafe}.${checkState.seamlessLoop ? ' Seamless loop closure: Beat 3 decelerates smoothly back into the exact opening pose and head orientation of Beat 1 for an infinite seamless loop with zero jump cut.' : ''} Facial rhythm: ${microSafe}.`);
         lines.push(`Environment & Physics: ${effVidEnv}. Ambient movement: ${envPhysicsSafe}. Lighting: ${lightingShiftSafe}. Film look: ${safeVidStyle}. Amplitude: ${val('vidAmplitude')}.`);
         if (veilRuleObj?.strict) lines.push(`HAIR VEIL LOCK: ${veilRuleObj.strict}`);
         if (vidObfuscClause) lines.push(`FACE PRIVACY: ${vidObfuscClause}`);
@@ -642,7 +642,10 @@
         } else if (checkState.noMorph) {
           lines.push('• Zero Facial Morphing: Facial bone structure, skin tone, and micro-pores remain 100% locked cleanly across head rotation.');
         }
-        if (checkState.hairLock) lines.push(`• Exact Hair Geometry Lock: Keep selected haircut (${isVidRefHaircut ? 'the reference haircut' : (values.vidHair?.label || 'style')}) length and crown constant without morphing length mid-clip.`);
+        if (checkState.hairLock) {
+          const cleanHairLbl = (values.vidHair?.label || 'style').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim() || 'style';
+          lines.push(`• Exact Hair Geometry Lock: Keep selected haircut (${isVidRefHaircut ? 'the reference haircut' : cleanHairLbl}) length and crown constant without morphing length mid-clip.`);
+        }
         if (checkState.fingerLock) lines.push('• Smooth Hand & Limb Continuity: Five anatomically coherent fingers per hand with realistic joint inertia and zero extra floating hands.');
         lines.push(`• Body Size & Proportion Lock: ${root.AfterglowRealism.getBodyProportionBullet({ isAiFace })}`);
         lines.push(`• Skin & Pore Realism: ${root.AfterglowRealism.getSkinRealismBullet()}`);
@@ -741,6 +744,10 @@
           ctx.checkState.noMorph = prevNoMorph;
         }
         wasAiFace = isNowAi;
+        const chkNoMorphEl = document.getElementById('chkNoMorph');
+        const chkNoMorphWrap = chkNoMorphEl?.closest('.check');
+        if (chkNoMorphWrap) chkNoMorphWrap.style.display = isNowAi ? 'none' : 'flex';
+        if (chkNoMorphEl) chkNoMorphEl.checked = !!ctx.checkState.noMorph;
       });
       api.saveCustomVidPreset = (name) => api.saveCustomPreset(name);
       api.exportVidPresets = (optName) => api.exportPresets(optName);

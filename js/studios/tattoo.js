@@ -334,14 +334,23 @@
   let tattooRoleMode = 'client'; // 'client' | 'artist'
   function syncTattooInteractionWithRole(ctx) {
     const opts = ctx.fields.tattooInteraction?.opts || [];
-    if (!opts.length) return;
-    const isArtistOpt = Boolean(ctx.values.tattooInteraction?.label?.includes('Model as Artist'));
-    if (tattooRoleMode === 'artist' && !isArtistOpt) {
-      const m = opts.find(o => o.label.includes('Model as Artist'));
-      if (m) ctx.values.tattooInteraction = m;
-    } else if (tattooRoleMode !== 'artist' && isArtistOpt) {
-      const m = opts.find(o => !o.label.includes('Model as Artist'));
-      if (m) ctx.values.tattooInteraction = m;
+    if (opts.length) {
+      const isArtistOpt = Boolean(ctx.values.tattooInteraction?.label?.includes('Model as Artist'));
+      if (tattooRoleMode === 'artist' && !isArtistOpt) {
+        const m = opts.find(o => o.label.includes('Model as Artist'));
+        if (m) ctx.values.tattooInteraction = m;
+      } else if (tattooRoleMode !== 'artist' && isArtistOpt) {
+        const m = opts.find(o => !o.label.includes('Model as Artist'));
+        if (m) ctx.values.tattooInteraction = m;
+      }
+    }
+    if (tattooRoleMode === 'artist') {
+      const pOpts = ctx.fields.tattooPose?.opts || [];
+      const curPose = ctx.values.tattooPose;
+      if (curPose && (curPose.cat === 'pose_reclined' || /admiring tattoo reflection|head tilted deeply down|kneeling sideways|hugging knees/i.test(curPose.label || ''))) {
+        const safePose = pOpts.find(o => o.cat !== 'pose_reclined' && !/admiring tattoo reflection|head tilted deeply down|kneeling sideways|hugging knees/i.test(o.label || ''));
+        if (safePose) ctx.values.tattooPose = safePose;
+      }
     }
   }
   function sanitizeTattooArtist(text) {
@@ -364,7 +373,16 @@
   };
 
   const fields = {
-    tattooPose: { label: () => (tattooRoleMode === 'artist' ? 'Model (Artist) Working Posture' : 'Model Pose & Posture'), opts: tattooModelPoses, def: 0, section: 'tattooSubjectSec', group: 'Model & Posture' },
+    tattooPose: {
+      label: () => (tattooRoleMode === 'artist' ? 'Model (Artist) Working Posture' : 'Model Pose & Posture'),
+      opts: tattooModelPoses,
+      def: 0,
+      section: 'tattooSubjectSec',
+      group: 'Model & Posture',
+      filterOpts: (opts) => tattooRoleMode === 'artist'
+        ? opts.filter(o => o.cat !== 'pose_reclined' && !/admiring tattoo reflection|head tilted deeply down|kneeling sideways|hugging knees/i.test(o.label))
+        : opts
+    },
     tattooExpression: { label: () => (tattooRoleMode === 'artist' ? 'Artist Expression & Focus' : 'Model Facial Expression'), opts: tattooExpressions, def: 0, section: 'tattooSubjectSec', group: 'Model & Posture' },
     outfitCategory: { label: 'Ensemble Outfit Family', opts: OUTFIT_FAMILIES, def: 0, section: 'tattooSubjectSec', group: 'Wardrobe & Apparel', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = outfit.find(x => x.cat === o.text || x.label.toLowerCase().includes(o.text)); if (m) ctx.values.outfit = m; } } },
     outfit: { label: 'Full Outfit Ensemble (Dresses, Casual, Streetwear, Sets)', opts: outfit, def: 0, section: 'tattooSubjectSec', group: 'Wardrobe & Apparel', filterOpts: (opts, ctx) => { const c = ctx.values.outfitCategory?.text; return (!c || c === 'all') ? opts : opts.filter(o => o.cat === c || o.label.toLowerCase().includes(c)); } },
@@ -411,13 +429,13 @@
   };
 
   const tattooPresets = [
-    { id: 'backless-spine-reveal', title: 'Open Spine & Scapula Reveal', sub: 'Backless silk slip gown in boutique reformer Pilates studio', icon: '🗡️', wardrobeMode: 'ensemble', values: { tattooPlacement: tattooPlacements[5], tattooMotif: tattooMotifs[2], outfitCategory: OUTFIT_FAMILIES.find(x => x.text === 'tattoo') || OUTFIT_FAMILIES[0], outfit: outfit.find(x => x.cat === 'tattoo') || outfit[0], tattooPose: tattooModelPoses[9], tattooHair: hair.find(x => /high pony|updo|bun|bob/i.test(x.label)) || hair[0], tattooLocationCategory: tattooLocationCategories.find(x => x.text === 'gym') || tattooLocationCategories[0], tattooLocation: tattooLocations.find(x => x.cat === 'gym') || tattooLocations[0] } },
+    { id: 'backless-spine-reveal', title: 'Open Spine & Scapula Reveal', sub: 'Backless silk slip gown in boutique reformer Pilates studio', icon: '🗡️', wardrobeMode: 'ensemble', values: { tattooPlacement: tattooPlacements[5], tattooMotif: tattooMotifs[2], outfitCategory: OUTFIT_FAMILIES.find(x => x.text === 'tattoo') || OUTFIT_FAMILIES[0], outfit: outfit.find(x => x.cat === 'tattoo') || outfit[0], tattooPose: tattooModelPoses[9], tattooHair: hair.find(x => /high pony|updo|bun/i.test(x.label)) || hair[0], tattooLocationCategory: tattooLocationCategories.find(x => x.text === 'gym') || tattooLocationCategories[0], tattooLocation: tattooLocations.find(x => x.cat === 'gym') || tattooLocations[0] } },
     { id: 'botanical-clavicle', title: 'Botanical Clavicle Whisper', sub: 'French bob & ribbed crop tank in Soho industrial loft', icon: '🌿', wardrobeMode: 'separates', values: { tattooPlacement: tattooPlacements[0], tattooMotif: tattooMotifs[0], topPiece: topPieces.find(x => /ribbed/i.test(x.label)) || topPieces[0], bottomPiece: bottomPieces.find(x => /denim cutoff/i.test(x.label)) || bottomPieces[0], tattooHair: hair.find(x => /Chin-length French bob/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[0] } },
     { id: 'sacred-mandala-ribs', title: 'Sacred Lotus Mandala Ribcage', sub: 'Side-swept waves & halter top in Mediterranean villa', icon: '🌸', wardrobeMode: 'separates', values: { tattooPlacement: tattooPlacements[1], tattooMotif: tattooMotifs[8], tattooStyle: tattooStyles[1], topPiece: topPieces.find(x => /halter/i.test(x.label)) || topPieces[0], bottomPiece: bottomPieces.find(x => /shorts/i.test(x.label)) || bottomPieces[0], tattooPose: tattooModelPoses[1], tattooHair: hair.find(x => /All hair swept to one side/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[10], tattooCamera: tattooCameras[1] } },
-    { id: 'celestial-crescent-spine', title: 'Celestial Sun & Moon Spine', sub: 'High messy topknot & backless slip on Manhattan rooftop', icon: '🌙', wardrobeMode: 'ensemble', values: { tattooPlacement: tattooPlacements[5], tattooMotif: tattooMotifs[13], tattooStyle: tattooStyles[1], tattooFreshness: tattooFreshnesses[3], outfit: outfit.find(x => /off-shoulder|slip/i.test(x.label)) || outfit[0], tattooPose: tattooModelPoses[3], tattooHair: hair.find(x => /Loose topknot/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[32], tattooLighting: tattooLightings[2] } },
-    { id: 'sanskrit-shanti-sternum', title: 'Devanagari "Shanti" Sternum', sub: 'Chignon updo in Rajasthani heritage haveli', icon: '🕉️', wardrobeMode: 'separates', values: { tattooPlacement: tattooPlacements[7], tattooMotif: tattooMotifs[18], topPiece: topPieces.find(x => /bralette|bandeau/i.test(x.label)) || topPieces[0], tattooHair: hair.find(x => /Chignon/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[9], tattooLighting: tattooLightings[1] } },
+    { id: 'celestial-crescent-spine', title: 'Celestial Sun & Moon Spine', sub: 'High messy topknot & backless slip on Manhattan rooftop', icon: '🌙', wardrobeMode: 'ensemble', values: { tattooPlacement: tattooPlacements[5], tattooMotif: tattooMotifs[13], tattooStyle: tattooStyles[1], tattooFreshness: tattooFreshnesses[3], outfit: outfit.find(x => /cowl-back silk slip|backless.*slip|backless.*gown/i.test(x.label)) || outfit.find(x => x.cat === 'tattoo') || outfit[0], tattooPose: tattooModelPoses[3], tattooHair: hair.find(x => /Loose topknot/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[32], tattooLighting: tattooLightings[2] } },
+    { id: 'sanskrit-shanti-sternum', title: 'Devanagari "Shanti" Sternum', sub: 'Chignon updo in Rajasthani heritage haveli', icon: '🕉️', wardrobeMode: 'separates', values: { tattooPlacement: tattooPlacements[7], tattooMotif: tattooMotifs[18], topPiece: topPieces.find(x => /bralette|bandeau/i.test(x.label)) || topPieces[0], tattooHair: hair.find(x => /Chignon/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[9], tattooLighting: tattooLightings[3] } },
     { id: 'micro-monarch-wrist', title: 'Micro-Realism Monarch Wrist', sub: 'Bottleneck curtain bangs & ponytail in Victorian conservatory', icon: '🦋', wardrobeMode: 'separates', values: { tattooPlacement: tattooPlacements[8], tattooMotif: tattooMotifs[24], tattooStyle: tattooStyles[2], tattooFreshness: tattooFreshnesses[3], topPiece: topPieces.find(x => /crop/i.test(x.label)) || topPieces[0], tattooPose: tattooModelPoses[2], tattooHair: hair.find(x => /bottleneck curtain bangs/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[24] } },
-    { id: 'crimson-nape-olive', title: 'Crimson Single-Needle Nape', sub: 'French twist updo in moody artisan atelier', icon: '🔴', wardrobeMode: 'separates', values: { tattooPlacement: tattooPlacements[2], tattooMotif: tattooMotifs[1], tattooStyle: tattooStyles[4], topPiece: topPieces.find(x => /strapless|halter|tank/i.test(x.label)) || topPieces[0], tattooHair: hair.find(x => /French twist/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[1], tattooLighting: tattooLightings[1] } },
+    { id: 'crimson-nape-olive', title: 'Crimson Single-Needle Nape', sub: 'French twist updo in moody artisan atelier', icon: '🔴', wardrobeMode: 'separates', values: { tattooPlacement: tattooPlacements[2], tattooMotif: tattooMotifs[1], tattooStyle: tattooStyles[4], topPiece: topPieces.find(x => /strapless|halter|tank/i.test(x.label)) || topPieces[0], tattooHair: hair.find(x => /French twist/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[1], tattooLighting: tattooLightings[3] } },
     { id: 'sinuous-snake-scapula', title: 'Sinuous Serpent Scapula', sub: 'Textured bixie cut on brutalist concrete terrace', icon: '🐍', wardrobeMode: 'separates', values: { tattooPlacement: tattooPlacements[6], tattooMotif: tattooMotifs[35], topPiece: topPieces.find(x => /backless|tank/i.test(x.label)) || topPieces[0], tattooPose: tattooModelPoses[4], tattooHair: hair.find(x => /bixie/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[34], tattooCamera: tattooCameras[2] } },
     { id: 'fluid-wave-ankle', title: 'Fluid Wave Ankle Wrap', sub: 'Wet-look comb-back & monokini by travertine pool', icon: '🌊', wardrobeMode: 'ensemble', values: { tattooPlacement: tattooPlacements[14], tattooMotif: tattooMotifs[34], tattooFreshness: tattooFreshnesses[3], outfit: outfit.find(x => /monokini/i.test(x.label)) || outfit[0], tattooPose: tattooModelPoses[1], tattooHair: hair.find(x => /comb-back/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[16] } }
   ];
@@ -455,7 +473,7 @@
     const refDir = window.AfterglowRefPicker?.getPromptDirectives({ studio: 'tattoo', veilTier: tier, hideEyes, obfuscMode: obfMode });
     const isAiFace = refDir?.isAiFace;
     const cleanAi = (s) => isAiFace ? neutralizeHeritageForAiFace(s || '') : (s || '');
-    const effPlacement = cleanAi(tattooRoleMode === 'artist' ? p.replace(/\bher\b/gi, 'his') : p);
+    const effPlacement = cleanAi(tattooRoleMode === 'artist' ? `on the male client's body (${p.replace(/\bher\b/gi, 'his').replace(/\bherself\b/gi, 'himself')})` : p);
     const effSkinSensory = cleanAi(skinSensory);
 
     let expr = hideEyes ? '' : (['40_45', '50'].includes(tier) ? rawExpr.replace(/both eyes/gi, 'her single uncovered eye').replace(/symmetrical/gi, 'asymmetric veiled').replace(/eye contact/gi, 'one-eyed gaze from behind the heavy hair curtain') : rawExpr);
@@ -685,7 +703,6 @@
     rerenderFieldIds: new Set(['numImages']),
     serializeState: () => ({ col, tattooRoleMode }),
     deserializeState: (o) => {
-      if (o.wm === 'ensemble' || o.wm === 'separates') { /* handled by engine */ }
       if (o.tattooRoleMode === 'artist' || o.tattooRoleMode === 'client') tattooRoleMode = o.tattooRoleMode;
       if (o.col) Object.assign(col, { gridLayout: o.col.g || o.col.gridLayout || '2x2', packKey: o.col.p || o.col.packKey || 'tattoo_macro_context', hideBust: !!(o.col.hb ?? o.col.hideBust), lockHair: (o.col.lh ?? o.col.lockHair) !== false, lockOutfit: (o.col.lo ?? o.col.lockOutfit) !== false, overlapHair: !!(o.col.oh ?? o.col.overlapHair), overlapOutfit: !!(o.col.oo ?? o.col.overlapOutfit), overlapGlasses: !!(o.col.og ?? o.col.overlapGlasses), hairKey: o.col.hk || 'butterfly', outfitKey: o.col.ok || 'charcoal_zip', glassesKey: o.col.gk || 'clear_frames' });
     },

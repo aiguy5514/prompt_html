@@ -176,7 +176,7 @@
 
   // --- Hair Datasets ---
   const hairEditActionOpts = expandOpts([
-    ['✂️ Full Replace · Complete haircut replacement', 'surgically replace the existing hair with the chosen new haircut while perfectly integrating the natural hairline with her forehead', 'haircut'],
+    ['✂️ Full Replace · Complete haircut replacement', "surgically replace the existing hair with the chosen new haircut while perfectly integrating the natural hairline with the subject's forehead", 'haircut'],
     ['✂️ Reshape · Subtle trim & ends reshaping', 'subtly reshape the existing haircut, evening out the hemline and dusting split ends while maintaining current length', 'trim'],
     ['✂️ Curtain Layers · Face-framing layers & curtain bangs', 'carve soft face-framing layers and wispy curtain bangs into the existing hair, blending seamlessly', 'layers'],
     ['✂️ Blunt Fringe · Full eyebrow-grazing blunt fringe', 'add crisp, precisely cut eyebrow-grazing blunt bangs onto the forehead while keeping the rest of the hair length intact', 'fringe'],
@@ -300,13 +300,13 @@
   ]);
 
   const STARTER_PRESETS = [
-    { id: 'haircut_bob_only', title: 'Haircut Swap: French Bob', sub: 'Change haircut only · Lock face, skin, clothes & scene', icon: '✂️', edits: { hairCutAction: 'Complete haircut replacement', haircut: 'Chin-length French bob with soft eyebrow-grazing fringe', hairColor: 'Deep natural obsidian black', hairLength: 'Chin / jawline bob length' }, locks: { hair: false, wardrobe: true, identity: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } },
+    { id: 'haircut_bob_only', title: 'Haircut Swap: French Bob', sub: 'Change haircut only · Lock face, skin, clothes & scene', icon: '✂️', edits: { hairCutAction: 'Complete haircut replacement', haircut: 'Chin-length French bob', hairColor: 'Deep natural obsidian black', hairLength: 'Chin / jawline bob length' }, locks: { hair: false, wardrobe: true, identity: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } },
     { id: 'nose_brow_refine', title: 'Surgical Nose & Brow Refine', sub: 'Button nose + Brushed laminated brows · Lock everything else', icon: '👃', edits: { nose: 'Petite upturned button nose', eyebrows: 'Brushed-up laminated fluffy brows', skinFinish: 'Pristine glass-skin with visible micro-pores' }, locks: { identity: true, hair: true, wardrobe: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } },
     { id: 'doe_eyes_lip_plump', title: 'Doe Eyes & Plush Lips', sub: 'Open eye contour + Plush lips · Lock hair, outfit & scene', icon: '👁️', edits: { eyeShape: 'Wide expressive luminous doe eyes', lips: "Plush natural volume + crisp Cupid's bow", makeup: 'Soft glam with defined lashes' }, locks: { identity: true, hair: true, wardrobe: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } },
     { id: 'wardrobe_linen_swap', title: 'Wardrobe Swap: Linen & Denim', sub: 'White linen shirt + Straight-leg jeans · Lock face & hair', icon: '👚', wardrobeMode: 'separates', edits: { topPiece: 'Oversized crisp white linen shirt unbuttoned over bralette', bottomPiece: 'Classic high-rise straight-leg jeans in vintage medium wash', midriffStyling: 'Full modest coverage — top neatly tucked in with clean leather belt' }, locks: { wardrobe: false, hair: true, identity: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } },
-    { id: 'voluminous_blowout', title: 'Hair Makeover: Hollywood Blowout', sub: 'Glossy voluminous waves + Caramel balayage · Lock face', icon: '💇‍♀️', edits: { hairCutAction: 'Voluminous salon blowout restyling', haircut: '90s bombshell supermodel blowout', hairColor: 'Caramel ribbons balayage', hairTexture: 'Glossy Hollywood glamour waves', hairFinish: 'Fresh salon blow-dry finish' }, locks: { hair: false, wardrobe: true, identity: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } },
+    { id: 'voluminous_blowout', title: 'Hair Makeover: Hollywood Blowout', sub: 'Glossy voluminous waves + Caramel balayage · Lock face', icon: '💇‍♀️', edits: { hairCutAction: 'Voluminous salon blowout restyling', haircut: '90s bombshell supermodel blowout', hairColor: 'Caramel ribbons balayage', hairTexture: 'Glossy Hollywood glamour waves', hairFinish: 'Fresh blow-dry finish' }, locks: { hair: false, wardrobe: true, identity: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } },
     { id: 'chiseled_jaw_sculpt', title: 'Facial Sculpt: Jaw & Cheekbones', sub: 'Chiseled cheekbones + Sharp jawline · Lock hair & scene', icon: '💎', edits: { faceShape: 'Sculpted chiseled cheekbones', jawline: 'Razor-sharp defined mandibular jawline', cheeks: 'High sculpted zygomatic cheekbones', eyebrows: 'Crisp microbladed defined arches' }, locks: { identity: true, hair: true, wardrobe: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } },
-    { id: 'natural_bare_refresh', title: 'Natural Bare-Faced Refresh', sub: 'Glass skin + Feathered brows + Bare lips · Lock all else', icon: '🌿', edits: { skinFinish: 'Pristine glass-skin with visible micro-pores', eyebrows: 'Full feathered natural arches', makeup: 'Clean bare-faced no-makeup makeup', lips: 'Subtle elegant lip volume' }, locks: { identity: true, hair: true, wardrobe: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } },
+    { id: 'natural_bare_refresh', title: 'Natural Bare-Faced Refresh', sub: 'Glass skin + Feathered brows + Bare lips · Lock all else', icon: '🌿', edits: { skinFinish: 'Pristine glass-skin with visible micro-pores', eyebrows: 'Full feathered natural arches', makeup: 'Clean bare-faced natural skin', lips: 'Subtle elegant lip volume' }, locks: { identity: true, hair: true, wardrobe: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } },
     { id: 'cozy_knitwear_swap', title: 'Wardrobe Swap: Soft Knitwear', sub: 'Slouchy ribbed sweater + Tailored slacks · Lock face & hair', icon: '🧶', wardrobeMode: 'separates', edits: { topPiece: 'Chunky cable-knit crewneck pullover in oatmeal cream', bottomPiece: 'Pleated wool-blend tailored trousers in charcoal', midriffStyling: 'Untucked relaxed hem draping past the hips — complete modest coverage' }, locks: { wardrobe: false, hair: true, identity: true, skinTone: true, background: true, lighting: true, pose: true, accessories: true, expression: true, body: true } }
   ];
 
@@ -342,6 +342,9 @@
       ['haircut', 'Haircut'], ['hairColor', 'Hair Color'], ['hairLength', 'Hair Length'],
       ['hairTexture', 'Hair Texture'], ['hairFinish', 'Hair Finish']
     ];
+    if (values.hairCutAction && values.hairCutAction.text && values.hairCutAction.text !== hairEditActionOpts[0].text) {
+      edits.push({ zone: 'hair', key: 'hairCutAction', label: 'Hair Edit Scope', val: values.hairCutAction });
+    }
     hairKeys.forEach(([k, label]) => {
       if (!isKeepRef(values[k])) edits.push({ zone: 'hair', key: k, label, val: values[k] });
     });
@@ -761,11 +764,11 @@
 
         if (hairEdits.length > 0) {
           lines.push('▶ [TARGET ZONE: HAIR TRANSFORMATION]');
-          if (!isKeepRef(values.haircut) || (values.hairCutAction && values.hairCutAction !== hairEditActionOpts[0])) {
+          if (!isKeepRef(values.haircut) || (values.hairCutAction && values.hairCutAction.text !== hairEditActionOpts[0].text)) {
             lines.push(`  - Action Scope: ${values.hairCutAction?.text || 'Complete haircut replacement'}`);
           }
           hairEdits.forEach(e => {
-            if (e.key === 'hairFaceCoverage') return;
+            if (e.key === 'hairFaceCoverage' || e.key === 'hairCutAction') return;
             const cleanLbl = (e.val.label || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').trim();
             const optLabel = (cleanLbl && e.val.label !== e.val.text) ? ` (${cleanLbl})` : '';
             lines.push(`  - ${e.label}${optLabel}: ${e.val.text}`);
@@ -801,7 +804,7 @@
               lines.push('  - Styling Format: Two-Piece Separates Ensemble');
               if (!isKeepRef(values.topPiece)) lines.push(`  - Top Piece: ${values.topPiece.text}`);
               if (!isKeepRef(values.bottomPiece)) lines.push(`  - Bottom Piece: ${values.bottomPiece.text}`);
-              if (values.midriffStyling && values.midriffStyling !== midriffStylings[0]) {
+              if (values.midriffStyling && values.midriffStyling.text !== midriffStylings[0].text) {
                 lines.push(`  - Midriff / Hemline Coverage: ${values.midriffStyling.text}`);
               }
             } else {
@@ -860,11 +863,15 @@
         'inpaint mask seam lines', 'halo artifacts around edited area'
       ];
       if (lockState.identity && !hasFaceEdits) negs.push('different person', 'face replacement', 'identity drift', 'altered bone structure', 'face morphing', 'changed facial features');
+      if (lockState.skinTone && !edits.some(e => e.key === 'skinFinish')) negs.push('altered skin tone', 'changed complexion', 'airbrushed waxy skin', 'plastic poreless smoothing');
       if (lockState.hair && !hasHairEdits) negs.push('altered hairstyle', 'different hair color', 'shortened hair', 'lengthened hair', 'unwanted haircut change');
       if (lockState.wardrobe && !hasWardrobeEdits) negs.push('different clothes', 'wardrobe replacement', 'changed outfit', 'different fabric colors');
+      if (lockState.body) negs.push('altered body proportions', 'body slimming', 'reshaped physique', 'distorted anatomy');
       if (lockState.background) negs.push('changed background', 'different setting', 'new venue', 'altered background objects', 'replaced environment');
       if (lockState.pose) negs.push('altered pose', 'different head angle', 'changed stance', 'shifted body position');
       if (lockState.lighting) negs.push('altered lighting', 'harsh studio flash when reference is natural', 'changed color temperature', 'inconsistent shadows');
+      if (lockState.accessories && !edits.some(e => e.key === 'accessories')) negs.push('missing jewelry', 'added unwanted accessories', 'altered earrings or necklace');
+      if (lockState.expression && !edits.some(e => ['lips', 'eyeShape', 'eyebrows'].includes(e.key))) negs.push('altered facial expression', 'changed eye gaze', 'unrequested smile or frown');
 
       if (hasHairEdits) {
         negs.push('wig-like hairline', 'painted-on scalp part', 'plastic mannequin hair', 'uniform CGI hair sheen', 'fused solid hair helmet');
@@ -872,6 +879,7 @@
         const isExplicitWetNeg = /\bwet\b|\bdamp\b|hydro|ocean-soaked|drenched/i.test(`${values.haircut?.label || ''} ${values.hairFinish?.label || ''} ${values.hairCutAction?.label || ''}`);
         if (hasMoistureRelevantNeg) {
           if (moisture === 'wet') negs.push('dry hair', 'fluffy blown-out hair', 'frizzy dry strands', 'merely lightly misted dry-looking hair');
+          else if (moisture === 'damp') negs.push('bone-dry fluffy hair', 'soaked dripping hair');
           else if (moisture === 'dry' && !isExplicitWetNeg) negs.push('wet hair', 'damp hair', 'soaked hair clumping', 'greasy oily hair sheen');
         }
         const veilTierNeg = parseVeilTier(values.hairFaceCoverage?.label || '');
@@ -889,16 +897,16 @@
       lines.push(Array.isArray(deduped) ? deduped.join(', ') : deduped);
 
       const summaryTags = [
-        '<span class="pill pill-primary">🔬 Image Doctor</span>',
-        `<span class="pill">${activeLocks.length} Locked Features</span>`,
+        { pill: '🔬 Image Doctor', cls: 'pill-primary' },
+        { pill: `${activeLocks.length} Locked Features`, cls: '' },
         edits.length === 0
-          ? '<span class="pill">100% Preservation Mode</span>'
-          : `<span class="pill pill-highlight">⚡ ${edits.length} Surgical Edits</span>`
+          ? { pill: '100% Preservation Mode', cls: '' }
+          : { pill: `⚡ ${edits.length} Surgical ${edits.length === 1 ? 'Edit' : 'Edits'}`, cls: 'pill-highlight' }
       ];
       edits.slice(0, 3).forEach(e => {
-        summaryTags.push(`<span class="pill">${ctx.escapeHtml(e.label)}: ${ctx.escapeHtml(e.val.label || e.val.text?.slice(0, 20) || '')}</span>`);
+        summaryTags.push({ label: e.label, value: e.val.label || e.val.text?.slice(0, 20) || '' });
       });
-      if (edits.length > 3) summaryTags.push(`<span class="pill">+${edits.length - 3} more</span>`);
+      if (edits.length > 3) summaryTags.push({ pill: `+${edits.length - 3} more`, cls: '' });
 
       const fieldStatus = {};
       const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };

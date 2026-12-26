@@ -111,7 +111,7 @@
     { tag: 'mask_face', re: /\b(?:face\s+features?\s+mask|face\s+mask)\b/i },
     { tag: 'mask_hair', re: /\b(?:hair\s*&\s*scalp\s+mask|hair\s+mask)\b/i },
     { tag: 'mask_wardrobe', re: /\b(?:wardrobe\s+mask|clothing\s+mask)\b/i },
-    { tag: 'salon_private', re: /\b(?:private\s+session|empty\s+shop|solo\s+male\s+barber|sparse\s+—)\b/i },
+    { tag: 'salon_private', re: /\b(?:private\s+session|empty\s+shop|solo\s+male\s+barber)\b|\bsparse\s+—/i },
     { tag: 'salon_bustling', re: /\b(?:busy|bustling|lively\s+shop|weekend\s+rush|full\s+chairs)\b/i },
     { tag: 'vid_long_beat', re: /\b(?:7\s*seconds|10\s*seconds|narrative\s+beat|extended\s+take|speed\s+ramp)\b/i },
     { tag: 'hair_highlights', re: /\b(?:highlights|balayage|ombr[eé]|babylights|lowlights|dimension)\b/i },
@@ -897,7 +897,7 @@
           bestRule = {
             id: 'shared_harmony',
             short: sharedTones.length ? `${sharedTones[0]} harmony` : 'Cohesive vibe',
-            reason: `Harmonizes ${fields[tgtFieldId]?.label || tgtFieldId} (${sharedTones[0] || tgtRole}) with your ${srcOpt.label.split(/[·—]/)[0].trim()} choice`
+            reason: `Harmonizes ${fields[tgtFieldId]?.label || tgtFieldId} (${sharedTones[0] || tgtRole}) with your ${(srcOpt.label || srcOpt.text || 'selected').split(/[·—]/)[0].trim()} choice`
           };
         }
       }
@@ -968,19 +968,23 @@
               ? root.AfterglowLinter.getOptionConflict(`${mc.label} ${mc.text}`, curMoist, rawPrompt)
               : null;
             if (!conflict) {
-              candidatesByField.set('__moisture__', {
-                targetFieldId: '__moisture__',
-                targetFieldLabel: 'Hair Moisture State',
-                option: mc,
-                score: topR.weight + 6,
-                sameSection: false,
-                sectionId: '',
-                sectionLabel: 'Moisture Toggle',
-                locked: false,
-                shortBadge: topR.short,
-                reason: topR.reason,
-                applied: false
-              });
+              const candScore = topR.weight + 6;
+              const prevMoist = candidatesByField.get('__moisture__');
+              if (!prevMoist || candScore > prevMoist.score) {
+                candidatesByField.set('__moisture__', {
+                  targetFieldId: '__moisture__',
+                  targetFieldLabel: 'Hair Moisture State',
+                  option: mc,
+                  score: candScore,
+                  sameSection: false,
+                  sectionId: '',
+                  sectionLabel: 'Moisture Toggle',
+                  locked: false,
+                  shortBadge: topR.short,
+                  reason: topR.reason,
+                  applied: false
+                });
+              }
             }
           }
         }
@@ -1000,10 +1004,12 @@
         return false;
       }
       // Prevent pairing bright daylight/golden hour with moody night/twilight in the same recommendation set
-      const candDay = /\b(?:golden\s+hour|midday|morning|daylight|sunlight|noon)\b/i.test(candBlob);
-      const candNight = /\b(?:night|midnight|twilight|dusk|candlelight|neon[- ]lit)\b/i.test(candBlob);
-      const chosenDay = /\b(?:golden\s+hour|midday|morning|daylight|sunlight|noon)\b/i.test(chosenBlob);
-      const chosenNight = /\b(?:night|midnight|twilight|dusk|candlelight|neon[- ]lit)\b/i.test(chosenBlob);
+      const dayRe = /\b(?:golden\s+hour|midday|morning|daylight|sunlight|noon)\b/gi;
+      const nightRe = /\b(?:night|midnight|twilight|dusk|candlelight|neon[- ]lit)\b/gi;
+      const candDay = hasPositiveMatch(candBlob, dayRe);
+      const candNight = hasPositiveMatch(candBlob, nightRe);
+      const chosenDay = hasPositiveMatch(chosenBlob, dayRe);
+      const chosenNight = hasPositiveMatch(chosenBlob, nightRe);
       if ((candDay && chosenNight) || (candNight && chosenDay)) return false;
       return true;
     };
@@ -1199,6 +1205,16 @@
     const suggestions = sessionState.suggestions;
     const hasUnappliedUnlocked = suggestions.some(s => !s.applied && !adapter.isLocked(s.targetFieldId));
     const canUndo = sessionState.undoStack.length > 0;
+    const lastBatch = canUndo ? sessionState.undoStack[sessionState.undoStack.length - 1] : null;
+    const undoFieldNames = lastBatch
+      ? [...new Set(lastBatch.filter(e => !e.skipCategorySync).map(e => {
+          const fid = e.targetFieldId;
+          return fid === '__moisture__' ? 'Hair Moisture State' : (adapter.fields[fid]?.label || fid);
+        }))]
+      : [];
+    const undoTitle = undoFieldNames.length
+      ? `Undo last Synergy apply (reverts ${undoFieldNames.join(', ')})`
+      : 'Revert last Synergy apply';
 
     const card = document.createElement('div');
     card.className = 'ag-synergy-card';
@@ -1247,7 +1263,7 @@
           <span>Synergy picks for <strong>${escapeHtml(srcLabel)}</strong></span>
         </div>
         <div class="ag-synergy-head-btns">
-          ${canUndo ? `<button type="button" class="btn btn-quiet btn-small ag-syn-undo" title="Revert last Synergy apply">↺ Undo</button>` : ''}
+          ${canUndo ? `<button type="button" class="btn btn-quiet btn-small ag-syn-undo" title="${escapeHtml(undoTitle)}">↺ Undo</button>` : ''}
           ${hasUnappliedUnlocked && suggestions.length > 1 ? `<button type="button" class="btn btn-secondary btn-small ag-syn-apply-all">⚡ Apply All</button>` : ''}
           <button type="button" class="btn btn-quiet btn-small ag-syn-close" title="Dismiss suggestions">✕</button>
         </div>
@@ -1387,9 +1403,13 @@
 
       const syn = getOptionSynergy(fid, optObj, adapter);
       if (syn) {
+        if (btn.dataset.origTitle === undefined) btn.dataset.origTitle = btn.title || '';
         btn.classList.add('ag-opt-synergy');
         btn.dataset.synergyBadge = `✨ ${syn.shortTarget}`;
         btn.title = `✨ Enhances ${syn.shortTarget}: ${syn.reason}`;
+      } else if (btn.dataset.origTitle !== undefined) {
+        btn.title = btn.dataset.origTitle;
+        delete btn.dataset.origTitle;
       } else if (btn.title && btn.title.startsWith('✨ Enhances')) {
         btn.title = '';
       }
@@ -1404,15 +1424,24 @@
     const fieldDef = adapter.fields[fid];
     if (!fieldDef || !Array.isArray(fieldDef.opts)) return;
 
+    const optByLabel = new Map();
+    for (const o of fieldDef.opts) {
+      if (o && o.label !== undefined && !optByLabel.has(o.label)) optByLabel.set(o.label, o);
+    }
+
     Array.from(selectEl.options).forEach((optEl, i) => {
       if (i === selectEl.selectedIndex || optEl.disabled) return;
-      const optObj = fieldDef.opts.find(o => o.label === optEl.value || o.label === optEl.textContent) || {
+      const optObj = optByLabel.get(optEl.value) || optByLabel.get(optEl.textContent) || {
         label: optEl.textContent,
         text: optEl.value
       };
       const syn = getOptionSynergy(fid, optObj, adapter);
       if (syn) {
+        if (optEl.dataset.origTitle === undefined) optEl.dataset.origTitle = optEl.title || '';
         optEl.title = `✨ Enhances ${syn.shortTarget}: ${syn.reason}`;
+      } else if (optEl.dataset.origTitle !== undefined) {
+        optEl.title = optEl.dataset.origTitle;
+        delete optEl.dataset.origTitle;
       } else if (optEl.title && optEl.title.startsWith('✨ Enhances')) {
         optEl.title = '';
       }
@@ -1435,6 +1464,8 @@
     }
     return '';
   }
+
+  let fieldsObserver = null;
 
   function initSynergy() {
     if (typeof document === 'undefined' || root.__agSynergyInitialized) return;
@@ -1529,9 +1560,10 @@
       if (!sel || sel.tagName !== 'SELECT') return;
       if (sel.id === 'collagePresetCatSelect') return;
       setTimeout(() => {
-        const fid = (sel.id || '').replace(/^field_/, '') || sel.name || sel.dataset?.fieldId || 'native_select';
+        const fid = (sel.id || '').replace(/^field_/, '') || sel.name || sel.dataset?.fieldId || '';
         const adapter = resolveAdapter();
-        const optObj = (adapter && adapter.values[fid]) || {
+        if (!adapter || !fid || !adapter.fields || !adapter.fields[fid]) return;
+        const optObj = adapter.values[fid] || {
           label: sel.options[sel.selectedIndex]?.textContent?.trim() || sel.value,
           text: sel.options[sel.selectedIndex]?.textContent?.trim() || sel.value
         };
@@ -1549,12 +1581,14 @@
     // 4. Keep .ag-synergy-card mounted when studio renderFields() rebuilds #fields
     const host = document.getElementById('fields');
     if (host && typeof MutationObserver !== 'undefined') {
-      new MutationObserver(() => {
+      if (fieldsObserver) fieldsObserver.disconnect();
+      fieldsObserver = new MutationObserver(() => {
         if (mountingDepth > 0) return;
         if (sessionState.suggestions.length && !document.getElementById('agSynergyCard')) {
           setTimeout(renderCard, 0);
         }
-      }).observe(host, { childList: true });
+      });
+      fieldsObserver.observe(host, { childList: true });
     }
   }
 

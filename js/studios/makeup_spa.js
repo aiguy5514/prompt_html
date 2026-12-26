@@ -278,14 +278,32 @@
   let prepRoleMode = 'client'; // 'client' | 'artist'
   function syncPrepActionWithRole(ctx) {
     const opts = ctx.fields.prepActiveAction?.opts || [];
-    if (!opts.length) return;
-    const isArtistOpt = Boolean(ctx.values.prepActiveAction?.label?.includes('Model as Artist') || ctx.values.prepActiveAction?.label?.includes('Model as Facialist'));
-    if (prepRoleMode === 'artist' && !isArtistOpt) {
-      const m = opts.find(o => o.label.includes('Model as Artist') || o.label.includes('Model as Facialist'));
-      if (m) ctx.values.prepActiveAction = m;
-    } else if (prepRoleMode !== 'artist' && isArtistOpt) {
-      const m = opts.find(o => !o.label.includes('Model as Artist') && !o.label.includes('Model as Facialist'));
-      if (m) ctx.values.prepActiveAction = m;
+    if (opts.length) {
+      const isArtistOpt = Boolean(ctx.values.prepActiveAction?.label?.includes('Model as Artist') || ctx.values.prepActiveAction?.label?.includes('Model as Facialist'));
+      if (prepRoleMode === 'artist' && !isArtistOpt) {
+        const m = opts.find(o => o.label.includes('Model as Artist') || o.label.includes('Model as Facialist'));
+        if (m) ctx.values.prepActiveAction = m;
+      } else if (prepRoleMode !== 'artist' && isArtistOpt) {
+        const m = opts.find(o => !o.label.includes('Model as Artist') && !o.label.includes('Model as Facialist'));
+        if (m) ctx.values.prepActiveAction = m;
+      }
+    }
+    if (prepRoleMode === 'artist') {
+      const pOpts = ctx.fields.prepPose?.opts || [];
+      if (ctx.values.prepPose?.cat === 'reclined') {
+        const safeP = pOpts.find(o => o.cat !== 'reclined');
+        if (safeP) ctx.values.prepPose = safeP;
+      }
+      const eOpts = ctx.fields.prepExpression?.opts || [];
+      if (/closed-eyes/i.test(ctx.values.prepExpression?.label || '')) {
+        const safeE = eOpts.find(o => !/closed-eyes/i.test(o.label));
+        if (safeE) ctx.values.prepExpression = safeE;
+      }
+      const cOpts = ctx.fields.prepCamera?.opts || [];
+      if (/eye compresses|top-down view on white linens/i.test(ctx.values.prepCamera?.label || '')) {
+        const safeC = cOpts.find(o => !/eye compresses|top-down view on white linens/i.test(o.label));
+        if (safeC) ctx.values.prepCamera = safeC;
+      }
     }
   }
   function sanitizePrepArtist(text) {
@@ -293,7 +311,16 @@
     return text
       .replace(/\bmale makeup artist\b/gi, 'female model (makeup artist)')
       .replace(/\bmale holistic aesthetician\b/gi, 'female model (facialist)')
-      .replace(/\bmale practitioner\b/gi, 'female model (practitioner)');
+      .replace(/\bmale practitioner\b/gi, 'female model (practitioner)')
+      .replace(/eyes resting gently shut in blissful relaxation and subtly parted soft lips/gi, 'focused calm attention and composed warm poise while tending to the male client')
+      .replace(/holding her facial muscles comfortably still with quiet effortless grace/gi, 'steady attentive poise guiding her tools with effortless grace')
+      .replace(/framing the client evenly/gi, 'framing the female makeup artist and seated male client evenly')
+      .replace(/reclining comfortably at a 35-degree angle against crisp stacked linen pillows on the facial bed, exposing throat and bare collarbones cleanly/gi, 'standing poised beside the facial bed leaning calmly over the reclined male client')
+      .replace(/seated relaxed in the styling chair with her chin raised slightly toward the key light, neck elongated and shoulders dropped loosely/gi, 'standing poised beside the styling chair angled gracefully toward the key light as she attends to the seated male client')
+      .replace(/looking directly down at the model reclining serenely on stacked crisp white spa linens/gi, 'looking gently down at the female practitioner attending calmly beside the reclined male client')
+      .replace(/framing her closed-eye tranquil face from above the headrest/gi, 'framing the female aesthetician\'s focused hands and calm expression beside the male client\'s headrest')
+      .replace(/model reclining serenely/gi, 'female practitioner attending calmly beside the reclined male client')
+      .replace(/closed-eye tranquil/gi, 'focused calm');
   }
 
   const col = { gridLayout: '2x2', packKey: 'prep_vanity_arc', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' };
@@ -342,13 +369,34 @@
       isVisible: () => prepRoleMode !== 'artist'
     },
 
-    prepPose: { label: () => (prepRoleMode === 'artist' ? 'Model (MUA / Facialist) Stance' : 'Chair / Treatment Bed Posture'), opts: prepPoses, def: 0, section: 'prepGlamSec', group: 'Posture & Composure' },
-    prepExpression: { label: () => (prepRoleMode === 'artist' ? 'Practitioner Expression & Focus' : 'Facial Expression & Mood'), opts: prepExpressions, def: 0, section: 'prepGlamSec', group: 'Posture & Composure' },
+    prepPose: {
+      label: () => (prepRoleMode === 'artist' ? 'Model (MUA / Facialist) Stance' : 'Chair / Treatment Bed Posture'),
+      opts: prepPoses,
+      def: 0,
+      section: 'prepGlamSec',
+      group: 'Posture & Composure',
+      filterOpts: (opts) => prepRoleMode === 'artist' ? opts.filter(o => o.cat !== 'reclined') : opts
+    },
+    prepExpression: {
+      label: () => (prepRoleMode === 'artist' ? 'Practitioner Expression & Focus' : 'Facial Expression & Mood'),
+      opts: prepExpressions,
+      def: 0,
+      section: 'prepGlamSec',
+      group: 'Posture & Composure',
+      filterOpts: (opts) => prepRoleMode === 'artist' ? opts.filter(o => !/closed-eyes/i.test(o.label)) : opts
+    },
     prepSkinFinish: { label: () => (prepRoleMode === 'artist' ? "Male Client's Skin Finish" : 'Complexion & Skin Finish'), opts: prepSkinFinishes, def: 0, section: 'prepGlamSec', group: 'Skin, Lips & Eye Prep' },
     prepLipLook: { label: 'Lip Prep / Pigment Tone', opts: prepLipLooks, def: 0, section: 'prepGlamSec', group: 'Skin, Lips & Eye Prep', fineTune: true, isVisible: () => prepRoleMode !== 'artist' },
     prepEyeDetail: { label: 'Eye Prep & Liner Focus', opts: prepEyeLooks, def: 1, section: 'prepGlamSec', group: 'Skin, Lips & Eye Prep', fineTune: true, isVisible: () => prepRoleMode !== 'artist' },
 
-    prepCamera: { label: 'Macro Framing & Perspective', opts: prepCameras, def: 0, section: 'prepCameraSec', group: 'Optics & Vanity Lighting' },
+    prepCamera: {
+      label: 'Macro Framing & Perspective',
+      opts: prepCameras,
+      def: 0,
+      section: 'prepCameraSec',
+      group: 'Optics & Vanity Lighting',
+      filterOpts: (opts) => prepRoleMode === 'artist' ? opts.filter(o => !/eye compresses|top-down view on white linens/i.test(o.label)) : opts
+    },
     prepLighting: { label: 'Lighting & Practicals', opts: prepLightings, def: 0, section: 'prepCameraSec', group: 'Optics & Vanity Lighting' },
     prepFilmFeel: { label: 'Film Grade & Texture', opts: prepFilms, def: 0, section: 'prepCameraSec', group: 'Optics & Vanity Lighting', fineTune: true },
     aspect: { label: 'Image Aspect Ratio', opts: prepAspects, def: 0, section: 'prepCameraSec', group: 'Optics & Vanity Lighting', fineTune: true },
@@ -357,12 +405,12 @@
   };
 
   const starterPresets = [
-    { id: 'backstage-liner', title: 'Backstage Winged Liner', sub: 'Edison vanity bulbs · Duckbill clips · Male MUA steady hand', icon: '💄', wardrobeMode: 'ensemble', hairMoisture: 'dry', values: { prepLocation: prepLocations[0], prepHairHold: prepHairHolds[0], prepOutfit: prepEnsembles[0], prepActiveAction: prepActions[0], prepPractitioner: prepPractitioners[1], prepSkinFinish: prepSkinFinishes[2], prepEyeDetail: prepEyeLooks[1], prepLighting: prepLightings[0] } },
-    { id: 'seoul-glass-guasha', title: 'Seoul Glass-Skin Gua Sha', sub: 'Rose-quartz serum glow · Strapless spa wrap · Soft cove glow', icon: '💎', wardrobeMode: 'ensemble', hairMoisture: 'damp', values: { prepLocation: prepLocations[6], prepHairHold: prepHairHolds[1], prepOutfit: prepEnsembles[7], prepActiveAction: prepActions[8], prepPractitioner: prepPractitioners[2], prepSkinFinish: prepSkinFinishes[0], prepLighting: prepLightings[1], prepCamera: prepCameras[1] } },
-    { id: 'gold-eyepatch-morning', title: '24k Eye-Patch Rose Mist', sub: 'Sunlit Parisian marble bath · Silk robe · Backlit mist droplets', icon: '✨', wardrobeMode: 'ensemble', hairMoisture: 'damp', values: { prepLocation: prepLocations[14], prepHairHold: prepHairHolds[2], prepOutfit: prepEnsembles[1], prepActiveAction: prepActions[11], prepPractitioner: prepPractitioners[0], prepSkinFinish: prepSkinFinishes[0], prepLighting: prepLightings[1] } },
-    { id: 'steamy-basalt-spa', title: 'Steamy Basalt Facial Steam', sub: 'Eucalyptus steam mist · Hot towel compress · Wet-look wisps', icon: '♨️', wardrobeMode: 'ensemble', hairMoisture: 'wet', values: { prepLocation: prepLocations[7], prepHairHold: prepHairHolds[4], prepOutfit: prepEnsembles[8], prepActiveAction: prepActions[16], prepPractitioner: prepPractitioners[2], prepSkinFinish: prepSkinFinishes[1], prepLighting: prepLightings[2] } },
-    { id: 'solo-velvet-touchup', title: 'Solo Velvet Lip Touch-Up', sub: 'Hotel dark walnut desk · Unclipping duckbill clip · Rose lip', icon: '🌹', wardrobeMode: 'separates', hairMoisture: 'dry', values: { prepLocation: prepLocations[3], prepHairHold: prepHairHolds[0], prepActiveAction: prepActions[22], prepPractitioner: prepPractitioners[0], prepLipLook: prepLipLooks[1], prepLighting: prepLightings[2] } },
-    { id: 'kyoto-cryo-serum', title: 'Kyoto Hinoki Cryo & Drops', sub: 'Shoji morning light · Hyaluronic serum dropper · Linen wrap', icon: '🌿', wardrobeMode: 'ensemble', hairMoisture: 'damp', values: { prepLocation: prepLocations[8], prepHairHold: prepHairHolds[3], prepOutfit: prepEnsembles[9], prepActiveAction: prepActions[10], prepPractitioner: prepPractitioners[0], prepSkinFinish: prepSkinFinishes[0], prepCamera: prepCameras[1] } }
+    { id: 'backstage-liner', title: 'Backstage Winged Liner', sub: 'Edison vanity bulbs · Duckbill clips · Male MUA steady hand', icon: '💄', wardrobeMode: 'ensemble', hairMoisture: 'dry', values: { prepLocation: prepLocations.find(x => /Paris Fashion Week/i.test(x.label)) || prepLocations[0], prepHairHold: prepHairHolds.find(x => /duckbill/i.test(x.label)) || prepHairHolds[0], prepOutfit: prepEnsembles.find(x => /champagne mulberry silk/i.test(x.label)) || prepEnsembles[0], prepActiveAction: prepActions.find(x => /feathering sharp winged liner/i.test(x.label)) || prepActions[0], prepPractitioner: prepPractitioners.find(x => /Male makeup artist/i.test(x.label)) || prepPractitioners[1], prepSkinFinish: prepSkinFinishes.find(x => /Satin velvet/i.test(x.label)) || prepSkinFinishes[2], prepEyeDetail: prepEyeLooks.find(x => /winged tightliner/i.test(x.label)) || prepEyeLooks[2], prepLighting: prepLightings.find(x => /Edison Hollywood/i.test(x.label)) || prepLightings[0] } },
+    { id: 'seoul-glass-guasha', title: 'Seoul Glass-Skin Gua Sha', sub: 'Rose-quartz serum glow · Strapless spa wrap · Soft cove glow', icon: '💎', wardrobeMode: 'ensemble', hairMoisture: 'damp', values: { prepLocation: prepLocations.find(x => /Seoul minimalist/i.test(x.label)) || prepLocations[6], prepHairHold: prepHairHolds.find(x => /terry-cotton spa headband/i.test(x.label)) || prepHairHolds[1], prepOutfit: prepEnsembles.find(x => /Strapless cream cotton spa towel wrap/i.test(x.label)) || prepEnsembles[7], prepActiveAction: prepActions.find(x => /rose-quartz gua sha/i.test(x.label)) || prepActions[8], prepPractitioner: prepPractitioners.find(x => /holistic spa facialist/i.test(x.label)) || prepPractitioners[2], prepSkinFinish: prepSkinFinishes.find(x => /Glass-skin dewy/i.test(x.label)) || prepSkinFinishes[0], prepLighting: prepLightings.find(x => /north window/i.test(x.label)) || prepLightings[1], prepCamera: prepCameras.find(x => /Rose Quartz Gua Sha/i.test(x.label)) || prepCameras[8] } },
+    { id: 'gold-eyepatch-morning', title: '24k Eye-Patch Rose Mist', sub: 'Sunlit Parisian marble bath · Silk robe · Backlit mist droplets', icon: '✨', wardrobeMode: 'ensemble', hairMoisture: 'damp', values: { prepLocation: prepLocations.find(x => /Parisian bath/i.test(x.label)) || prepLocations[14], prepHairHold: prepHairHolds.find(x => /satin wrap headband/i.test(x.label)) || prepHairHolds[2], prepOutfit: prepEnsembles.find(x => /espresso liquid-satin/i.test(x.label)) || prepEnsembles[1], prepActiveAction: prepActions.find(x => /24k gold hydrogel/i.test(x.label)) || prepActions[12], prepPractitioner: prepPractitioners.find(x => /Solo protagonist/i.test(x.label)) || prepPractitioners[0], prepSkinFinish: prepSkinFinishes.find(x => /Glass-skin dewy/i.test(x.label)) || prepSkinFinishes[0], prepLighting: prepLightings.find(x => /north window/i.test(x.label)) || prepLightings[1] } },
+    { id: 'steamy-basalt-spa', title: 'Steamy Basalt Facial Steam', sub: 'Eucalyptus steam mist · Hot towel compress · Wet-look wisps', icon: '♨️', wardrobeMode: 'ensemble', hairMoisture: 'wet', values: { prepLocation: prepLocations.find(x => /basalt thermal spa/i.test(x.label)) || prepLocations[7], prepHairHold: prepHairHolds.find(x => /Waffle-weave cotton spa hair wrap/i.test(x.label)) || prepHairHolds[5], prepOutfit: prepEnsembles.find(x => /tube bandeau/i.test(x.label)) || prepEnsembles[8], prepActiveAction: prepActions.find(x => /hot towel compress/i.test(x.label)) || prepActions[17], prepPractitioner: prepPractitioners.find(x => /holistic spa facialist/i.test(x.label)) || prepPractitioners[2], prepSkinFinish: prepSkinFinishes.find(x => /steam-flushed bare/i.test(x.label)) || prepSkinFinishes[1], prepLighting: prepLightings.find(x => /Candlelit/i.test(x.label)) || prepLightings[2] } },
+    { id: 'solo-velvet-touchup', title: 'Solo Velvet Lip Touch-Up', sub: 'Hotel dark walnut desk · Unclipping duckbill clip · Rose lip', icon: '🌹', wardrobeMode: 'separates', hairMoisture: 'dry', values: { prepLocation: prepLocations.find(x => /dark walnut vanity desk/i.test(x.label)) || prepLocations[3], prepHairHold: prepHairHolds.find(x => /duckbill/i.test(x.label)) || prepHairHolds[3], prepActiveAction: prepActions.find(x => /self-lining lips/i.test(x.label)) || prepActions[22], prepPractitioner: prepPractitioners.find(x => /Solo protagonist/i.test(x.label)) || prepPractitioners[0], prepLipLook: prepLipLooks.find(x => /rosewood velvet satin/i.test(x.label)) || prepLipLooks[1], prepLighting: prepLightings.find(x => /Candlelit/i.test(x.label)) || prepLightings[2] } },
+    { id: 'kyoto-cryo-serum', title: 'Kyoto Hinoki Cryo & Drops', sub: 'Shoji morning light · Hyaluronic serum dropper · Linen wrap', icon: '🌿', wardrobeMode: 'ensemble', hairMoisture: 'damp', values: { prepLocation: prepLocations.find(x => /Kyoto hinoki/i.test(x.label)) || prepLocations[8], prepHairHold: prepHairHolds.find(x => /Claw clip/i.test(x.label)) || prepHairHolds[4], prepOutfit: prepEnsembles.find(x => /linen spa wrap/i.test(x.label)) || prepEnsembles[9], prepActiveAction: prepActions.find(x => /hyaluronic serum/i.test(x.label)) || prepActions[10], prepPractitioner: prepPractitioners.find(x => /Solo protagonist/i.test(x.label)) || prepPractitioners[0], prepSkinFinish: prepSkinFinishes.find(x => /Glass-skin dewy/i.test(x.label)) || prepSkinFinishes[0], prepCamera: prepCameras.find(x => /Serum Bead/i.test(x.label)) || prepCameras[7] } }
   ];
 
   const sections = [
@@ -407,7 +455,7 @@
     const cleanAi = (s) => isAiFace ? neutralizeHeritageForAiFace(s || '') : (s || '');
 
     let exprText = hideEyes ? '' : (isAiFace ? sanitizeForAiFace(S(val('prepExpression'))) : S(val('prepExpression')));
-    if (exprText) exprText = sanitizeHiddenFaceText(exprText, false, tier, obfMode);
+    if (exprText) exprText = sanitizePrepArtist(sanitizeHiddenFaceText(exprText, false, tier, obfMode));
     const rawLip = cleanAi(val('prepLipLook'));
     const lipText = (tier === '95_100' || obfMode === 'turned_away' || obfMode === 'chiaroscuro_shadow') ? '' : (hideEyes ? sanitizeHiddenFaceText(rawLip, true, tier, obfMode) : rawLip);
     const eyeText = cleanAi(sanitizeMakeupForVeil(val('prepEyeDetail'), tier));
@@ -416,8 +464,8 @@
     const numMode = val('numImages');
     const safeAction = cleanAi(hideEyes ? sanitizeHiddenFaceText(actionText, true, tier, obfMode) : actionText);
     const effAction = sanitizePrepArtist((isSolo && /male makeup artist|makeup artist|\bmua\b/i.test(safeAction)) ? 'calm self-directed solo skincare and beauty prep moment' : safeAction);
-    const safePose = hideEyes ? sanitizeHiddenFaceText(poseText, true, tier, obfMode) : poseText;
-    const safeCamText = hideEyes ? sanitizeHiddenFaceText(camText, true, tier, obfMode) : camText;
+    const safePose = sanitizePrepArtist(hideEyes ? sanitizeHiddenFaceText(poseText, true, tier, obfMode) : poseText);
+    const safeCamText = sanitizePrepArtist(hideEyes ? sanitizeHiddenFaceText(camText, true, tier, obfMode) : camText);
     const safeLoc = cleanAi(loc);
 
     let apparelText = wardrobeMode === 'separates'

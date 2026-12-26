@@ -437,15 +437,17 @@
         const lbClosing = lbRefDirectives?.closingMandate || '';
         Object.keys(resObj).forEach(k => {
           resObj[k] = (lbFaceDirective ? lbFaceDirective + '\n\n' : '') + resObj[k]
-            .replace(/the same adult woman/g, 'this newly synthesized adult model')
-            .replace(/Identical identity from reference/g, 'Consistent newly synthesized model identity across all frames')
-            .replace(/Exact same identity/g, 'Consistent newly synthesized model identity')
-            .replace(/Identical identity/g, 'Consistent newly synthesized model identity')
-            .replace(/exact same woman/g, 'exact same newly synthesized model')
-            .replace(/same woman/g, 'same newly synthesized model')
-            .replace(/same adult woman/g, 'newly synthesized adult model')
-            .replace(/Maintain exact facial identity/g, 'Maintain consistent facial continuity of this newly synthesized model')
-            .replace(/Exact facial identity/g, 'Consistent newly synthesized facial identity')
+            .replace(/the same adult woman/gi, 'this newly synthesized adult model')
+            .replace(/from the supplied reference/gi, 'with newly synthesized independent facial features')
+            .replace(/from reference/gi, 'with newly synthesized independent facial features')
+            .replace(/Identical identity from reference/gi, 'Consistent newly synthesized model identity across all frames')
+            .replace(/Exact same identity/gi, 'Consistent newly synthesized model identity')
+            .replace(/Identical identity/gi, 'Consistent newly synthesized model identity')
+            .replace(/exact same woman/gi, 'exact same newly synthesized model')
+            .replace(/same woman/gi, 'same newly synthesized model')
+            .replace(/same adult woman/gi, 'newly synthesized adult model')
+            .replace(/Maintain exact facial identity/gi, 'Maintain consistent facial continuity of this newly synthesized model')
+            .replace(/Exact facial identity/gi, 'Consistent newly synthesized facial identity')
             + (lbClosing ? '\n\n' + lbClosing : '');
         });
       }
@@ -1267,8 +1269,8 @@
       psCollagePresetHairKey = 'butterfly';
       psCollagePresetOutfitKey = 'charcoal_zip';
       psCollagePresetGlassesKey = 'clear_frames';
-      window._psCollageCat = '__all__';
-      Object.keys(transferToggles).forEach(k => { transferToggles[k] = false; });
+      window._psCollageCat = 'auto_custom';
+      Object.assign(transferToggles, { hair: true, outfit: false, palette: false, scene: false });
       ctx.setLookbookMode(false, 'all');
       syncLookbookUi(ctx);
     },
@@ -1322,6 +1324,9 @@
       const extraNegative = ctx.getExtraNegative();
       const S = t => (checkState.noMirror) ? sanitizeMirrorProseLocal(t) : t;
       const hasMalePresence = values.malePresence && values.malePresence.text !== 'solo' && values.maleInteraction && values.maleInteraction.text !== 'none';
+      const activePsPack = (outputType === 'collage' && psCollagePack !== 'auto') ? COLLAGE_POSE_PACKS[psCollagePack] : null;
+      const isTwoPersonPackActive = !!(activePsPack && activePsPack.twoPerson);
+      const effectiveHasMale = hasMalePresence || isTwoPersonPackActive;
       const isFemaleGroomingMen = hasMalePresence && values.malePresence.text === 'female_grooming_men';
 
       const angleStr = (values.angle?.label || '') + ' ' + (val('angle') || '');
@@ -1357,7 +1362,7 @@
         else if (psTier === '50' || psTier === '40_45') checks.push('Preserve the same adult woman from the supplied reference through her exposed lower face and single uncovered eye, while keeping the opposite eye 100% hidden behind a continuous sleek glossy diagonal hair sheet matched strictly to her haircut length.');
         else checks.push('Preserve the same adult woman from the supplied reference, retaining her recognizable facial identity and features; do not replace her with another person or introduce identity drift.');
       }
-      if (hasMalePresence) checks.push('Strictly feature ONLY one woman in the image—she is the solitary female model. All colleagues, co-models, hair stylists, makeup artists, wardrobe assistants, and groomers interacting with her must strictly be male (completely exclude any secondary women or female background subjects).');
+      if (effectiveHasMale) checks.push('Strictly feature ONLY one woman in the image—she is the solitary female model. All colleagues, co-models, hair stylists, makeup artists, wardrobe assistants, and groomers interacting with her must strictly be male (completely exclude any secondary women or female background subjects).');
       else if (checkState.soloSubject || (styleRef && transferToggles?.hair) || styleRef) checks.push('Strictly feature ONLY the single solo female subject in the image; completely exclude any hairdresser, hair stylist, man working on hair, salon staff, stylist hands touching hair, or secondary person from reference photos.');
       if (checkState.skin) checks.push('Keep natural skin texture, visible pores, realistic facial asymmetry and fine details; no waxy or airbrushed skin.');
       if (checkState.body) checks.push(isPsAiFace ? 'Render authentic, believable natural body proportions tailored to this newly synthesized model; do not slim, reshape or exaggerate anatomy.' : 'Preserve her natural body proportions; do not slim, reshape or exaggerate anatomy.');
@@ -1400,7 +1405,7 @@
         single: (checkState.soloSubject || styleRef)
           ? (hasMalePresence ? 'Create one finished photorealistic image featuring the female model with the specified male co-star / crew interaction (she is strictly the solitary woman in the frame).' : 'Create one finished photorealistic image featuring strictly one solo female subject with zero other people, no hairstylist, and no hands in her hair.')
           : (hasMalePresence ? 'Create one finished photorealistic image featuring the female model with the specified male co-star / crew interaction (solitary female model rule).' : 'Create one finished photorealistic image.'),
-        collage: `Create one 2×2 collage with four clearly distinct poses and expressions. Keep the ${collageKeepText} consistent across all four panels${(checkState.soloSubject || styleRef) ? ' (strictly solo female subject in all frames, no secondary person or stylist)' : ''}.`,
+        collage: `Create one 2×2 collage with four clearly distinct poses and expressions. Keep the ${collageKeepText} consistent across all four panels${(!effectiveHasMale && (checkState.soloSubject || styleRef)) ? ' (strictly solo female subject in all frames, no secondary person or stylist)' : (effectiveHasMale ? ' (solitary female model rule: zero secondary women)' : '')}.`,
         free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical candid 35mm documentary frames separated by thin dark divider borders. Keep the same subject, haircut, outfit, grounded architectural depth, and scene continuity across all ${freeSeriesCount} frames while varying camera angle, focal length, pose, and natural expression per frame.`,
         set: `Create four separate photorealistic images with different poses and expressions. Keep the ${isPsAiFace ? 'newly synthesized female model' : 'same single woman'}, haircut, outfit and overall visual styling consistent across the set${(checkState.soloSubject || styleRef) ? ' (solo female subject only)' : ''}.`,
         triptych: `Create one three-panel editorial triptych with three distinct candid poses; maintain continuity of identity, hairstyle, outfit and setting across panels${hasMalePresence ? ' (solitary female model rule: zero secondary women)' : ' (solo female subject only)'}.`,
@@ -1486,7 +1491,8 @@
         }
       }
       if (hasMalePresence) {
-        lines.push(`• Shoot Setup & Presence: ${values.malePresence.label} — ${val('maleInteraction')}.`);
+        const cleanMalePresenceLabel = String(values.malePresence.label || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+        lines.push(`• Shoot Setup & Presence: ${cleanMalePresenceLabel} — ${val('maleInteraction')}.`);
         lines.push('• Cast Continuity Rule: Exactly one female model in frame; all co-stars and crew are male with zero secondary women.');
       }
       lines.push('', 'CREATIVE INTENT');
@@ -1619,7 +1625,7 @@
       let negatives = ['identity drift or a different face', 'unrequested facial feature changes or body reshaping', 'over-smoothed, waxy or plastic skin', 'synthetic hair clumps, wig-like hairline, painted-on scalp part, plastic mannequin hair, uniform CGI hair sheen, or helmet-like hair', 'distorted hands, fingers or anatomy', 'unrealistic fabric, impossible folds or wardrobe artifacts', 'stiff posing, vacant expressions or generic AI-stock-photo styling', 'excessive saturation, oversharpening or fake-looking lighting', 'duplicate accessories, visual glitches or obvious AI artifacts'];
       if (isPsAiFace) negatives = negatives.filter(n => !n.includes('identity drift') && !n.includes('unrequested facial feature'));
       if (psRefDirectives?.negativeAdditions?.length) negatives.push(...psRefDirectives.negativeAdditions);
-      if (hasMalePresence) negatives.push('any secondary woman, female co-model, female stylist, female makeup artist, female assistant, or other women in background');
+      if (effectiveHasMale) negatives.push('any secondary woman, female co-model, female stylist, female makeup artist, female assistant, or other women in background');
       else if (checkState.soloSubject || styleRef) negatives.push('hairdresser, hair stylist, barber, salon staff, man working on hair, secondary person, stylist hands, scissors, salon cape, multiple people');
       if (isOverlapBase && psCollageOverlapGlasses && psCollagePresetGlassesKey === 'none') negatives.push('eyeglasses, sunglasses, glasses, spectacles');
       if (isFaceHidden) negatives.push('visible face, front facial view, frontal eyes, open direct eye contact, revealing hidden face');
@@ -1662,7 +1668,9 @@
             lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(rawPanelLine) : rawPanelLine, hideEyes, psTier, psObfuscMode));
           }
         }
-        if (root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(psCollageHideBust));
+        if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(psCollageHideBust));
+      } else if (outputType === 'collage' && psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) {
+        lines.push('', root.AfterglowCollages.getBustFramingClause(psCollageHideBust));
       }
 
       const lookbookMode = ctx.getLookbookMode();

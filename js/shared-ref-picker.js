@@ -472,7 +472,19 @@
     notify();
   }
 
+  let saveTimer = null;
+
+  function scheduleSave(customKey) {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      save(customKey);
+    }, 250);
+  }
+
   function save(customKey) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
     try {
       const k = customKey || 'afterglow_ref_picker_v1';
       localStorage.setItem(k, JSON.stringify(state));
@@ -839,7 +851,19 @@
       ? activeFeats.map(k => FEATURES[k]?.label || k).join(', ')
       : 'autonomous styling';
 
-    const allNegs = Array.from(new Set(negativeAdditions.flatMap(n => n.split(',').map(s => s.trim())).filter(Boolean)));
+    const seenNegs = new Set();
+    const allNegs = [];
+    for (const n of negativeAdditions) {
+      for (const part of String(n || '').split(',')) {
+        const s = part.trim();
+        if (!s) continue;
+        const k = s.toLowerCase();
+        if (!seenNegs.has(k)) {
+          seenNegs.add(k);
+          allNegs.push(s);
+        }
+      }
+    }
     const standaloneNegativePrompt = allNegs.join(', ');
 
     let finalFrontLoaded = isAiFace ? (frontLoadedSubject || '') : '';
@@ -888,6 +912,8 @@
     let isCollapsed = (document.documentElement.getAttribute('data-ui-mode') !== 'pro');
     card.className = 'ref-picker-card' + (isCollapsed ? ' is-collapsed' : '');
     card.id = 'refPickerCard';
+    let isSelfUpdating = false;
+    let wasConnected = false;
 
     function renderContent() {
       const tipWasOpen = !!card.querySelector('.ref-tip-details')?.open;
@@ -916,8 +942,8 @@
               <small>${isAi ? '✨ AI invents an entirely new person with distinct facial architecture; selected reference items are applied onto her.' : '👤 Retains the actual face and identity of the woman from your reference photo.'}</small>
             </div>
             <div class="seg-control ref-face-seg">
-              <button type="button" class="seg-btn ${!isAi ? 'active' : ''}" data-face="reference">👤 Retain Reference Face</button>
-              <button type="button" class="seg-btn ${isAi ? 'active' : ''}" data-face="ai_generated">✨ AI Generate Fresh Face</button>
+              <button type="button" class="seg-btn ${!isAi ? 'active' : ''}" data-face="reference" aria-pressed="${!isAi}">👤 Retain Reference Face</button>
+              <button type="button" class="seg-btn ${isAi ? 'active' : ''}" data-face="ai_generated" aria-pressed="${isAi}">✨ AI Generate Fresh Face</button>
             </div>
           </div>
 
@@ -930,7 +956,7 @@
             <div class="ref-archetype-grid">
               ${Object.values(EXPRESSION_OVERRIDES).map(ex => {
                 const active = ((state.expressionOverride || 'override_studio') === ex.id);
-                return `<button type="button" class="ref-archetype-btn ${active ? 'active' : ''}" data-expoverride="${ex.id}">${escapeHtml(ex.label)}</button>`;
+                return `<button type="button" class="ref-archetype-btn ${active ? 'active' : ''}" data-expoverride="${ex.id}" aria-pressed="${active}">${escapeHtml(ex.label)}</button>`;
               }).join('')}
             </div>
           </div>
@@ -946,9 +972,9 @@
             <div class="ref-divergence-row">
               <span class="ref-divergence-label">Face Relationship to Reference:</span>
               <div class="ref-divergence-seg">
-                <button type="button" class="ref-divergence-btn ${state.faceSynthesisMode === 'unrelated' ? 'active' : ''}" data-synthesismode="unrelated" title="100% Face Swap: Total brand new person, zero resemblance">⚡ Unrelated Person</button>
-                <button type="button" class="ref-divergence-btn ${state.faceSynthesisMode === 'sibling' ? 'active' : ''}" data-synthesismode="sibling" title="Biological Sister: Mandatory structural differentiation (jaw, eyes, nose) with genetic heritage">🧬 Sibling Variation</button>
-                <button type="button" class="ref-divergence-btn ${state.faceSynthesisMode === 'reimagined' ? 'active' : ''}" data-synthesismode="reimagined" title="Haute Couture Remodeling: Elevates cheekbones, jawline, and gaze into a runway supermodel">✨ Editorial Re-imagination</button>
+                <button type="button" class="ref-divergence-btn ${state.faceSynthesisMode === 'unrelated' ? 'active' : ''}" data-synthesismode="unrelated" aria-pressed="${state.faceSynthesisMode === 'unrelated'}" title="100% Face Swap: Total brand new person, zero resemblance">⚡ Unrelated Person</button>
+                <button type="button" class="ref-divergence-btn ${state.faceSynthesisMode === 'sibling' ? 'active' : ''}" data-synthesismode="sibling" aria-pressed="${state.faceSynthesisMode === 'sibling'}" title="Biological Sister: Mandatory structural differentiation (jaw, eyes, nose) with genetic heritage">🧬 Sibling Variation</button>
+                <button type="button" class="ref-divergence-btn ${state.faceSynthesisMode === 'reimagined' ? 'active' : ''}" data-synthesismode="reimagined" aria-pressed="${state.faceSynthesisMode === 'reimagined'}" title="Haute Couture Remodeling: Elevates cheekbones, jawline, and gaze into a runway supermodel">✨ Editorial Re-imagination</button>
               </div>
             </div>
 
@@ -964,8 +990,8 @@
             <div class="ref-intensity-row">
               <span class="ref-intensity-label">Transformation Intensity:</span>
               <div class="ref-intensity-seg">
-                <button type="button" class="ref-intensity-btn ${state.divergenceIntensity !== 'dramatic' ? 'active' : ''}" data-intensity="distinct" title="Distinct: Noticeable natural sister / editorial elevation">✦ Distinct (Natural)</button>
-                <button type="button" class="ref-intensity-btn ${state.divergenceIntensity === 'dramatic' ? 'active' : ''}" data-intensity="dramatic" title="Dramatic: High-impact structural shift with amplified bone contour tokens">⚡ Dramatic (High-Impact)</button>
+                <button type="button" class="ref-intensity-btn ${state.divergenceIntensity !== 'dramatic' ? 'active' : ''}" data-intensity="distinct" aria-pressed="${state.divergenceIntensity !== 'dramatic'}" title="Distinct: Noticeable natural sister / editorial elevation">✦ Distinct (Natural)</button>
+                <button type="button" class="ref-intensity-btn ${state.divergenceIntensity === 'dramatic' ? 'active' : ''}" data-intensity="dramatic" aria-pressed="${state.divergenceIntensity === 'dramatic'}" title="Dramatic: High-impact structural shift with amplified bone contour tokens">⚡ Dramatic (High-Impact)</button>
               </div>
             </div>
 
@@ -974,7 +1000,7 @@
               <div class="ref-archetype-grid">
                 ${Object.values(FACE_ARCHETYPES).map(a => {
                   const active = (state.faceArchetype === a.id);
-                  return `<button type="button" class="ref-archetype-btn ${active ? 'active' : ''}" data-archetype="${a.id}">${escapeHtml(a.label)}</button>`;
+                  return `<button type="button" class="ref-archetype-btn ${active ? 'active' : ''}" data-archetype="${a.id}" aria-pressed="${active}">${escapeHtml(a.label)}</button>`;
                 }).join('')}
               </div>
             </div>
@@ -1020,12 +1046,13 @@
                 <div class="ref-sanitizer-actions">
                   <label class="ref-upload-btn ref-sanitizer-upload-btn">
                     <span>📁</span> Load Reference Photo
-                    <input type="file" id="refSanitizerInput" accept="image/*" hidden>
+                    <input type="file" id="refSanitizerInput" accept="image/*" class="sr-only">
                   </label>
-                  <button type="button" class="ref-preset-btn ref-sanitizer-toggle-btn" id="btnToggleMask" style="display: none;">🎭 Toggle Mask</button>
+                  <button type="button" class="ref-preset-btn ref-sanitizer-toggle-btn" id="btnToggleMask" aria-pressed="${sanitizerIsMasked}" style="display: none;">🎭 Toggle Mask</button>
                   <button type="button" class="ref-preset-btn ref-sanitizer-size-btn" id="btnMaskSizeDown" style="display: none;">Size −</button>
                   <button type="button" class="ref-preset-btn ref-sanitizer-size-btn" id="btnMaskSizeUp" style="display: none;">Size +</button>
                   <button type="button" class="ref-preset-btn ref-sanitizer-download-btn" id="btnDownloadSanitized" style="display: none;">💾 Download Sanitized Hair Photo</button>
+                  <button type="button" class="ref-preset-btn ref-sanitizer-clear-btn" id="btnClearSanitizer" style="display: none;">✕ Clear Photo</button>
                 </div>
                 <div id="refCanvasContainer" class="ref-canvas-container" style="display: none;">
                   <canvas id="refSanitizerCanvas" class="ref-sanitizer-canvas"></canvas>
@@ -1045,7 +1072,7 @@
               ${Object.values(FEATURES).map(f => {
                 const active = !!state.features[f.id];
                 return `
-                  <button type="button" class="ref-chip ${active ? 'active' : ''}" data-feature="${f.id}" title="${escapeHtml(f.desc)}">
+                  <button type="button" class="ref-chip ${active ? 'active' : ''}" data-feature="${f.id}" aria-pressed="${active}" title="${escapeHtml(f.desc)}">
                     <span class="ref-chip-icon">${f.icon}</span>
                     <span class="ref-chip-label">${escapeHtml(f.label)}</span>
                     <span class="ref-chip-check">${active ? '✓' : '+'}</span>
@@ -1084,44 +1111,35 @@
       const nextMorePresets = card.querySelector('.ref-more-presets');
       if (nextMorePresets && morePresetsWasOpen) nextMorePresets.open = true;
 
-      card.querySelectorAll('[data-face]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          setFaceMode(btn.dataset.face);
+      const runSelfUpdate = (fn) => {
+        isSelfUpdating = true;
+        try {
+          fn();
           renderContent();
           if (typeof onChangeCallback === 'function') onChangeCallback();
-        });
+        } finally {
+          isSelfUpdating = false;
+        }
+      };
+
+      card.querySelectorAll('[data-face]').forEach(btn => {
+        btn.addEventListener('click', () => runSelfUpdate(() => setFaceMode(btn.dataset.face)));
       });
 
       card.querySelectorAll('[data-expoverride]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          setExpressionOverride(btn.dataset.expoverride);
-          renderContent();
-          if (typeof onChangeCallback === 'function') onChangeCallback();
-        });
+        btn.addEventListener('click', () => runSelfUpdate(() => setExpressionOverride(btn.dataset.expoverride)));
       });
 
       card.querySelectorAll('[data-synthesismode]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          setFaceSynthesisMode(btn.dataset.synthesismode);
-          renderContent();
-          if (typeof onChangeCallback === 'function') onChangeCallback();
-        });
+        btn.addEventListener('click', () => runSelfUpdate(() => setFaceSynthesisMode(btn.dataset.synthesismode)));
       });
 
       card.querySelectorAll('[data-intensity]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          setDivergenceIntensity(btn.dataset.intensity);
-          renderContent();
-          if (typeof onChangeCallback === 'function') onChangeCallback();
-        });
+        btn.addEventListener('click', () => runSelfUpdate(() => setDivergenceIntensity(btn.dataset.intensity)));
       });
 
       card.querySelectorAll('[data-archetype]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          setFaceArchetype(btn.dataset.archetype);
-          renderContent();
-          if (typeof onChangeCallback === 'function') onChangeCallback();
-        });
+        btn.addEventListener('click', () => runSelfUpdate(() => setFaceArchetype(btn.dataset.archetype)));
       });
 
       const customInput = card.querySelector('#refCustomFaceTraits');
@@ -1130,14 +1148,21 @@
           const selStart = e.target.selectionStart;
           const selEnd = e.target.selectionEnd;
           state.customFaceTraits = e.target.value;
-          save();
-          notify();
-          if (typeof onChangeCallback === 'function') onChangeCallback();
-          // Restore focus if onChangeCallback re-rendered the DOM
-          const nextInput = document.getElementById('refCustomFaceTraits');
-          if (nextInput && document.activeElement !== nextInput) {
-            nextInput.focus();
-            try { nextInput.setSelectionRange(selStart, selEnd); } catch (_) {}
+          scheduleSave();
+          isSelfUpdating = true;
+          try {
+            notify();
+            if (typeof onChangeCallback === 'function') onChangeCallback();
+          } finally {
+            isSelfUpdating = false;
+          }
+          // Restore focus only if the original input was detached by a re-render
+          if (!e.target.isConnected) {
+            const nextInput = document.getElementById('refCustomFaceTraits');
+            if (nextInput && document.activeElement !== nextInput) {
+              nextInput.focus();
+              try { nextInput.setSelectionRange(selStart, selEnd); } catch (_) {}
+            }
           }
         });
       }
@@ -1151,21 +1176,21 @@
           const noses = ['slender high-bridged straight nose', 'petite upturned button nose', 'defined sculpted aquiline nasal bridge', 'narrow refined nasal tip'];
           const jaws = ['sharp angular square jawline', 'delicate heart-shaped tapered chin', 'wide prominent diamond cheekbones with narrow chin', 'softly rounded full cheeks with gentle jaw'];
           const skins = ['warm golden-olive skin with faint cheek freckles', 'fair luminous warm-ivory skin', 'rich deep bronze skin with natural sheen', 'warm caramel-tan skin with a small left cheek beauty mark'];
-          state.customFaceTraits = `${pick(eyes)}, ${pick(brows)}, ${pick(noses)}, ${pick(jaws)}, ${pick(skins)}`;
-          save();
-          notify();
-          renderContent();
-          if (typeof onChangeCallback === 'function') onChangeCallback();
+          runSelfUpdate(() => {
+            state.customFaceTraits = `${pick(eyes)}, ${pick(brows)}, ${pick(noses)}, ${pick(jaws)}, ${pick(skins)}`;
+            save();
+            notify();
+          });
         });
       }
 
       card.querySelectorAll('.ref-stranger-preset').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.customFaceTraits = btn.dataset.stranger || '';
-          save();
-          notify();
-          renderContent();
-          if (typeof onChangeCallback === 'function') onChangeCallback();
+          runSelfUpdate(() => {
+            state.customFaceTraits = btn.dataset.stranger || '';
+            save();
+            notify();
+          });
         });
       });
 
@@ -1181,19 +1206,11 @@
       });
 
       card.querySelectorAll('[data-feature]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          toggleFeature(btn.dataset.feature);
-          renderContent();
-          if (typeof onChangeCallback === 'function') onChangeCallback();
-        });
+        btn.addEventListener('click', () => runSelfUpdate(() => toggleFeature(btn.dataset.feature)));
       });
 
       card.querySelectorAll('[data-preset]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          applyPreset(btn.dataset.preset);
-          renderContent();
-          if (typeof onChangeCallback === 'function') onChangeCallback();
-        });
+        btn.addEventListener('click', () => runSelfUpdate(() => applyPreset(btn.dataset.preset)));
       });
 
       // Hair-Only Reference Sanitizer logic
@@ -1202,16 +1219,36 @@
       const btnMaskSizeDown = card.querySelector('#btnMaskSizeDown');
       const btnMaskSizeUp = card.querySelector('#btnMaskSizeUp');
       const btnDownloadSanitized = card.querySelector('#btnDownloadSanitized');
+      const btnClearSanitizer = card.querySelector('#btnClearSanitizer');
       const canvasContainer = card.querySelector('#refCanvasContainer');
       const canvas = card.querySelector('#refSanitizerCanvas');
+
+      function syncSanitizerControls(visible) {
+        const disp = visible ? 'inline-block' : 'none';
+        if (btnToggleMask) {
+          btnToggleMask.style.display = disp;
+          btnToggleMask.setAttribute('aria-pressed', String(sanitizerIsMasked));
+        }
+        if (btnMaskSizeDown) btnMaskSizeDown.style.display = disp;
+        if (btnMaskSizeUp) btnMaskSizeUp.style.display = disp;
+        if (btnDownloadSanitized) btnDownloadSanitized.style.display = disp;
+        if (btnClearSanitizer) btnClearSanitizer.style.display = disp;
+        if (canvasContainer) canvasContainer.style.display = visible ? 'block' : 'none';
+      }
 
       function drawSanitizer(forExport = false) {
         if (!canvas || !sanitizerImg) return;
         const ctx = canvas.getContext('2d');
         const MAX_DIM = 1600;
         const scale = Math.min(1, MAX_DIM / Math.max(sanitizerImg.width || 1, sanitizerImg.height || 1));
-        canvas.width = Math.max(1, Math.round(sanitizerImg.width * scale));
-        canvas.height = Math.max(1, Math.round(sanitizerImg.height * scale));
+        const targetW = Math.max(1, Math.round(sanitizerImg.width * scale));
+        const targetH = Math.max(1, Math.round(sanitizerImg.height * scale));
+        if (canvas.width !== targetW || canvas.height !== targetH) {
+          canvas.width = targetW;
+          canvas.height = targetH;
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
         ctx.drawImage(sanitizerImg, 0, 0, canvas.width, canvas.height);
 
         if (sanitizerIsMasked) {
@@ -1240,11 +1277,7 @@
           ctx.restore();
         }
 
-        if (btnToggleMask) btnToggleMask.style.display = 'inline-block';
-        if (btnMaskSizeDown) btnMaskSizeDown.style.display = 'inline-block';
-        if (btnMaskSizeUp) btnMaskSizeUp.style.display = 'inline-block';
-        if (btnDownloadSanitized) btnDownloadSanitized.style.display = 'inline-block';
-        if (canvasContainer) canvasContainer.style.display = 'block';
+        syncSanitizerControls(true);
       }
 
       if (fileInput) {
@@ -1253,6 +1286,7 @@
           if (!file) return;
           if (!file.type || !file.type.startsWith('image/')) {
             root.AfterglowUtils.toast('Please select a valid image file.');
+            fileInput.value = '';
             return;
           }
           const notifyErr = (msg) => root.AfterglowUtils.toast(msg);
@@ -1269,6 +1303,20 @@
             img.src = revt.target.result;
           };
           reader.readAsDataURL(file);
+          fileInput.value = '';
+        });
+      }
+
+      if (btnClearSanitizer) {
+        btnClearSanitizer.addEventListener('click', () => {
+          sanitizerImg = null;
+          sanitizerIsMasked = true;
+          if (fileInput) fileInput.value = '';
+          if (canvas) {
+            const ctx = canvas.getContext('2d');
+            if (ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
+          syncSanitizerControls(false);
         });
       }
 
@@ -1334,6 +1382,23 @@
     }
 
     renderContent();
+
+    // Subscribe to external state changes (setFaceMode, applyPreset, resetAll)
+    const syncExternal = () => {
+      if (isSelfUpdating) return;
+      if (card.isConnected) {
+        wasConnected = true;
+      } else if (wasConnected) {
+        listeners.delete(syncExternal);
+        return;
+      }
+      if (document.activeElement && card.contains(document.activeElement) && document.activeElement.id === 'refCustomFaceTraits') {
+        return;
+      }
+      renderContent();
+    };
+    listeners.add(syncExternal);
+
     return card;
   }
 
@@ -1458,8 +1523,11 @@
       if (!strip || strip.scrollWidth <= strip.clientWidth) return;
       const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
       if (delta) {
+        const prevScrollLeft = strip.scrollLeft;
         strip.scrollLeft += delta;
-        e.preventDefault();
+        if (strip.scrollLeft !== prevScrollLeft) {
+          e.preventDefault();
+        }
       }
     }, { passive: false, capture: true });
 
@@ -1478,6 +1546,7 @@
     });
     document.addEventListener('mousemove', (e) => {
       if (!dragStrip) return;
+      if (e.buttons === 0) { dragStrip = null; return; }
       const dx = e.clientX - dragStartX;
       if (Math.abs(dx) > 5) didDrag = true;
       if (didDrag) {

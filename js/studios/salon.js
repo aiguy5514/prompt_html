@@ -1554,7 +1554,7 @@
   // --- State ---
   let salonRole = 'client';   // 'client' | 'barber'
   let salonStation = 'chair'; // 'chair' | 'stool' | 'standing'
-  const getLegacySeatingMode = () => (salonRole === 'barber' ? 'grooming_men' : (salonStation === 'stool' ? 'stool' : 'chair'));
+  const getLegacySeatingMode = () => (salonRole === 'barber' ? 'grooming_men' : (salonStation === 'stool' ? 'stool' : (salonStation === 'standing' ? 'standing' : 'chair')));
   let preserveHairTexture = true;
   let styleRef = null;
   const transferToggles = { hair: true, outfit: true, background: true, pose: false };
@@ -2068,9 +2068,7 @@
     onShufflePresets: (ctx) => { activeSalonStarterPresets = generateSalonPresets(); ctx.renderPresets(); ctx.toast('↻ Shuffled salon looks.'); },
 
     renderBeforeFields(secId, slot, ctx) {
-      if (secId === 'salonStageSec') {
-        syncSalonStageWithSeatingMode(ctx);
-      } else if (secId === 'salonHairSec') {
+      if (secId === 'salonHairSec') {
         const card = document.createElement('div');
         card.className = 'hair-texture-protect-card';
         card.innerHTML = `
@@ -2270,7 +2268,7 @@
       salonCollageGlassesKey = 'clear_frames';
       window._salonPresetCat = 'classic';
       window._salonPresetSearch = '';
-      Object.keys(transferToggles).forEach(k => { transferToggles[k] = false; });
+      Object.assign(transferToggles, { hair: true, outfit: true, background: true, pose: false });
     },
 
     serializeState: (ctx) => ({
@@ -2368,26 +2366,27 @@
 
       const sanitizeGrooming = (text) => {
         if (!isFemaleModelBarber || !text) return text;
+        const maleClientNoun = isStanding ? 'standing male client' : (isStool ? 'male client on the low stool' : 'seated male client');
         return text
-          .replace(/to the female client in the chair/gi, 'to the male client in the chair')
+          .replace(/to the female client in the chair/gi, `to the ${maleClientNoun}${isChair ? ' in the chair' : ''}`)
           .replace(/where the female model is the sole client in the room/gi, 'serene quiet shop with zero waiting crowd')
           .replace(/female model is the sole client/gi, 'female model is the practitioner attending to her male client')
           .replace(/Indian male barber shop/gi, 'Indian barbershop')
           .replace(/male barber shop/gi, 'barbershop')
-          .replace(/the female client rests her hands/gi, 'the seated male client rests his hands')
-          .replace(/the female client sits/gi, 'the seated male client sits')
-          .replace(/allowing the female client to inspect/gi, 'allowing the seated male client to inspect')
-          .replace(/female client in the chair/gi, 'male client in the chair')
-          .replace(/female client in the styling chair/gi, 'male client in the styling chair')
+          .replace(/conversing candidly with the barber/gi, 'conversing candidly with the male client')
+          .replace(/the female client rests her hands/gi, `the ${maleClientNoun} rests his hands`)
+          .replace(/the female client sits/gi, `the ${maleClientNoun} ${isStanding ? 'stands' : 'sits'}`)
+          .replace(/allowing the female client to inspect/gi, `allowing the ${maleClientNoun} to inspect`)
+          .replace(/female client in the chair/gi, isChair ? 'male client in the chair' : maleClientNoun)
+          .replace(/female client in the styling chair/gi, isChair ? 'male client in the styling chair' : maleClientNoun)
           .replace(/to the female client/gi, 'to the male client')
-          .replace(/the female client(?:'s)?/gi, m => (m.endsWith('s') || m.endsWith('S')) ? "the seated male client's" : 'the seated male client')
+          .replace(/the female client(?:'s)?/gi, m => (m.endsWith('s') || m.endsWith('S')) ? `the ${maleClientNoun}'s` : `the ${maleClientNoun}`)
           .replace(/female client/gi, 'male client')
           .replace(/female customer/gi, 'male customer')
           .replace(/two male barbers present and actively working/gi, 'the female model (barber) and one male assistant barber working side by side')
           .replace(/three male barbers working/gi, 'the female model (barber) and two male assistant barbers working')
           .replace(/second male barber/gi, 'male assistant barber')
           .replace(/other male barbers/gi, 'male assistant barbers')
-          .replace(/three male barbers/gi, 'the female model (barber) and two male assistant barbers')
           .replace(/\bThe male barber\b/g, 'Our female model (barber)')
           .replace(/\bthe male barber\b/g, 'our female model (barber)')
           .replace(/\bmale barber\b/gi, 'female model (barber)')
@@ -2464,7 +2463,7 @@
       if (!isSalonPony) {
         rawStageText = rawStageText.replace(/rear ponytail and nape silhouette/gi, 'rear haircut perimeter and nape silhouette').replace(/ponytail tail ends/gi, 'tapered hair ends');
       }
-      const stageText = sanitizeHiddenFaceText(sanitizeGrooming(sanitizeStation(rawStageText)), hideEyes, salonVeilTier, salonObfuscMode);
+      const stageText = sanitizeHiddenFaceText(sanitizeStation(sanitizeGrooming(rawStageText)), hideEyes, salonVeilTier, salonObfuscMode);
       const cleanUiLabel = (lbl) => String(lbl || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
       const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
       if (salonCollageGridLayout === '2x3') activeSalonFrames.push(values.salonCollageFrame5?.text, values.salonCollageFrame6?.text);
@@ -2620,7 +2619,7 @@
       const isActive2pPreset = SALON_PRESET_GROUPS.some(g => (g.id === 'active_2p' || g.id === 'sexy_2p' || g.id === 'shaving_barber') && g.items.some(([v]) => v === curSalonFlow));
       const twoPersonRe = /^(flirt_|active_flirt_|stool_|barber_satisfied_finish|spray_misting|carbon_comb_parting|sectioning_clips|scissor_|thinning_shears_bulk|razor_|feathering_razor_ends|blowout_|diffuser_volume|talcum_|cape_|shampoo_basin|scalp_massage_rinse|handheld_mirror_reveal|foil_nape_shave|armpit_shave|chest_hair_shave|body_hair_shave|post_shave_balm)/;
       const hasTwoPersonFrame = (outputType === 'collage') && (isActive2pPreset || activeSalonFrames.some(f => twoPersonRe.test(f || '')));
-      const isSoloClient = !isFemaleModelBarber && isChair && !hasTwoPersonFrame && rawStylistLabel.toLowerCase().includes('solo client');
+      const isSoloClient = !isFemaleModelBarber && !hasTwoPersonFrame && rawStylistLabel.toLowerCase().includes('solo client');
 
       if (isFemaleModelBarber) {
         lines.push('SOLITARY FEMALE PRACTITIONER & ALL-MALE ENVIRONMENT:');
@@ -2628,7 +2627,7 @@
         lines.push(`• ${isStanding ? 'Standing' : (isStool ? 'Stool-Seated' : 'Seated')} Male Client & All-Male Patrons: The male client ${isStanding ? 'standing upright beside her' : (isStool ? 'perched on the low backless stool' : 'in the chair')} and any background patrons or assistants are strictly male; zero secondary women in shop.`);
       } else if (isSoloClient) {
         lines.push('SOLO FEMALE CLIENT SCENE:');
-        lines.push('• Solitary Female Model: The female client seated in the styling chair is strictly alone with zero other women in the shop.');
+        lines.push(`• Solitary Female Model: The female client ${isStanding ? 'standing at her styling station' : (isStool ? 'perched on the low backless stool' : 'seated in the styling chair')} is strictly alone with zero other women in the shop.`);
       } else {
         lines.push('SOLITARY FEMALE SUBJECT & ALL-MALE ENVIRONMENT:');
         lines.push('• Solitary Female Model: The female client is strictly the ONLY woman/girl in the entire image.');
@@ -2641,10 +2640,17 @@
       }
 
       const freeSeriesToolLabel = cleanUiLabel(stageLabelVal || activeTool) || activeTool;
+      const collageLayoutDesc = salonCollageGridLayout === '2x3'
+        ? 'one single high-resolution 2×3 contact sheet with six distinct, non-identical candid 35mm documentary frames'
+        : (salonCollageGridLayout === 'triptych'
+          ? 'one single high-resolution 1×3 triptych with three distinct, non-identical candid 35mm documentary frames'
+          : (salonCollageGridLayout === 'set'
+            ? 'four separate high-resolution photorealistic editorial images capturing distinct candid 35mm documentary moments'
+            : 'one single high-resolution 2×2 editorial collage with four distinct, non-identical candid 35mm documentary frames'));
       const outputText = {
         single: 'Create one finished photorealistic image.',
         free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical candid 35mm documentary frames of the salon scene separated by thin clean dark divider borders. Keep the same subject(s), outfit, grounded authentic room architecture, and ${freeSeriesToolLabel} across all ${freeSeriesCount} frames while varying camera angle, crop distance, and stroke moment.`,
-        collage: 'Generate one single high-resolution 2×2 editorial collage with four distinct, non-identical candid 35mm documentary frames separated by thin clean dark divider borders.'
+        collage: `Generate ${collageLayoutDesc}${salonCollageGridLayout === 'set' ? '.' : ' separated by thin clean dark divider borders.'}`
       };
       lines.push('CREATIVE INTENT');
       const salonIntentLead = isAiFace
@@ -2660,11 +2666,11 @@
 
       lines.push('VENUE & ATMOSPHERE');
       const isSalonRefBg = root.AfterglowRefPicker?.isFeatureInherited('background');
-      const rawVenueText = isSalonRefBg ? root.AfterglowRefPicker.getInheritedFieldText('background') : sanitizeGrooming(sanitizeStation(S(val('salonVenue'))));
+      const rawVenueText = isSalonRefBg ? root.AfterglowRefPicker.getInheritedFieldText('background') : sanitizeStation(sanitizeGrooming(S(val('salonVenue'))));
       const venueText = isAiFace ? neutralizeHeritageForAiFace(rawVenueText) : rawVenueText;
       const designText = (val('salonDesign') && !val('salonDesign').startsWith('balanced with')) ? sanitizeStation(S(val('salonDesign'))) : '';
-      const staffText = isSoloClient ? 'Solo client seated alone at her styling station' : sanitizeGrooming(sanitizeStation(S(val('salonBarberStaff'))));
-      const bustleText = sanitizeGrooming(sanitizeStation(S(val('salonBustle'))));
+      const staffText = isSoloClient ? `Solo client ${isStanding ? 'standing alone' : (isStool ? 'perched alone' : 'seated alone')} at her styling station` : sanitizeStation(sanitizeGrooming(S(val('salonBarberStaff'))));
+      const bustleText = sanitizeStation(sanitizeGrooming(S(val('salonBustle'))));
       const bustleLabel = values.salonBustle?.label || '';
       const timeText = sanitizeStation(S(val('salonTime')));
       const rawProps = val('salonStationProps') ? sanitizeStation(S(val('salonStationProps'))) : '';
@@ -2691,7 +2697,13 @@
       const rawExpr = (!isFemaleModelBarber && root.AfterglowRefPicker?.resolveEffectiveExpression) ? root.AfterglowRefPicker.resolveEffectiveExpression(S(val('salonExpression'))) : S(val('salonExpression'));
       const cleanSalonExpr = sanitizeHiddenFaceText(isAiFace ? sanitizeForAiFace(rawExpr) : rawExpr, hideEyes, salonVeilTier, salonObfuscMode);
 
-      const maleClientExpr = cleanSalonExpr.replace(/\bherself\b/gi, 'himself').replace(/\bher\b/gi, 'his').replace(/\bshe\b/gi, 'he');
+      const toMalePronouns = (txt) => String(txt || '')
+        .replace(/\bherself\b/gi, 'himself')
+        .replace(/\bhers\b/gi, 'his')
+        .replace(/\b(with|to|for|at|behind|beside|facing|near|around|over|into|from|on|by|toward|towards|past|against|above|beneath|under|alongside)\s+her\b/gi, '$1 him')
+        .replace(/\bher\b/gi, 'his')
+        .replace(/\bshe\b/gi, 'he');
+      const maleClientExpr = toMalePronouns(cleanSalonExpr);
       if (isFemaleModelBarber && isStanding) {
         lines.push('STANDING GROOMING SESSION & BARBER ARTISAN ACTION');
         lines.push('Standing setup: Both the adult female model (barber) and her male client stand upright on the open salon floor / rubber anti-fatigue barber mat with natural relative height and clear stance separation (zero chair or stool in frame).');
@@ -2704,7 +2716,7 @@
         lines.push(`Stool setup: The male client is perched upright on a ${stoolTypeVal.replace(/^(?:a|an|the)\s+/i, '')}, backless with zero headrest or armrests.`);
         lines.push(`Model (barber) proximity to male client's stool: ${barberStoolProxVal}.`);
         lines.push(`Active grooming moment: ${isAiFace ? sanitizeForAiFace(stageText) : stageText}.`);
-        lines.push(`Male client posture & reaction: ${stoolPostVal.replace(/\bher\b/gi, 'his').replace(/\bshe\b/gi, 'he').replace(/\bclient\b/i, 'male client')}.${maleClientExpr ? ' Male client reaction: ' + maleClientExpr + '.' : ''}`, '');
+        lines.push(`Male client posture & reaction: ${toMalePronouns(stoolPostVal).replace(/\bclient\b/gi, 'male client')}.${maleClientExpr ? ' Male client reaction: ' + maleClientExpr + '.' : ''}`, '');
       } else if (isFemaleModelBarber) {
         lines.push('GROOMING SERVICE & BARBER ARTISAN ACTION');
         lines.push(`Active grooming moment: ${isAiFace ? sanitizeForAiFace(stageText) : stageText}.`);
@@ -2713,19 +2725,19 @@
         lines.push(`Male client reaction & composure: The seated male client responds calmly (${maleClientExpr}).`, '');
       } else if (isStanding) {
         lines.push('STANDING CLIENT SESSION & BARBER ACTION');
-        lines.push('Standing setup: The female client stands upright on the open salon floor / rubber anti-fatigue barber mat while the male barber stands beside or behind her working at eye level (zero chair or stool in frame).');
-        lines.push(`Active hair work: ${stageText}.`);
+        lines.push(isSoloClient ? 'Standing setup: The female client stands upright alone on the open salon floor / rubber anti-fatigue barber mat (zero chair or stool in frame).' : 'Standing setup: The female client stands upright on the open salon floor / rubber anti-fatigue barber mat while the male barber stands beside or behind her working at eye level (zero chair or stool in frame).');
+        lines.push(isSoloClient ? 'Active hair work: the female client stands calmly as a solo subject.' : `Active hair work: ${stageText}.`);
         const stPose = root.AfterglowRefPicker?.isFeatureInherited('pose') ? root.AfterglowRefPicker.getInheritedFieldText('pose') : (standingPoseVal || 'standing upright on the rubber anti-fatigue barber mat facing the mirror');
         lines.push(`Standing client pose & posture: ${stPose}.`);
         if (cleanSalonExpr) lines.push(`Client expression & reaction: ${cleanSalonExpr}.`);
         lines.push('');
-        lines.push('BARBER / STYLIST PRESENCE');
-        lines.push(`Stylist presence: ${sanitizeStation(stylistText)}.`, '');
+        lines.push(isSoloClient ? 'SOLO CLIENT PRESENCE' : 'BARBER / STYLIST PRESENCE');
+        lines.push(isSoloClient ? 'Stylist presence: Zero barbers or stylists present in frame.' : `Stylist presence: ${sanitizeStation(stylistText)}.`, '');
       } else if (isStool) {
-        lines.push('CLIENT SEATING & INTIMATE BARBER PROXIMITY');
+        lines.push(isSoloClient ? 'SOLO CLIENT STOOL SEATING' : 'CLIENT SEATING & INTIMATE BARBER PROXIMITY');
         lines.push(`Seating setup: The female client is perched on a ${stoolTypeVal.replace(/^(?:a|an|the)\s+/i, '')}, backless with zero headrest or armrests.`);
-        lines.push(`Barber proximity & body contact: The male barber stands directly behind her, ${stoolProxVal}.`);
-        lines.push(`Active hair work: ${stageText}.`);
+        if (!isSoloClient) lines.push(`Barber proximity & body contact: The male barber stands directly behind her, ${stoolProxVal}.`);
+        lines.push(isSoloClient ? 'Active hair work: the female client sits calmly as a solo subject.' : `Active hair work: ${stageText}.`);
         lines.push(`Client posture & expression: ${stoolPostVal}.${cleanSalonExpr ? ' Client facial reaction: ' + cleanSalonExpr + '.' : ''}`, '');
       } else {
         lines.push('HAIRCUT STAGE & ACTIVE ACTION');
@@ -2903,7 +2915,7 @@
       }
       lines.push('AVOID / NEGATIVE GUIDANCE', dedupeNegatives(salonNegatives).map(x => '• ' + x).join('\n'));
 
-      const outText = lines.join('\n').replace(/\n{3,}/g, '\n\n');
+      const outText = lines.join('\n').replace(/([^.])\.\.(?!\.)/g, '$1.').replace(/\n{3,}/g, '\n\n');
       const sumIds = isStanding
         ? ['mode', 'salonVenue', 'salonTime', 'salonStage', 'salonStandingPose', ...(isFemaleModelBarber ? [] : ['salonStylist']), 'salonHaircut', 'salonFaceHairCoverage', 'salonClipperGuard', 'salonCape', 'salonCamera']
         : (isFemaleModelBarber
@@ -2986,7 +2998,7 @@
         api.goSection('salonStageSec', false);
         api.buildPrompt();
       } else {
-        syncRoleSubToggleUI();
+        syncSalonStageWithSeatingMode(ctx);
       }
 
       api.exportCustomPresets = (n) => api.exportPresets(n);
@@ -3011,7 +3023,7 @@
       },
       getSeatingMode: () => getLegacySeatingMode(),
       setSeatingMode: (m) => {
-        if (m === 'grooming_men') { salonRole = 'barber'; }
+        if (m === 'grooming_men') { salonRole = 'barber'; salonStation = 'chair'; }
         else if (m === 'stool') { salonRole = 'client'; salonStation = 'stool'; }
         else if (m === 'standing') { salonStation = 'standing'; }
         else { salonRole = 'client'; salonStation = 'chair'; }

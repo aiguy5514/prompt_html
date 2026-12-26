@@ -197,7 +197,8 @@
     const afterGlowText = cleanAi(values.tfAfterGlow?.text || 'luminous real-skin radiance');
     const revealPoseText = hideWrap(cleanAi(values.tfRevealPose?.text || 'consistent matched angle'));
     const continuityAnchorText = cleanAi(values.tfContinuityAnchor?.text || 'Exact same woman across Before and After panels — identical bone structure, nose, eyes, and skin pores.');
-    const exprShiftText = hideWrap(cleanAi(values.tfExpressionShift?.text || 'quiet calm to poised confidence'));
+    const isExprOccluded = veilTier === '80_85' || veilTier === '95_100';
+    const exprShiftText = isExprOccluded ? '' : hideWrap(cleanAi(values.tfExpressionShift?.text || 'quiet calm to poised confidence'));
 
     const afterMakeupText = rp?.isFeatureInherited('makeup')
       ? rp.getInheritedFieldText('makeup')
@@ -229,7 +230,7 @@
     if (veilRule?.strict) lines.push(`• Veil & Hair Coverage: ${veilRule.strict}`);
     if (obfClause) lines.push(`• Privacy & Obfuscation Direction: ${obfClause}`);
     lines.push(`• AFTER Wardrobe & Glam: ${afterOutfitText}${ov.glassesDesc ? '; Eyewear: ' + ov.glassesDesc : ''}; ${isHidden ? 'natural obscured eye-veil privacy' : afterMakeupText}; ${afterGlowText}.`);
-    lines.push(`• Choreography & Shift: ${revealPoseText}; ${exprShiftText}.`);
+    lines.push(exprShiftText ? `• Choreography & Shift: ${revealPoseText}; ${exprShiftText}.` : `• Choreography & Shift: ${revealPoseText}.`);
 
     lines.push('', 'SETTING, LIGHT & OPTICS:');
     lines.push(`• Environment: ${values.tfVenue?.text || 'architectural daylight loft'}.`);
@@ -248,8 +249,8 @@
       lines.push('', '2×1 SPLIT COMPARISON PANELS:');
       lines.push(`• LEFT PANEL (BEFORE): ${beforeAppearanceText} with ${values.tfBeforeHairState?.text || 'unstyled hair'} in ${values.tfVenue?.text || 'studio light'}.`);
       lines.push(`• RIGHT PANEL (AFTER): Same woman transformed with ${afterHairText}, ${afterOutfitText}, ${isHidden ? 'natural obscured eye-veil privacy' : afterMakeupText}, and ${afterGlowText}.`);
-      if (veilRule?.strict) lines.push(`• Right Panel Veil Lock: ${veilRule.strict}`);
-      if (obfClause) lines.push(`• Right Panel Privacy Lock: ${obfClause}`);
+      if (veilRule?.strict) lines.push('• Right Panel Veil Lock: Apply the exact Hair Veil coverage lock defined above.');
+      if (obfClause) lines.push('• Right Panel Privacy Lock: Apply the exact Privacy & Obfuscation direction defined above.');
     }
 
     if (getCustomDirection().trim()) lines.push('', `Additional Creative Direction: ${getCustomDirection().trim()}`);

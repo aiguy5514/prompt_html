@@ -68,12 +68,27 @@
   function saveHairContinuity(data) {
     try { localStorage.setItem(HAIR_CONT_KEY, JSON.stringify({ ...data, ts: Date.now(), from: pageKey() })); } catch (e) {}
   }
+  function findHairKeys(fields) {
+    const fObj = fields || {};
+    const catIds = new Set();
+    Object.values(fObj).forEach(def => {
+      if (def?.categoryField) catIds.add(def.categoryField);
+    });
+    const isCatField = (k) => {
+      const def = fObj[k];
+      const lbl = typeof def?.label === 'function' ? '' : String(def?.label || '');
+      return def?.kind === 'cat' || catIds.has(k) || /category|family/i.test(k) || /category|family/i.test(lbl);
+    };
+    const keys = Object.keys(fObj).filter(k => !isCatField(k));
+    const cutKey = keys.find(k => /^(?:haircut|hair|hairstyle|cut)$/i.test(k) || /hair.?cut|hair.?style/i.test(k));
+    const colKey = keys.find(k => /hair.?col|hair.?tone|hair.?dye/i.test(k));
+    return { cutKey, colKey };
+  }
   function captureCurrentHair() {
     const api = getApi();
     const vals = api?.getValues?.() || {};
     const fields = api?.getFields?.() || {};
-    const cutKey = Object.keys(fields).find(k => /^(?:haircut|hair|hairstyle|cut)$/i.test(k) || /hair.?cut|hair.?style/i.test(k));
-    const colKey = Object.keys(fields).find(k => /hair.?col|hair.?tone|hair.?dye/i.test(k));
+    const { cutKey, colKey } = findHairKeys(fields);
     const cut = cutKey ? vals[cutKey]?.label : '';
     const color = colKey ? vals[colKey]?.label : '';
     if (cut || color) saveHairContinuity({ cut: cut || '', color: color || '' });
@@ -84,8 +99,7 @@
     if (!saved || !api?.getFields) { toast('No saved hair state yet — pick a haircut in any studio first.'); return; }
     const fields = api.getFields();
     const patch = {};
-    const cutKey = Object.keys(fields).find(k => /^(?:haircut|hair|hairstyle|cut)$/i.test(k) || /hair.?cut|hair.?style/i.test(k));
-    const colKey = Object.keys(fields).find(k => /hair.?col|hair.?tone|hair.?dye/i.test(k));
+    const { cutKey, colKey } = findHairKeys(fields);
     if (cutKey && saved.cut) patch[cutKey] = saved.cut;
     if (colKey && saved.color) patch[colKey] = saved.color;
     if (!Object.keys(patch).length) { toast('No matching hair controls in this studio.'); return; }
@@ -104,19 +118,21 @@
         favMigrated = true;
         const legacyRaw = localStorage.getItem(LEGACY_FAV_OPTS_KEY);
         if (legacyRaw) {
-          const legacy = JSON.parse(legacyRaw);
-          if (legacy && typeof legacy === 'object') {
-            let changed = false;
-            Object.entries(legacy).forEach(([fid, arr]) => {
-              if (!Array.isArray(arr) || !arr.length) return;
-              const cur = Array.isArray(unified[fid]) ? unified[fid] : [];
-              arr.forEach(lbl => {
-                if (lbl && !cur.includes(lbl)) { cur.push(lbl); changed = true; }
+          try {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && typeof legacy === 'object') {
+              let changed = false;
+              Object.entries(legacy).forEach(([fid, arr]) => {
+                if (!Array.isArray(arr) || !arr.length) return;
+                const cur = Array.isArray(unified[fid]) ? unified[fid] : [];
+                arr.forEach(lbl => {
+                  if (lbl && !cur.includes(lbl)) { cur.push(lbl); changed = true; }
+                });
+                unified[fid] = cur.slice(0, 30);
               });
-              unified[fid] = cur.slice(0, 30);
-            });
-            if (changed) saveFavOpts(unified);
-          }
+              if (changed) saveFavOpts(unified);
+            }
+          } catch (_) {}
           try { localStorage.removeItem(LEGACY_FAV_OPTS_KEY); } catch (_) {}
         }
       }
@@ -324,9 +340,14 @@
 
     function cleanNegItems(rawNeg, opts) {
       const nOpts = opts || {};
-      let s = String(rawNeg || '');
-      if (nOpts.stripLeadWords) s = s.replace(/\b(?:zero|no|avoid|never|strictly avoid)\s+/gi, '');
-      const arr = s.split(/[,;\n]+/).map(x => x.replace(/^[•\-*]\s*/, '').trim()).filter(Boolean);
+      const arr = String(rawNeg || '')
+        .split(/[,;\n]+/)
+        .map(x => {
+          let item = x.replace(/^[•\-*]\s*/, '').trim();
+          if (nOpts.stripLeadWords) item = item.replace(/^(?:zero|no|avoid|never|strictly avoid)\s+/i, '').trim();
+          return item;
+        })
+        .filter(Boolean);
       return nOpts.limit ? arr.slice(0, nOpts.limit) : arr;
     }
 
@@ -445,7 +466,7 @@
     const promptEl = document.getElementById('prompt');
     if (!promptEl || isApplyingDisplay) return;
     if (typeof sourceRaw === 'string') lastRawPrompt = sourceRaw;
-    const base = lastRawPrompt || promptEl.value || '';
+    const base = typeof sourceRaw === 'string' ? sourceRaw : lastRawPrompt;
     const activeSnipCount = loadActiveSnippetIds().filter(id => loadSnippets().some(s => s.id === id)).length;
     const snipBadge = document.getElementById('agPinsBadge');
     if (snipBadge) {
@@ -630,8 +651,9 @@
     return axes.map(a => {
       const keys = Object.keys(fields).filter(k => {
         if (locked.has(k)) return false;
-        const f = fields[k];
-        if (!Array.isArray(f?.opts) || f.opts.length < 2) return false;
+        if (api?.isFieldVisible && !api.isFieldVisible(k)) return false;
+        const opts = (api?.getVisibleOpts ? api.getVisibleOpts(k) : fields[k]?.opts) || [];
+        if (!Array.isArray(opts) || opts.length < 2) return false;
         return a.match(k);
       });
       return { ...a, count: keys.length, keys };
@@ -658,10 +680,16 @@
     // Save original values
     const orig = { ...values };
     const results = [];
+    const seenPrompts = new Set();
     const oldSkip = api.buildPrompt._skipSave;
     api.buildPrompt._skipSave = true;
     suppressHairCapture = true;
     try {
+      const baseRaw = api.buildPrompt();
+      const baseStaged = runPipeline(baseRaw).staged;
+      const baseFormatted = formatPrompt(baseStaged, activeAdapter, { tighten: tightenOn, budget: activeBudget });
+      seenPrompts.add(baseFormatted);
+
       for (let i = 0; i < count; i++) {
         // Restore baseline before applying variation
         Object.keys(orig).forEach(k => { values[k] = orig[k]; });
@@ -681,9 +709,9 @@
         } else {
           targetKeys.forEach(k => {
             const opts = getOpts(k);
-            const curIdx = Math.max(0, opts.indexOf(orig[k]));
-            const step = Math.max(1, Math.floor(opts.length / Math.max(2, count)));
-            const pick = opts[(curIdx + (i + 1) * step) % opts.length];
+            const candidates = opts.filter(o => o !== orig[k]);
+            if (!candidates.length) return;
+            const pick = candidates[i % candidates.length];
             if (pick) {
               values[k] = pick;
               const fLbl = String((typeof fields[k]?.label === 'function' ? fields[k].label(api?.ctx) : fields[k]?.label) || k);
@@ -694,17 +722,18 @@
         const raw = api.buildPrompt();
         const { staged } = runPipeline(raw);
         const formatted = formatPrompt(staged, activeAdapter, { tighten: tightenOn, budget: activeBudget });
+        if (seenPrompts.has(formatted)) continue;
+        seenPrompts.add(formatted);
         results.push({
-          index: i + 1,
-          label: changes.slice(0, 3).join(' · ') || `Variation ${i + 1}`,
+          index: results.length + 1,
+          label: changes.slice(0, 3).join(' · ') || `Variation ${results.length + 1}`,
           prompt: formatted
         });
       }
     } finally {
       Object.keys(orig).forEach(k => { values[k] = orig[k]; });
       api.buildPrompt._skipSave = oldSkip;
-      const restoredRaw = api.buildPrompt();
-      applyDisplayTransform(restoredRaw);
+      api.buildPrompt();
       suppressHairCapture = false;
     }
     return results;
@@ -965,6 +994,11 @@
     const promptEl = document.getElementById('prompt');
     if (!promptEl || document.getElementById('agAdapterBar')) return;
     lastRawPrompt = promptEl.value || '';
+    promptEl.addEventListener('input', () => {
+      if (!isApplyingDisplay && activeAdapter === 'raw' && !tightenOn) {
+        lastRawPrompt = promptEl.value;
+      }
+    });
 
     // 1. Insert Adapter + Budget + Tighten bar right before .prompt-meta
     const metaEl = promptEl.parentElement?.querySelector('.prompt-meta');
@@ -1088,8 +1122,7 @@
       const api = getApi();
       const vals = api?.getValues?.() || {};
       const fields = api?.getFields?.() || {};
-      const cutKey = Object.keys(fields).find(k => /^(?:haircut|hair|hairstyle|cut)$/i.test(k) || /hair.?cut|hair.?style/i.test(k));
-      const colKey = Object.keys(fields).find(k => /hair.?col|hair.?tone|hair.?dye/i.test(k));
+      const { cutKey, colKey } = findHairKeys(fields);
       return `${cutKey ? (vals[cutKey]?.label || '') : ''}|${colKey ? (vals[colKey]?.label || '') : ''}`;
     };
     let lastHairSig = readHairSig();
@@ -1273,7 +1306,9 @@
         const b = document.createElement('span');
         b.className = 'ag-ignored-badge is-flux';
         b.textContent = 'Ignored by Flux';
-        t.parentElement.insertBefore(b, row.querySelector('.ag-chip-strip'));
+        const strip = row.querySelector('.ag-chip-strip');
+        if (strip && strip.parentElement) strip.parentElement.insertBefore(b, strip);
+        else row.appendChild(b);
       }
     });
 

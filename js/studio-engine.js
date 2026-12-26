@@ -54,7 +54,7 @@
     return { title, filename: `afterglow-${studioTag}-${slug}.json` };
   }
 
-  function summarizePresetChanges(preset, prevValues, fieldDefs) {
+  function summarizePresetChanges(preset, prevValues, fieldDefs, ctx) {
     const changes = [], allSettings = [];
     if (!preset) return { changes, allSettings };
     const src = preset.set || preset.values || preset.edits || {};
@@ -65,7 +65,7 @@
       const oldVal = prevValues ? prevValues[k] : null;
       const oldLbl = typeof oldVal === 'object' && oldVal !== null ? (oldVal.label || oldVal.text || '') : String(oldVal || '').trim();
       const rawLabel = typeof fld?.label === 'function'
-        ? (() => { try { return fld.label(); } catch (_) { return ''; } })()
+        ? (() => { try { return fld.label(ctx); } catch (_) { return ''; } })()
         : fld?.label;
       const cleanName = (typeof rawLabel === 'string' ? rawLabel : '')
         .replace(/\s*\(.*?\)/, '')
@@ -189,10 +189,16 @@
         <span class="ag-role-subrow-hint" id="agRoleSubHint"></span>
       </div>` : '';
 
+    const evalNoteVal = (v, fb) => {
+      if (typeof v === 'function') {
+        try { return String(v() ?? fb); } catch (_) { return fb; }
+      }
+      return String(v ?? fb);
+    };
     const roleNoteHtml = cfg.roleToggle?.clientNote ? `
       <div class="ag-role-note-wrap" id="agRoleNoteWrap">
-        <label class="ag-role-note-label" for="agRoleNoteInput" id="agRoleNoteLabel">${escapeHtml(cfg.roleToggle.clientNote.label || 'Role / Client Note')}</label>
-        <input type="text" class="ag-role-note-input" id="agRoleNoteInput" placeholder="${escapeHtml(cfg.roleToggle.clientNote.placeholder || '')}">
+        <label class="ag-role-note-label" for="agRoleNoteInput" id="agRoleNoteLabel">${escapeHtml(evalNoteVal(cfg.roleToggle.clientNote.label, 'Role / Client Note'))}</label>
+        <input type="text" class="ag-role-note-input" id="agRoleNoteInput" placeholder="${escapeHtml(evalNoteVal(cfg.roleToggle.clientNote.placeholder, ''))}">
       </div>` : '';
 
     const roleBarHtml = cfg.roleToggle ? `
@@ -387,7 +393,7 @@
     function val(id) { return values[id]?.text || ''; }
     function labelOf(id) { return values[id]?.label || ''; }
 
-    function findOptFuzzy(fieldKey, target) {
+    function findOptFuzzy(fieldKey, target, strict = false) {
       const f = fields[fieldKey];
       if (!f || !Array.isArray(f.opts) || target == null) return null;
       const str = String(target).trim();
@@ -397,7 +403,7 @@
         || f.opts.find(x => x.label && x.label.trim().toLowerCase() === lower)
         || f.opts.find(x => x.text && x.text.trim().toLowerCase() === lower)
         || f.opts.find(x => x.label && (x.label.toLowerCase().includes(lower) || lower.includes(x.label.toLowerCase())))
-        || { label: str, text: str };
+        || (strict ? null : { label: str, text: str });
     }
 
     function isFieldVisible(id) {
@@ -561,9 +567,11 @@
       isRestoringUndo = true;
       try {
         const cur = JSON.stringify(buildSavePayload(false));
+        const prev = undoStack[undoStack.length - 1];
+        const parsed = JSON.parse(prev);
+        applyStatePayload(parsed);
+        undoStack.pop();
         redoStack.push(cur);
-        const prev = undoStack.pop();
-        applyStatePayload(JSON.parse(prev));
         renderTabs();
         renderPresets();
         syncRoleBar();
@@ -584,9 +592,11 @@
       isRestoringUndo = true;
       try {
         const cur = JSON.stringify(buildSavePayload(false));
+        const next = redoStack[redoStack.length - 1];
+        const parsed = JSON.parse(next);
+        applyStatePayload(parsed);
+        redoStack.pop();
         undoStack.push(cur);
-        const next = redoStack.pop();
-        applyStatePayload(JSON.parse(next));
         renderTabs();
         renderPresets();
         syncRoleBar();
@@ -1216,9 +1226,12 @@
         cd.value = customDirection;
         cd.addEventListener('input', e => {
           customDirection = e.target.value;
-          buildPrompt._skipSave = true;
-          buildPrompt();
-          buildPrompt._skipSave = false;
+          try {
+            buildPrompt._skipSave = true;
+            buildPrompt();
+          } finally {
+            buildPrompt._skipSave = false;
+          }
           scheduleSave();
         });
       }
@@ -1226,9 +1239,12 @@
         en.value = extraNegative;
         en.addEventListener('input', e => {
           extraNegative = e.target.value;
-          buildPrompt._skipSave = true;
-          buildPrompt();
-          buildPrompt._skipSave = false;
+          try {
+            buildPrompt._skipSave = true;
+            buildPrompt();
+          } finally {
+            buildPrompt._skipSave = false;
+          }
           scheduleSave();
         });
       }
@@ -1250,7 +1266,6 @@
           outputType = e.target.value;
           if (typeof cfg.onOutputTypeChange === 'function') cfg.onOutputTypeChange(outputType, ctx);
           renderFields();
-          syncFinishModePanels();
           buildPrompt();
         });
       }
@@ -1445,7 +1460,7 @@
       renderFields();
       buildPrompt();
 
-      const diffResult = summarizePresetChanges(p, prevValues, fields);
+      const diffResult = summarizePresetChanges(p, prevValues, fields, ctx);
       showAppliedPresetBanner(p.title, diffResult, onSavePreset || null);
       if (diffResult.changes.length) {
         const sum = diffResult.changes.slice(0, 3).join(' · ') + (diffResult.changes.length > 3 ? ` (+${diffResult.changes.length - 3} more)` : '');
@@ -1810,11 +1825,13 @@
 
     function applyStatePayload(o) {
       if (!o || typeof o !== 'object') return;
-      Object.entries(o.v || {}).forEach(([k, lbl]) => {
-        if (!fields[k]) return;
-        const m = fields[k].opts?.find(x => x.label === lbl) || findOptFuzzy(k, lbl);
-        if (m) values[k] = m;
-      });
+      if (o.v && typeof o.v === 'object' && !Array.isArray(o.v)) {
+        Object.entries(o.v).forEach(([k, lbl]) => {
+          if (!fields[k]) return;
+          const m = fields[k].opts?.find(x => x.label === lbl) || findOptFuzzy(k, lbl, true);
+          if (m) values[k] = m;
+        });
+      }
       if (o.c && typeof o.c === 'object' && !Array.isArray(o.c)) {
         Object.entries(o.c).forEach(([k, v]) => {
           if (Object.prototype.hasOwnProperty.call(checkState, k)) checkState[k] = !!v;
@@ -1840,7 +1857,7 @@
         customPresets = o.u.filter(p => p && typeof p === 'object' && !Array.isArray(p)).map((p, idx) => {
           const rec = {};
           Object.entries(p.set || {}).forEach(([k, lbl]) => {
-            const m = findOptFuzzy(k, lbl);
+            const m = findOptFuzzy(k, lbl, true);
             if (m) rec[k] = m;
           });
           return sanitizePresetFields(p, 'user_' + Date.now() + '_' + idx, 'Custom Look', '', rec);
@@ -1850,6 +1867,8 @@
     }
 
     function save() {
+      clearTimeout(saveTimer);
+      saveTimer = null;
       try { localStorage.setItem(cfg.storageKey, JSON.stringify(buildSavePayload(true))); }
       catch (e) {
         console.warn('[AfterglowEngine] State save failed (storage quota?):', e);
@@ -1906,6 +1925,7 @@
       activeShot = 'all';
       activePreset = '';
       if (typeof cfg.onReset === 'function') cfg.onReset(ctx);
+      document.dispatchEvent(new CustomEvent('afterglow:studio-reset', { detail: { studioId: cfg.id } }));
       renderPresets();
       syncRoleBar();
       renderFields();
@@ -2007,6 +2027,13 @@
           setTimeout(() => card.classList.remove('pulse-highlight'), 1200);
         }
       });
+      root.addEventListener('pagehide', () => {
+        if (saveTimer) {
+          clearTimeout(saveTimer);
+          saveTimer = null;
+          save();
+        }
+      });
     }
 
     if (!root.__agGlobalSelectKeysBound) {
@@ -2021,7 +2048,7 @@
       });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
-          if (document.querySelector('.ag-opt-browser-backdrop, #agVaultModal.open, #atelierSearchModal.open, #agDiffModal.open, #agVariationsModal.open, #agPinsModal.open, #agShortcutsModal.open, #agIdentityModal.open, #agParserModal.open, [data-ag-modal].open, [role="dialog"][aria-modal="true"].open')) return;
+          if (root.AfterglowUtils.hasOpenModal('#historyModal')) return;
           document.querySelectorAll('.custom-select.open').forEach(c => {
             c.classList.remove('open');
             c.querySelector('.select-trigger')?.setAttribute('aria-expanded', 'false');
@@ -2131,9 +2158,12 @@
         clearTimeout(roleNoteTimer);
         roleNoteTimer = setTimeout(() => {
           roleNoteUndoPushed = false;
-          buildPrompt._skipSave = true;
-          buildPrompt();
-          buildPrompt._skipSave = false;
+          try {
+            buildPrompt._skipSave = true;
+            buildPrompt();
+          } finally {
+            buildPrompt._skipSave = false;
+          }
           scheduleSave();
         }, 120);
       });
@@ -2190,7 +2220,7 @@
       saveCustomPreset,
       exportPresets,
       importPresetsFromData,
-      summarizePresetChanges: (p, prev) => summarizePresetChanges(p, prev, fields),
+      summarizePresetChanges: (p, prev) => summarizePresetChanges(p, prev, fields, ctx),
       showAppliedPresetBanner: (t, d, cb) => showAppliedPresetBanner(t, d, cb),
       getCustomPresets: () => customPresets,
       getStarterPresets: ctx.getStarterPresets,

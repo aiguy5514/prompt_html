@@ -126,8 +126,8 @@
     { id: 'rom_diner_stop', title: 'Retro Diner Helmet Stop', badge: 'Bike Stop', desc: 'Bareheaded by chrome cruiser with helmets on mirrors', ratio: '3:4', hairMoisture: 'dry', set: { romanceSetting: 'Roadside retro diner stop', romanceDynamic: 'Chin resting softly on his shoulder', romanceHelmetMode: 'Helmets resting', romanceLighting: 'Dim warm tungsten' } },
     { id: 'rom_monsoon_umbrella', title: 'Monsoon Shared Umbrella', badge: 'Rain Date', desc: 'Damp city twilight, shared clear umbrella & warm cafe spill', ratio: '4:5', hairMoisture: 'damp', set: { romanceSetting: 'Rainy cobblestone street stroll', romanceDynamic: 'Sharing one clear umbrella', romanceLighting: 'Neon noir rain reflections on wet pavement' } },
     { id: 'rom_rooftop_bistro', title: 'Candlelit Rooftop Bistro', badge: 'Date', desc: 'Warm candlelight across linen table with soft city lights', ratio: '3:4', hairMoisture: 'dry', set: { romanceSetting: 'Candlelight rustic bistro dinner', romanceDynamic: 'Candlelit across-table toast', romanceLighting: 'Dim warm tungsten' } },
-    { id: 'rom_espresso_corner', title: 'Morning Espresso Corner', badge: 'Candid', desc: 'Sunlit sidewalk cafe, quiet laughter & relaxed separates', ratio: '4:5', hairMoisture: 'dry', set: { romanceSetting: 'Sunday morning farmers market', romanceDynamic: 'Morning espresso counter', romanceLighting: 'Soft natural window light' } },
-    { id: 'rom_hill_station_mist', title: 'Misty Hill Station Turn', badge: 'Touring', desc: 'Cool mountain hairpins, damp air & intertwined hands', ratio: '3:4', hairMoisture: 'damp', set: { romanceSetting: 'Scenic mountain highway rest stop', romanceDynamic: 'Rooftop terrace twilight standing arm-in-arm', romanceLighting: 'Overcast daylight' } }
+    { id: 'rom_espresso_corner', title: 'Morning Espresso Corner', badge: 'Candid', desc: 'Sunlit sidewalk cafe, quiet laughter & relaxed separates', ratio: '4:5', hairMoisture: 'dry', set: { romanceSetting: 'Botanical conservatory café', romanceDynamic: 'Morning espresso counter', romanceLighting: 'Soft natural window light' } },
+    { id: 'rom_hill_station_mist', title: 'Misty Hill Station Turn', badge: 'Touring', desc: 'Cool mountain hairpins, damp air & intertwined hands', ratio: '3:4', hairMoisture: 'damp', set: { romanceSetting: 'Scenic mountain highway rest stop', romanceDynamic: 'Intertwined fingers detail', romanceLighting: 'Overcast daylight' } }
   ];
 
   function buildPrompt(ctx) {
@@ -227,7 +227,7 @@
     if (isBike || helmetObj.id !== 'none') {
       if (helmetObj.id === 'resting') {
         lines.push('• Motorcycle Helmet Continuity: Both riders are completely bareheaded enjoying the view — helmets resting securely on handlebar mirrors.');
-      } else if (helmetObj.id === 'open_face') {
+      } else if (['open_face', 'tinted_visor', 'carried'].includes(helmetObj.id)) {
         lines.push(`• Motorcycle Helmet Continuity: ${helmetObj.text}.`);
       } else {
         lines.push(`• Windblown Open-Air Rule: ${helmetObj.text}.`);

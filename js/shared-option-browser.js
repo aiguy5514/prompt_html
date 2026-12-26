@@ -101,6 +101,12 @@
     return badges.slice(0, 3);
   }
 
+  function getOptKey(o) {
+    if (!o) return '';
+    if (o.value !== undefined && o.value !== null && String(o.value) !== '') return String(o.value);
+    return `${o.cat || 'all'}::${o.label || ''}`;
+  }
+
   function loadMap(key) {
     try { return JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch (e) { return {}; }
   }
@@ -164,7 +170,7 @@
     { label: 'Sideburns', q: 'sideburn', re: /\bsideburns?\b/ },
     { label: 'Crown', q: 'crown', re: /\bcrown\b/ },
     { label: 'Bangs', q: 'bangs', re: /\b(?:bangs|fringe)\b/ },
-    { label: 'Layers', q: 'layer', re: /\blayers?|layered\b/ },
+    { label: 'Layers', q: 'layer', re: /\b(?:layers?|layered)\b/ },
     { label: 'Ends / Tips', q: 'ends', re: /\b(?:ends|tips)\b/ },
     // Haircuts & Moisture
     { label: 'Bob', q: 'bob', re: /\bbobs?\b/ },
@@ -247,11 +253,17 @@
 
   let activeModal = null;
   let focusTimer = null;
+  let searchDebounceTimer = null;
   let releaseModalFocus = null;
+  let activeReturnFocus = null;
 
   function closeModal() {
     clearTimeout(focusTimer);
     focusTimer = null;
+    clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = null;
+    const returnEl = activeReturnFocus;
+    activeReturnFocus = null;
     if (releaseModalFocus) {
       const fn = releaseModalFocus;
       releaseModalFocus = null;
@@ -261,6 +273,9 @@
       activeModal.remove();
       activeModal = null;
       document.removeEventListener('keydown', onModalKeyDown, true);
+    }
+    if (returnEl && typeof returnEl.focus === 'function' && document.contains(returnEl)) {
+      try { returnEl.focus(); } catch (e) {}
     }
   }
 
@@ -294,6 +309,10 @@
       cards.forEach(c => c.classList.remove('kbd-active'));
       cards[next].classList.add('kbd-active');
       cards[next].scrollIntoView({ block: 'nearest' });
+      const titleBtn = cards[next].querySelector('.ag-ob-card-titles');
+      if (titleBtn && typeof titleBtn.focus === 'function') {
+        try { titleBtn.focus({ preventScroll: true }); } catch (_) { titleBtn.focus(); }
+      }
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
       if (isSearchFocused && e.key === 'ArrowLeft') return;
       e.preventDefault();
@@ -302,6 +321,10 @@
       cards.forEach(c => c.classList.remove('kbd-active'));
       cards[prev].classList.add('kbd-active');
       cards[prev].scrollIntoView({ block: 'nearest' });
+      const titleBtn = cards[prev].querySelector('.ag-ob-card-titles');
+      if (titleBtn && typeof titleBtn.focus === 'function') {
+        try { titleBtn.focus({ preventScroll: true }); } catch (_) { titleBtn.focus(); }
+      }
     } else if (e.key === 'Enter' && isSearchFocused) {
       e.preventDefault();
       const target = cards[curIdx >= 0 ? curIdx : 0];
@@ -317,10 +340,12 @@
       opts = [],
       currentOpt = null,
       formatCat = (c) => c,
+      returnFocusEl = null,
       onSelect = () => {}
     } = cfg || {};
 
     if (!opts.length) return;
+    activeReturnFocus = returnFocusEl || null;
 
     let activeCat = 'all';
     let query = '';
@@ -330,6 +355,25 @@
 
     // Resolve explicit or semantic auto-categories so the sidebar & group headers are populated
     const { cats, getCat } = resolveCategories(opts);
+
+    // Per-open caches for search blobs, stable keys, and synergy evaluations
+    const optKeyCache = new Map();
+    const optBlobCache = new Map();
+    const optSynergyCache = new Map();
+    const currentKey = currentOpt ? getOptKey(currentOpt) : '';
+    const getCachedKey = (o) => {
+      if (!optKeyCache.has(o)) optKeyCache.set(o, getOptKey(o));
+      return optKeyCache.get(o);
+    };
+    const getCachedSynergy = (o) => {
+      if (!optSynergyCache.has(o)) {
+        const res = (window.AfterglowSynergy && typeof window.AfterglowSynergy.getOptionSynergy === 'function')
+          ? window.AfterglowSynergy.getOptionSynergy(fieldId, o)
+          : null;
+        optSynergyCache.set(o, res);
+      }
+      return optSynergyCache.get(o);
+    };
 
     const backdrop = document.createElement('div');
     backdrop.className = 'ag-opt-browser-backdrop';
@@ -346,8 +390,8 @@
           <div class="ag-ob-search-row">
             <input type="search" class="ag-ob-search" placeholder="Search by name, tool, or prompt keyword…" autocomplete="off">
             <div class="ag-ob-view-toggle" role="group" aria-label="Layout view">
-              <button type="button" class="ag-ob-view-btn ${viewMode === 'grid' ? 'active' : ''}" data-view="grid" title="Grid view" aria-label="Grid view">⊞</button>
-              <button type="button" class="ag-ob-view-btn ${viewMode === 'list' ? 'active' : ''}" data-view="list" title="Compact list view" aria-label="Compact list view">☰</button>
+              <button type="button" class="ag-ob-view-btn ${viewMode === 'grid' ? 'active' : ''}" data-view="grid" aria-pressed="${viewMode === 'grid'}" title="Grid view" aria-label="Grid view">⊞</button>
+              <button type="button" class="ag-ob-view-btn ${viewMode === 'list' ? 'active' : ''}" data-view="list" aria-pressed="${viewMode === 'list'}" title="Compact list view" aria-label="Compact list view">☰</button>
             </div>
           </div>
           <div class="ag-ob-pills" style="display:none;"></div>
@@ -372,7 +416,11 @@
       btn.addEventListener('click', () => {
         viewMode = btn.dataset.view === 'list' ? 'list' : 'grid';
         saveViewMode(viewMode);
-        viewBtns.forEach(b => b.classList.toggle('active', b === btn));
+        viewBtns.forEach(b => {
+          const isActive = b === btn;
+          b.classList.toggle('active', isActive);
+          b.setAttribute('aria-pressed', String(isActive));
+        });
         grid.classList.toggle('is-list', viewMode === 'list');
       });
     });
@@ -381,8 +429,9 @@
       const favs = new Set(getFavorites(fieldId));
       const recs = new Set(getRecents(fieldId));
       return opts.filter(o => {
-        if (activeCat === '__fav__') return favs.has(o.label);
-        if (activeCat === '__rec__') return recs.has(o.label);
+        const k = getCachedKey(o);
+        if (activeCat === '__fav__') return favs.has(k);
+        if (activeCat === '__rec__') return recs.has(k);
         if (activeCat !== 'all' && getCat(o) !== activeCat) return false;
         return true;
       });
@@ -391,9 +440,7 @@
     function renderPills() {
       const pool = getCategoryPool();
       const pills = computePillsForPool(pool);
-      const synCount = (window.AfterglowSynergy && typeof window.AfterglowSynergy.getOptionSynergy === 'function')
-        ? pool.filter(o => window.AfterglowSynergy.getOptionSynergy(fieldId, o)).length
-        : 0;
+      const synCount = pool.filter(o => getCachedSynergy(o)).length;
       if (synCount < 1 && onlySynergy) onlySynergy = false;
       const activeCount = activePills.size + (onlySynergy ? 1 : 0);
       if (!pills.length && synCount < 1 && activeCount === 0) {
@@ -403,14 +450,14 @@
       }
       pillsEl.style.display = 'flex';
       const synPillHtml = synCount >= 1
-        ? `<button type="button" class="ag-ob-pill ag-ob-pill-syn ${onlySynergy ? 'active' : ''}" data-syn="1">✨ Enhances Look (${synCount})</button>`
+        ? `<button type="button" class="ag-ob-pill ag-ob-pill-syn ${onlySynergy ? 'active' : ''}" data-syn="1" aria-pressed="${onlySynergy}">✨ Enhances Look (${synCount})</button>`
         : '';
       const clearHtml = activeCount > 0
         ? `<button type="button" class="ag-ob-pill ag-ob-pill-clear" data-clear="1">✕ Clear (${activeCount})</button>`
         : '';
       pillsEl.innerHTML = `<span class="ag-ob-pills-lbl">Quick filters:</span>` +
         synPillHtml +
-        pills.map(p => `<button type="button" class="ag-ob-pill ${activePills.has(p.q) ? 'active' : ''}" data-q="${escapeHtml(p.q)}">${escapeHtml(p.label)}</button>`).join('') +
+        pills.map(p => `<button type="button" class="ag-ob-pill ${activePills.has(p.q) ? 'active' : ''}" data-q="${escapeHtml(p.q)}" aria-pressed="${activePills.has(p.q)}">${escapeHtml(p.label)}</button>`).join('') +
         clearHtml;
       pillsEl.querySelectorAll('.ag-ob-pill').forEach(pill => {
         pill.addEventListener('click', () => {
@@ -431,7 +478,10 @@
     }
 
     function getOptBlob(o) {
-      return `${o.label || ''} ${o.text || ''} ${o.desc || ''} ${formatCat(getCat(o) || '')}`.toLowerCase();
+      if (!optBlobCache.has(o)) {
+        optBlobCache.set(o, `${o.label || ''} ${o.text || ''} ${o.desc || ''} ${formatCat(getCat(o) || '')}`.toLowerCase());
+      }
+      return optBlobCache.get(o);
     }
 
     function renderSidebar() {
@@ -439,8 +489,8 @@
       const recs = new Set(getRecents(fieldId));
       const topItems = [
         { id: 'all', label: '✦ All Options', count: opts.length },
-        { id: '__fav__', label: '★ Starred', count: opts.filter(o => favs.has(o.label)).length },
-        { id: '__rec__', label: '🕒 Recently Used', count: opts.filter(o => recs.has(o.label)).length }
+        { id: '__fav__', label: '★ Starred', count: opts.filter(o => favs.has(getCachedKey(o))).length },
+        { id: '__rec__', label: '🕒 Recently Used', count: opts.filter(o => recs.has(getCachedKey(o))).length }
       ];
       const catItems = cats.map(c => ({
         id: c,
@@ -448,7 +498,7 @@
         count: opts.filter(o => getCat(o) === c).length
       }));
       const renderBtn = (it) => `
-        <button type="button" class="ag-ob-cat-btn ${activeCat === it.id ? 'active' : ''}" data-cat="${escapeHtml(it.id)}">
+        <button type="button" class="ag-ob-cat-btn ${activeCat === it.id ? 'active' : ''}" data-cat="${escapeHtml(it.id)}"${activeCat === it.id ? ' aria-current="true"' : ''}>
           <span class="ag-ob-cat-name">${escapeHtml(it.label)}</span>
           <span class="ag-ob-cat-cnt">${it.count}</span>
         </button>
@@ -469,14 +519,13 @@
     }
 
     function makeCard(o, favs, currentFieldText) {
-      const isSel = currentOpt && (currentOpt === o || currentOpt.label === o.label);
-      const isFav = favs.has(o.label);
+      const key = getCachedKey(o);
+      const isSel = currentOpt && (currentOpt === o || currentKey === key);
+      const isFav = favs.has(key);
       const conflict = (!isSel && window.AfterglowLinter && typeof window.AfterglowLinter.getOptionConflict === 'function')
         ? window.AfterglowLinter.getOptionConflict(`${o.label || ''} ${o.text || ''}`, currentFieldText)
         : null;
-      const synergy = (!isSel && !conflict && window.AfterglowSynergy && typeof window.AfterglowSynergy.getOptionSynergy === 'function')
-        ? window.AfterglowSynergy.getOptionSynergy(fieldId, o)
-        : null;
+      const synergy = (!isSel && !conflict) ? getCachedSynergy(o) : null;
       let title = o.label || '';
       let kicker = '';
       if (title.includes(' · ')) {
@@ -513,7 +562,7 @@
             ${kicker ? `<div class="ag-ob-card-sub">${escapeHtml(kicker)}</div>` : ''}
             <div class="ag-ob-card-title">${escapeHtml(title)}</div>
           </div>
-          <button type="button" class="ag-ob-star ${isFav ? 'fav' : ''}" title="${isFav ? 'Remove from Starred' : 'Add to Starred'}" aria-label="${isFav ? 'Remove from Starred' : 'Add to Starred'}">${isFav ? '★' : '☆'}</button>
+          <button type="button" class="ag-ob-star ${isFav ? 'fav' : ''}" aria-pressed="${isFav}" title="${isFav ? 'Remove from Starred' : 'Add to Starred'}" aria-label="${isFav ? 'Remove from Starred' : 'Add to Starred'}">${isFav ? '★' : '☆'}</button>
         </div>
         ${preview ? `<div class="ag-ob-card-preview">${escapeHtml(preview)}</div>` : ''}
         ${hasMeta || isDisabled ? `
@@ -524,11 +573,23 @@
         ` : ''}
       `;
 
-      card.querySelector('.ag-ob-star').addEventListener('click', (e) => {
+      const starBtn = card.querySelector('.ag-ob-star');
+      starBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        toggleFavorite(fieldId, o.label);
-        renderSidebar();
-        renderGrid();
+        const nowFav = toggleFavorite(fieldId, key);
+        starBtn.classList.toggle('fav', nowFav);
+        starBtn.textContent = nowFav ? '★' : '☆';
+        starBtn.setAttribute('aria-pressed', String(nowFav));
+        const starLabel = nowFav ? 'Remove from Starred' : 'Add to Starred';
+        starBtn.title = starLabel;
+        starBtn.setAttribute('aria-label', starLabel);
+        const updatedFavs = new Set(getFavorites(fieldId));
+        const favCntEl = sidebar.querySelector('.ag-ob-cat-btn[data-cat="__fav__"] .ag-ob-cat-cnt');
+        if (favCntEl) favCntEl.textContent = String(opts.filter(item => updatedFavs.has(getCachedKey(item))).length);
+        if (activeCat === '__fav__') {
+          renderPills();
+          renderGrid();
+        }
       });
 
       card.addEventListener('click', (e) => {
@@ -561,17 +622,16 @@
       const effectiveQ = [query, ...activePills].filter(Boolean).join(' ').trim();
 
       let filtered = opts.filter(o => {
-        if (activeCat === '__fav__' && !favs.has(o.label)) return false;
-        if (activeCat === '__rec__' && !recs.includes(o.label)) return false;
+        const k = getCachedKey(o);
+        if (activeCat === '__fav__' && !favs.has(k)) return false;
+        if (activeCat === '__rec__' && !recs.includes(k)) return false;
         if (activeCat !== 'all' && activeCat !== '__fav__' && activeCat !== '__rec__' && getCat(o) !== activeCat) return false;
-        if (onlySynergy && window.AfterglowSynergy?.getOptionSynergy) {
-          if (!window.AfterglowSynergy.getOptionSynergy(fieldId, o)) return false;
-        }
+        if (onlySynergy && !getCachedSynergy(o)) return false;
         return matchesTokens(getOptBlob(o), effectiveQ);
       });
 
       if (activeCat === '__rec__') {
-        filtered.sort((a, b) => recs.indexOf(a.label) - recs.indexOf(b.label));
+        filtered.sort((a, b) => recs.indexOf(getCachedKey(a)) - recs.indexOf(getCachedKey(b)));
       }
 
       const activeFilterTotal = activePills.size + (onlySynergy ? 1 : 0) + (query.trim() ? 1 : 0);
@@ -603,9 +663,15 @@
 
       // Show clean grouped section headers inside the grid when viewing All Options with 2+ categories
       if (activeCat === 'all' && cats.length >= 2) {
+        const grouped = new Map();
+        filtered.forEach(o => {
+          const c = getCat(o);
+          if (!grouped.has(c)) grouped.set(c, []);
+          grouped.get(c).push(o);
+        });
         cats.forEach(c => {
-          const groupItems = filtered.filter(o => getCat(o) === c);
-          if (!groupItems.length) return;
+          const groupItems = grouped.get(c);
+          if (!groupItems || !groupItems.length) return;
           const hdr = document.createElement('div');
           hdr.className = 'ag-ob-group-header';
           const hdrLabel = c === '__other__' ? '✦ More Options' : formatCat(c);
@@ -624,8 +690,12 @@
       if (e.target === backdrop) closeModal();
     });
     searchEl.addEventListener('input', () => {
-      query = searchEl.value;
-      renderGrid();
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(() => {
+        searchDebounceTimer = null;
+        query = searchEl.value;
+        renderGrid();
+      }, 80);
     });
 
     document.body.appendChild(backdrop);
@@ -633,9 +703,10 @@
     renderSidebar();
     renderPills();
     renderGrid();
+    // Focus searchEl before trapFocus schedules its focus fallback so focus never flickers to the close button
+    try { searchEl.focus(); } catch (e) {}
     releaseModalFocus = window.AfterglowUtils.trapFocus(backdrop.querySelector('.ag-opt-browser'), closeModal);
     document.addEventListener('keydown', onModalKeyDown, true);
-    focusTimer = setTimeout(() => { if (activeModal === backdrop) searchEl.focus(); }, 10);
   }
 
   function filterMenu(menu, q, activeCat = 'all') {
@@ -739,13 +810,16 @@
     const fieldLabel = selectEl.getAttribute('aria-label')
       || (labelEl ? labelEl.textContent.replace(/:\s*$/, '').trim() : 'Select Option');
     const currentOpt = opts[selectEl.selectedIndex] || null;
+    const fieldId = selectEl.id || 'native-select';
     open({
-      fieldId: selectEl.id || 'native-select',
+      fieldId,
       fieldLabel,
       opts,
       currentOpt,
+      returnFocusEl: selectEl,
       onSelect: (picked) => {
         if (typeof picked.index === 'number') {
+          recordRecent(fieldId, getOptKey(picked));
           selectEl.selectedIndex = picked.index;
           selectEl.dispatchEvent(new Event('change', { bubbles: true }));
         }
@@ -786,7 +860,10 @@
       opts,
       currentOpt,
       onSelect: (picked) => {
-        if (picked && picked._btn) picked._btn.click();
+        if (picked && picked._btn) {
+          recordRecent(fieldId, getOptKey(picked));
+          picked._btn.click();
+        }
       }
     });
     return true;

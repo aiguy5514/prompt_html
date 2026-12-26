@@ -265,7 +265,8 @@
 
   function importJsonData(parsed) {
     const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
-    if (!incoming.length) return 0;
+    const incomingBoards = Array.isArray(parsed?.boards) ? parsed.boards : [];
+    if (!incoming.length && !incomingBoards.length) return 0;
     const existing = loadAll();
     const promptToId = new Map(existing.map(x => [x.prompt, x.id]));
     const seen = new Set(existing.map(x => x.prompt));
@@ -305,16 +306,18 @@
       });
       added++;
     }
-    if (!saveAll(trimVault(existing))) {
+    if (incoming.length && added > 0 && !saveAll(trimVault(existing))) {
       showVaultNotice('Storage quota exceeded while importing Vault prompts.', true);
       return 0;
     }
-    if (Array.isArray(parsed?.boards) && parsed.boards.length) {
+    if (incomingBoards.length) {
       const boards = loadBoards();
-      const bNames = new Set(boards.map(b => b.name.toLowerCase()));
-      parsed.boards.forEach(b => {
+      const bNames = new Set(boards.map(b => String(b?.name || '').toLowerCase()));
+      let boardsChanged = false;
+      incomingBoards.forEach(b => {
         if (!b || !b.name || !Array.isArray(b.shots)) return;
-        if (!bNames.has(String(b.name).toLowerCase())) {
+        const bKey = String(b.name).toLowerCase();
+        if (!bNames.has(bKey)) {
           boards.push({
             id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
             name: String(b.name).slice(0, 80),
@@ -328,10 +331,13 @@
               };
             })
           });
-          bNames.add(String(b.name).toLowerCase());
+          bNames.add(bKey);
+          boardsChanged = true;
         }
       });
-      saveBoards(boards);
+      if (boardsChanged && !saveBoards(boards)) {
+        showVaultNotice('Storage quota exceeded while importing Campaign Boards.', true);
+      }
     }
     updateVaultBadge();
     return added;
@@ -379,7 +385,6 @@
   }
 
   let modalEls = null;
-  let lastFocused = null;
   let releaseVaultFocus = null;
   let cachedItems = [];
 
@@ -439,7 +444,12 @@
 
     document.body.append(backdrop, modal);
 
+    const importPreviewEl = modal.querySelector('#agVaultImportPreview');
+    let pendingImportData = null;
+
     const close = () => {
+      pendingImportData = null;
+      if (importPreviewEl) importPreviewEl.classList.add('hidden');
       backdrop.classList.remove('open');
       modal.classList.remove('open');
       if (releaseVaultFocus) {
@@ -447,10 +457,6 @@
         releaseVaultFocus = null;
         fn();
       }
-      if (lastFocused && typeof lastFocused.focus === 'function' && document.contains(lastFocused)) {
-        try { lastFocused.focus(); } catch (e) {}
-      }
-      lastFocused = null;
     };
 
     backdrop.addEventListener('click', close);
@@ -466,9 +472,7 @@
     const titleInp = modal.querySelector('#agVaultTitleInput');
     const tagsInp = modal.querySelector('#agVaultTagsInput');
     const backupPill = modal.querySelector('#agVaultBackupStatus');
-    const importPreviewEl = modal.querySelector('#agVaultImportPreview');
     let activeVaultTab = 'prompts';
-    let pendingImportData = null;
 
     if (backupPill) {
       backupPill.addEventListener('click', exportJson);
@@ -562,7 +566,10 @@
         if (!name) { showVaultNotice('Enter a name for the new board.', true); return; }
         const boards = loadBoards();
         boards.unshift({ id: 'b_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5), name, shots: [] });
-        saveBoards(boards);
+        if (!saveBoards(boards)) {
+          showVaultNotice('Storage is full — could not create board.', true);
+          return;
+        }
         renderBoards();
         showVaultNotice(`Created board "${name}".`, false);
         return;
@@ -578,8 +585,10 @@
       if (e.target.closest('.ag-b-exp-json')) { exportBoardJson(board); return; }
       if (e.target.closest('.ag-b-del')) {
         handleArmedDelete(e.target.closest('.ag-b-del'), () => {
-          boards.splice(bIdx, 1);
-          saveBoards(boards);
+          const latest = loadBoards().filter(b => b.id !== bId);
+          if (!saveBoards(latest)) {
+            showVaultNotice('Storage is full — could not update boards.', true);
+          }
           renderBoards();
         });
         return;
@@ -589,36 +598,47 @@
       const sIdx = Number(shotEl.dataset.shotIdx);
       if (e.target.closest('.ag-s-up') && sIdx > 0) {
         [board.shots[sIdx - 1], board.shots[sIdx]] = [board.shots[sIdx], board.shots[sIdx - 1]];
-        saveBoards(boards);
+        if (!saveBoards(boards)) showVaultNotice('Storage is full — could not save board order.', true);
         renderBoards();
       } else if (e.target.closest('.ag-s-dn') && sIdx < board.shots.length - 1) {
         [board.shots[sIdx], board.shots[sIdx + 1]] = [board.shots[sIdx + 1], board.shots[sIdx]];
-        saveBoards(boards);
+        if (!saveBoards(boards)) showVaultNotice('Storage is full — could not save board order.', true);
         renderBoards();
       } else if (e.target.closest('.ag-s-rm')) {
         board.shots.splice(sIdx, 1);
-        saveBoards(boards);
+        if (!saveBoards(boards)) showVaultNotice('Storage is full — could not update board.', true);
         renderBoards();
       }
     });
 
-    boardsEl.addEventListener('change', (e) => {
-      const card = e.target.closest('.ag-board-card');
+    const saveShotField = (target) => {
+      const card = target.closest('.ag-board-card');
       if (!card) return;
       const boards = loadBoards();
       const board = boards.find(b => b.id === card.dataset.boardId);
-      const sIdx = Number(e.target.dataset.shotIdx);
+      const sIdx = Number(target.dataset.shotIdx);
       if (!board || !board.shots[sIdx]) return;
-      if (e.target.classList.contains('ag-board-note')) {
-        board.shots[sIdx].note = e.target.value.slice(0, 200);
-        saveBoards(boards);
-      } else if (e.target.classList.contains('ag-shot-status')) {
-        board.shots[sIdx].status = e.target.value;
-        saveBoards(boards);
-      } else if (e.target.classList.contains('ag-shot-seed')) {
-        board.shots[sIdx].seed = e.target.value.slice(0, 60);
-        saveBoards(boards);
+      if (target.classList.contains('ag-board-note')) {
+        board.shots[sIdx].note = target.value.slice(0, 200);
+        if (!saveBoards(boards)) showVaultNotice('Storage is full — could not save shot note.', true);
+      } else if (target.classList.contains('ag-shot-status')) {
+        board.shots[sIdx].status = target.value;
+        if (!saveBoards(boards)) showVaultNotice('Storage is full — could not save shot status.', true);
+      } else if (target.classList.contains('ag-shot-seed')) {
+        board.shots[sIdx].seed = target.value.slice(0, 60);
+        if (!saveBoards(boards)) showVaultNotice('Storage is full — could not save shot seed.', true);
       }
+    };
+    let boardInputTimer = null;
+    boardsEl.addEventListener('input', (e) => {
+      if (!e.target.classList.contains('ag-board-note') && !e.target.classList.contains('ag-shot-seed')) return;
+      const target = e.target;
+      clearTimeout(boardInputTimer);
+      boardInputTimer = setTimeout(() => saveShotField(target), 200);
+    });
+    boardsEl.addEventListener('change', (e) => {
+      clearTimeout(boardInputTimer);
+      saveShotField(e.target);
     });
 
     function renderList(reload = true) {
@@ -708,9 +728,12 @@
       const board = boards.find(b => b.id === bId);
       if (board && pId) {
         if (!board.shots.some(s => s.promptId === pId)) {
-          board.shots.push({ promptId: pId, note: '' });
-          saveBoards(boards);
-          showVaultNotice(`Added to board "${board.name}".`, false);
+          board.shots.push({ promptId: pId, status: 'Planned', seed: '', note: '' });
+          if (saveBoards(boards)) {
+            showVaultNotice(`Added to board "${board.name}".`, false);
+          } else {
+            showVaultNotice('Storage is full — could not add shot to board.', true);
+          }
         } else {
           showVaultNotice(`Already in board "${board.name}".`, false);
         }
@@ -748,6 +771,11 @@
     impInput.addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) return;
+      if (file.size > 10 * 1024 * 1024) {
+        showVaultNotice('Import file is too large (max 10 MB).', true);
+        impInput.value = '';
+        return;
+      }
       const reader = new FileReader();
       reader.onload = () => {
         try {
@@ -796,7 +824,6 @@
   }
 
   function openVaultModal(focusSave, prefillQuery) {
-    lastFocused = document.activeElement;
     const els = ensureModal();
     els.backdrop.classList.add('open');
     els.modal.classList.add('open');

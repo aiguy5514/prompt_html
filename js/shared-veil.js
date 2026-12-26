@@ -17,7 +17,10 @@ function parseVeilTier(label){
 
 function detectHairArchitecture(hairObj, hairText){
   const cat = (hairObj?.cat || '').toLowerCase();
-  const blob = ((hairObj?.label || '') + ' ' + (hairText || '')).toLowerCase();
+  const blob = ((hairObj?.label || '') + ' ' + (hairText || ''))
+    .toLowerCase()
+    .replace(/\b(?:accent|mini|micro|tiny|hidden|face-framing)\s+braids?\b/g, '')
+    .replace(/\b(?:root|shadow|color|balayage|ombre|tonal|soft)\s+fade\b/g, '');
   if(cat === 'pony' || cat === 'braid' || /ponytail|\bpony\b|\bbun\b|chignon|\bbraid|updo|french twist|topknot|claw clip|slicked[- ]back|comb[- ]back/i.test(blob)){
     return 'tied_slick';
   }
@@ -99,14 +102,15 @@ function sanitizeHairForVeil(hairText, tier){
 function sanitizeMakeupForVeil(makeupText, tier){
   if(!makeupText) return makeupText;
   if(['65_70', '80_85', '95_100'].includes(tier)){
+    const _mkPre = '(?:(?!(?:with|and|or|the|a|an|in|on|at|to|of|for|by|from|over|under|above|below|near|across|along|around|through|into|her|his|their|wearing|paired|finished)\\b)[\\w-]+\\s+)';
     let out = makeupText
       .replace(/\b(?:winged black eyeliner|winged eyeliner|dramatic eyeliner|smoky eye shadow|smoky eyeshadow|smoky eyes|kohl-rimmed eyes|kohl-lined eyes|mascara|defined dark eyebrows|sculpted brows|feathered brow emphasis|feathered brows|fluttery false eyelashes|false eyelashes|eyelashes)\b/gi, 'subtle skin-matched finish')
-      .replace(/\b(?:[\w-]+\s+){0,2}(?:eyeshadow|eyeliner|eyelids?|eye\s+makeup|eye\s+accent|eye\s+look|cat-eye|eyebrows?)\b/gi, 'subtle skin-matched finish')
+      .replace(new RegExp(`\\b${_mkPre}{0,2}(?:eyeshadow|eyeliner|eyelids?|eye\\s+makeup|eye\\s+accent|eye\\s+look|cat-eye|eyebrows?)\\b`, 'gi'), 'subtle skin-matched finish')
       .replace(/\b(?:curled|thick|lush|dense)\s+subtle skin-matched finish\b/gi, 'subtle skin-matched finish')
       .replace(/subtle skin-matched finish(?:\s*(?:,|with|and|&|\/)\s*subtle skin-matched finish)+/gi, 'subtle skin-matched finish');
     if(tier === '95_100'){
       out = out
-        .replace(/\b(?:[\w-]+\s+){0,3}(?:lipstick|lip\s+tint|lip\s+gloss|lip\s+stain|lip\s+balm|lip\s+color|lips?)\b/gi, 'hidden behind full hair veil')
+        .replace(new RegExp(`\\b${_mkPre}{0,3}(?:lipstick|lip\\s+tint|lip\\s+gloss|lip\\s+stain|lip\\s+balm|lip\\s+color|lips?)\\b`, 'gi'), 'hidden behind full hair veil')
         .replace(/hidden behind full hair veil(?:\s*(?:,|with|and|&|\/)\s*hidden behind full hair veil)+/gi, 'hidden behind full hair veil');
     }
     return out.replace(/ {2,}/g, ' ').trim();
@@ -155,8 +159,8 @@ function sanitizeHiddenFaceText(text, hideEyes, veilTier, obfuscMode){
       .replace(/\b(?:closed|shut)\s+eyes?\b/gi, 'serene hidden stillness')
       .replace(/\b(?:thick|thin|bushy|arched|defined|sculpted|feathered|groomed|full|sparse|dark)\s+(?:eyebrows?|brows?)\b/gi, 'veiled upper brow area')
       .replace(/\b(?:eyebrow|brow)\s+ring\b/gi, 'subtle upper-face adornment')
-      .replace(/\b(?:dark|brown|black|blue|green|hazel|amber|grey|gray|doe|almond|bright|soft|warm|narrowed|wide|open|focused|relaxed|expressive|heavy|tired|deep|piercing)\s+(?:one\s+)?eyes?\b(?!-)/gi, 'serene composure')
-      .replace(/(?<!-)\b(?:one\s+)?eyes?\b(?!-)/gi, 'serene composure')
+      .replace(/\b(?:dark|brown|black|blue|green|hazel|amber|grey|gray|doe|almond|bright|soft|warm|narrowed|wide|open|focused|relaxed|expressive|heavy|tired|deep|piercing)\s+(?:one\s+)?eyes?\b(?!-|\s+(?:level|view|lens|contact|makeup)\b)(?!shadow|liner|brow)/gi, 'serene composure')
+      .replace(/(?<!-)\b(?:one\s+)?eyes?\b(?!-|\s+(?:level|view|lens|contact|makeup)\b)(?!shadow|liner|brow)/gi, 'serene composure')
       .replace(/(?<!-)(?<!veiled upper )\b(?:eyebrows?|brows?)\b(?!-)/gi, 'veiled upper brow area')
       .replace(/\bgaze\b/gi, 'poise');
     if(veilTier === '95_100' || obfuscMode === 'turned_away' || obfuscMode === 'chiaroscuro_shadow'){
@@ -168,7 +172,7 @@ function sanitizeHiddenFaceText(text, hideEyes, veilTier, obfuscMode){
   } else if(partialVeil){
     out = out
       .replace(/\b([Bb])oth eyes\b/gi, (_, b) => (b === 'B' ? 'Her' : 'her') + ' single uncovered eye')
-      .replace(/symmetrical/gi, 'asymmetric veiled')
+      .replace(/\bsymmetrical\b/gi, 'asymmetric veiled')
       .replace(/hair tucked behind ears/gi, 'thick front hair pulled forward over one eye')
       .replace(/eye contact/gi, 'one-eyed gaze from behind the asymmetric hair curtain');
   }

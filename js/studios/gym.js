@@ -217,7 +217,7 @@
     { id: 'gym_turf_sled', title: 'Astro-Turf Sled Sprint', badge: 'Conditioning', desc: 'Explosive drive down sprint lane under overhead club lights', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'astro-turf', gymMovement: 'conditioning sled', gymSweatState: 'Active Working Sweat' } },
     { id: 'gym_rooftop_dawn', title: 'Golden Rooftop Stretch', badge: 'Outdoor', desc: 'Early-morning city skyline cooldown with crisp dawn glow', ratio: '4:5', hairMoisture: 'dry', set: { gymVenue: 'Rooftop open-air', gymMovement: 'towel draped', gymLighting: 'Golden-hour side light' } },
     { id: 'gym_bench_recovery', title: 'Between-Set Bench Rest', badge: 'Candid', desc: 'Authentic breathing pause seated on leather bench in brick loft', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'brick loft', gymMovement: 'Seated on flat bench', gymSweatState: 'Active Working Sweat' } },
-    { id: 'gym_sprint_track', title: 'Dawn Crimson Sprint Track', badge: 'Track', desc: 'Outdoor 400m tartan lane bathed in cool misty sunrise', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'tartan outdoor', gymMovement: 'concrete pillar', gymLighting: 'Overcast' } },
+    { id: 'gym_sprint_track', title: 'Dawn Crimson Sprint Track', badge: 'Track', desc: 'Outdoor 400m tartan lane bathed in cool misty sunrise', ratio: '3:4', hairMoisture: 'damp', set: { gymVenue: 'tartan outdoor', gymMovement: 'towel draped', gymLighting: 'Overcast' } },
     { id: 'gym_travertine_lounge', title: 'Travertine Cooldown Nook', badge: 'Recovery', desc: 'Calm post-training hydration against warm stone walls', ratio: '3:4', hairMoisture: 'dry', set: { gymVenue: 'travertine', gymMovement: 'concrete pillar', gymSweatState: 'Light Warm-Up' } }
   ];
 
@@ -268,7 +268,15 @@
     const venueT = values.gymVenue?.text || 'authentic boutique athletic gym';
     const atmosT = values.gymAtmosphere?.text || 'focused athletic grit';
     const archT = values.gymArchitecture?.text || 'concrete, matte steel, and textured floor surfaces';
-    const phaseT = values.gymPhase?.text || 'mid-workout focus';
+    const isCoachRole = gymRoleMode === 'coach';
+    let phaseT = values.gymPhase?.text || 'mid-workout focus';
+    if (isCoachRole) {
+      phaseT = phaseT
+        .replace(/catching her breath naturally with authentic sweat sheen/gi, 'coaching calmly as her male client catches his breath between sets')
+        .replace(/captured mid-rep at peak muscular tension and genuine physical exertion/gi, 'captured mid-rep as her male client works at peak muscular tension under her active coaching')
+        .replace(/calm controlled pre-session stretching and focused muscular activation/gi, 'guiding her male client through calm controlled pre-session stretching and activation')
+        .replace(/relaxed post-training cooldown moment seated or leaning calmly with towel and water bottle/gi, 'relaxed post-training cooldown debrief beside her male client with towel and water bottle');
+    }
     const moveT = hideWrap(rp?.isFeatureInherited('pose') ? rp.getInheritedFieldText('pose') : (values.gymMovement?.text || 'poised athletic stance'));
     const equipT = values.gymEquipment?.text || 'matte black training gear';
     const exprT = isHidden
@@ -304,7 +312,6 @@
     lines.push(`• Sweat & Skin Realism: ${sweatT}; unretouched pores, natural shoulder muscle tone, zero airbrushed sheen.`);
     lines.push(`• Activewear & Footwear: ${outfitText}; ${values.gymFootwear?.text || 'flat athletic training shoes'}${ov.glassesDesc ? '; Eyewear: ' + ov.glassesDesc : ''}.`);
 
-    const isCoachRole = gymRoleMode === 'coach';
     const isTwoP = isCoachRole || (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('gym', col.packKey));
     lines.push('', 'WORKOUT ACTION, SPACE & OPTICS:');
     if (isCoachRole) {

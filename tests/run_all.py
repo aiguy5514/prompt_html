@@ -32,12 +32,21 @@ window.addEventListener('error', function(e) {{
 window.addEventListener('unhandledrejection', function(e) {{
   window.__testErrors.push('Rejection: ' + (e.reason && e.reason.message ? e.reason.message : String(e.reason)));
 }});
-setTimeout(function() {{
+setTimeout(async function() {{
   const results = [];
   const ok = (name, cond, detail) => results.push({{ name, ok: !!cond, detail: cond ? '' : (detail || 'assertion failed') }});
+  const flushCopy = () => new Promise(r => setTimeout(r, 15));
   try {{
+    // Headless file:/// Chrome lacks user-gesture clipboard permission; stub writeText so async copyText() resolves cleanly
+    window.__lastCopied = '';
+    const clipStub = {{ writeText: (t) => {{ window.__lastCopied = String(t); return Promise.resolve(); }} }};
+    try {{
+      Object.defineProperty(navigator, 'clipboard', {{ value: clipStub, configurable: true }});
+    }} catch (e) {{
+      if (navigator.clipboard) navigator.clipboard.writeText = clipStub.writeText;
+    }}
     ok('zero_startup_js_errors', window.__testErrors.length === 0, window.__testErrors.join(' | '));
-    (function() {{
+    await (async function() {{
       {test_js}
     }})();
     ok('zero_runtime_js_errors', window.__testErrors.length === 0, window.__testErrors.join(' | '));
@@ -246,8 +255,10 @@ ok('salon_diff_save_btn_added_preset', api.getCustomPresets().some(p => p.title 
 
 // Verify real UI clicks on #copyPositive, #copyNegative, #btnQuickGrooming
 document.getElementById('copyPositive').click();
+await flushCopy();
 ok('salon_toast_copy_positive', document.getElementById('toast').textContent.includes('positive'));
 document.getElementById('copyNegative').click();
+await flushCopy();
 ok('salon_toast_copy_negative', document.getElementById('toast').textContent.includes('exclusions'));
 document.getElementById('btnQuickGrooming').click();
 ok('salon_quick_grooming_activates', api.getSeatingMode() === 'grooming_men');
@@ -421,6 +432,7 @@ ok('ps_copy_negative_live', api.getExtractedNegative().includes('sadako') || api
 document.querySelector('.moisture-pill[data-moisture="damp"]').click();
 ok('ps_localstorage_saves_moisture_damp', (localStorage.getItem('afterglow-prompt-studio-v2') || '').includes('"pm":"damp"'));
 document.getElementById('copyPositive').click();
+await flushCopy();
 ok('ps_toast_copy_positive', document.getElementById('toast').textContent.includes('positive'));
 
 // Theme 3 & 4: 35mm optical detail + dry water check gating + token estimation
@@ -547,10 +559,13 @@ ok('tattoo_import_preset_works', impCount === 1 && api.getCustomPresets().some(p
 
 // Verify real UI clicks + localStorage reload roundtrip on tattoo
 document.getElementById('copyPositive').click();
+await flushCopy();
 ok('tattoo_toast_copy_positive', document.getElementById('toast').textContent.includes('positive'));
 document.getElementById('copyNegative').click();
+await flushCopy();
 ok('tattoo_toast_copy_negative', document.getElementById('toast').textContent.includes('exclusions'));
 document.getElementById('copy').click();
+await flushCopy();
 ok('tattoo_fab_copy_feedback', document.getElementById('toast').textContent.includes('Copied') || document.getElementById('toast').textContent.includes('Ctrl+C'));
 api.save();
 api.getCustomPresets().length = 0;

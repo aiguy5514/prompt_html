@@ -326,10 +326,13 @@
       ? (activeChoice.dataset.text || activeChoice.dataset.label || '').trim()
       : (trigger ? (trigger.querySelector('.current')?.textContent || trigger.textContent).replace(/[▾▼⌄]$/, '').trim() : '');
 
+    const rawPrompt = typeof root.AfterglowTools?.getRawPrompt === 'function'
+      ? root.AfterglowTools.getRawPrompt()
+      : undefined;
     customSelectEl.querySelectorAll('.choice').forEach(btn => {
       btn.querySelectorAll('.ag-opt-block-badge').forEach(b => b.remove());
       const candText = [btn.textContent || '', btn.dataset.text || ''].join(' ');
-      const conflict = btn.classList.contains('selected') ? null : getOptionConflict(candText, currentText);
+      const conflict = btn.classList.contains('selected') ? null : getOptionConflict(candText, currentText, rawPrompt);
       if (conflict) {
         btn.classList.add('ag-opt-blocked');
         btn.setAttribute('aria-disabled', 'true');
@@ -548,6 +551,11 @@
     return false;
   }
 
+  function resolveFieldLabel(f, fallback, api) {
+    const raw = typeof f?.label === 'function' ? f.label(api?.ctx) : f?.label;
+    return String(raw || fallback || '');
+  }
+
   function findAutoFixField(item) {
     const api = root.AfterglowUtils.getActiveStudioApi();
     if (!api || typeof api.setValues !== 'function') return null;
@@ -556,7 +564,7 @@
     const locked = api.getLockedFields?.() || new Set();
     for (const h of hints) {
       const hl = String(h || '').toLowerCase();
-      const found = Object.keys(fields).find(k => !locked.has(k) && (k.toLowerCase() === hl || String(fields[k]?.label || '').toLowerCase().includes(hl)));
+      const found = Object.keys(fields).find(k => !locked.has(k) && (k.toLowerCase() === hl || resolveFieldLabel(fields[k], k, api).toLowerCase().includes(hl)));
       if (found && Array.isArray(fields[found]?.opts) && fields[found].opts.length) {
         return { api, fields, key: found };
       }
@@ -645,7 +653,7 @@
             api.pushUndoSnapshot?.();
             const defOpt = fields[key].opts[fields[key].def || 0] || fields[key].opts[0];
             api.setValues({ [key]: defOpt });
-            root.AfterglowUtils.toast(`Auto-fixed: reset ${fields[key].label} to default.`);
+            root.AfterglowUtils.toast(`Auto-fixed: reset ${resolveFieldLabel(fields[key], key, api)} to default.`);
             setTimeout(render, 60);
           } else if (item) {
             jumpToHint(item.fieldHints);

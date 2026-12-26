@@ -21,31 +21,39 @@
 
   function splitPositiveNegative(raw, stripMarker) {
     const text = String(raw || '');
+    const splitWithTrailing = (matchIdx, stripRe) => {
+      const negPart = text.slice(matchIdx);
+      const headerEnd = negPart.search(/\r?\n/);
+      let trailingStart = -1;
+      if (headerEnd !== -1) {
+        const afterHeader = negPart.slice(headerEnd);
+        const trailMatch = /\r?\n[ \t]*(?:OUTPUT INSTRUCTIONS\b|COLOR HARMONY\b|FINAL FACE-NOVELTY CHECK\s*:|Shot\s+\d+\b)/i.exec(afterHeader);
+        if (trailMatch) {
+          trailingStart = matchIdx + headerEnd + trailMatch.index;
+        }
+      }
+      const negRaw = trailingStart !== -1 ? text.slice(matchIdx, trailingStart) : negPart;
+      const trailing = trailingStart !== -1 ? text.slice(trailingStart) : '';
+      const before = text.slice(0, matchIdx);
+      const negative = stripMarker
+        ? negRaw.replace(stripRe, '').trim()
+        : negRaw;
+      const positive = stripMarker
+        ? [before.trim(), trailing.trim()].filter(Boolean).join('\n\n')
+        : (before + trailing);
+      return { positive, negative };
+    };
     const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:/i;
     const canonMatch = canonRe.exec(text);
     if (canonMatch) {
-      const negRaw = text.slice(canonMatch.index);
-      const negative = stripMarker
-        ? negRaw.replace(/^\s*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i, '').trim()
-        : negRaw;
-      return {
-        positive: stripMarker ? text.slice(0, canonMatch.index).trim() : text.slice(0, canonMatch.index),
-        negative
-      };
+      return splitWithTrailing(canonMatch.index, /^\s*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i);
     }
     const re = /(?:^|\n)[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:/im;
     const m = re.exec(text);
     if (!m) {
       return { positive: stripMarker ? text.trim() : text, negative: '' };
     }
-    const negRaw = text.slice(m.index);
-    const negative = stripMarker
-      ? negRaw.replace(/^\s*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:\s*/i, '').trim()
-      : negRaw;
-    return {
-      positive: stripMarker ? text.slice(0, m.index).trim() : text.slice(0, m.index),
-      negative
-    };
+    return splitWithTrailing(m.index, /^\s*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:\s*/i);
   }
 
   function getActiveStudioApi() {
@@ -85,16 +93,16 @@
       document.body.appendChild(ta);
       ta.select();
       try {
-        document.execCommand('copy');
-        notifyOk();
+        const ok = document.execCommand('copy');
+        if (ok) notifyOk();
+        else toast('Copy failed.');
       } catch (e) {
         toast('Copy failed.');
       }
       ta.remove();
     };
     if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).catch(fallback);
-      notifyOk();
+      navigator.clipboard.writeText(text).then(notifyOk, fallback);
     } else {
       fallback();
     }
@@ -103,7 +111,7 @@
   function trapFocus(modalEl, onClose) {
     if (!modalEl || typeof document === 'undefined') return () => {};
     const prevFocus = document.activeElement;
-    const FOCUSABLE_SEL = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const FOCUSABLE_SEL = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), summary, [contenteditable="true"], iframe, audio[controls], video[controls], [tabindex]:not([tabindex="-1"])';
     const getFocusable = () => Array.from(modalEl.querySelectorAll(FOCUSABLE_SEL))
       .filter(el => el.getClientRects().length > 0 || el === document.activeElement);
 
@@ -138,7 +146,7 @@
     };
 
     document.addEventListener('keydown', onKeyDown, true);
-    setTimeout(() => {
+    const focusTimer = setTimeout(() => {
       const items = getFocusable();
       if (items.length && !modalEl.contains(document.activeElement)) {
         try { items[0].focus(); } catch (e) {}
@@ -149,11 +157,22 @@
     return function release() {
       if (released) return;
       released = true;
+      clearTimeout(focusTimer);
       document.removeEventListener('keydown', onKeyDown, true);
       if (prevFocus && typeof prevFocus.focus === 'function' && document.contains(prevFocus)) {
         try { prevFocus.focus(); } catch (e) {}
       }
     };
+  }
+
+  const OPEN_MODAL_SEL = '.ag-opt-browser-backdrop, #agVaultModal.open, #atelierSearchModal.open, #historyModal.active, #agDiffModal.open, #agVariationsModal.open, #agPinsModal.open, #agShortcutsModal.open, #agIdentityModal.open, #agParserModal.open, [data-ag-modal].open, [role="dialog"][aria-modal="true"].open';
+
+  function hasOpenModal(excludeSelector) {
+    if (typeof document === 'undefined') return false;
+    const matches = document.querySelectorAll(OPEN_MODAL_SEL);
+    if (!matches.length) return false;
+    if (!excludeSelector) return true;
+    return Array.from(matches).some(el => !el.matches(excludeSelector));
   }
 
   function isNegatedAt(text, index) {
@@ -168,6 +187,7 @@
     toast,
     copyText,
     trapFocus,
+    hasOpenModal,
     isNegatedAt
   };
 })(window);
