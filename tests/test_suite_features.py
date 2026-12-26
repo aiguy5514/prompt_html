@@ -36,7 +36,7 @@ def check_static():
 
     with open(os.path.join(ROOT, 'css', 'shared.css'), 'r', encoding='utf-8') as f:
         css = f.read()
-    for cls in ('.ag-linter-pill', '.ag-linter-panel', '.ag-synergy-card', '.ag-ob-synergy-badge', '.ag-handoff-popover', '.ag-vault-modal', '.ag-vault-card'):
+    for cls in ('.ag-linter-pill', '.ag-linter-panel', '.ag-synergy-card', '.ag-ob-synergy-badge', '.ag-vault-modal', '.ag-vault-card'):
         if cls not in css:
             failures.append(f'css/shared.css: missing {cls}')
 

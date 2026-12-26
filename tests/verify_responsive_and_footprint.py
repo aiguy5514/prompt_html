@@ -379,7 +379,6 @@ if (document.getElementById('hubFinderInput')) {
   checkHit('#atelierStudioSwitchBtn', 'cmdbar_switcher');
   checkHit('#atelierSearchTrigger', 'cmdbar_search');
   checkHit('#atelierThemeBtn', 'cmdbar_theme');
-  checkHit('#atelierQuickCopyBtn', 'cmdbar_copy');
   checkHit('#nextStep', 'builder_next_step');
   if (iw > 960) {
     checkHit('#tabs .tab', 'desktop_first_tab');

@@ -631,9 +631,11 @@
       <div class="ag-tool-body"></div>
     `;
     document.body.append(backdrop, modal);
+    let releaseFocus = null;
     const close = () => {
       backdrop.classList.remove('open');
       modal.classList.remove('open');
+      if (releaseFocus) { const fn = releaseFocus; releaseFocus = null; fn(); }
     };
     backdrop.addEventListener('click', close);
     modal.querySelector('.ag-tool-close').addEventListener('click', close);
@@ -641,6 +643,10 @@
     modal._agOpen = () => {
       backdrop.classList.add('open');
       modal.classList.add('open');
+      if (root.AfterglowUtils?.trapFocus) {
+        if (releaseFocus) releaseFocus();
+        releaseFocus = root.AfterglowUtils.trapFocus(modal, close);
+      }
     };
     return modal;
   }
@@ -700,7 +706,13 @@
     const locked = api.getLockedFields() || new Set();
     const axes = pickVariationAxes(api);
     const axis = axes.find(a => a.id === axisId) || axes[0];
-    const targetKeys = axis.keys.filter(k => !locked.has(k) && Array.isArray(fields[k]?.opts) && fields[k].opts.length > 1);
+    const getOpts = (k) => (api?.getVisibleOpts ? api.getVisibleOpts(k) : fields[k]?.opts) || [];
+    const targetKeys = axis.keys.filter(k => {
+      if (locked.has(k)) return false;
+      if (api?.isFieldVisible && !api.isFieldVisible(k)) return false;
+      const opts = getOpts(k);
+      return Array.isArray(opts) && opts.length > 1;
+    });
     if (!targetKeys.length) return [];
 
     // Save original values
@@ -716,7 +728,7 @@
         if (axisId === 'mixed') {
           const sample = targetKeys.slice().sort(() => Math.random() - 0.5).slice(0, Math.min(3, targetKeys.length));
           sample.forEach(k => {
-            const opts = fields[k].opts;
+            const opts = getOpts(k);
             const pick = opts[Math.floor(Math.random() * opts.length)];
             if (pick && pick !== orig[k]) {
               values[k] = pick;
@@ -726,7 +738,7 @@
           });
         } else {
           targetKeys.forEach(k => {
-            const opts = fields[k].opts;
+            const opts = getOpts(k);
             const curIdx = Math.max(0, opts.indexOf(orig[k]));
             const step = Math.max(1, Math.floor(opts.length / Math.max(2, count)));
             const pick = opts[(curIdx + (i + 1) * step) % opts.length];

@@ -88,11 +88,68 @@
     }
   }
 
+  function trapFocus(modalEl, onClose) {
+    if (!modalEl || typeof document === 'undefined') return () => {};
+    const prevFocus = document.activeElement;
+    const FOCUSABLE_SEL = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    const getFocusable = () => Array.from(modalEl.querySelectorAll(FOCUSABLE_SEL))
+      .filter(el => el.offsetParent !== null || el === document.activeElement);
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (typeof onClose === 'function') {
+          e.preventDefault();
+          e.stopPropagation();
+          onClose();
+        }
+        return;
+      }
+      if (e.key !== 'Tab') return;
+      const items = getFocusable();
+      if (!items.length) {
+        e.preventDefault();
+        return;
+      }
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !modalEl.contains(document.activeElement)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (document.activeElement === last || !modalEl.contains(document.activeElement)) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+
+    document.addEventListener('keydown', onKeyDown, true);
+    setTimeout(() => {
+      const items = getFocusable();
+      if (items.length && !modalEl.contains(document.activeElement)) {
+        try { items[0].focus(); } catch (e) {}
+      }
+    }, 0);
+
+    let released = false;
+    return function release() {
+      if (released) return;
+      released = true;
+      document.removeEventListener('keydown', onKeyDown, true);
+      if (prevFocus && typeof prevFocus.focus === 'function' && document.contains(prevFocus)) {
+        try { prevFocus.focus(); } catch (e) {}
+      }
+    };
+  }
+
   root.AfterglowUtils = {
     escapeHtml,
     splitPositiveNegative,
     getActiveStudioApi,
     toast,
-    copyText
+    copyText,
+    trapFocus
   };
 })(window);

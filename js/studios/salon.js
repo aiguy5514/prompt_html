@@ -1577,6 +1577,8 @@
     return filtered.length ? filtered : opts;
   };
 
+  const isBarberStageOpt = (o) => Boolean(o?.label?.includes('Female model (barber)') || o?.text?.includes('adult female model'));
+
   const fields = {
     mode: { label: 'Reference workflow', section: 'salonVenueSec', opts: modeOpts, def: 0 },
     salonVenueCategory: { label: 'Establishment category', section: 'salonVenueSec', opts: SALON_VENUE_CATEGORIES, def: 0, fineTune: true },
@@ -1587,7 +1589,13 @@
     salonBustle: { label: 'Crowd density & bustle', section: 'salonVenueSec', opts: salonBustle, def: 0, fineTune: true },
     salonStationProps: { label: 'Counter & station props', section: 'salonVenueSec', opts: salonStationProps, def: 0, fineTune: true },
 
-    salonStage: { label: 'Haircut progress & moment', section: 'salonStageSec', opts: salonStage, def: 0 },
+    salonStage: {
+      label: () => (salonRole === 'barber' ? 'Barber grooming action & moment' : 'Haircut progress & moment'),
+      section: 'salonStageSec',
+      opts: salonStage,
+      def: 0,
+      filterOpts: (opts) => (salonRole === 'barber' ? opts.filter(isBarberStageOpt) : opts.filter(o => !isBarberStageOpt(o)))
+    },
     salonStylist: { label: 'Barber / Stylist presence', section: 'salonStageSec', opts: salonStylist, def: 0, isVisible: () => salonRole === 'client' },
     salonChairPose: { label: 'Client chair pose & posture', section: 'salonStageSec', opts: salonChairPose, def: 0, isVisible: () => salonRole === 'client' && salonStation === 'chair' },
     salonBarberPose: { label: 'Model (barber) pose beside chair', section: 'salonStageSec', opts: salonBarberPose, def: 0, isVisible: () => salonRole === 'barber' && salonStation === 'chair' },
@@ -1617,7 +1625,7 @@
     salonFaceHairCoverage: { label: '% of face behind hair (veil coverage)', section: 'salonHairSec', opts: hairFaceCoverageOpts, def: 0 },
     salonFaceObfuscMode: { label: 'Face concealment method', section: 'salonHairSec', opts: faceObfuscModeOpts, def: 0, fineTune: true },
     salonHairTexture: { label: 'Hair texture & density', section: 'salonHairSec', opts: salonHairTexture, def: 0 },
-    salonClipperGuard: { label: 'Fade & clipper guard depth', section: 'salonHairSec', opts: salonClipperGuards, def: 0 },
+    salonClipperGuard: { label: () => (salonRole === 'barber' ? "Male client's fade & clipper guard depth" : 'Fade & clipper guard depth'), section: 'salonHairSec', opts: salonClipperGuards, def: 0 },
 
     sideSweepSide: { label: 'Which shoulder hair is swept to', section: 'salonHairSec', opts: sideSweepSideOpts, def: 0 },
     sideSweepFlip: { label: 'Root hair flip & crown lift', section: 'salonHairSec', opts: sideSweepFlipOpts, def: 0 },
@@ -1640,7 +1648,7 @@
     makeup: { label: 'Makeup direction', section: 'wardrobe', opts: makeup, def: 0 },
     accessories: { label: 'Accessories', section: 'wardrobe', opts: accessories, def: 12 },
 
-    salonCape: { label: 'Cutting cape & drape', section: 'salonCameraSec', opts: salonCape, def: 0 },
+    salonCape: { label: () => (salonRole === 'barber' ? "Male client's cutting cape & drape" : 'Cutting cape & drape'), section: 'salonCameraSec', opts: salonCape, def: 0 },
     salonCamera: { label: 'Camera angle & mirror POV', section: 'salonCameraSec', opts: salonCamera, def: 0 },
     salonLighting: { label: 'Salon lighting & practicals', section: 'salonCameraSec', opts: salonLighting, def: 0 },
     aspect: { label: 'Image ratio', section: 'salonCameraSec', opts: aspectOpts, def: 0 },
@@ -1689,14 +1697,14 @@
     const vals = ctx.values;
     const opts = ctx.fields.salonStage?.opts || [];
     if (opts.length) {
-      const isGroomingStage = Boolean(vals.salonStage?.label?.includes('Female model (barber)') || vals.salonStage?.text?.includes('adult female model'));
+      const isGroomingStage = isBarberStageOpt(vals.salonStage);
       if (salonRole === 'barber') {
         if (!isGroomingStage) {
-          const match = opts.find(o => o.label.includes('Female model (barber)'));
+          const match = opts.find(isBarberStageOpt);
           if (match) vals.salonStage = match;
         }
       } else if (isGroomingStage) {
-        vals.salonStage = opts.find(o => !o.label.includes('Female model (barber)')) || opts[0];
+        vals.salonStage = opts.find(o => !isBarberStageOpt(o)) || opts[0];
       }
     }
     const targetStandingOpts = salonRole === 'barber' ? salonStandingBarberPoses : salonStandingClientPoses;
@@ -1954,7 +1962,7 @@
     id: 'salon',
     studioLabel: 'Afterglow · Salon & Barbershop',
     exportSlug: 'salon',
-    globalName: 'AfterglowStudio',
+    globalName: 'AfterglowSalon',
     getItemCategory,
     storageKey: 'afterglow-prompt-studio-v2-salon',
     historyKey: 'afterglow-salon-history-v2',
@@ -2223,7 +2231,10 @@
       Object.entries(ctx.fields).forEach(([id, f]) => {
         if (ctx.lockedFields.has(id) || !Array.isArray(f.opts) || !f.opts.length) return;
         if (id === 'salonHairCategory' || id === 'salonVenueCategory') return;
-        ctx.values[id] = f.opts[Math.floor(Math.random() * f.opts.length)];
+        if (ctx.isFieldVisible && !ctx.isFieldVisible(id)) return;
+        const pool = ctx.getVisibleOpts ? ctx.getVisibleOpts(id) : f.opts;
+        if (!pool.length) return;
+        ctx.values[id] = pool[Math.floor(Math.random() * pool.length)];
       });
       if (!ctx.lockedFields.has('salonHairCategory') && ctx.values.salonHaircut) {
         const hc = ctx.fields.salonHairCategory?.opts.find(c => c.text === getItemCategory('hair', ctx.values.salonHaircut));
@@ -3017,4 +3028,5 @@
   };
 
   root.AfterglowEngine.createStudio(studioConfig);
+  if (!root.AfterglowStudio && root.AfterglowSalon) root.AfterglowStudio = root.AfterglowSalon;
 })(window);

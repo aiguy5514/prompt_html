@@ -412,7 +412,12 @@
     const keys = Object.keys(fields);
     const used = new Set();
     return SLOT_RULES.map(rule => {
-      const k = keys.find(key => !used.has(key) && Array.isArray(fields[key]?.opts) && fields[key].opts.length > 1 && rule.re.test(key));
+      const k = keys.find(key => {
+        if (used.has(key)) return false;
+        if (api?.isFieldVisible && !api.isFieldVisible(key)) return false;
+        const opts = (api?.getVisibleOpts ? api.getVisibleOpts(key) : fields[key]?.opts) || [];
+        return Array.isArray(opts) && opts.length > 1 && rule.re.test(key);
+      });
       if (!k) return null;
       used.add(k);
       return { ...rule, fieldId: k, field: fields[k] };
@@ -430,10 +435,11 @@
       return;
     }
     const f = fld;
-    if (!f || !Array.isArray(f.opts) || f.opts.length < 2) return;
+    const opts = (api?.getVisibleOpts ? api.getVisibleOpts(fieldId) : f?.opts) || [];
+    if (!f || !Array.isArray(opts) || opts.length < 2) return;
     const cur = api.getValues()?.[fieldId];
-    let pick = f.opts[Math.floor(Math.random() * f.opts.length)];
-    if (pick === cur) pick = f.opts[(f.opts.indexOf(cur) + 1) % f.opts.length];
+    let pick = opts[Math.floor(Math.random() * opts.length)];
+    if (pick === cur) pick = opts[(opts.indexOf(cur) + 1) % opts.length];
     api.pushUndoSnapshot?.();
     api.setValues({ [fieldId]: pick });
     toast(`🎲 ${fldLabel}: ${pick.label}`);
@@ -505,7 +511,12 @@
         </div>
       `;
       document.body.append(backdrop, modal);
-      const close = () => { backdrop.classList.remove('open'); modal.classList.remove('open'); };
+      let releaseFocus = null;
+      const close = () => {
+        backdrop.classList.remove('open');
+        modal.classList.remove('open');
+        if (releaseFocus) { const fn = releaseFocus; releaseFocus = null; fn(); }
+      };
       backdrop.addEventListener('click', close);
       modal.querySelector('.ag-parser-close').addEventListener('click', close);
       modal.querySelector('#agParserRunBtn').addEventListener('click', () => {
@@ -515,7 +526,14 @@
         rEl.textContent = res.matched ? `Matched ${res.matched} field(s).` : 'No exact option matches found — try including haircut, lens, or lighting terms.';
         mEl.innerHTML = res.fields.map(lbl => `<span class="ag-vault-badge">${escapeHtml(lbl)}</span>`).join('');
       });
-      modal._agOpen = () => { backdrop.classList.add('open'); modal.classList.add('open'); };
+      modal._agOpen = () => {
+        backdrop.classList.add('open');
+        modal.classList.add('open');
+        if (root.AfterglowUtils?.trapFocus) {
+          if (releaseFocus) releaseFocus();
+          releaseFocus = root.AfterglowUtils.trapFocus(modal, close);
+        }
+      };
     }
     modal._agOpen();
   }

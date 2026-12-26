@@ -1506,7 +1506,6 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 .collage-director-wrap { grid-column: 1 / -1; }
 .collage-director-title-group { flex: 1 1 280px; }
 .collage-director-hints { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.director-preset-select { width: 100%; }
 
 /* Contextual Card Sub-Elements */
 .pony-quick-section {
@@ -2079,13 +2078,6 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   margin-top: auto;
   padding-top: 2px;
 }
-.ag-ob-card-cat {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--accent-text);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
 .ag-ob-card-sel {
   font-size: 10.5px;
   font-weight: 750;
@@ -2212,8 +2204,6 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   border: 1px solid var(--border);
   border-left: 3px solid #f59e0b;
 }
-.ag-linter-item.sev-error { border-left-color: #ef4444; }
-.ag-linter-item.sev-info { border-left-color: #3b82f6; }
 .ag-linter-item-head {
   display: flex;
   align-items: center;
@@ -2245,35 +2235,6 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 }
 
 /* Cross-Studio Look Handoff */
-.ag-handoff-wrap {
-  position: relative;
-}
-.ag-handoff-popover {
-  position: absolute;
-  top: calc(100% + 6px);
-  right: 0;
-  width: 230px;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  box-shadow: var(--shadow-md);
-  padding: 6px;
-  z-index: 1200;
-  display: none;
-  flex-direction: column;
-  gap: 2px;
-  max-height: 360px;
-  overflow-y: auto;
-}
-.ag-handoff-popover.open { display: flex; }
-.ag-handoff-pop-head {
-  font-size: 10.5px;
-  font-weight: 700;
-  color: var(--muted);
-  padding: 4px 8px 6px;
-  border-bottom: 1px solid var(--border);
-  margin-bottom: 4px;
-}
 .ag-handoff-item {
   width: 100%;
   text-align: left;
@@ -2877,9 +2838,8 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   padding: 8px;
 }
 
-/* Theme-Aware Studio Switch Cards (Photoshoot Pose Mode, Salon Seating) */
-.pose-mode-switch-card,
-.salon-seating-switch-card {
+/* Theme-Aware Studio Switch Card (Photoshoot Pose Mode) */
+.pose-mode-switch-card {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3437,7 +3397,6 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   font-weight: 900;
   flex-shrink: 0;
 }
-.hub-brand { display: inline-flex; align-items: center; gap: 9px; }
 .hub-hero h1 span { color: var(--accent-text); }
 .hub-topbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .hub-autoresume-label { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; }
@@ -4323,6 +4282,105 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
 
 .atelier-overflow-mobile-only { display: none; }
 
+/* Hair-Only Reference Sanitizer & Setup Guide (extracted from shared-ref-picker.js) */
+.ref-tip-badge {
+  font-size: 10.5px;
+  color: var(--accent-text, var(--accent));
+  background: var(--accent-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+.ref-tip-body {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--ink-2);
+  margin-top: 8px;
+}
+.ref-sanitizer-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ref-sanitizer-title-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ref-sanitizer-icon { font-size: 14px; }
+.ref-sanitizer-title { font-size: 11px; color: var(--green); }
+.ref-sanitizer-badge {
+  font-size: 10.5px;
+  background: var(--green-soft);
+  color: var(--green);
+  border: 1px solid var(--green-border);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+.ref-sanitizer-desc {
+  font-size: 11px;
+  color: var(--ink-2);
+  margin-top: 3px;
+  line-height: 1.4;
+}
+.ref-sanitizer-body { margin-top: 8px; }
+.ref-sanitizer-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ref-sanitizer-upload-btn {
+  cursor: pointer;
+  background: var(--green-soft);
+  border: 1px solid var(--green-border);
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--green);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ref-sanitizer-toggle-btn {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--ink);
+}
+.ref-sanitizer-size-btn {
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-2);
+}
+.ref-sanitizer-download-btn {
+  background: var(--green-soft);
+  border: 1px solid var(--green-border);
+  color: var(--green);
+  font-weight: 700;
+}
+.ref-canvas-container {
+  margin-top: 10px;
+  text-align: center;
+  background: var(--surface-2);
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid var(--border-strong);
+}
+.ref-sanitizer-canvas {
+  max-width: 100%;
+  max-height: 280px;
+  border-radius: 6px;
+  cursor: crosshair;
+}
+.ref-canvas-hint {
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
 @media (max-width: 960px) {
   html { scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
   .layout { grid-template-columns: minmax(0, 1fr); }
@@ -4515,8 +4573,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .atelier-overflow-mobile-only { display: flex; }
   .atelier-overflow-sep.atelier-overflow-mobile-only { display: block; }
   .atelier-studio-popover,
-  .atelier-overflow-popover,
-  .ag-handoff-popover {
+  .atelier-overflow-popover {
     position: fixed;
     left: 8px;
     right: 8px;

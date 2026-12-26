@@ -376,9 +376,32 @@
         || { label: str, text: str };
     }
 
+    function isFieldVisible(id) {
+      const f = fields[id];
+      if (!f) return false;
+      return typeof f.isVisible === 'function' ? !!f.isVisible(ctx) : true;
+    }
+
+    function getVisibleOpts(id) {
+      const f = fields[id];
+      if (!f) return [];
+      let opts = Array.isArray(f.opts) ? f.opts : [];
+      if (typeof f.filterOpts === 'function') {
+        opts = f.filterOpts(opts, ctx);
+      }
+      if (f.categoryField && values[f.categoryField]) {
+        const cat = values[f.categoryField].text;
+        if (cat && cat !== 'all') {
+          opts = opts.filter(o => getItemCategory(id, o) === cat || o.cat === cat);
+        }
+      }
+      return opts;
+    }
+
     // --- Context passed to studio callbacks ---
     const ctx = {
       cfg, fields, values, lockedFields, checkState, el, escapeHtml, toast, val, labelOf, findOptFuzzy,
+      isFieldVisible, getVisibleOpts,
       getActiveSection: () => activeSection,
       setActiveSection: (s) => { activeSection = s; },
       getActivePreset: () => activePreset,
@@ -745,17 +768,8 @@
         titleWrap.append(badge, unlockBtn);
       }
 
-      let visibleOpts = f.opts || [];
-      if (typeof f.filterOpts === 'function') {
-        visibleOpts = f.filterOpts(visibleOpts, ctx);
-        if (visibleOpts.length && !visibleOpts.includes(values[id])) values[id] = visibleOpts[0];
-      } else if (f.categoryField && values[f.categoryField]) {
-        const cat = values[f.categoryField].text;
-        if (cat && cat !== 'all') {
-          visibleOpts = visibleOpts.filter(o => getItemCategory(id, o) === cat || o.cat === cat);
-          if (visibleOpts.length && !visibleOpts.includes(values[id])) values[id] = visibleOpts[0];
-        }
-      }
+      const visibleOpts = getVisibleOpts(id);
+      if (visibleOpts.length && !visibleOpts.includes(values[id])) values[id] = visibleOpts[0];
 
       const count = document.createElement('span');
       count.className = 'option-count';
@@ -1580,14 +1594,25 @@
       }));
     }
 
+    let _releaseHistoryFocus = null;
     function openHistory() {
       renderHistoryList();
-      el('historyModal')?.classList.add('active');
+      const modal = el('historyModal');
+      modal?.classList.add('active');
       el('historyBackdrop')?.classList.add('active');
+      if (modal && root.AfterglowUtils?.trapFocus) {
+        if (_releaseHistoryFocus) _releaseHistoryFocus();
+        _releaseHistoryFocus = root.AfterglowUtils.trapFocus(modal, closeHistory);
+      }
     }
     function closeHistory() {
       el('historyModal')?.classList.remove('active');
       el('historyBackdrop')?.classList.remove('active');
+      if (_releaseHistoryFocus) {
+        const fn = _releaseHistoryFocus;
+        _releaseHistoryFocus = null;
+        fn();
+      }
     }
     function clearHistory() {
       promptHistory = [];
@@ -1740,9 +1765,11 @@
         cfg.onRandomize(ctx);
       } else {
         Object.entries(fields).forEach(([id, f]) => {
-          if (lockedFields.has(id) || !Array.isArray(f.opts) || !f.opts.length) return;
+          if (lockedFields.has(id) || !isFieldVisible(id)) return;
           if (cfg.skipRandomizeIds?.has?.(id)) return;
-          values[id] = f.opts[Math.floor(Math.random() * f.opts.length)];
+          const opts = getVisibleOpts(id);
+          if (!opts.length) return;
+          values[id] = opts[Math.floor(Math.random() * opts.length)];
         });
       }
       activePreset = '';
@@ -2007,6 +2034,8 @@
       id: cfg.id,
       getFields: () => fields,
       getValues: () => values,
+      isFieldVisible,
+      getVisibleOpts,
       setValues: (patch) => {
         if (!patch || typeof patch !== 'object') return;
         Object.entries(patch).forEach(([k, v]) => {

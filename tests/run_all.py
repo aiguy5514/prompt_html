@@ -343,6 +343,29 @@ if (synApplyBtn) {
   ok('salon_synergy_apply_updates_card', !!document.querySelector('#agSynergyCard .ag-syn-applied-pill'));
   document.querySelector('#agSynergyCard .ag-syn-undo')?.click();
 }
+
+// Role isolation check (Part 1-3): client vs barber salonStage options & Cmd+K search
+clickSeating('chair');
+const clientStageOpts = api.getVisibleOpts ? api.getVisibleOpts('salonStage') : [];
+ok('salon_client_stage_no_barber_opts', clientStageOpts.length > 0 && clientStageOpts.every(o => !/Female model \(barber\)/i.test(o.label || '')), `barber count=${clientStageOpts.filter(o => /Female model \(barber\)/i.test(o.label || '')).length}`);
+
+// Cmd+K search in client mode must not surface Female model (barber)
+const searchTrig = document.getElementById('atelierSearchTrigger');
+if (searchTrig) {
+  searchTrig.click();
+  const sInp = document.getElementById('atelierSearchInput');
+  if (sInp) {
+    sInp.value = 'Female model (barber)';
+    sInp.dispatchEvent(new Event('input', { bubbles: true }));
+    const sRes = document.getElementById('atelierSearchResults')?.textContent || '';
+    ok('salon_cmdk_client_hides_barber_opts', !/Female model \(barber\)/i.test(sRes), sRes.slice(0, 120));
+  }
+  document.getElementById('atelierSearchCloseBtn')?.click();
+}
+
+clickSeating('grooming_men');
+const barberStageOpts = api.getVisibleOpts ? api.getVisibleOpts('salonStage') : [];
+ok('salon_barber_stage_only_barber_opts', barberStageOpts.length > 0 && barberStageOpts.every(o => /Female model \(barber\)/i.test(o.label || '') || /adult female model/i.test(o.text || '')), `len=${barberStageOpts.length}`);
 '''
 
 PHOTOSHOOT_JS = r'''
@@ -594,6 +617,17 @@ if (backPlacement) {
   const tatSugs = window.AfterglowSynergy.evaluateSelection('tattooPlacement', backPlacement, true);
   ok('tattoo_synergy_renders_card', tatSugs.length >= 1 && !!document.getElementById('agSynergyCard'));
 }
+
+// Role isolation check: client vs artist tattooInteraction
+const tRoleBtns = [...document.querySelectorAll('.ag-role-btn')];
+const tClientBtn = tRoleBtns.find(b => /client/i.test(b.textContent || ''));
+if (tClientBtn) tClientBtn.click();
+const tClientOpts = api.getVisibleOpts ? api.getVisibleOpts('tattooInteraction') : [];
+ok('tattoo_client_no_artist_opts', tClientOpts.length > 0 && tClientOpts.every(o => !/Model as Artist/i.test(o.label || '')), `len=${tClientOpts.length}`);
+const tArtistBtn = [...document.querySelectorAll('.ag-role-btn')].find(b => /artist/i.test(b.textContent || ''));
+if (tArtistBtn) tArtistBtn.click();
+const tArtistOpts = api.getVisibleOpts ? api.getVisibleOpts('tattooInteraction') : [];
+ok('tattoo_artist_only_artist_opts', tArtistOpts.length > 0 && tArtistOpts.every(o => /Model as Artist/i.test(o.label || '')), `len=${tArtistOpts.length}`);
 '''
 
 MAKEUP_SPA_JS = r'''
@@ -670,6 +704,26 @@ ok('makeup_face_obfusc_field_exists', !!api.getFields().prepFaceObfuscMode && ap
 api.getValues().prepFaceObfuscMode = api.getFields().prepFaceObfuscMode.opts.find(o => o.id === 'chiaroscuro_shadow');
 const mObfPrompt = api.buildPrompt();
 ok('makeup_face_obfusc_chiaroscuro', mObfPrompt.includes('CHIAROSCURO SILHOUETTE'));
+
+// Role isolation check: client prepDiscipline + prepActiveAction vs artist mode
+document.querySelector('[data-section="prepRitualSec"]')?.click();
+const mClientBtn = [...document.querySelectorAll('.ag-role-btn')].find(b => /client/i.test(b.textContent || ''));
+if (mClientBtn) mClientBtn.click();
+const mAllClientOpts = api.getVisibleOpts ? api.getVisibleOpts('prepActiveAction') : [];
+ok('makeup_client_no_artist_opts', mAllClientOpts.length > 0 && mAllClientOpts.every(o => !/Model as Artist|Model as Facialist/i.test(o.label || '')), `len=${mAllClientOpts.length}`);
+const discOpts = api.getFields().prepDiscipline?.opts || [];
+const subDisc = discOpts.find(o => o.text && o.text !== 'all');
+if (subDisc) {
+  api.getValues().prepDiscipline = subDisc;
+  const narrowed = api.getVisibleOpts ? api.getVisibleOpts('prepActiveAction') : [];
+  ok('makeup_client_discipline_narrows_actions', narrowed.length > 0 && narrowed.length < mAllClientOpts.length, `narrowed=${narrowed.length}, all=${mAllClientOpts.length}`);
+  api.getValues().prepDiscipline = discOpts[0];
+}
+const mArtistBtn = [...document.querySelectorAll('.ag-role-btn')].find(b => /mua \/ spa|model is mua/i.test(b.textContent || ''));
+if (mArtistBtn) mArtistBtn.click();
+const mArtistOpts = api.getVisibleOpts ? api.getVisibleOpts('prepActiveAction') : [];
+ok('makeup_artist_only_4_opts', mArtistOpts.length === 4, `len=${mArtistOpts.length}`);
+ok('makeup_artist_hides_discipline', api.isFieldVisible ? api.isFieldVisible('prepDiscipline') === false : false);
 '''
 
 VIDEO_JS = r'''
@@ -1051,6 +1105,17 @@ document.querySelector('[data-section="gymVenueSec"]').click();
 document.getElementById('btnToggleRefPicker').click();
 ok('gym_ref_toggle_switches_sec', document.querySelector('.tab.active')?.dataset?.section === 'gymPhysiqueSec');
 ok('gym_ref_picker_card_rendered', !!document.getElementById('refPickerCard'));
+
+// Role isolation check: solo vs coach gymMovement
+document.querySelector('[data-section="gymWorkoutSec"]')?.click();
+const gSoloBtn = [...document.querySelectorAll('.ag-role-btn')].find(b => /solo|athlete|client/i.test(b.textContent || ''));
+if (gSoloBtn) gSoloBtn.click();
+const gSoloOpts = api.getVisibleOpts ? api.getVisibleOpts('gymMovement') : [];
+ok('gym_solo_no_coach_opts', gSoloOpts.length > 0 && gSoloOpts.every(o => !/Model as Coach/i.test(o.label || '')), `len=${gSoloOpts.length}`);
+const gCoachBtn = [...document.querySelectorAll('.ag-role-btn')].find(b => /coach/i.test(b.textContent || ''));
+if (gCoachBtn) gCoachBtn.click();
+const gCoachOpts = api.getVisibleOpts ? api.getVisibleOpts('gymMovement') : [];
+ok('gym_coach_only_coach_opts', gCoachOpts.length > 0 && gCoachOpts.every(o => /Model as Coach/i.test(o.label || '')), `len=${gCoachOpts.length}`);
 '''
 
 BEACH_RESORT_JS = r'''

@@ -998,9 +998,9 @@
               <details class="ref-tip-details">
                 <summary>
                   <span>💡 External Image Generator Setup Guide</span>
-                  <span style="font-size: 10.5px; color: var(--accent-text, var(--accent)); background: var(--accent-soft); padding: 1px 6px; border-radius: 4px;">Prevent Face Bleed ▾</span>
+                  <span class="ref-tip-badge">Prevent Face Bleed ▾</span>
                 </summary>
-                <div style="font-size: 11px; line-height: 1.45; color: var(--ink-2); margin-top: 8px;">
+                <div class="ref-tip-body">
                   • <strong>Why Close-Up Photos Bleed:</strong> Tight close-up portraits dominate latent embeddings. Keep reference weight moderate (0.40–0.50) and never use face-swap modules.<br>
                   • <strong>Reference Parameter Tuning:</strong> Use style conditioning or set character weight to 0 so styling transfers without locking the face.<br>
                   • <strong>Pose &amp; Structure Guidance:</strong> Use pose/depth guidance for posture and hair boundaries rather than facial identity.<br>
@@ -1011,31 +1011,31 @@
 
             <div class="ref-sanitizer-box" id="refSanitizerBox">
               <div class="ref-sanitizer-head">
-                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
-                  <div style="display: flex; align-items: center; gap: 6px;">
-                    <span style="font-size: 14px;">🎭</span>
-                    <strong style="font-size: 11px; color: var(--green);">Hair-Only Reference Sanitizer</strong>
+                <div class="ref-sanitizer-head-row">
+                  <div class="ref-sanitizer-title-group">
+                    <span class="ref-sanitizer-icon">🎭</span>
+                    <strong class="ref-sanitizer-title">Hair-Only Reference Sanitizer</strong>
                   </div>
-                  <span style="font-size: 10.5px; background: var(--green-soft); color: var(--green); border: 1px solid var(--green-border); padding: 1px 6px; border-radius: 4px; font-weight: 600;">FACE BLEED FIX</span>
+                  <span class="ref-sanitizer-badge">FACE BLEED FIX</span>
                 </div>
-                <div style="font-size: 11px; color: var(--ink-2); margin-top: 3px; line-height: 1.4;">
+                <div class="ref-sanitizer-desc">
                   Mask her face here so external tools see <strong>ONLY</strong> her hair, texture, and color.
                 </div>
               </div>
-              <div class="ref-sanitizer-body" style="margin-top: 8px;">
-                <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-                  <label class="ref-upload-btn" style="cursor: pointer; background: var(--green-soft); border: 1px solid var(--green-border); padding: 5px 12px; border-radius: 6px; font-size: 11px; color: var(--green); font-weight: 600; display: inline-flex; align-items: center; gap: 6px;">
+              <div class="ref-sanitizer-body">
+                <div class="ref-sanitizer-actions">
+                  <label class="ref-upload-btn ref-sanitizer-upload-btn">
                     <span>📁</span> Load Reference Photo
-                    <input type="file" id="refSanitizerInput" accept="image/*" style="display: none;">
+                    <input type="file" id="refSanitizerInput" accept="image/*" hidden>
                   </label>
-                  <button type="button" class="ref-preset-btn" id="btnToggleMask" style="display: none; background: var(--accent-soft); border: 1px solid var(--accent-border); color: var(--ink);">🎭 Toggle Mask</button>
-                  <button type="button" class="ref-preset-btn" id="btnMaskSizeDown" style="display: none; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--ink-2);">Size −</button>
-                  <button type="button" class="ref-preset-btn" id="btnMaskSizeUp" style="display: none; background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--ink-2);">Size +</button>
-                  <button type="button" class="ref-preset-btn" id="btnDownloadSanitized" style="display: none; background: var(--green-soft); border: 1px solid var(--green-border); color: var(--green); font-weight: 700;">💾 Download Sanitized Hair Photo</button>
+                  <button type="button" class="ref-preset-btn ref-sanitizer-toggle-btn" id="btnToggleMask" style="display: none;">🎭 Toggle Mask</button>
+                  <button type="button" class="ref-preset-btn ref-sanitizer-size-btn" id="btnMaskSizeDown" style="display: none;">Size −</button>
+                  <button type="button" class="ref-preset-btn ref-sanitizer-size-btn" id="btnMaskSizeUp" style="display: none;">Size +</button>
+                  <button type="button" class="ref-preset-btn ref-sanitizer-download-btn" id="btnDownloadSanitized" style="display: none;">💾 Download Sanitized Hair Photo</button>
                 </div>
-                <div id="refCanvasContainer" style="display: none; margin-top: 10px; text-align: center; background: var(--surface-2); padding: 8px; border-radius: 8px; border: 1px solid var(--border-strong);">
-                  <canvas id="refSanitizerCanvas" style="max-width: 100%; max-height: 280px; border-radius: 6px; cursor: crosshair;"></canvas>
-                  <div style="font-size: 10.5px; color: var(--muted); margin-top: 5px;">Click anywhere on the image to center the mask on her face. Click <strong>Download Sanitized Hair Photo</strong> and upload THAT image to your generator.</div>
+                <div id="refCanvasContainer" class="ref-canvas-container" style="display: none;">
+                  <canvas id="refSanitizerCanvas" class="ref-sanitizer-canvas"></canvas>
+                  <div class="ref-canvas-hint">Click anywhere on the image to center the mask on her face. Click <strong>Download Sanitized Hair Photo</strong> and upload THAT image to your generator.</div>
                 </div>
               </div>
             </div>

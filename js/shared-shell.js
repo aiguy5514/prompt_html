@@ -532,13 +532,17 @@
             .concat(Array.isArray(sec.fineTuneFields) ? sec.fineTuneFields : []);
           secFids.forEach(fid => {
             if (seenFieldIds.has(fid)) return;
+            if (typeof studioApi.isFieldVisible === 'function' && !studioApi.isFieldVisible(fid)) return;
             const fDef = allFields[fid];
             const fLabel = resolveLabel(fDef, studioApi.ctx);
             if (!fDef || !fLabel) return;
             seenFieldIds.add(fid);
             let matchedOpt = '';
-            if (q && Array.isArray(fDef.opts)) {
-              const found = fDef.opts.find(o => (o.label || '').toLowerCase().includes(q) || (o.text || '').toLowerCase().includes(q));
+            const searchableOpts = typeof studioApi.getVisibleOpts === 'function'
+              ? studioApi.getVisibleOpts(fid)
+              : (Array.isArray(fDef.opts) ? fDef.opts : []);
+            if (q && Array.isArray(searchableOpts)) {
+              const found = searchableOpts.find(o => (o.label || '').toLowerCase().includes(q) || (o.text || '').toLowerCase().includes(q));
               if (found) matchedOpt = found.label;
             }
             if (!q || fLabel.toLowerCase().includes(q) || matchedOpt) {
@@ -670,6 +674,8 @@
       });
     }
 
+    let releaseSearchFocus = null;
+
     function openSearch() {
       closePresetsDrawer();
       if (rail && rail.classList.contains('mobile-open')) {
@@ -680,11 +686,17 @@
       searchModal.classList.add('open');
       searchInput.value = '';
       renderSearchResults('');
+      if (releaseSearchFocus) { releaseSearchFocus(); releaseSearchFocus = null; }
+      if (window.AfterglowUtils && typeof window.AfterglowUtils.trapFocus === 'function') {
+        releaseSearchFocus = window.AfterglowUtils.trapFocus(searchModal, closeSearch);
+      }
       setTimeout(() => searchInput.focus(), 20);
     }
 
     function closeSearch() {
+      if (!searchModal.classList.contains('open')) return;
       searchModal.classList.remove('open');
+      if (releaseSearchFocus) { releaseSearchFocus(); releaseSearchFocus = null; }
       if (!presetStrip || !presetStrip.classList.contains('atelier-presets-open')) {
         if (!(rail && rail.classList.contains('mobile-open'))) {
           backdrop.classList.remove('open');
