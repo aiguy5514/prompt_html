@@ -905,12 +905,30 @@
   let sanitizerMaskCenter = { x: 0.5, y: 0.44 };
   let sanitizerMaskRadius = { rx: 0.22, ry: 0.30 };
   let sanitizerIsMasked = true;
+  // Module-scoped collapse state so re-renders after clicking chips/toggles never snap it shut
+  const REF_COLLAPSE_KEY = 'afterglow-ref-card-collapsed';
+  let refCardCollapsed = null;
+  function getRefCardCollapsed() {
+    if (refCardCollapsed !== null) return refCardCollapsed;
+    try {
+      const saved = sessionStorage.getItem(REF_COLLAPSE_KEY);
+      if (saved === '1' || saved === '0') {
+        refCardCollapsed = (saved === '1');
+        return refCardCollapsed;
+      }
+    } catch (e) {}
+    refCardCollapsed = (document.documentElement.getAttribute('data-ui-mode') !== 'pro');
+    return refCardCollapsed;
+  }
+  function setRefCardCollapsed(val) {
+    refCardCollapsed = !!val;
+    try { sessionStorage.setItem(REF_COLLAPSE_KEY, refCardCollapsed ? '1' : '0'); } catch (e) {}
+  }
 
   // Create UI card element
   function createRefPickerCard(onChangeCallback) {
     const card = document.createElement('div');
-    let isCollapsed = (document.documentElement.getAttribute('data-ui-mode') !== 'pro');
-    card.className = 'ref-picker-card' + (isCollapsed ? ' is-collapsed' : '');
+    card.className = 'ref-picker-card' + (getRefCardCollapsed() ? ' is-collapsed' : '');
     card.id = 'refPickerCard';
     let isSelfUpdating = false;
     let wasConnected = false;
@@ -920,6 +938,7 @@
       const morePresetsWasOpen = !!card.querySelector('.ref-more-presets')?.open;
       const isAi = (state.faceMode === 'ai_generated');
       const activeCount = Object.values(state.features).filter(Boolean).length;
+      const isCollapsed = getRefCardCollapsed();
       card.classList.toggle('is-collapsed', isCollapsed);
 
       card.innerHTML = `
@@ -1196,12 +1215,13 @@
 
       card.querySelector('.ref-card-header')?.addEventListener('click', (e) => {
         if (e.target.closest('a, input, select')) return;
-        isCollapsed = !isCollapsed;
-        card.classList.toggle('is-collapsed', isCollapsed);
+        const nextCollapsed = !getRefCardCollapsed();
+        setRefCardCollapsed(nextCollapsed);
+        card.classList.toggle('is-collapsed', nextCollapsed);
         const btn = card.querySelector('#btnToggleRefCollapse');
         if (btn) {
-          btn.textContent = isCollapsed ? 'Expand ▾' : 'Hide ▴';
-          btn.setAttribute('aria-expanded', String(!isCollapsed));
+          btn.textContent = nextCollapsed ? 'Expand ▾' : 'Hide ▴';
+          btn.setAttribute('aria-expanded', String(!nextCollapsed));
         }
       });
 
