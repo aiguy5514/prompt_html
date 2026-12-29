@@ -655,6 +655,14 @@
     document.querySelectorAll('.ag-time-chip[data-time]').forEach(b => setPressed(b, b.dataset.time === state.time));
     document.querySelectorAll('.ag-moment-tone-chip').forEach(b => setPressed(b, b.dataset.momentTone === state.momentTone));
     document.querySelectorAll('.ag-proximity-chip').forEach(b => setPressed(b, b.dataset.proximity === state.proximity));
+    const moodSum = document.getElementById('agMoodSummary');
+    if (moodSum) {
+      const mt = MOMENT_TONES.find(m => m.id === state.momentTone)?.label || 'Auto';
+      const pr = PROXIMITIES.find(p => p.id === state.proximity)?.label || 'Auto';
+      const isCustom = state.momentTone !== 'none' || state.proximity !== 'none';
+      moodSum.textContent = isCustom ? `${mt} · ${pr}` : 'Auto · Auto';
+      moodSum.classList.toggle('is-custom', isCustom);
+    }
     document.querySelectorAll('.ag-neg-chip').forEach(b => setPressed(b, state.negPresets.includes(b.dataset.neg)));
     const toneSel = document.getElementById('agToneSelect');
     if (toneSel) toneSel.value = state.tone;
@@ -732,24 +740,34 @@
       });
     }
 
-    // 3. Always-visible compact Mood / Vibe & Proximity strip (Simple + Pro modes)
+    // 3. Compact collapsible Mood / Vibe & Proximity strip (Simple + Pro modes)
     const adapterBar = document.getElementById('agAdapterBar');
     const mountAnchor = adapterBar || promptEl;
     if (!document.getElementById('agQuickMoodBar')) {
-      const quickBar = document.createElement('div');
+      const mtCur = MOMENT_TONES.find(m => m.id === state.momentTone)?.label || 'Auto';
+      const prCur = PROXIMITIES.find(p => p.id === state.proximity)?.label || 'Auto';
+      const isCustom = state.momentTone !== 'none' || state.proximity !== 'none';
+      const quickBar = document.createElement('details');
       quickBar.className = 'ag-quick-mood-bar';
       quickBar.id = 'agQuickMoodBar';
+      if (isCustom) quickBar.open = true;
       quickBar.innerHTML = `
-        <div class="ag-feat-row">
-          <span class="ag-feat-title">Mood / Vibe</span>
-          <div class="ag-chip-strip">
-            ${MOMENT_TONES.map(m => `<button type="button" class="ag-time-chip ag-moment-tone-chip ${m.id === state.momentTone ? 'active' : ''}" data-moment-tone="${m.id}" aria-pressed="${m.id === state.momentTone}">${escapeHtml(m.label)}</button>`).join('')}
+        <summary class="ag-mood-summary-row">
+          <span class="ag-feat-title">Mood &amp; Proximity</span>
+          <small class="ag-mood-summary-val ${isCustom ? 'is-custom' : ''}" id="agMoodSummary">${escapeHtml(isCustom ? `${mtCur} · ${prCur}` : 'Auto · Auto')}</small>
+        </summary>
+        <div class="ag-mood-body">
+          <div class="ag-feat-row">
+            <span class="ag-feat-title">Mood / Vibe</span>
+            <div class="ag-chip-strip">
+              ${MOMENT_TONES.map(m => `<button type="button" class="ag-time-chip ag-moment-tone-chip ${m.id === state.momentTone ? 'active' : ''}" data-moment-tone="${m.id}" aria-pressed="${m.id === state.momentTone}">${escapeHtml(m.label)}</button>`).join('')}
+            </div>
           </div>
-        </div>
-        <div class="ag-feat-row">
-          <span class="ag-feat-title">Proximity</span>
-          <div class="ag-chip-strip">
-            ${PROXIMITIES.map(p => `<button type="button" class="ag-time-chip ag-proximity-chip ${p.id === state.proximity ? 'active' : ''}" data-proximity="${p.id}" aria-pressed="${p.id === state.proximity}">${escapeHtml(p.label)}</button>`).join('')}
+          <div class="ag-feat-row">
+            <span class="ag-feat-title">Proximity</span>
+            <div class="ag-chip-strip">
+              ${PROXIMITIES.map(p => `<button type="button" class="ag-time-chip ag-proximity-chip ${p.id === state.proximity ? 'active' : ''}" data-proximity="${p.id}" aria-pressed="${p.id === state.proximity}">${escapeHtml(p.label)}</button>`).join('')}
+            </div>
           </div>
         </div>
       `;

@@ -43,10 +43,10 @@
         : (before + trailing);
       return { positive, negative };
     };
-    const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:/i;
+    const canonRe = /(?:^|\n)[ \t]*AVOID \/ NEGATIVE GUIDANCE\s*:?/i;
     const canonMatch = canonRe.exec(text);
     if (canonMatch) {
-      return splitWithTrailing(canonMatch.index, /^\s*AVOID \/ NEGATIVE GUIDANCE\s*:\s*/i);
+      return splitWithTrailing(canonMatch.index, /^\s*AVOID \/ NEGATIVE GUIDANCE\s*:?\s*/i);
     }
     const re = /(?:^|\n)[ \t]*(?:Negative(?:\s+prompt)?|Exclusions?|Strictly\s+avoid|Avoid)\s*:/im;
     const m = re.exec(text);
