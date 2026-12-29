@@ -805,7 +805,7 @@
       lockBtn.setAttribute('aria-pressed', String(isLocked));
       lockBtn.textContent = isLocked ? '🔒' : '🔓';
       lockBtn.addEventListener('click', () => toggleLock(id));
-      titleWrap.append(label, lockBtn);
+      titleWrap.append(label);
 
       if (isRefLocked) {
         const badge = document.createElement('span');
@@ -834,7 +834,10 @@
       const count = document.createElement('span');
       count.className = 'option-count';
       count.textContent = `${visibleOpts.length} options`;
-      lab.append(titleWrap, count);
+      const metaWrap = document.createElement('span');
+      metaWrap.className = 'label-meta-wrap';
+      metaWrap.append(lockBtn, count);
+      lab.append(titleWrap, metaWrap);
 
       const custom = document.createElement('div');
       custom.className = 'custom-select';

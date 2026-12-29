@@ -604,7 +604,7 @@
       lastText = text;
       const findings = analyzePrompt(text);
 
-      pill.classList.remove('is-clean', 'is-warn', 'is-error');
+      pill.classList.remove('is-clean', 'is-info', 'is-warn', 'is-error');
       if (!findings.length) {
         pill.classList.add('is-clean');
         labelEl.textContent = '✓ No conflicts';
@@ -612,9 +612,17 @@
         return;
       }
 
-      const hasError = findings.some(f => f.severity === 'error');
-      pill.classList.add(hasError ? 'is-error' : 'is-warn');
-      labelEl.textContent = `⚠ ${findings.length} ${findings.length === 1 ? 'conflict' : 'conflicts'}`;
+      const conflicts = findings.filter(f => f.severity !== 'info');
+      const tips = findings.filter(f => f.severity === 'info');
+      if (!conflicts.length) {
+        pill.classList.add('is-info');
+        labelEl.textContent = `✓ No conflicts · ${tips.length} ${tips.length === 1 ? 'tip' : 'tips'}`;
+      } else {
+        const hasError = conflicts.some(f => f.severity === 'error');
+        pill.classList.add(hasError ? 'is-error' : 'is-warn');
+        labelEl.textContent = `⚠ ${conflicts.length} ${conflicts.length === 1 ? 'conflict' : 'conflicts'}` +
+          (tips.length ? ` · ${tips.length} ${tips.length === 1 ? 'tip' : 'tips'}` : '');
+      }
 
       panel.innerHTML = findings.map((f, idx) => {
         const canFix = !!findAutoFixField(f);
