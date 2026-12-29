@@ -46,6 +46,7 @@
   --z-rail-mobile: 112;
   --z-popover: 120;
   --z-popover-top: 122;
+  --z-presets-backdrop: 123;
   --z-presets: 124;
   --z-modal-backdrop: 130;
   --z-modal: 140;
@@ -1393,6 +1394,8 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 }
 .atelier-search-backdrop,
 .modal-backdrop { z-index: var(--z-modal-backdrop); }
+.atelier-search-backdrop.for-presets { z-index: var(--z-presets-backdrop); }
+.atelier-search-backdrop.for-rail { z-index: var(--z-drawer-backdrop); }
 .drawer-backdrop { z-index: var(--z-drawer-backdrop); }
 .atelier-search-backdrop.open,
 .modal-backdrop.active,

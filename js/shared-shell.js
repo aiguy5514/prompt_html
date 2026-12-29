@@ -223,6 +223,16 @@
     `;
     document.body.append(backdrop, searchModal);
 
+    const presetStrip = shell.querySelector('.preset-strip');
+    const syncBackdrop = () => {
+      const searchOpen = searchModal.classList.contains('open');
+      const presetsOpen = !!(presetStrip && presetStrip.classList.contains('atelier-presets-open'));
+      const railOpen = !!(rail && rail.classList.contains('mobile-open'));
+      backdrop.classList.toggle('open', searchOpen || presetsOpen || railOpen);
+      backdrop.classList.toggle('for-presets', !searchOpen && presetsOpen);
+      backdrop.classList.toggle('for-rail', !searchOpen && !presetsOpen && railOpen);
+    };
+
     // 5. Mobile 4-Tab Bottom Navigation
     let setMobileTab = null;
     const syncMobileNavTab = () => {
@@ -261,7 +271,7 @@
         if (key === 'search') {
           openSearch();
         } else {
-          backdrop.classList.toggle('open', showRail);
+          syncBackdrop();
         }
       };
 
@@ -386,7 +396,6 @@
       });
     }
 
-    const presetStrip = shell.querySelector('.preset-strip');
     const presetsBtn = document.getElementById('atelierPresetsBtn');
     let releasePresetsFocus = null;
     const closePresetsDrawer = () => {
@@ -398,7 +407,7 @@
         releasePresetsFocus = null;
         fn();
       }
-      if (!searchModal.classList.contains('open')) backdrop.classList.remove('open');
+      syncBackdrop();
       if (wasOpen && presetsBtn && typeof presetsBtn.focus === 'function') {
         try { presetsBtn.focus(); } catch (e) {}
       }
@@ -426,7 +435,7 @@
           }
           presetStrip.classList.add('atelier-presets-open');
           presetsBtn.setAttribute('aria-expanded', 'true');
-          backdrop.classList.add('open');
+          syncBackdrop();
           if (window.AfterglowUtils && typeof window.AfterglowUtils.trapFocus === 'function') {
             if (releasePresetsFocus) releasePresetsFocus();
             releasePresetsFocus = window.AfterglowUtils.trapFocus(presetStrip, closePresetsDrawer);
@@ -735,8 +744,8 @@
         rail.classList.remove('mobile-open');
         syncMobileNavTab();
       }
-      backdrop.classList.add('open');
       searchModal.classList.add('open');
+      syncBackdrop();
       searchInput.value = '';
       renderSearchResults('');
       if (releaseSearchFocus) { releaseSearchFocus(); releaseSearchFocus = null; }
@@ -757,11 +766,7 @@
       if (!searchModal.classList.contains('open')) return;
       searchModal.classList.remove('open');
       if (releaseSearchFocus) { releaseSearchFocus(); releaseSearchFocus = null; }
-      if (!presetStrip || !presetStrip.classList.contains('atelier-presets-open')) {
-        if (!(rail && rail.classList.contains('mobile-open'))) {
-          backdrop.classList.remove('open');
-        }
-      }
+      syncBackdrop();
       syncMobileNavTab();
     }
 
@@ -821,9 +826,7 @@
         const previewEl = shell.querySelector('.preview');
         if (previewEl) previewEl.classList.remove('drawer-open');
         document.getElementById('drawerBackdrop')?.classList.remove('active');
-        if (!searchModal.classList.contains('open') && !(presetStrip && presetStrip.classList.contains('atelier-presets-open'))) {
-          backdrop.classList.remove('open');
-        }
+        syncBackdrop();
         document.body.style.overflow = '';
         syncMobileNavTab();
       }

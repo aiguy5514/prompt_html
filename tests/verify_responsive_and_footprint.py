@@ -526,8 +526,17 @@ if (window.innerWidth <= 960) {
   document.querySelector('.atelier-mobile-tab[data-mtab="sections"]').click();
   await wait(80);
   out.railOpened = document.getElementById('atelierRail')?.classList.contains('mobile-open');
+  const wTab = document.querySelector('#tabs .tab[data-section="wardrobe"]');
+  if (wTab) {
+    const wr = wTab.getBoundingClientRect();
+    const hit = document.elementFromPoint(wr.left + wr.width / 2, wr.top + wr.height / 2);
+    out.railTabHit = !!hit && (wTab === hit || wTab.contains(hit));
+  } else {
+    out.railTabHit = false;
+  }
 } else {
   out.railOpened = true;
+  out.railTabHit = true;
 }
 document.querySelector('#tabs .tab[data-section="wardrobe"]').click();
 await wait(80);
@@ -635,7 +644,7 @@ return out;
 """)
         js_errs = check_cdp_events_errors(cdp)
         check(f'{vp_tag}_zero_flow_js_errors', not js_errs, str(js_errs))
-        for k in ['railOpened', 'switchedToWardrobe', 'optBrowserOpened', 'optBrowserClosed', 'optBrowserApplied',
+        for k in ['railOpened', 'railTabHit', 'switchedToWardrobe', 'optBrowserOpened', 'optBrowserClosed', 'optBrowserApplied',
                   'fineTuneStartsClosed', 'fineTuneOpened', 'fineTuneClosed', 'refAiFaceApplied',
                   'historyOpened', 'historyClosed', 'vaultOpened', 'vaultSavedCard', 'vaultClosed',
                   'cmdKFoundFineTune', 'cmdKAutoOpenedFineTune', 'switcherOk', 'themeToggled']:
