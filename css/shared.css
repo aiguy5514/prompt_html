@@ -610,11 +610,18 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 .label-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 4px 8px;
   margin-bottom: 6px;
 }
-.label-title-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; min-width: 0; }
+.label-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px 6px;
+  flex-wrap: wrap;
+  min-width: 0;
+  flex: 1 1 auto;
+}
 .label-row label, .field > label {
   font-size: 12px;
   font-weight: 700;
@@ -627,6 +634,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   font-weight: 500;
   opacity: 0.65;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .select-wrap { position: relative; min-width: 0; max-width: 100%; }
@@ -1309,6 +1317,8 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   background: var(--accent-soft);
   border: 1px solid var(--accent-border);
   padding: 2px 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
   border-radius: 4px;
 }
 .btn-ref-unlock {
@@ -1319,6 +1329,8 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 .btn-ref-unlock:hover { background: var(--ink); color: var(--surface); }
 
@@ -4142,10 +4154,15 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   font-size: 10.5px;
   font-weight: 700;
   padding: 1px 6px;
-  margin-left: 4px;
+  margin-left: 0;
   border-radius: 999px;
   letter-spacing: 0.02em;
   vertical-align: middle;
+  white-space: nowrap;
+  flex-shrink: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 .ag-ignored-badge.is-override {

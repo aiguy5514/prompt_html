@@ -1207,7 +1207,8 @@
       const badges = [];
 
       const exact = studioStatus[fid];
-      if (exact && typeof exact === 'object' && exact.status) {
+      const hasRefBadge = !!wrap.querySelector('.ref-locked-badge');
+      if (exact && typeof exact === 'object' && exact.status && !(hasRefBadge && /inherited from ref/i.test(exact.reason || ''))) {
         badges.push({
           status: exact.status,
           text: exact.status === 'ignored' ? `⊘ ${exact.reason || 'Ignored'}` : (exact.status === 'overridden' ? `⚡ ${exact.reason || 'Overridden'}` : `↻ ${exact.reason || 'Rewritten'}`),
