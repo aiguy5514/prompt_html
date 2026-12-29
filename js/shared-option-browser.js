@@ -483,11 +483,14 @@
       fieldLabel = 'Options',
       opts = [],
       currentOpt = null,
-      formatCat = (c) => c,
+      formatCat: rawFormatCat = null,
       getCat: customGetCat = null,
       returnFocusEl = null,
       onSelect = () => {}
     } = cfg || {};
+    const formatCat = typeof rawFormatCat === 'function'
+      ? rawFormatCat
+      : (c) => (c ? String(c).charAt(0).toUpperCase() + String(c).slice(1).replace(/_/g, ' ') : 'General');
 
     if (!opts.length) return;
     activeReturnFocus = returnFocusEl || null;
@@ -534,7 +537,7 @@
           </div>
           <div class="ag-ob-search-row">
             <input type="search" class="ag-ob-search" placeholder="Search by name, tool, or prompt keyword…" autocomplete="off">
-            ${currentOpt ? `<button type="button" class="btn btn-quiet btn-small ag-ob-jump-btn" title="Jump to currently selected option" aria-label="Jump to currently selected option">◎ Active</button>` : ''}
+            ${currentOpt ? `<button type="button" class="btn btn-quiet btn-small ag-ob-jump-btn" title="Jump to currently selected option" aria-label="Jump to currently selected option">◎ <span class="ag-ob-jump-label">Active</span></button>` : ''}
             <div class="ag-ob-view-toggle" role="group" aria-label="Layout view">
               <button type="button" class="ag-ob-view-btn ${viewMode === 'grid' ? 'active' : ''}" data-view="grid" aria-pressed="${viewMode === 'grid'}" title="Grid view" aria-label="Grid view">⊞</button>
               <button type="button" class="ag-ob-view-btn ${viewMode === 'list' ? 'active' : ''}" data-view="list" aria-pressed="${viewMode === 'list'}" title="Compact list view" aria-label="Compact list view">☰</button>
@@ -660,6 +663,10 @@
           renderSidebar();
           renderPills();
           renderGrid();
+          const activeBtn = sidebar.querySelector('.ag-ob-cat-btn.active');
+          if (activeBtn && typeof activeBtn.scrollIntoView === 'function') {
+            try { activeBtn.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (_) {}
+          }
         });
       });
     }
@@ -1035,7 +1042,10 @@
     const fieldEl = customEl.closest('.field');
     const labelEl = fieldEl?.querySelector('.label-row label, .field-label > span, :scope > label');
     const fieldLabel = labelEl ? labelEl.textContent.trim() : 'Options';
+    const api = window.AfterglowUtils?.getActiveStudioApi?.();
     const fieldId = customEl.dataset.id || fieldEl?.dataset?.fieldId || 'field';
+    const realFieldId = fieldEl?.dataset?.fieldId || fieldId;
+    const isFieldCatAware = !!(api && typeof api.getItemCategory === 'function');
     let currentOpt = null;
     const opts = choices.map((btn, idx) => {
       const titleEl = btn.querySelector('.choice-title');
@@ -1054,13 +1064,15 @@
       return o;
     });
     open({
-      fieldId,
+      fieldId: realFieldId,
       fieldLabel,
       opts,
       currentOpt,
+      formatCat: (api && typeof api.formatCat === 'function') ? api.formatCat : null,
+      getCat: isFieldCatAware ? (o) => api.getItemCategory(realFieldId, o) : null,
       onSelect: (picked) => {
         if (picked && picked._btn) {
-          recordRecent(fieldId, getOptKey(picked));
+          recordRecent(realFieldId, getOptKey(picked));
           picked._btn.click();
         }
       }

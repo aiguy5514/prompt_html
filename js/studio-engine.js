@@ -2212,6 +2212,7 @@
       getOutputType: () => outputType,
       setOutputType: (t) => { pushUndoSnapshot(); outputType = t; cfg.onOutputTypeChange?.(t, ctx); renderFields(); buildPrompt(); },
       getItemCategory,
+      formatCat,
       goSection,
       renderTabs,
       syncRoleBar,

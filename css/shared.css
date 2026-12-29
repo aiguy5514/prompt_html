@@ -1840,6 +1840,10 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   border: 1px solid var(--accent-border);
   background: var(--accent-soft);
 }
+@media (max-width: 560px) {
+  .ag-ob-jump-label { display: none; }
+  .ag-ob-jump-btn { min-width: 38px; padding: 6px 8px; }
+}
 .ag-ob-card.is-jumped {
   animation: ag-ob-pulse 1.1s ease-out;
 }
