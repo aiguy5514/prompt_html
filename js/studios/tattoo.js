@@ -112,14 +112,22 @@
     ['↔️ Horizontal Flow · Contouring naturally along horizontal bone contour', 'delicately aligned with the natural horizontal curvature of the skeletal structure, flowing organically across the skin', 'flow_bone'],
     ['↕️ Vertical Flow · Vertical centerline alignment along vertebrae', 'strictly following a razor-straight vertical alignment down the body centerline', 'flow_vertical'],
     ['🔄 Spiral Wrap · Intimate diagonal slant hugging muscle grain', 'angled on a subtle 30-degree diagonal that complements the natural muscular tension and movement of the canvas', 'flow_wrap'],
-    ['🔄 Spiral Wrap · Delicate anatomical wrap around limb curvature', 'gracefully wrapping partially around the cylindrical curvature of the limb in a seamless spiral arc', 'flow_wrap']
+    ['🔄 Spiral Wrap · Delicate anatomical wrap around limb curvature', 'gracefully wrapping partially around the cylindrical curvature of the limb in a seamless spiral arc', 'flow_wrap'],
+    ['🌊 Organic Cascade · Trailing asymmetric taper following ribcage line', 'soft organic tapering flow curving gently downward with the natural ribcage silhouette', 'flow_bone'],
+    ['💎 Symmetrical Mirror · Balanced bilateral placement across spine or sternum', 'precisely mirrored bilateral fine-line symmetry anchored cleanly along the central anatomical axis', 'flow_vertical'],
+    ['🌙 Crescent Arc · Gentle concave curve framing collarbone hollow', 'delicate concave arc tracing directly above or below the clavicle ridge with airy negative space', 'flow_bone'],
+    ['🎯 Micro-Anchor · Discrete tucked accent nestling in natural skin crease', 'petite whisper-scale linework resting cleanly inside an intimate anatomical hollow behind the ear or inner wrist', 'flow_bone']
   ]);
 
   const tattooSkinSensories = expandOpts([
     ['Authentic skin pores & natural clavicle/rib shadows', 'revealing authentic skin pore texture, realistic skin translucency, and subtle natural bone shadows without airbrushing'],
     ['Subtle goosebumps & fine dermal micro-texture', 'featuring realistic micro-texture with subtle goosebumps and micro-creases responding naturally to ambient air'],
     ['Warm golden Indian undertones with natural sheen', 'radiating a natural warm golden undertone with authentic dermal hydration and organic skin glow'],
-    ['Ultra-smooth bare canvas with delicate shadow falloff', 'pristine bare skin with soft, gentle anatomical shadow gradients across the collarbone hollows and spine ridge']
+    ['Ultra-smooth bare canvas with delicate shadow falloff', 'pristine bare skin with soft, gentle anatomical shadow gradients across the collarbone hollows and spine ridge'],
+    ['Freshly shaved prep skin with crisp fine-pore clarity', 'clean razor-prepped canvas free of peach fuzz so single-needle ink edges read razor-sharp against natural pores'],
+    ['Dewy balm-sheen epidermis catching tiny specular glints', 'micro-thin translucent healing balm sheen throwing crisp delicate light points along curved skin planes'],
+    ['Sun-freckled natural skin blending seamlessly around ink', 'authentic sun-dusted freckles and subtle moles left completely untouched weaving naturally around the linework'],
+    ['Cool matte natural finish with delicate blue vein translucency', 'quiet diffused cool-matte skin tone showing subtle lifelike dermal translucency along wrist or inner forearm']
   ]);
 
   const tattooMotifCategories = [
@@ -201,7 +209,11 @@
     ['✨ Fresh Inked · Freshly inked with subtle natural erythema & Aquaphor gloss sheen', 'a brand-new fresh tattoo with subtle natural skin redness (erythema) softly haloing the crisp black ink lines, coated in a micro-thin glossy sheen of protective Aquaphor healing ointment catching crisp specular light highlights, with microscopic ink pores visible', 'fresh_new'],
     ['🧤 In-Session Process · Active in-session tattoo process (gloved hands & wipe)', 'an authentic active tattoo session in progress: a black nitrile-gloved hand gently stretches the skin while another holds a damp sterile paper towel wiping excess black ink streaks across the surface, with a modern sleek rotary pen machine resting close by', 'fresh_session'],
     ['💎 Settled & Healed · Day-three settled healing with subtle natural flaking', 'a three-day-old tattoo in its natural settling stage: ink settling into the upper dermis with delicate microscopic skin flaking around the perimeter, soft semi-matte sheen, and natural skin hydration', 'fresh_healed'],
-    ['💎 Settled & Healed · Fully healed smooth skin with matte dermis integration', 'a completely healed, pristine tattoo: smooth, natural skin texture with matte ink permanently fused into the dermis, where natural pores, fine hairs, and skin wrinkles pass seamlessly directly through the black linework with zero redness', 'fresh_healed']
+    ['💎 Settled & Healed · Fully healed smooth skin with matte dermis integration', 'a completely healed, pristine tattoo: smooth, natural skin texture with matte ink permanently fused into the dermis, where natural pores, fine hairs, and skin wrinkles pass seamlessly directly through the black linework with zero redness', 'fresh_healed'],
+    ['✨ Fresh Inked · Clear second-skin protective film (Saniderm / Tegaderm)', 'fresh crisp ink sealed beneath a thin transparent matte medical healing film catching subtle crinkled window reflections', 'fresh_new'],
+    ['🧤 In-Session Process · Purple carbon stencil aligned pre-needle', 'fresh crisp purple thermal transfer stencil adhering cleanly to prepped bare skin immediately before first line pass', 'fresh_session'],
+    ['🧤 In-Session Process · Half-finished linework mid-shading contrast', 'authentic in-progress stage showing crisp finished outlines beside soft emerging pepper-shading gradient mid-session', 'fresh_session'],
+    ['💎 Settled & Healed · Vintage 2-year aged soft charcoal patina', 'subtly settled lived-in charcoal ink naturally softened beneath healthy dermis pores like authentic fine-line body art worn for years', 'fresh_healed']
   ]);
 
   const tattooInteractions = expandOpts([
@@ -308,14 +320,22 @@
     ['⚡ Direct Flash & Rim · Direct on-camera editorial flash with crisp specular highlights', 'a crisp on-camera direct flash snapshot aesthetic, producing sharp specular gleams on the ointment gloss, bold contrast, and pristine skin clarity without shadows', 'lighting_flash'],
     ['⚡ Direct Flash & Rim · Warm golden hour rim light & soft sunlit halo', 'warm late-afternoon golden hour sunlight wrapping around the curve of the body as a luminous rim light, illuminating fine peach fuzz and delicate ink lines', 'lighting_flash'],
     ['🌇 Warm Amber · Moody boutique tattoo studio interior', 'atmospheric indoor boutique tattoo studio lighting, with warm vintage Edison filament sconces, exposed brick textures in the background, and a focused cool LED task light illuminating the tattooed skin', 'lighting_warm'],
-    ['🌇 Warm Amber · Diffused commercial beauty studio softbox', 'large octa-softbox studio lighting creating perfectly even, soft, flattering wrap-around illumination with neutral skin tones and zero harsh hot spots', 'lighting_warm']
+    ['🌇 Warm Amber · Diffused commercial beauty studio softbox', 'large octa-softbox studio lighting creating perfectly even, soft, flattering wrap-around illumination with neutral skin tones and zero harsh hot spots', 'lighting_warm'],
+    ['☀️ Natural Daylight · Overhead diffused skylight in minimalist loft', 'clean even overhead skylight wrapping naturally over shoulders and collarbones with crisp zero-glare ink readability', 'lighting_daylight'],
+    ['🌇 Warm Amber · Low-key chiaroscuro single hard beam', 'dramatic sculpted single hard light carving sharp ink contrast across bare collarbone while background falls into velvet shadow', 'lighting_warm'],
+    ['☀️ Natural Daylight · Soft overcast exterior porch light', 'calm cloud-diffused daylight delivering velvety neutral skin undertones and delicate crisp fine-line clarity', 'lighting_daylight'],
+    ['⚡ Direct Flash & Rim · Cool studio LED task ring + warm room bokeh', 'crisp clinical artist-lamp brightness isolated precisely on fresh ink contrasted by deep warm amber loft ambience behind', 'lighting_flash']
   ]);
 
   const tattooFilmFeels = expandOpts([
     ['💎 100MP RAW · Ultra-sharp modern 100MP digital RAW clarity', 'ultra-crisp medium-format digital sensor rendering with extreme resolution, perfect edge micro-contrast, and clean neutral color science', 'film_digital'],
     ['🎞️ Portra 400 · Kodak Portra 400 fine organic film grain', 'warm analog 35mm film aesthetic with subtle organic grain, gentle highlight roll-off, and flattering skin tone reproduction', 'film_portra'],
     ['🎬 Muted Palette · Muted editorial high-fashion palette', 'sophisticated desaturated tones with deep blacks, soft muted highlights, and focused editorial contrast', 'film_editorial'],
-    ['🎬 Muted Palette · Rich high-contrast monochrome black & white', 'striking fine-art black and white conversion with silver halide tonal gradation, deep velvety blacks, and luminous skin highlights', 'film_editorial']
+    ['🎬 Muted Palette · Rich high-contrast monochrome black & white', 'striking fine-art black and white conversion with silver halide tonal gradation, deep velvety blacks, and luminous skin highlights', 'film_editorial'],
+    ['🎞️ Tri-X 400 · Gritty classic documentary black & white', 'expressive high-grain Kodak Tri-X silver film texture ideal for raw in-session studio artistry', 'film_editorial'],
+    ['🎞️ Cinestill 800T · Tungsten halation & cool studio shadows', 'subtle glowing halation around warm studio task sconces paired with deep moody teal-charcoal shadow contrast', 'film_portra'],
+    ['💎 Leica M · Crisp micro-contrast documentary realism', 'subtle organic Leica rangefinder rendering balancing rich black ink density and authentic translucent skin', 'film_digital'],
+    ['🎞️ Kodak Gold · Warm sunlit nostalgic studio glow', 'gentle golden analog warmth softening sharp black lines against luminous bronzed natural skin', 'film_portra']
   ]);
 
   const tattooOutputFormats = expandOpts([

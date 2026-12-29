@@ -36,7 +36,10 @@
     ['Post-gym flush in simple grey hoodie with damp wisps & zero makeup', 'flushed bare skin in a relaxed heather-grey sweatshirt with casual off-duty ease', 'fitness'],
     ['Minimalist cream silk robe at vanity counter holding hair clip before glam', 'freshly cleansed bare skin in a simple cream silk prep robe at the vanity table', 'glam'],
     ['Crisp white button-down lounge shirt barefoot in morning window light', 'soft bare-faced skin wearing a relaxed slightly crumpled white cotton shirt before styling', 'casual'],
-    ['Simple black ribbed tank & towel draped over shoulders post-wash', 'clean freshly washed bare skin with a plush charcoal towel draped lightly across her shoulders', 'salon']
+    ['Simple black ribbed tank & towel draped over shoulders post-wash', 'clean freshly washed bare skin with a plush charcoal towel draped lightly across her shoulders', 'salon'],
+    ['Unfiltered rainy-day knit sweater with natural bare freckles', 'soft unretouched skin wearing a slouchy oatmeal knit crewneck beside muted window light', 'casual'],
+    ['Spa terry wrap & velcro headband mid-cleanse before treatment', 'freshly cleansed skin wrapped in plush cream terry towelling with hair lifted off forehead', 'glam'],
+    ['Denim jacket & basic white tee arriving straight off the street', 'unposed natural everyday look arriving indoors wearing a casual vintage denim jacket over cotton tee', 'casual']
   ]);
 
   const tfBeforeHairStates = expandOpts([
@@ -44,7 +47,10 @@
     ['Damp towel-dried unruly waves pinned loosely with matte claw clip', 'damp freshly washed hair clipped loosely up with stray natural flyaways', 'damp'],
     ['Unkempt messy low bun with loose unstyled strands framing cheekbones', 'casual messy low twist with unstyled flyaways before precision cutting and styling', 'tied'],
     ['Slept-in bedhead waves with uneven volume & soft frizz', 'authentic morning bedhead texture with natural bends and gentle unbrushed flyaways', 'dry'],
-    ['Freshly misted flat wet lengths combed straight before first shear cut', 'clean water-misted straight sections combed neatly downward awaiting precision sculpting', 'damp']
+    ['Freshly misted flat wet lengths combed straight before first shear cut', 'clean water-misted straight sections combed neatly downward awaiting precision sculpting', 'damp'],
+    ['Outgrown boxy blunt ends overdue for framing layers', 'heavy uniform unlayered lengths sitting flat around shoulders before fresh shaping', 'dry'],
+    ['Slicked post-workout high ponytail with loose damp temple wisps', 'functional tied-back workout hair showing authentic humidity frizz around hairline', 'tied'],
+    ['Faded sun-lightened uneven mid-length color awaiting gloss', 'dull slightly brassy grown-out mid-lengths ready for dimensional glossing and trim', 'dry']
   ]);
 
   const tfVenues = expandOpts([
@@ -63,7 +69,10 @@
     ['🔥 Bold Evening Satin Finish & Architectural Confidence', 'velvet-matte complexion with sculpted contour, lustrous hair shine, and effortless red-carpet poise', 'evening'],
     ['🌿 Effortless Quiet-Luxury Natural Elevation', 'elevated natural skin finish with combed brows, hydrated lips, and sunlit hair luminosity', 'natural'],
     ['💫 Sun-Kissed Bronzed Holiday Warmth & Gloss', 'warm sun-touched cheekbone glow paired with airy glossy hair and hydrated lip oil', 'dewy'],
-    ['🖤 Crisp Monochrome High-Fashion Polish', 'clean sculpted light-and-shadow contrast amplifying sharp cut geometry and luminous skin texture', 'editorial']
+    ['🖤 Crisp Monochrome High-Fashion Polish', 'clean sculpted light-and-shadow contrast amplifying sharp cut geometry and luminous skin texture', 'editorial'],
+    ['💎 Mirror-Glass Hair Sheen & Soft Blush Flush', 'high-gloss hair reflection paired with diffused rosy cream blush and clean luminous eyes', 'dewy'],
+    ['🕯️ Candlelit Smoky Glam & Velvet Lip', 'sultry warm evening eye definition balanced with soft skin realism and rich satin lip pigment', 'evening'],
+    ['☀️ Crisp Magazine Cover Studio Polish', 'balanced high-fashion finish keeping natural skin grain intact under clean directional key light', 'editorial']
   ]);
 
   const tfRevealPoses = expandOpts([
@@ -71,7 +80,10 @@
     ['Left-to-right mirror progression culminating in confident over-shoulder glance', 'progressive storytelling from candid unposed prep into poised editorial over-shoulder reveal', 'progressive'],
     ['Dynamic hair-tossing final beat contrasting calm static Before frame', 'calm centered Before portrait contrasting against kinetic luminous After reveal with flowing hair movement', 'dynamic'],
     ['Front-facing symmetry Before shifting into subtle head-tilt smirk After', 'direct symmetrical baseline evolving into relaxed confident asymmetric pose on reveal', 'progressive'],
-    ['Seated salon chair prep evolving into standing full-poise studio reveal', 'intimate seated prep transition expanding into confident poised standing reveal', 'dynamic']
+    ['Seated salon chair prep evolving into standing full-poise studio reveal', 'intimate seated prep transition expanding into confident poised standing reveal', 'dynamic'],
+    ['Matched pure side-profile silhouette highlighting cut angle change', 'identical 90-degree profile comparison making jawline layering and nape taper transformation unmistakable', 'matched'],
+    ['Rear-angle cape baseline shifting into full over-shoulder mirror reveal', 'dramatic back-length Before framing resolving cleanly into luminous turned-back After portrait', 'progressive'],
+    ['Hands-brushing-hair reveal framing fresh layers around cheekbones', 'relaxed unposed Before contrasted against tactile fingers-through-hair After confidence', 'dynamic']
   ]);
 
   const tfContinuityAnchors = expandOpts([
@@ -84,7 +96,10 @@
     ['Quiet candid hesitation -> poised magnetic confidence', 'Before panel shows relaxed quiet off-duty calm; After panel shifts to assured, composed editorial presence', 'confident'],
     ['Calm neutral focus -> subtle warm self-assured half-smirk', 'Before panel keeps neutral relaxed gaze; After panel introduces effortless subtle confidence', 'playful'],
     ['Sleepy relaxed morning gaze -> bright sparkling mid-laugh warmth', 'Before panel captures candid unposed stillness; After panel blooms with effortless radiant joy', 'warm'],
-    ['Soft contemplative downward glance -> direct unflinching lens contact', 'Before panel holds quiet introspective calm; After panel meets camera boldly with magnetic poise', 'confident']
+    ['Soft contemplative downward glance -> direct unflinching lens contact', 'Before panel holds quiet introspective calm; After panel meets camera boldly with magnetic poise', 'confident'],
+    ['Closed-eye serene prep -> wide-eyed delighted mirror reveal', 'Before panel shows eyes closed in calm prep stillness; After panel opens brightly with genuine satisfaction', 'warm'],
+    ['Shy tucked chin -> elevated profile with effortless charisma', 'Before panel keeps modest understated poise; After panel lifts chin proudly toward light', 'confident'],
+    ['Unposed mid-conversation -> poised sleek magazine gaze', 'Before panel captures relaxed authentic candor; After panel holds crisp refined editorial stillness', 'confident']
   ]);
 
   const tfOutputFormats = [

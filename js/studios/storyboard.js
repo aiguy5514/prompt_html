@@ -78,7 +78,12 @@
     ['🤎 Espresso · Deep espresso brunette with subtle warm chestnut dimension', 'deep espresso brown hair with restrained, realistic chestnut undertones', 'brunette'],
     ['🤎 Chocolate · Dark chocolate hair with fine caramel face-framing ribbons', 'rich dark chocolate hair accented by natural subtle caramel highlights near the cheekbones', 'brunette'],
     ['🖤 Charcoal · Ashy smoked charcoal-espresso cool tone', 'neutral smoky charcoal-espresso brunette with crisp high-fashion mirror sheen', 'brunette'],
-    ['🧡 Auburn · Soft warm auburn-chestnut sunlit gloss', 'refined deep mahogany-chestnut hair catching copper sheen in warm rim light', 'auburn']
+    ['🧡 Auburn · Soft warm auburn-chestnut sunlit gloss', 'refined deep mahogany-chestnut hair catching copper sheen in warm rim light', 'auburn'],
+    ['🍯 Caramel Balayage · Dark roots melting into honey-caramel ends', 'natural dark base seamlessly blended into soft sun-warmed caramel balayage ribbons', 'brunette'],
+    ['❤️ Burgundy · Deep muted wine-burgundy dimensional gloss', 'subtle dark cherry-burgundy tint catching rich jewel reflections in direct light', 'auburn'],
+    ['🧡 Copper · Warm sunlit cinnamon-copper editorial glow', 'luminous natural cinnamon-copper tone balancing warmly against golden skin undertones', 'auburn'],
+    ['🤎 Mocha Melt · Smooth cool mocha-mushroom brunette sheen', 'modern neutral mocha-brown gloss with soft dimensional tonal depth', 'brunette'],
+    ['✨ Champagne Blonde · Soft dimensional warm honey-blonde melt', 'refined sunlit honey-champagne blonde with natural shadowed roots for realism', 'blonde']
   ]);
 
   const sbColorGrades = expandOpts([

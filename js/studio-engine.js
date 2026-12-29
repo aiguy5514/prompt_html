@@ -893,6 +893,7 @@
           opts: visibleOpts,
           currentOpt: currentVal,
           formatCat,
+          getCat: (o) => getItemCategory(id, o),
           onSelect: applyChoice
         });
       });
@@ -983,6 +984,7 @@
             opts: visibleOpts,
             currentOpt: currentVal,
             formatCat,
+            getCat: (o) => getItemCategory(id, o),
             onSelect: applyChoice
           });
           return;

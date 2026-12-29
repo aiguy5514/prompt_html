@@ -56,13 +56,21 @@
     ['⚡ Backstage · Candid unscripted getting-ready moment', 'spontaneous getting-ready slice-of-life warmth captured mid-motion', 'hustle'],
     ['🧘 Intimate Ritual · Calm, intimate personal ritual', 'quiet, unhurried personal beauty ritual energy with zero stiff posing', 'ritual'],
     ['🧘 Intimate Ritual · Golden-hour slow luxury indulgence', 'slow, luminous late-afternoon indulgence soaked in golden ambient warmth', 'ritual'],
-    ['🧖 Spa Serenity · Deeply tranquil steam-warmed spa serenity', 'deeply serene, warm, humid spa atmosphere with tranquil breathing rhythm', 'steam']
+    ['🧖 Spa Serenity · Deeply tranquil steam-warmed spa serenity', 'deeply serene, warm, humid spa atmosphere with tranquil breathing rhythm', 'steam'],
+    ['🕯️ Nocturnal Sanctuary · Candlelit late-evening unwind hush', 'hushed after-hours stillness lit by flickering amber tapers and warm linen shadows', 'steam'],
+    ['🌧️ Monsoon Cozy · Rain-streaked window sanctuary warmth', 'cool misty monsoon rain outside contrasting against a cozy aromatic indoor prep suite', 'ritual'],
+    ['🌸 Bridal Morning · Soft heirloom morning anticipation', 'tender unhurried bridal-morning calm scented with fresh jasmine and sunlight across brass trays', 'ritual'],
+    ['💎 Clinical Luxury · Crisp quiet Swiss-spa precision calm', 'immaculate serene skin-clinic minimalism with hushed spotless surfaces and focused calm', 'ritual'],
+    ['☀️ Sunlit Riviera · Airy morning breeze & citrus freshness', 'bright unhurried coastal morning energy with billowing sheer linen and clean daylight', 'hustle']
   ]);
 
   const prepSteamDensities = expandOpts([
     ['✨ Crisp Air · Crisp Ambient Air (No Mist)', 'crisp ambient air with clean optical clarity and zero ambient steam mist', 'crisp'],
     ['💨 Mist Plumes · Delicate Facial Mist Plumes', 'delicate plumes of fine translucent hydrosol steam floating softly in the air, catching soft directional rim light', 'plume'],
-    ['☁️ Steam Sanctuary · Dense Steam Sanctuary / Condensation', 'warm, deeply humid spa steam atmosphere with soft mist haze diffusing the background and subtle condensation droplets on polished marble surfaces', 'dense']
+    ['☁️ Steam Sanctuary · Dense Steam Sanctuary / Condensation', 'warm, deeply humid spa steam atmosphere with soft mist haze diffusing the background and subtle condensation droplets on polished marble surfaces', 'dense'],
+    ['🌿 Herbal Vapor · Aromatic Eucalyptus Steam Ribbon', 'curling ribbons of soft herbal vapor rising gently past warm brass bowls and jawline contours', 'plume'],
+    ['💧 Fresh Dew · Fine Backlit Atomizer Spritz Cloud', 'a crisp burst of micro-droplet hydrosol mist suspended momentarily in directional morning light', 'plume'],
+    ['🪞 Fogged Glass · Softly Misted Mirror Edge & Clear Face', 'subtle condensation halo blooming along the outer mirror frame while skin pores and eyes stay razor-sharp', 'dense']
   ]);
 
   const prepHairHolds = expandOpts([
@@ -115,7 +123,11 @@
     ['Continuous In-Progress Prep Flow', 'natural unscripted flow mid-session'],
     ['Phase 1: Pre-Cleanse Steam & Hair Sectioning', 'Phase 1 prep stage: pre-treatment skin priming, warm steam misting, and hair sectioning with creaseless clips'],
     ['Phase 2: Active Targeted Treatment Stroke', 'Phase 2 active stage: hands-on precision cosmetic application, cold roller glide, or delicate brush stroke mid-motion'],
-    ['Phase 3: Radiant Reveal & Final Moisture Glaze', 'Phase 3 reveal stage: completed skincare infusion, gleaming hydrated skin glaze, and fresh serene composure']
+    ['Phase 3: Radiant Reveal & Final Moisture Glaze', 'Phase 3 reveal stage: completed skincare infusion, gleaming hydrated skin glaze, and fresh serene composure'],
+    ['Phase 4: Setting Mist & Final Mirror Check', 'Phase 4 finishing pause: cooling fine setting spray settling across dewy skin during an effortless mirror glance'],
+    ['Transition Pause: Switching Tools & Fresh Towel', 'quiet candid in-between beat resetting tools, blotting excess moisture, and draping a fresh warm towel'],
+    ['Deep Rest Interval: Compress & Stillness', 'unhurried restorative pause reclining serenely under cooling eye pads or steaming herbal cloth'],
+    ['First-Touch Arrival: Robe Drape & Hair Pin', 'opening arrival moment fastening the plush spa wrap and clipping front tendrils clear of cheekbones']
   ]);
 
   const prepActions = expandOpts([
@@ -170,7 +182,11 @@
     ['Male makeup artist attending beside chair (solitary female model rule)', 'A focused male makeup artist (groomed, dark minimalist studio apparel, fully connected arms) stands neatly beside the makeup chair attending to our solitary female model', 'duo'],
     ['Male holistic spa facialist / aesthetician (solitary female model rule)', 'A calm, professional male holistic aesthetician (neutral linen spa tunic, clean steady hands fully connected to arms) conducts the facial treatment beside our solitary female protagonist', 'duo'],
     ['Female bridal/editorial makeup artist leaning gently beside vanity', 'A poised female makeup artist in clean matte black studio attire leaning attentively beside the vanity chair detailing finish touches', 'duo'],
-    ['Partner seated behind her watching softly in vanity mirror', 'Her partner standing quietly behind the chair resting hands softly on her shoulders while observing in warm vanity reflection', 'duo']
+    ['Partner seated behind her watching softly in vanity mirror', 'Her partner standing quietly behind the chair resting hands softly on her shoulders while observing in warm vanity reflection', 'duo'],
+    ['Ayurvedic scalp specialist in crisp raw-linen tunic', 'A seasoned holistic practitioner in muted sand raw-linen tunic performing slow traditional warm-oil temple work with steady hands', 'duo'],
+    ['Celebrity hairstylist wielding round brush & matte dryer', 'An attentive studio hairstylist in understated monochrome attire sculpting airy volume beside the styling chair', 'duo'],
+    ['Discreet hands-only aesthetician crop at frame edge', 'Only a calm aesthetician’s clean manicured hands and linen sleeve cuff entering softly at frame edge to glide tools across skin', 'duo'],
+    ['Solo hands-on self-care macro (model’s own fingertips only)', 'Strictly solo framing showcasing only the model’s own relaxed hands applying serum, jade roller, or mist cleanly', 'solo']
   ]);
 
   const prepSkinFinishes = expandOpts([
@@ -259,7 +275,12 @@
     ['🎞️ Portra 400 · Kodak Portra 400 organic skin fidelity & fine grain', 'classic Kodak Portra 400 film emulation delivering rich warm golden Indian skin tones, gentle highlight roll-off, and fine organic grain', 'portra'],
     ['🎬 Cinestill Warm · Cinestill atmospheric warm halation aesthetic', 'subtle nocturnal halation around warm tungsten vanity bulbs paired with balanced cinematic shadows', 'cinestill'],
     ['💎 Medium-Format RAW · Hasselblad medium-format raw digital crispness', 'medium-format Hasselblad micro-contrast resolving individual eyebrow hairs, serum glints, and woven linen fibers crisply', 'digital'],
-    ['💎 Medium-Format RAW · Natural ungraded DSLR behind-the-scenes realism', 'unfiltered behind-the-scenes DSLR photography with true-to-life color temperature and authentic indoor texture', 'digital']
+    ['💎 Medium-Format RAW · Natural ungraded DSLR behind-the-scenes realism', 'unfiltered behind-the-scenes DSLR photography with true-to-life color temperature and authentic indoor texture', 'digital'],
+    ['🎞️ Fuji Pro 400H · Airy cool-pastel editorial freshness', 'clean soft Fuji Pro 400H color palette with luminous creamy whites and delicate porcelain-cool highlights', 'portra'],
+    ['🎞️ Gold 200 · Sun-drenched honey nostalgia & gentle warmth', 'warm amber Kodak Gold 200 film tone evoking nostalgic sunlit morning skin glow and organic grain', 'portra'],
+    ['🏁 Ilford HP5 · Soft silver-gelatin intimate monochrome', 'refined black-and-white analog tonality highlighting skin micro-pores, serum sheen, and wisps of backlit steam', 'digital'],
+    ['📹 Contax 35mm Flash · Candid backstage point-and-shoot pop', 'authentic direct 35mm point-and-shoot texture with crisp glossy speculars and relaxed unposed warmth', 'cinestill'],
+    ['🎬 Arri Alexa Beauty · Velvety commercial cinema roll-off', 'silky large-format cinema color grading balancing true-to-life skin texture with soft shadow depth', 'digital']
   ]);
 
   const prepAspects = expandOpts([

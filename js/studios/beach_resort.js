@@ -57,7 +57,10 @@
     ['🌇 Rose-Amber Sunset · Soft peach horizon & warm reflection', 'glowing sunset horizon bathing the shoreline in soft rose-amber warmth and twilight shimmer', 'golden'],
     ['🌤️ Misty Coastal Dawn · Cool pastel sky & calm morning stillness', 'soft diffused early-morning coastal light with gentle pastel ocean mist', 'morning'],
     ['🌙 Blue-Hour Twilight · Lantern glow & deep indigo sea', 'deep cobalt post-sunset sky contrasted softly by warm pool lights and lantern reflections', 'night'],
-    ['☁️ Soft Overcast Breeze · Milky coastal light & velvety skin tones', 'even cloud-diffused ocean skylight delivering flattering shadowless warmth', 'day']
+    ['☁️ Soft Overcast Breeze · Milky coastal light & velvety skin tones', 'even cloud-diffused ocean skylight delivering flattering shadowless warmth', 'day'],
+    ['☀️ Mid-Morning Sun · Sparkling crystal sea & crisp linen shadows', 'bright inviting 10am coastal sunlight sculpting natural skin contours without harsh midday glare', 'morning'],
+    ['🔥 Late-Afternoon Sun Flare · Backlit hair halo & amber rim', 'warm low coastal rays cutting diagonally behind hair ends and glistening sea spray', 'golden'],
+    ['🌩️ Passing Monsoon Squall · Moody teal horizon & wet stone sheen', 'dramatic steel-blue storm sky contrasting warmly against candlelit teak terraces', 'night']
   ]);
 
   const beachActions = expandOpts([
@@ -79,14 +82,21 @@
     ['💧 Fresh out-of-water crisp salt-air vitality', 'invigorated fresh-from-the-swim natural energy with wet skin droplets', 'fresh'],
     ['✨ Warm golden-hour barefoot luxury aesthetic', 'quietly opulent barefoot coastal lifestyle warmth captured on 35mm film', 'luxury'],
     ['🌙 Moody candlelit resort twilight allure', 'quiet nocturnal coastal sensuality lit softly by warm sconces and ocean breeze', 'moody'],
-    ['🎞️ Sun-bleached vintage 1970s Capri postcard feel', 'nostalgic warm analog beach film aesthetic with effortless unposed charm', 'vintage']
+    ['🎞️ Sun-bleached vintage 1970s Capri postcard feel', 'nostalgic warm analog beach film aesthetic with effortless unposed charm', 'vintage'],
+    ['🤍 Minimalist quiet-luxury Amalfi stillness', 'hushed architectural stone terraces, crisp white linen, and effortless timeless calm', 'luxury'],
+    ['🌴 Tropical monsoon-fresh island sanctuary', 'lush rain-kissed palms, glistening stone coping, and warm humid ocean breeze', 'fresh'],
+    ['⛵ Breezy private-yacht deck spontaneity', 'wind-swept candid afternoon sailing energy across sunlit teak and sparkling wake', 'editorial'],
+    ['☀️ Raw sun-warmed surf-club naturalism', 'authentic zero-polish beach-club afternoon warmth with sandy ankles and salty hair', 'fresh']
   ]);
 
   const beachSkinStates = expandOpts([
     ['💧 Fresh Out-of-Water · Glistening droplets & sunlit salt sheen', 'glistening water droplets beading naturally on sun-kissed shoulders, collarbones, and calves with authentic unretouched pores', 'wet'],
     ['☀️ Sun-Warm Satin · Natural bronzed radiance & fine beach sand dust', 'warm sun-kissed natural skin glow with fine sand grains clinging lightly to ankles and forearms', 'sunlit'],
     ['✨ Dry Dewy Coastal · Healthy hydrated skin under gentle sea breeze', 'natural breathable bare-skin radiance with zero heavy makeup sheen', 'dry'],
-    ['🌊 Sea-Mist Shimmer · Fine damp salt spray across shoulders', 'delicate damp sea-mist gleam across collarbones and cheeks in brisk ocean breeze', 'wet']
+    ['🌊 Sea-Mist Shimmer · Fine damp salt spray across shoulders', 'delicate damp sea-mist gleam across collarbones and cheeks in brisk ocean breeze', 'wet'],
+    ['🧴 Sun-Oil Luminance · Subtle gleaming botanical SPF sheen', 'refined glossy body-oil sheen catching honeyed sunset highlights without artificial plastic shine', 'sunlit'],
+    ['🌿 Post-Shower Fresh · Cool matte coastal rinse glow', 'clean freshly rinsed post-beach skin cooled in shade beside soft linen towel texture', 'dry'],
+    ['💦 Monsoon Rain-Kissed · Glossy rainfall beads & damp collarbone', 'crisp natural rain droplets clinging evenly over warm bronzed skin beneath overcast skylight', 'wet']
   ]);
 
   const beachOutfitCategories = [

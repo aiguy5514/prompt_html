@@ -110,7 +110,11 @@
     ['👤 85mm · 85mm f/1.4 Master Anamorphic (oval bokeh & portrait magic)', '85mm T1.4 anamorphic prime delivering gentle horizontal oval bokeh streaks, dimensional subject pop, and flattering facial optics', 'portrait'],
     ['📐 35mm · 35mm f/1.4 Cooke S4 (intimate spatial proximity & film warmth)', '35mm T1.4 Cooke S4 cinema lens preserving warm golden Indian skin tones and immersive near-field room presence', 'wide'],
     ['📐 24mm · 24mm f/1.8 Wide Kinetic Prime (spacious room perspective)', 'wide 24mm prime capturing full styling station architecture, background motion, and foreground spatial depth', 'wide'],
-    ['🔍 100mm · 100mm f/2.8 Macro Cine Prime (pores, blade edges & water beads)', '100mm macro cinema prime resolving microscopic water beads, scissor steel texture, skin pores, and crisp strand edge gleams', 'macro_lens']
+    ['🔍 100mm · 100mm f/2.8 Macro Cine Prime (pores, blade edges & water beads)', '100mm macro cinema prime resolving microscopic water beads, scissor steel texture, skin pores, and crisp strand edge gleams', 'macro_lens'],
+    ['👤 40mm · 40mm T2 Anamorphic (balanced intimate cinema horizon)', 'classic 40mm anamorphic cinema glass blending environmental storytelling with soft organic edge falloff', 'portrait'],
+    ['👤 135mm · 135mm f/1.8 Telephoto Compression (dreamy silhouette pop)', 'long 135mm telephoto cinema prime compressing distant lights into buttery luminous bokeh discs', 'portrait'],
+    ['📐 28mm · 28mm f/2 Vintage Leica R (raw handheld doc immediacy)', 'intimate 28mm vintage prime delivering spontaneous close-quarters documentary energy', 'wide'],
+    ['🔍 65mm · 65mm T2.8 Close-Focus Prime (hands, texture & eyes)', 'versatile medium-close cinema optic shifting smoothly between tactile hand detail and warm portrait framing', 'macro_lens']
   ]);
 
   const vidActionDomains = [
@@ -301,7 +305,10 @@
     ['Ultra-Subtle (Micro-Motion · 99% Zero Morphing Guarantee)', 'restraint-prioritized micro-motion amplitude: preserve identical facial geometry, hairline, fingers, and garment seams cleanly with gentle realistic inertia', 'subtle'],
     ['Balanced Editorial (Natural Turn, Breeze & Crisp Tool Mechanics)', 'balanced medium cinema motion amplitude allowing fluid 45–90° head pivots, natural stride, and lifelike hair weight without temporal tearing', 'balanced'],
     ['Dynamic Kinetic (Expressive Hair Whip, Monsoon Wind & Runway Stride)', 'high-energy kinetic motion physics driving bold hair swings, billowing fabric hems, and crisp splash droplets cleanly', 'dynamic'],
-    ['Hyper-Poised Breathing Portrait (Stillness + Micro Blink)', 'ultra-controlled living-photograph cadence featuring subtle breathing rise, delicate eyelash flutter, and ambient dust motes', 'subtle']
+    ['Hyper-Poised Breathing Portrait (Stillness + Micro Blink)', 'ultra-controlled living-photograph cadence featuring subtle breathing rise, delicate eyelash flutter, and ambient dust motes', 'subtle'],
+    ['Breeze-Driven Ambient Drift (Still Subject + Moving Hair/Fabric)', 'quiet anchored body posture while wind, mist, and loose strands move fluidly around calm stillness', 'subtle'],
+    ['Steady Artisan Cadence (Precise Hand Tool Work + Soft Head Motion)', 'measured controlled hand dexterity for combs, shears, brushes, or rollers keeping finger anatomy tack-sharp', 'balanced'],
+    ['Fluid Walk-Through Glide (Continuous Stride & Orbit Tracking)', 'graceful sustained walking momentum matched by silky gimbal/dolly parallax across the room', 'dynamic']
   ]);
 
   const vidStyles = expandOpts([
@@ -309,7 +316,11 @@
     ['🎞️ Warm Portra · Kodak Portra Motion Warm Daylight Nostalgia', 'sun-drenched warm golden analog film texture celebrating glowing warm undertones and gentle airy contrast', 'film'],
     ['💎 Digital Cinema · Arri Alexa Mini LF Natural Commercial Beauty Grade', 'ultra-clean Arri Alexa large-format digital cinema look with buttery skin highlight roll-off and crisp tactile pore fidelity', 'digital'],
     ['📹 16mm Doc · Raw Behind-the-Scenes Documentary 16mm Grain', 'tactile 16mm behind-the-scenes celluloid grain with authentic practical lighting truth and unforced live camera texture', 'doc'],
-    ['🌙 Nocturnal · Crisp High-Contrast Nocturnal Neon & Rain Grade', 'moody high-contrast night cinema grading balancing saturated practical colors against clean accurate natural skin', 'neon']
+    ['🌙 Nocturnal · Crisp High-Contrast Nocturnal Neon & Rain Grade', 'moody high-contrast night cinema grading balancing saturated practical colors against clean accurate natural skin', 'neon'],
+    ['🏁 Noir Silver · 35mm Double-X High-Contrast Monochrome', 'timeless silver-gelatin cinema black-and-white sculpting hair sheen, water arcs, and cheekbones dramatically', 'film'],
+    ['🎞️ 250D Daylight · Kodak Vision3 250D Crisp Exterior Cinema', 'vivid natural sunlit motion-picture stock with balanced shadows and luminous golden skin highlights', 'film'],
+    ['💎 Editorial Clean · Sony Venice 2 Neutral Luxury Fashion Grade', 'refined modern campaign color science offering true fabric colors, crisp skin pores, and zero artificial warmth', 'digital'],
+    ['📹 Super 8 Home · Nostalgic Soft-Focus Analog Memory Feel', 'dreamy organic Super 8 gate grain, warm light leaks, and gentle halation suited for intimate candids', 'doc']
   ]);
 
   const vidAspects = expandOpts([
@@ -326,7 +337,10 @@
     ['⏱️ 24fps · Continuous Realtime 24fps (Natural Momentum)', 'continuous real-time 24fps cadence with organic physical momentum and steady frame timing', 'speed_realtime'],
     ['🎢 Ramp · Dynamic Speed Ramp (24fps → 120fps Slow-Mo → 24fps)', 'cinematic speed ramp curve: begins at natural 24fps, decelerates smoothly into 120fps hyper-slow motion at the peak movement beat, then ramps gracefully back to 24fps for the resolve', 'speed_ramp'],
     ['⏳ Slow-Mo · Dreamy Overcranked 120fps Slow-Motion', 'continuous 120fps high-speed overcranked slow motion capturing every airborne micro-strand, falling droplet, and fabric flutter with suspension of time', 'speed_slowmo'],
-    ['⚡ 60fps · Hyper-Smooth 60fps High-Fluidity Cadence', 'high-frame-rate 60fps presentation with crystal-clear temporal definition and zero motion stutter', 'hfr']
+    ['⚡ 60fps · Hyper-Smooth 60fps High-Fluidity Cadence', 'high-frame-rate 60fps presentation with crystal-clear temporal definition and zero motion stutter', 'hfr'],
+    ['🎢 Ease-In · Realtime Lead-In → Gentle 60fps Settle', 'starts briskly at 24fps and eases smoothly into velvet 60fps deceleration as the hair veil or glance locks into place', 'speed_ramp'],
+    ['⏳ Ultra-Slow · 240fps Frozen Droplet & Hair Suspension', 'extreme high-speed 240fps tempo suspending airborne mist, water spray, and scissor snips mid-air', 'speed_slowmo'],
+    ['⏱️ 48fps · Soft Tactile Editorial Half-Speed Feel', 'subtle elegant 48fps motion glide adding graceful cinematic weight without feeling unnaturally slow', 'speed_slowmo']
   ]);
 
   let compactMotionMode = false;

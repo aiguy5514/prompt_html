@@ -2881,14 +2881,22 @@ function getItemCategory(id, item) {
   if (item.cat && item.cat !== 'General' && item.cat !== 'all') {
     return item.cat;
   }
+  const canonicalId = ({
+    salonHaircut: 'hair', tattooHair: 'hair', prepHair: 'hair', vidHair: 'hair',
+    sbHair: 'hair', romanceHair: 'hair', gymHair: 'hair', beachHair: 'hair',
+    tfAfterHair: 'hair', haircut: 'hair',
+    vidOutfit: 'outfit', sbOutfit: 'outfit', romanceOutfit: 'outfit', tfAfterOutfit: 'outfit',
+    romanceLighting: 'lighting', gymLighting: 'lighting', beachLighting: 'lighting', tfLighting: 'lighting',
+    romanceTouch: 'maleInteraction'
+  })[id] || id;
   const text = ((item.label || '') + ' ' + (item.text || '')).toLowerCase();
-  if (id === 'salonVenue') {
+  if (canonicalId === 'salonVenue') {
     if (/barber\s*shop|gent\S*\s*saloon|shaving/i.test(text)) return 'barbershop';
     if (/parlour|parlor/i.test(text)) return 'parlour';
     if (/studio|atelier|loft/i.test(text)) return 'studio';
     if (/salon|suite/i.test(text)) return 'salon';
     return 'barbershop';
-  } else if (id === 'hair' || id === 'salonHaircut') {
+  } else if (canonicalId === 'hair') {
     if (/pony|ponytail/i.test(text)) return 'pony';
     if (/bob|lob|tassel|clip/i.test(text)) return 'bob';
     if (/shag|wolf|mullet|mixie|octopus/i.test(text)) return 'shag';
@@ -2899,7 +2907,7 @@ function getItemCategory(id, item) {
     if (/butterfly|hush|feather|rachel|layer|blowout|flip/i.test(text)) return 'layer';
     if (/wave|waves|mermaid|straight|glass hair/i.test(text)) return 'wave';
     return 'layer';
-  } else if (id === 'outfit') {
+  } else if (canonicalId === 'outfit') {
     if (/monokini|swimsuit|bikini|swimwear|neoprene|bathing|sarong/i.test(text)) return 'swim';
     if (/activewear|sports bra|leggings|biker shorts|gym set|compression|unitard|cycle shorts|pump-cover|racerback|track hoodie|yoga pants|pilates jumpsuit|athletic/i.test(text)) return 'gym';
     if (/backless|open spine|cowl-back|ribcage cutout|dropped-armhole|placement|illusion tulle|low-slung|halter-neck gown|monokini bodysuit|cross-tie|lace bralette|grecian drape|micro-crop|slash cutout|cowl drape|tattoo/i.test(text)) return 'tattoo';
@@ -2911,7 +2919,7 @@ function getItemCategory(id, item) {
     if (/cocktail|mini dress|wrap dress|knit dress|bandage|midi dress/i.test(text)) return 'cocktail';
     if (/gown|slip gown|evening dress|column dress|illusion gown|origami|cowl gown|slip dress/i.test(text)) return 'gown';
     return 'gown';
-  } else if (id === 'pose') {
+  } else if (canonicalId === 'pose') {
     if (/pool|water|emerging|aquatic|drenched|shower|swim|ocean|wave|splash|sun-drench/i.test(text)) return 'wet';
     if (/hair|earring|cuff|collar|chin|touching|jewelry|tuck|bracelet|lapel|sleeve/i.test(text)) return 'beauty';
     if (/lean|leaning|wall|counter|railing|doorway|table|platform/i.test(text)) return 'leaning';
@@ -2919,11 +2927,11 @@ function getItemCategory(id, item) {
     if (/walk|walking|turn|turning|mid-step|pivot|stride|swinging|stepping|glance|profile|head turn/i.test(text)) return 'motion';
     if (/candid|laugh|laughing|breath|reset|conversation|between|looking away|unscripted|reaction|cue/i.test(text)) return 'candid';
     return 'standing';
-  } else if (id === 'framing') {
+  } else if (canonicalId === 'framing') {
     if (/close-up|head-and-shoulders|detail crop|tight side-profile/i.test(text)) return 'close';
     if (/waist-up|candid medium|three-quarter/i.test(text)) return 'medium';
     return 'full';
-  } else if (id === 'background') {
+  } else if (canonicalId === 'background') {
     if (/nightclub|lounge|speakeasy|cocktail|sky lounge|neon|jazz|members club/i.test(text)) return 'nightlife';
     if (/gym|fitness|weight room|pilates|boxing|athletic|sauna|spin studio|cycling studio|recovery suite|cryotherapy|dojo|reformer|natatorium/i.test(text)) return 'gym';
     if (/haveli|palace|chateau|villa|estate|heritage|monastery|jharokha|chettinad/i.test(text)) return 'heritage';
@@ -2936,9 +2944,9 @@ function getItemCategory(id, item) {
     if (/indian bedroom|indian home|block-print|polka-dot|photo-collage wall|terrazzo|diwan|switchboard/i.test(text)) return 'home';
     if (/hotel|suite|apartment|living room|bedroom|interior|corridor|penthouse/i.test(text)) return 'luxury';
     return 'urban';
-  } else if (id === 'maleInteraction') {
+  } else if (canonicalId === 'maleInteraction') {
     return item.cat || 'all';
-  } else if (id === 'lighting') {
+  } else if (canonicalId === 'lighting') {
     if (/pool|water|caustic|specular|aquatic|dusk backlighting|ocean/i.test(text)) return 'aquatic';
     if (/\b(?:on-camera flash|studio flash|strobe|speedlight|hard flash|direct flash|flash photography)\b/i.test(text)) return 'flash';
     if (/\b(?:window|daylight|salon daylight|ambient daylight|sunlight|sunlit|sun patch|overcast|morning light|afternoon light)\b/i.test(text)) return 'daylight';

@@ -1831,6 +1831,23 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   align-items: center;
   gap: 8px;
 }
+.ag-ob-jump-btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent-text);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+}
+.ag-ob-card.is-jumped {
+  animation: ag-ob-pulse 1.1s ease-out;
+}
+@keyframes ag-ob-pulse {
+  0% { box-shadow: 0 0 0 0 var(--accent); }
+  50% { box-shadow: 0 0 0 4px var(--accent-soft); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
 .ag-ob-search {
   flex: 1 1 auto;
   min-width: 0;

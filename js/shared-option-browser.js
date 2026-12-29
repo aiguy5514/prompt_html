@@ -10,6 +10,40 @@
   const RECENT_KEY = 'afterglow_recent_opts_v1';
   const VIEW_KEY = 'afterglow_ob_view_v1';
 
+  // Share Starred & Recently Used across equivalent studio-aliased fields
+  const SHARED_FIELD_KEYS = {
+    hair: '__shared_hair__',
+    salonHaircut: '__shared_hair__',
+    tattooHair: '__shared_hair__',
+    prepHair: '__shared_hair__',
+    vidHair: '__shared_hair__',
+    sbHair: '__shared_hair__',
+    romanceHair: '__shared_hair__',
+    gymHair: '__shared_hair__',
+    beachHair: '__shared_hair__',
+    tfAfterHair: '__shared_hair__',
+    haircut: '__shared_hair__',
+    outfit: '__shared_outfit__',
+    vidOutfit: '__shared_outfit__',
+    sbOutfit: '__shared_outfit__',
+    romanceOutfit: '__shared_outfit__',
+    tfAfterOutfit: '__shared_outfit__',
+    lighting: '__shared_lighting__',
+    romanceLighting: '__shared_lighting__',
+    gymLighting: '__shared_lighting__',
+    beachLighting: '__shared_lighting__',
+    tfLighting: '__shared_lighting__',
+    expression: '__shared_expression__',
+    romanceExpression: '__shared_expression__',
+    gymExpression: '__shared_expression__',
+    beachExpression: '__shared_expression__',
+    maleInteraction: '__shared_touch__',
+    romanceTouch: '__shared_touch__'
+  };
+  function canonicalFieldKey(fieldId) {
+    return SHARED_FIELD_KEYS[fieldId] || fieldId;
+  }
+
   function loadViewMode() {
     try { return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'grid'; } catch (e) { return 'grid'; }
   }
@@ -30,47 +64,133 @@
     ['💋 Solo & Editorial', /\b(?:solo|editorial|portrait|selfie|lookbook|glamour|close[- ]up)\b/i]
   ];
 
-  function resolveCategories(opts) {
+  const MAKEOVER_CAT_RULES = [
+    ['✂️ Fresh Cut & Shape', /\b(?:cut|chop|trim|bob|lob|pixie|shag|layer|bangs|fringe|shear|clipper|fade|buzz|reveal)\b/i],
+    ['🎨 Color & Gloss', /\b(?:color|colour|balayage|highlight|gloss|glaze|tint|dye|blonde|brunette|copper|red|root|toner|shadow)\b/i],
+    ['💧 Wash & Treatment', /\b(?:wash|rinse|shampoo|basin|mask|steam|hydration|keratin|scalp|oil|conditioning|wet)\b/i],
+    ['💨 Blowout & Styling', /\b(?:blowout|blow-?dry|curl|wave|flat-?iron|straight|roller|set|volume|flip|part|brush|comb|tuck)\b/i],
+    ['💄 Glam & Finish', /\b(?:makeup|glam|lip|brow|lash|blush|glow|touch[- ]up|finish|polish|spray|serum)\b/i]
+  ];
+
+  // Clean visual sub-group headers when browsing a single oversized category (36+ items)
+  const SUBGROUP_RULES = {
+    bob: [
+      ['French & Italian', /\b(?:french|italian|bixie)\b/i],
+      ['Lob & Shoulder-Length', /\b(?:lob|long bob|collarbone|shoulder)\b/i],
+      ['Angled & Asymmetric', /\b(?:angled|asymmetric|a-line|graduated|inverted)\b/i],
+      ['Blunt, Sleek & Glass', /\b(?:blunt|sleek|glass|sculpted|polished|straight|box)\b/i],
+      ['Shaggy, Layered & Wavy', /\b(?:shag|shaggy|layered|airy|textured|wave|wavy|choppy|tousled|wolf)\b/i],
+      ['With Bangs / Fringe', /\b(?:bangs|fringe|curtain|wispy)\b/i]
+    ],
+    separates: [
+      ['Denim & Shorts', /\b(?:denim|jeans|cutoffs|shorts|acid-wash|levi)\b/i],
+      ['Skirts & Satin', /\b(?:skirt|satin|silk|slip|pleat|midi|mini)\b/i],
+      ['Blazers & Tailored Trousers', /\b(?:blazer|trouser|pants|waistcoat|tailored|suit)\b/i],
+      ['Corsets & Bustiers', /\b(?:corset|bustier|breastplate|halter|cami|lace-trim)\b/i],
+      ['Shirts, Blouses & Knits', /\b(?:shirt|blouse|knit|tee|tank|crop|top|sweater|cardigan)\b/i]
+    ],
+    beauty: [
+      ['Hair Touch & Movement', /\b(?:hair|ends|crown|tendril|flip|tuck|comb|brush|mid-turn)\b/i],
+      ['Jewelry & Wardrobe Adjust', /\b(?:earring|bracelet|collar|lapel|sleeve|cuff|necklace|ring|watch|adjusting)\b/i],
+      ['Face, Chin & Neckline', /\b(?:chin|cheek|jaw|neck|neckline|collarbone|lip|brow|profile)\b/i],
+      ['Seated & Leaning', /\b(?:sit|sitting|seated|chair|stool|lean|leaning)\b/i]
+    ],
+    smiling: [
+      ['Big Laugh & Toothy Grin', /\b(?:laugh|laughing|laughter|toothy|excited|joyful|beam|grin)\b/i],
+      ['Subtle, Closed-Lip & Half-Smile', /\b(?:subtle|closed-lip|half-smile|smirk|soft|gentle|tiny|shy)\b/i],
+      ['Playful & Cheeky', /\b(?:mischievous|playful|tongue|wink|raised eyebrow|cheeky|flirty|teasing)\b/i],
+      ['Composed & Serene', /\b(?:composed|elegant|relaxed|daydream|serene|calm|poised|warm)\b/i]
+    ],
+    cutting: [
+      ['Face-Frame & Bangs', /\b(?:bang|fringe|tendril|cheek|face-fram|front)\b/i],
+      ['Nape & Perimeter', /\b(?:nape|perimeter|neck|base|weight line|blunt|guide)\b/i],
+      ['Scissor-Over-Comb & Blending', /\b(?:scissor-over-comb|comb|blend|taper|fade|graduation|over-direct)\b/i],
+      ['Point-Cutting & Texture', /\b(?:point-cut|thinning|texture|feather|chip|channel|carv|slid|razor|dry visual)\b/i],
+      ['Layers & Bulk Removal', /\b(?:layer|bulk|occipital|club-cut|ribbon|section|elevation)\b/i]
+    ],
+    gown: [
+      ['Slip, Silk & Satin', /\b(?:slip|silk|satin|cowl|bias)\b/i],
+      ['Structured & Sculptural', /\b(?:sculpt|origami|pleat|column|architectural|corset)\b/i],
+      ['Illusion, Lace & Backless', /\b(?:illusion|tulle|lace|backless|cutout|sheer|open-back|slit)\b/i],
+      ['Draped & Grecian', /\b(?:drape|grecian|cape|asymmetric|one-shoulder|halter)\b/i]
+    ],
+    layer: [
+      ['Butterfly & Feather', /\b(?:butterfly|feather|farrah|flick|flip)\b/i],
+      ['Hush, Ghost & Airy', /\b(?:hush|ghost|airy|invisible|internal|soft|wispy)\b/i],
+      ['Blowout & Volume', /\b(?:blowout|blow-dry|bouncy|90s|volume|roller|round-brush)\b/i],
+      ['Face-Framing & Curtain', /\b(?:face-fram|curtain|cheek|money piece|bang|fringe)\b/i]
+    ]
+  };
+
+  function resolveCategories(opts, fieldId, customGetCat) {
+    const rawCat = (o) => {
+      const c = typeof customGetCat === 'function' ? customGetCat(o) : (o && o.cat);
+      return (c && c !== 'all' && c !== 'General') ? c : '';
+    };
     const explicitCats = [];
     const seenExplicit = new Set();
+    let uncatCount = 0;
     opts.forEach(o => {
-      if (o.cat && o.cat !== 'all' && o.cat !== 'General' && !seenExplicit.has(o.cat)) {
-        seenExplicit.add(o.cat);
-        explicitCats.push(o.cat);
+      const c = rawCat(o);
+      if (c) {
+        if (!seenExplicit.has(c)) {
+          seenExplicit.add(c);
+          explicitCats.push(c);
+        }
+      } else {
+        uncatCount++;
       }
     });
-    if (explicitCats.length >= 2) {
+
+    if (explicitCats.length >= 2 && uncatCount < Math.max(12, opts.length * 0.35)) {
       return {
-        cats: explicitCats,
-        getCat: (o) => (o.cat && o.cat !== 'all' && o.cat !== 'General') ? o.cat : '__other__'
+        cats: uncatCount > 0 ? [...explicitCats, '__other__'] : explicitCats,
+        getCat: (o) => rawCat(o) || '__other__'
       };
     }
 
-    // Attempt semantic auto-categorization for uncategorized lists with 8+ items
-    if (opts.length >= 8) {
+    // Semantic auto-categorization for flat lists or fields with large uncategorized dumps
+    const rules = (fieldId === 'makeover') ? MAKEOVER_CAT_RULES : AUTO_CAT_RULES;
+    if (opts.length >= 8 && (uncatCount >= 8 || explicitCats.length < 2)) {
       const catMap = new Map();
       const bucketCounts = new Map();
       opts.forEach(o => {
+        const existing = rawCat(o);
+        if (existing) {
+          catMap.set(o, existing);
+          bucketCounts.set(existing, (bucketCounts.get(existing) || 0) + 1);
+          return;
+        }
         const hay = `${o.label || ''} ${o.text || ''}`;
         let matched = null;
-        for (const [catName, rx] of AUTO_CAT_RULES) {
+        for (const [catName, rx] of rules) {
           if (rx.test(hay)) { matched = catName; break; }
         }
-        const key = matched || '✦ More Options';
+        const key = matched || '__other__';
         catMap.set(o, key);
         bucketCounts.set(key, (bucketCounts.get(key) || 0) + 1);
       });
       const orderedCats = [];
-      for (const [catName] of AUTO_CAT_RULES) {
-        if (bucketCounts.get(catName)) orderedCats.push(catName);
+      for (const c of explicitCats) {
+        if (bucketCounts.get(c)) orderedCats.push(c);
       }
-      if (bucketCounts.get('✦ More Options')) orderedCats.push('✦ More Options');
+      for (const [catName] of rules) {
+        if (!seenExplicit.has(catName) && bucketCounts.get(catName)) orderedCats.push(catName);
+      }
+      if (bucketCounts.get('__other__')) orderedCats.push('__other__');
       if (orderedCats.length >= 2) {
         return {
           cats: orderedCats,
-          getCat: (o) => catMap.get(o) || '✦ More Options'
+          getCat: (o) => catMap.get(o) || '__other__'
         };
       }
+    }
+
+    if (explicitCats.length >= 2) {
+      return {
+        cats: uncatCount > 0 ? [...explicitCats, '__other__'] : explicitCats,
+        getCat: (o) => rawCat(o) || '__other__'
+      };
     }
 
     return { cats: [], getCat: () => 'all' };
@@ -114,31 +234,55 @@
     try { localStorage.setItem(key, JSON.stringify(map)); } catch (e) {}
   }
 
+  function mergeUnique(primary, secondary, limit) {
+    const out = [];
+    const seen = new Set();
+    for (const arr of [primary, secondary]) {
+      if (!Array.isArray(arr)) continue;
+      for (const item of arr) {
+        if (!item || seen.has(item)) continue;
+        seen.add(item);
+        out.push(item);
+        if (out.length >= limit) return out;
+      }
+    }
+    return out;
+  }
+
   function getFavorites(fieldId) {
     const m = loadMap(FAV_KEY);
-    return Array.isArray(m[fieldId]) ? m[fieldId] : [];
+    const ck = canonicalFieldKey(fieldId);
+    if (ck !== fieldId) return mergeUnique(m[ck], m[fieldId], 50);
+    return Array.isArray(m[ck]) ? m[ck] : [];
   }
   function toggleFavorite(fieldId, label) {
     const m = loadMap(FAV_KEY);
-    const arr = Array.isArray(m[fieldId]) ? m[fieldId] : [];
+    const ck = canonicalFieldKey(fieldId);
+    const arr = ck !== fieldId ? mergeUnique(m[ck], m[fieldId], 50) : (Array.isArray(m[ck]) ? [...m[ck]] : []);
     const idx = arr.indexOf(label);
     if (idx >= 0) arr.splice(idx, 1);
     else arr.unshift(label);
-    m[fieldId] = arr.slice(0, 30);
+    m[ck] = arr.slice(0, 50);
+    if (ck !== fieldId && m[fieldId]) delete m[fieldId];
     saveMap(FAV_KEY, m);
     return idx < 0;
   }
 
   function getRecents(fieldId) {
     const m = loadMap(RECENT_KEY);
-    return Array.isArray(m[fieldId]) ? m[fieldId] : [];
+    const ck = canonicalFieldKey(fieldId);
+    if (ck !== fieldId) return mergeUnique(m[ck], m[fieldId], 10);
+    return Array.isArray(m[ck]) ? m[ck] : [];
   }
   function recordRecent(fieldId, label) {
     if (!fieldId || !label) return;
     const m = loadMap(RECENT_KEY);
-    const arr = Array.isArray(m[fieldId]) ? m[fieldId].filter(x => x !== label) : [];
+    const ck = canonicalFieldKey(fieldId);
+    const base = ck !== fieldId ? mergeUnique(m[ck], m[fieldId], 10) : (Array.isArray(m[ck]) ? m[ck] : []);
+    const arr = base.filter(x => x !== label);
     arr.unshift(label);
-    m[fieldId] = arr.slice(0, 6);
+    m[ck] = arr.slice(0, 10);
+    if (ck !== fieldId && m[fieldId]) delete m[fieldId];
     saveMap(RECENT_KEY, m);
   }
 
@@ -340,6 +484,7 @@
       opts = [],
       currentOpt = null,
       formatCat = (c) => c,
+      getCat: customGetCat = null,
       returnFocusEl = null,
       onSelect = () => {}
     } = cfg || {};
@@ -354,7 +499,7 @@
     let viewMode = loadViewMode();
 
     // Resolve explicit or semantic auto-categories so the sidebar & group headers are populated
-    const { cats, getCat } = resolveCategories(opts);
+    const { cats, getCat } = resolveCategories(opts, fieldId, customGetCat);
 
     // Per-open caches for search blobs, stable keys, and synergy evaluations
     const optKeyCache = new Map();
@@ -389,6 +534,7 @@
           </div>
           <div class="ag-ob-search-row">
             <input type="search" class="ag-ob-search" placeholder="Search by name, tool, or prompt keyword…" autocomplete="off">
+            ${currentOpt ? `<button type="button" class="btn btn-quiet btn-small ag-ob-jump-btn" title="Jump to currently selected option" aria-label="Jump to currently selected option">◎ Active</button>` : ''}
             <div class="ag-ob-view-toggle" role="group" aria-label="Layout view">
               <button type="button" class="ag-ob-view-btn ${viewMode === 'grid' ? 'active' : ''}" data-view="grid" aria-pressed="${viewMode === 'grid'}" title="Grid view" aria-label="Grid view">⊞</button>
               <button type="button" class="ag-ob-view-btn ${viewMode === 'list' ? 'active' : ''}" data-view="list" aria-pressed="${viewMode === 'list'}" title="Compact list view" aria-label="Compact list view">☰</button>
@@ -682,7 +828,60 @@
         return;
       }
 
+      // Show clean sub-group headers inside a single giant category (36+ items)
+      const subRules = (activeCat !== 'all' && activeCat !== '__fav__' && activeCat !== '__rec__' && filtered.length >= 36)
+        ? SUBGROUP_RULES[activeCat]
+        : null;
+      if (subRules) {
+        const subMap = new Map();
+        const subOrder = subRules.map(([n]) => n);
+        subOrder.push('More');
+        filtered.forEach(o => {
+          const hay = `${o.label || ''} ${o.text || ''}`;
+          let bucket = 'More';
+          for (const [name, rx] of subRules) {
+            if (rx.test(hay)) { bucket = name; break; }
+          }
+          if (!subMap.has(bucket)) subMap.set(bucket, []);
+          subMap.get(bucket).push(o);
+        });
+        const nonEmpty = subOrder.filter(k => subMap.has(k));
+        if (nonEmpty.length >= 2) {
+          nonEmpty.forEach(k => {
+            const items = subMap.get(k);
+            const hdr = document.createElement('div');
+            hdr.className = 'ag-ob-group-header';
+            hdr.innerHTML = `<span>${escapeHtml(k)}</span><span class="ag-ob-group-cnt">${items.length}</span>`;
+            grid.appendChild(hdr);
+            items.forEach(o => grid.appendChild(makeCard(o, favs, currentFieldText)));
+          });
+          return;
+        }
+      }
+
       filtered.forEach(o => grid.appendChild(makeCard(o, favs, currentFieldText)));
+    }
+
+    const jumpBtn = backdrop.querySelector('.ag-ob-jump-btn');
+    if (jumpBtn) {
+      jumpBtn.addEventListener('click', () => {
+        activeCat = 'all';
+        query = '';
+        searchEl.value = '';
+        activePills.clear();
+        onlySynergy = false;
+        renderSidebar();
+        renderPills();
+        renderGrid();
+        const selCard = grid.querySelector('.ag-ob-card.selected');
+        if (selCard) {
+          selCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          selCard.classList.remove('is-jumped');
+          void selCard.offsetWidth;
+          selCard.classList.add('is-jumped');
+          setTimeout(() => selCard.classList.remove('is-jumped'), 1200);
+        }
+      });
     }
 
     backdrop.querySelector('.ag-ob-close').addEventListener('click', closeModal);

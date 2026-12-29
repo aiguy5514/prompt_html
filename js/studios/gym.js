@@ -59,7 +59,10 @@
     ['💧 Quiet post-session exhaustion & recovery glow', 'deeply grounded post-workout recovery stillness with visible breath and flushed warmth', 'recovery'],
     ['🎬 Editorial sportswear campaign poise', 'authentic high-fashion sportswear lookbook presence captured candidly between sets', 'peak'],
     ['🧘 Zen mindful breath & sculptural alignment', 'serene unhurried core-focused calm bathed in soft diffused architectural daylight', 'warmup'],
-    ['⚡ Raw high-tempo conditioning intensity', 'kinetic sweat-driven burst of athletic power framed in dramatic directional light', 'peak']
+    ['⚡ Raw high-tempo conditioning intensity', 'kinetic sweat-driven burst of athletic power framed in dramatic directional light', 'peak'],
+    ['🌧️ Moody rain-lit late-night empty gym focus', 'quiet solitary late-hour training calm echoing softly beneath overhead strip lights', 'peak'],
+    ['🌿 Outdoor dawn mist & crisp endurance calm', 'cool fresh morning air and steady rhythmic stamina framed in natural horizon light', 'warmup'],
+    ['🤝 Encouraging coach-led partnership energy', 'warm grounded athletic camaraderie with crisp form focus and natural confidence', 'recovery']
   ]);
 
   const gymArchitectures = expandOpts([
@@ -67,7 +70,10 @@
     ['Warm pale oak, travertine plaster & diffused glass', 'smooth warm oak surfaces, matte lime plaster walls, and soft translucent glass panels', 'luxury'],
     ['Weathered industrial red brick & tall factory panes', 'aged painted brick masonry, black iron window mullions, and worn hardwood planks', 'industrial'],
     ['Dark moody basalt & architectural linear lighting', 'matte charcoal acoustic panels and crisp directional overhead lighting strips', 'moody'],
-    ['Inlaid maple lifting platform & brushed brass racks', 'sleek warm timber platform flooring paired with dark matte iron and understated brass details', 'luxury']
+    ['Inlaid maple lifting platform & brushed brass racks', 'sleek warm timber platform flooring paired with dark matte iron and understated brass details', 'luxury'],
+    ['Brushed stainless steel, ribbed glass & stone tile', 'sleek architectural recovery-club finishes with crisp frosted glass dividers and honed limestone', 'luxury'],
+    ['Scuffed canvas mat, dark cedar slats & hemp rope', 'tactile combat-dojo timber slats, matte canvas surfaces, and raw woven athletic ropes', 'moody'],
+    ['Sun-bleached terracotta stone & linen shade sails', 'airy Mediterranean outdoor training masonry softened by woven neutral overhead sails', 'luxury']
   ]);
 
   const gymPhases = expandOpts([
@@ -116,14 +122,20 @@
     ['📎 Sweatband / Minimalist Matte Hair Clip', 'a thin matte fabric athletic headband keeping front wisps cleanly off her forehead while preserving her chosen haircut shape', 'accessory'],
     ['🧶 Messy Post-Set Claw-Clip / Low Twist', 'hair swept casually up in a quick functional workout twist with loose damp tendrils escaping at the temples and nape', 'up'],
     ['🤍 Low Slicked Dancer Bun with Soft Wisps', 'sleek low sculpted bun at the nape accented by delicate damp baby hairs framing cheekbones', 'up'],
-    ['🖤 Thin Matte Elastic Scrunchie Half-Up', 'top crown pulled lightly back with minimalist matte scrunchie leaving natural lengths free down shoulders', 'accessory']
+    ['🖤 Thin Matte Elastic Scrunchie Half-Up', 'top crown pulled lightly back with minimalist matte scrunchie leaving natural lengths free down shoulders', 'accessory'],
+    ['Braided Single Athletic Back Braid', 'clean practical single braid draped down spine keeping hair secure mid-rep with fine temple wisps', 'up'],
+    ['Twin Boxer Dutch Braids', 'tight functional twin braids parting cleanly down the center ideal for combat conditioning and sled sprints', 'up'],
+    ['Low Messy Post-Cardio Ponytail with Escaping Ends', 'relaxed slightly undone low ponytail softened by damp sweaty wisps framing jawline and nape', 'up']
   ]);
 
   const gymSweatStates = expandOpts([
     ['✨ Light Warm-Up Flush · Natural rosy skin glow', 'fresh subtle warm-up skin warmth with light healthy satin sheen across collarbones and cheekbones', 'light'],
     ['💧 Active Working Sweat · Glistening beads & flushed cheeks', 'authentic glistening perspiration beads along collarbones, shoulders, temples, and mid-back with real skin micro-pores', 'active'],
     ['🔥 Intense Peak Drench · Depleted glistening post-cardio sheen', 'heavy post-cardio moisture sheen across skin and hairline, fine damp baby hairs clinging naturally to temples and neck', 'heavy'],
-    ['🌿 Post-Shower Fresh Recovery Dew · Clean matte glow', 'cooled freshly rinsed healthy skin with calm natural warmth and zero harsh shine', 'light']
+    ['🌿 Post-Shower Fresh Recovery Dew · Clean matte glow', 'cooled freshly rinsed healthy skin with calm natural warmth and zero harsh shine', 'light'],
+    ['☁️ Chalk-Dusted Forearms & Dry Gripped Palms', 'fine white lifting-chalk dusting along knuckles and forearms paired with light healthy warmth', 'active'],
+    ['💧 Damp Nape & Temple Baby-Hair Cling', 'subtle beads pooling at clavicle hollow while damp fine hairs cling realistically to neck and temples', 'active'],
+    ['♨️ Sauna Recovery Radiance & Warm Steam Beads', 'deep flushed warmth and glossy even perspiration beads catching warm amber timber light', 'heavy']
   ]);
 
   const gymOutfits = outfit.filter(o => o.cat === 'gym');

@@ -253,7 +253,11 @@
     ['📐 Structured · Crisp structured tailored fit', 'crisp structured tailored fit with clean seams and sharp silhouette lines', 'tailored'],
     ['🧥 Oversized · Relaxed oversized editorial fit', 'relaxed oversized editorial fit with believable folds and effortless drape', 'relaxed'],
     ['🌊 Flowing · Flowing fabric movement with graceful drapery captured naturally', 'flowing fabric movement with graceful drapery captured naturally', 'flowing'],
-    ['✨ Contoured · Sleek body-contouring fit', 'sleek body-contouring silhouette following her natural form with clean seams', 'fitted']
+    ['✨ Contoured · Sleek body-contouring fit', 'sleek body-contouring silhouette following her natural form with clean seams', 'fitted'],
+    ['🎀 Cinched Waist · Softly belted or tailored waist definition', 'tailored cinched waistline balanced with airy eased shoulders and skirt/trouser volume', 'tailored'],
+    ['☁️ Slouchy Off-Shoulder · Effortless dropped-shoulder drape', 'softly slouching relaxed drape slipping naturally across collarbones with authentic creases', 'relaxed'],
+    ['🧵 Boxy Cropped · Architectural clean boxy proportion', 'crisp cropped boxy cut with straight clean hems and modern structured ease', 'tailored'],
+    ['💫 Bias-Cut Liquid · Fluid skim clinging subtly along curves', 'liquid bias-cut fabric gliding weightlessly along natural contours with luminous folds', 'flowing']
   ]);
 
   const makeupOpts = expandOpts([
@@ -296,7 +300,11 @@
     ['✂️ Hair Mask · Hair & Scalp Area Mask', 'hair_scalp', 'hair'],
     ['👗 Wardrobe Mask · Wardrobe & Clothing Area Mask', 'wardrobe_only', 'wardrobe'],
     ['✨ Combined · Face + Hair Combined Mask', 'face_hair', 'combined'],
-    ['🌟 Full Subject · Full Subject (Everything except Background)', 'full_subject', 'subject']
+    ['🌟 Full Subject · Full Subject (Everything except Background)', 'full_subject', 'subject'],
+    ['🏞️ Background Only · Replace / Clean Background (Lock Subject)', 'background_only', 'background'],
+    ['👁️ Eyes & Brows Only · Surgical Upper-Face Mask', 'eyes_brows', 'face'],
+    ['👄 Lips & Jawline Only · Lower-Face Refine Mask', 'lips_jaw', 'face'],
+    ['🧴 Skin Texture Only · Pore & Tone Polish Mask (Lock Structure)', 'skin_only', 'face']
   ]);
 
   const STARTER_PRESETS = [
@@ -835,7 +843,11 @@
         hair_scalp: 'Hair & Scalp Area Mask',
         wardrobe_only: 'Wardrobe & Apparel Mask',
         face_hair: 'Face & Hair Combined Mask (Head Region)',
-        full_subject: 'Full Subject Mask (Everything except Background)'
+        full_subject: 'Full Subject Mask (Everything except Background)',
+        background_only: 'Background Only Mask (Lock Entire Subject)',
+        eyes_brows: 'Eyes & Brows Surgical Mask (Upper Face)',
+        lips_jaw: 'Lips & Jawline Refine Mask (Lower Face)',
+        skin_only: 'Skin Texture & Tone Polish Mask (Lock Structure)'
       };
       if (maskZone === 'auto') {
         if (hasFaceEdits && hasHairEdits && (hasWardrobeEdits || hasBeautyEdits)) maskZone = 'Full Model Anatomy Mask';
