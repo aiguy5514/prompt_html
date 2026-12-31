@@ -1872,7 +1872,7 @@
   let salonCollageOutfitKey = 'charcoal_zip';
   let salonCollageGlassesKey = 'clear_frames';
   let salonCollageGridLayout = '2x2';
-  let salonPresetCat = 'classic';
+  let salonPresetCat = 'all';
   let salonPresetSearch = '';
   let salonStylistGender = 'all_male'; // 'all_male' | 'unisex'
 
@@ -2108,12 +2108,7 @@
     ).join('');
 
     const curPreset = ctx.values.salonCollageFlow?.text || 'journey';
-    const matchedGrp = SALON_PRESET_GROUPS.find(g => g.items.some(([v]) => v === curPreset)) || SALON_PRESET_GROUPS[0];
-    if (!salonPresetCat) salonPresetCat = matchedGrp.id;
-    else if (salonPresetCat !== 'all' && !SALON_PRESET_GROUPS.some(g => g.id === salonPresetCat && g.items.some(([v]) => v === curPreset))) {
-      salonPresetCat = matchedGrp.id;
-    }
-    const curCatId = salonPresetCat;
+    const curCatId = salonPresetCat || 'all';
     const q = (salonPresetSearch || '').trim().toLowerCase();
     const buildPresetSelHtml = (catId) => {
       if (q) {
@@ -2178,8 +2173,8 @@
         <label for="collagePresetCatSelect">Preset Filter:</label>
         <div class="select-wrap">
           <select id="collagePresetCatSelect" class="director-preset-select">
-            ${SALON_PRESET_GROUPS.map(g => `<option value="${g.id}" ${curCatId === g.id ? 'selected' : ''}>${ctx.escapeHtml(g.label)} (${g.items.length})</option>`).join('')}
             <option value="all" ${curCatId === 'all' ? 'selected' : ''}>📋 Show All (${totalCnt})</option>
+            ${SALON_PRESET_GROUPS.map(g => `<option value="${g.id}" ${curCatId === g.id ? 'selected' : ''}>${ctx.escapeHtml(g.label)} (${g.items.length})</option>`).join('')}
           </select>
         </div>
       </div>
@@ -2293,7 +2288,7 @@
     card.querySelector('#collagePresetSearch')?.addEventListener('input', e => {
       salonPresetSearch = e.target.value || '';
       const sel = card.querySelector('#collagePresetSelect');
-      if (sel) sel.innerHTML = buildPresetSelHtml(salonPresetCat || 'classic');
+      if (sel) sel.innerHTML = buildPresetSelHtml(salonPresetCat || 'all');
     });
     card.querySelector('#collagePresetSelect')?.addEventListener('change', e => {
       const val = e.target.value;
@@ -2687,7 +2682,7 @@
       salonCollageHairKey = 'butterfly';
       salonCollageOutfitKey = 'charcoal_zip';
       salonCollageGlassesKey = 'clear_frames';
-      salonPresetCat = 'classic';
+      salonPresetCat = 'all';
       salonPresetSearch = '';
       salonStylistGender = 'all_male';
       Object.assign(transferToggles, { hair: true, outfit: true, background: true, pose: false });

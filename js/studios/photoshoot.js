@@ -568,7 +568,7 @@
   let psCollagePresetHairKey = 'butterfly';
   let psCollagePresetOutfitKey = 'charcoal_zip';
   let psCollagePresetGlassesKey = 'clear_frames';
-  let psCollageCat = 'auto_custom';
+  let psCollageCat = 'all';
   let psCollagePackSearch = '';
   let lastShotTabsSig = '';
   let lookbookShots = { all: '', '1': '', '2': '', '3': '', '4': '' };
@@ -1045,12 +1045,7 @@
       { id: 'six_expanded', label: '🎞️ 6-Panel Theme Contact Rolls (2×3)', keys: PS_MATRIX_KEY_MAP.six_expanded || [] },
       { id: 'duo_expanded', label: '💕 2-Person: Expanded Duo Stories (2×2)', keys: PS_MATRIX_KEY_MAP.duo_expanded || [] }
     ];
-    const activeGroup = packGroups.find(g => g.keys.includes(psCollagePack)) || packGroups[0];
-    if (!psCollageCat) psCollageCat = activeGroup.id;
-    else if (psCollageCat !== 'all' && !packGroups.some(g => g.id === psCollageCat && g.keys.includes(psCollagePack))) {
-      psCollageCat = activeGroup.id;
-    }
-    const curCatId = psCollageCat;
+    const curCatId = psCollageCat || 'all';
 
     const categorizeOpt = (arr, groups, classifyFn, selIdx) => {
       const buckets = groups.map(g => ({ label: g, items: [] }));
@@ -1146,8 +1141,8 @@
         <label for="psCollageCatSelect">Pack Filter:</label>
         <div class="select-wrap">
           <select id="psCollageCatSelect" class="director-preset-select" aria-label="Collage Pack Filter">
-            ${packGroups.map(g => `<option value="${g.id}" ${curCatId === g.id ? 'selected' : ''}>${ctx.escapeHtml(g.label)} (${g.keys.filter(k => COLLAGE_POSE_PACKS[k]).length})</option>`).join('')}
             <option value="all" ${curCatId === 'all' ? 'selected' : ''}>📋 Show All (${Object.keys(COLLAGE_POSE_PACKS).length})</option>
+            ${packGroups.map(g => `<option value="${g.id}" ${curCatId === g.id ? 'selected' : ''}>${ctx.escapeHtml(g.label)} (${g.keys.filter(k => COLLAGE_POSE_PACKS[k]).length})</option>`).join('')}
           </select>
         </div>
       </div>
@@ -1818,7 +1813,7 @@
       psCollagePresetHairKey = 'butterfly';
       psCollagePresetOutfitKey = 'charcoal_zip';
       psCollagePresetGlassesKey = 'clear_frames';
-      psCollageCat = 'auto_custom';
+      psCollageCat = 'all';
       psCollagePackSearch = '';
       lastShotTabsSig = '';
       Object.assign(transferToggles, { hair: true, outfit: false, palette: false, scene: false });
