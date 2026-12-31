@@ -168,6 +168,48 @@
     ps_trip_duo_date: { label: '👥 1×3 2-Person: Toast → Hand Hold → Laughter', twoPerson: true, panels: ['PANEL 1 (Left Panel): Candlelit toast across the bistro table with warm attentive smiles.', 'PANEL 2 (Center Panel): Close detail frame of his hand resting lightly over hers on the linen.', 'PANEL 3 (Right Panel): Shared unscripted laugh side-by-side in moody amber evening glow.'] },
     ps_trip_duo_golden: { label: '👥 1×3 2-Person: Walk → Over-Shoulder → Sunset Pause', twoPerson: true, panels: ['PANEL 1 (Left Panel): Walking hand-in-hand along a sunlit terrace or coastal overlook.', 'PANEL 2 (Center Panel): Pausing at the railing as she glances back warmly over her shoulder.', 'PANEL 3 (Right Panel): Quiet silhouette embrace bathed in deep rose-amber sunset backlight.'] },
     ps_trip_duo_studio: { label: '👥 1×3 2-Person: Poised Duo → Lean In → Flash Laugh', twoPerson: true, panels: ['PANEL 1 (Left Panel): Clean architectural two-shot standing calmly against neutral plaster.', 'PANEL 2 (Center Panel): Leaning gently into his shoulder with direct magnetic eye contact.', 'PANEL 3 (Right Panel): Spontaneous candid laugh captured with crisp editorial direct flash.'] },
+    // --- High-Fashion & Studio Editorials (2×2) ---
+    ps_ed_parisian_staircase: { label: '🏛️ Parisian Travertine Staircase Lookbook (2×2)', panels: ['PANEL 1 (Top-Left): Mid-stride descending wide travertine stone steps, coat draped casually over shoulders.', 'PANEL 2 (Top-Right): Pausing on the landing glancing back over one shoulder with calm editorial poise.', 'PANEL 3 (Bottom-Left): Seated one step up resting elbow loosely on knee, crisp diagonal daylight.', 'PANEL 4 (Bottom-Right): Tight 3/4 portrait framed against stone balustrade geometry and soft fill.'] },
+    ps_ed_monochrome_silver: { label: '🖤 Monochrome Silver-Gelatin Shadow Study (2×2)', panels: ['PANEL 1 (Top-Left): Crisp black-and-white diagonal window beam slicing across cheekbones and collarbone.', 'PANEL 2 (Top-Right): Sculpted 3/4 profile silhouetted softly against raw lime-plaster wall.', 'PANEL 3 (Bottom-Left): Direct unflinching lens gaze leaning shoulder lightly into deep shadow.', 'PANEL 4 (Bottom-Right): Overhead close study emphasizing hair fiber texture and Leica monochrome grain.'] },
+    ps_ed_direct_flash_backstage: { label: '⚡ Direct-Flash Backstage 35mm Candid (2×2)', panels: ['PANEL 1 (Top-Left): Unapologetic on-camera flash portrait against whitewashed loft wall with crisp hard shadow.', 'PANEL 2 (Top-Right): Leaning forward on a vintage wooden stool with a playful raised-brow smirk.', 'PANEL 3 (Bottom-Left): Caught mid-laugh tucking loose hair strand behind ear between takes.', 'PANEL 4 (Bottom-Right): Close flash macro framing sharp catchlights, natural pores, and analog grain.'] },
+    ps_ed_sculpted_shadow: { label: '🌓 Sculpted Chiaroscuro Window Geometry (2×2)', panels: ['PANEL 1 (Top-Left): Venetian-blind shadow bands casting clean striped contrast across shoulders and hair.', 'PANEL 2 (Top-Right): Chin tilted into a narrow beam of warm afternoon sunlight, eyes calmly parted.', 'PANEL 3 (Bottom-Left): Turned sideways hugging one arm softly across torso in deep amber falloff.', 'PANEL 4 (Bottom-Right): Minimal low-key close-up resting temple gently against sunlit plaster wall.'] },
+    ps_ed_color_gel_studio: { label: '🎨 Color-Gel Neon Editorial Quartet (2×2)', panels: ['PANEL 1 (Top-Left): Cobalt blue key rim meeting warm coral fill across sculpted cheekbones.', 'PANEL 2 (Top-Right): Turning 3/4 through soft magenta haze with glossy catchlights and poised stance.', 'PANEL 3 (Bottom-Left): Seated low on studio cube framed by saturated emerald-amber cross lighting.', 'PANEL 4 (Bottom-Right): Tight editorial close-up showing natural hair flyaways glowing in gelled rim light.'] },
+    ps_ed_tailored_suit_power: { label: '⬡ Tailored Blazer Power Editorial (2×2)', panels: ['PANEL 1 (Top-Left): Strong wide stance adjusting blazer lapel with sharp unflinching eye contact.', 'PANEL 2 (Top-Right): Seated leaning elbows onto knees on espresso studio stool, commanding composure.', 'PANEL 3 (Bottom-Left): Side-profile stride letting oversized blazer sweep cleanly backward in motion.', 'PANEL 4 (Bottom-Right): Close chest-up portrait with structured collar framing jawline and sleek hair.'] },
+    ps_ed_silk_scarf_wind: { label: '💨 Studio Fan & Silk Scarf Motion (2×2)', panels: ['PANEL 1 (Top-Left): Soft fan breeze lifting wispy layered ends across cheek with serene parted lips.', 'PANEL 2 (Top-Right): One hand raising gently to steady airborne hair as fabric billows behind shoulder.', 'PANEL 3 (Bottom-Left): Dynamic mid-turn capturing radiant backlight gleaming through moving strands.', 'PANEL 4 (Bottom-Right): Calm composed reset gazing directly into lens as breeze softly settles.'] },
+    ps_ed_bw_profile_series: { label: '📷 Classic Black-and-White Profile Study (2×2)', panels: ['PANEL 1 (Top-Left): Pure 90-degree left profile tracing nose, jawline, and crisp haircut edge.', 'PANEL 2 (Top-Right): Soft 3/4 rear angle highlighting nape curve and layered hair contour.', 'PANEL 3 (Bottom-Left): Looking calmly downward with relaxed lashes in velvety silver-gelatin contrast.', 'PANEL 4 (Bottom-Right): Direct frontal beauty headshot balancing authentic pores and timeless tone.'] },
+    // --- Heritage, Festive & Cultural (2×2) ---
+    ps_her_saree_pallu: { label: '🥻 Saree Draping & Pallu Motion (2×2)', panels: ['PANEL 1 (Top-Left): Adjusting pleated silk pallu gracefully over one shoulder in warm courtyard light.', 'PANEL 2 (Top-Right): Mid-turn catching flowing zari border swirling gently beside sandstone pillars.', 'PANEL 3 (Bottom-Left): Seated serenely on carved wooden bench with soft poised half-smile.', 'PANEL 4 (Bottom-Right): Close editorial portrait highlighting jewelry, collarbone, and effortless drape.'] },
+    ps_her_jhumka_glow: { label: '✨ Jhumka & Festive Jewelry Glow (2×2)', panels: ['PANEL 1 (Top-Left): Delicate fingertips lightly lifting a gleaming gold jhumka beside sculpted jawline.', 'PANEL 2 (Top-Right): Side-angle close-up sweeping hair behind ear to showcase ornate chandbali earring.', 'PANEL 3 (Bottom-Left): Warm golden lamp glow illuminating bangles resting softly near collarbone.', 'PANEL 4 (Bottom-Right): Radiating warm amused smile glancing back over shoulder in festive ambience.'] },
+    ps_her_haveli_golden: { label: '🏰 Courtyard Haveli Golden Hour (2×2)', panels: ['PANEL 1 (Top-Left): Standing framed beneath carved sandstone archway drenched in low honey sun.', 'PANEL 2 (Top-Right): Leaning lightly against painted wooden jharokha railing gazing toward light.', 'PANEL 3 (Bottom-Left): Walking calmly across dappled courtyard tiles casting long afternoon shadows.', 'PANEL 4 (Bottom-Right): Close portrait with glowing backlit hair halo and authentic warm skin tones.'] },
+    ps_her_monsoon_chai: { label: '🌧️ Monsoon Veranda Chai Candid (2×2)', panels: ['PANEL 1 (Top-Left): Cradling a steaming glass of cutting chai beside rain-misted veranda lattice.', 'PANEL 2 (Top-Right): Cool overcast daylight illuminating natural hair wisps and calm contemplative gaze.', 'PANEL 3 (Bottom-Left): Seated cross-legged on weathered stone ledge watching drizzle outside.', 'PANEL 4 (Bottom-Right): Genuine warm mid-smile looking back into frame holding warm teacup.'] },
+    ps_her_festive_diya: { label: '🪔 Festive Candlelight & Diya Glow (2×2)', panels: ['PANEL 1 (Top-Left): Warm flickering diya light illuminating lower cheekbones and serene eyes at dusk.', 'PANEL 2 (Top-Right): Gently cupping palms around a small clay lamp in rich deep evening shadow.', 'PANEL 3 (Bottom-Left): Soft 3/4 portrait framed against bokeh string lights and brass accents.', 'PANEL 4 (Bottom-Right): Relaxed celebratory smile glancing warmly toward the lens in amber tones.'] },
+    ps_her_indowestern_fusion: { label: '❋ Contemporary Indo-Western Fusion (2×2)', panels: ['PANEL 1 (Top-Left): Structured blazer layered over draped ethnic silhouette on modern terrace.', 'PANEL 2 (Top-Right): Strong hip stance showing crisp tailoring paired with oxidized silver jewelry.', 'PANEL 3 (Bottom-Left): Walking mid-stride along sunlit colonnade glancing back effortlessly.', 'PANEL 4 (Bottom-Right): Tight close-up highlighting hair texture, bold kohl, and modern heritage vibe.'] },
+    // --- Active, Travel & Candid Streets (2×2) ---
+    ps_trv_airport_jetset: { label: '✈️ Airport Lounge Jetset Editorial (2×2)', panels: ['PANEL 1 (Top-Left): Walking briskly beside floor-to-ceiling terminal glass pulling sleek carry-on.', 'PANEL 2 (Top-Right): Seated relaxed in leather lounge chair holding iced coffee and sunglasses.', 'PANEL 3 (Bottom-Left): Looking out across tarmac sunrise light casting soft rim glow on hair.', 'PANEL 4 (Bottom-Right): Candid over-shoulder smile pausing beneath clean architectural lines.'] },
+    ps_trv_night_market: { label: '🏮 Night Market Neon Rain Candid (2×2)', panels: ['PANEL 1 (Top-Left): Standing beneath glowing awning reflecting warm amber and cyan neon on wet pavement.', 'PANEL 2 (Top-Right): Mid-stride turning back playfully amidst lively blurred evening lantern bokeh.', 'PANEL 3 (Bottom-Left): Pausing at a warm street stall illuminated softly by tungsten hanging bulbs.', 'PANEL 4 (Bottom-Right): Close Cinestill-inspired portrait with damp breeze lifting delicate front strands.'] },
+    ps_trv_train_window: { label: '🚆 Scenic Train Window Journey (2×2)', panels: ['PANEL 1 (Top-Left): Resting temple gently against cool train window glass watching golden landscape blur.', 'PANEL 2 (Top-Right): Warm diagonal sunlight streaming across open collar and natural loose hair.', 'PANEL 3 (Bottom-Left): Seated leaning forward with chin on hand smiling softly toward camera.', 'PANEL 4 (Bottom-Right): Looking quietly down toward open journal beside vintage window curtain.'] },
+    ps_trv_bookshop_aisle: { label: '📚 Vintage Bookshop Quiet Aisle (2×2)', panels: ['PANEL 1 (Top-Left): Reaching lightly toward a top-shelf paperback framed by warm timber bookstacks.', 'PANEL 2 (Top-Right): Peeking playfully around aisle corner with coy amused eyes and optical frames.', 'PANEL 3 (Bottom-Left): Seated on wooden library stool turning pages in soft skylight falloff.', 'PANEL 4 (Bottom-Right): Close reading-nook portrait cradling book against chest with gentle smile.'] },
+    ps_trv_rooftop_city: { label: '🌆 Roof Terrace Sunset Skyline (2×2)', panels: ['PANEL 1 (Top-Left): Leaning elbows on rooftop parapet overlooking soft twilight city glow.', 'PANEL 2 (Top-Right): Evening breeze sweeping layered strands across cheekbone in warm rim light.', 'PANEL 3 (Bottom-Left): Full-length silhouette pacing casually along strung terrace bulbs.', 'PANEL 4 (Bottom-Right): Turning back 3/4 with relaxed parted-lip gaze against pastel dusk sky.'] },
+    ps_trv_art_gallery: { label: '🖼️ Minimalist Art Gallery Study (2×2)', panels: ['PANEL 1 (Top-Left): Standing thoughtfully beside expansive minimalist canvas in serene gallery skylight.', 'PANEL 2 (Top-Right): Seated calmly on pale oak gallery bench crossing ankles effortlessly.', 'PANEL 3 (Bottom-Left): Over-shoulder turn caught against crisp white architectural doorway.', 'PANEL 4 (Bottom-Right): Tight quiet beauty portrait bathed in pure diffused museum daylight.'] },
+    // --- Fitness, Spa & Morning Reset (2×2) ---
+    ps_fit_pilates_loft: { label: '🧘 Pilates Sunlit Loft Reset (2×2)', panels: ['PANEL 1 (Top-Left): Seated gracefully on sunlit reformer mat tying hair softly upward.', 'PANEL 2 (Top-Right): Graceful overhead side stretch bathed in crisp morning window shafts.', 'PANEL 3 (Bottom-Left): Relaxed water-bottle break leaning forward with authentic dewy glow.', 'PANEL 4 (Bottom-Right): Calm poised seated portrait in sleek activewear with natural post-session sheen.'] },
+    ps_fit_robe_steam: { label: '🧖 Post-Shower Robe & Steam Glow (2×2)', panels: ['PANEL 1 (Top-Left): Wrapping plush ivory cotton robe softly around shoulders in warm bathroom mist.', 'PANEL 2 (Top-Right): Damp silky strands tucked casually behind ear with hydrated fresh bare skin.', 'PANEL 3 (Bottom-Left): Holding warm stoneware tea mug beside frosted morning window glass.', 'PANEL 4 (Bottom-Right): Serene soft half-smile catching clean diffused daylight pores.'] },
+    ps_fit_balcony_yoga: { label: '🌅 Balcony Yoga Dawn Calm (2×2)', panels: ['PANEL 1 (Top-Left): Cross-legged seated morning breath with soft sunrise glow touching shoulders.', 'PANEL 2 (Top-Right): Gentle shoulder roll and neck stretch framing sleek hair silhouette.', 'PANEL 3 (Bottom-Left): Standing barefoot near potted greenery facing open pale morning horizon.', 'PANEL 4 (Bottom-Right): Authentic peaceful closed-lip smile glancing softly toward camera.'] },
+    ps_fit_skincare_ritual: { label: '💧 Vanity Skincare Morning Ritual (2×2)', panels: ['PANEL 1 (Top-Left): Gently sweeping serum drops along cheekbone in crisp diffused vanity light.', 'PANEL 2 (Top-Right): Hair held neatly back with slim claw clip highlighting glowing bare skin.', 'PANEL 3 (Bottom-Left): Lightly tapping moisturizer beneath eyes with relaxed calm expression.', 'PANEL 4 (Bottom-Right): Finished glass-skin glow portrait turning softly toward natural window.'] },
+    // --- 6-Panel Contact Sheets (2×3) ---
+    ps_six_fashion_week_backstage: { label: '🎞️ 6-Panel Fashion Week Backstage Proof (2×3)', panels: ['PANEL 1 (Top-Left): Direct-flash arrival holding iced espresso against raw studio curtain.', 'PANEL 2 (Top-Center): Close-up checking fresh haircut symmetry under warm vanity bulbs.', 'PANEL 3 (Top-Right): Buttoning tailored coat lapel mid-step with intense composed stare.', 'PANEL 4 (Bottom-Left): Full-length stride through backstage corridor bathed in overhead strips.', 'PANEL 5 (Bottom-Center): Pausing in profile letting hair fall dramatically across one cheek.', 'PANEL 6 (Bottom-Right): Unscripted candid laugh leaning back against flight case between calls.'] },
+    ps_six_heritage_palace: { label: '🏰 6-Panel Heritage Palace Lookbook (2×3)', panels: ['PANEL 1 (Top-Left): Wide establishing frame standing beneath ornate carved sandstone colonnade.', 'PANEL 2 (Top-Center): Close beauty crop highlighting oxidized jewelry and backlit hair.', 'PANEL 3 (Top-Right): Flowing mid-turn along sunlit marble veranda catching breeze.', 'PANEL 4 (Bottom-Left): Seated gracefully on antique stone ledge in warm dappled shade.', 'PANEL 5 (Bottom-Center): Detail frame of fingertips resting delicately on embroidered fabric.', 'PANEL 6 (Bottom-Right): Golden-hour closing glance over shoulder with serene warmth.'] },
+    ps_six_monsoon_street: { label: '🌧️ 6-Panel Monsoon Street Story (2×3)', panels: ['PANEL 1 (Top-Left): Stepping beneath clear umbrella onto glistening rain-soaked lane.', 'PANEL 2 (Top-Center): Leaning under café awning brushing damp wisps softly from temple.', 'PANEL 3 (Top-Right): Holding steaming chai glass by misted streetfront window.', 'PANEL 4 (Bottom-Left): Mid-stride walking past warm glowing shopfront reflections.', 'PANEL 5 (Bottom-Center): Cool overcast 3/4 portrait with natural unretouched hydrated skin.', 'PANEL 6 (Bottom-Right): Candid closing smile as evening drizzle settles into soft bokeh.'] },
+    ps_six_direct_flash_night: { label: '⚡ 6-Panel Direct-Flash Night Out (2×3)', panels: ['PANEL 1 (Top-Left): Crisp hallway flash portrait leaning calmly against textured wall.', 'PANEL 2 (Top-Center): Elevated elevator selfie angle with playful coy smirk.', 'PANEL 3 (Top-Right): Seated in corner lounge booth adjusting tiny gold hoop.', 'PANEL 4 (Bottom-Left): Mid-laugh flash frame turning abruptly toward camera.', 'PANEL 5 (Bottom-Center): Standing outside neon doorway catching cool-warm rim edge.', 'PANEL 6 (Bottom-Right): Tight grainy closing portrait with relaxed parted-lip gaze.'] },
+    ps_six_color_gel_proof: { label: '🎨 6-Panel Color-Gel Studio Proof (2×3)', panels: ['PANEL 1 (Top-Left): Crisp cobalt side key carving sharp jawline against dark backdrop.', 'PANEL 2 (Top-Center): Warm amber backlight illuminating fine wispy hair halo.', 'PANEL 3 (Top-Right): Magenta-cyan cross-light 3/4 pose on minimalist cube stool.', 'PANEL 4 (Bottom-Left): Overhead close-up bathed in soft coral studio wash.', 'PANEL 5 (Bottom-Center): Dynamic shoulder turn sweeping layered ends across frame.', 'PANEL 6 (Bottom-Right): Direct composed closing frame merging dual-tone gel shadows.'] },
+    ps_six_minimal_cyc: { label: '◻ 6-Panel Minimalist White Cyc Proof (2×3)', panels: ['PANEL 1 (Top-Left): Clean head-to-toe frontal stance on seamless white cyclorama.', 'PANEL 2 (Top-Center): Pure side-profile macro tracing haircut graduation and posture.', 'PANEL 3 (Top-Right): 3/4 medium crop with hands tucked loosely into tailored pockets.', 'PANEL 4 (Bottom-Left): Seated forward on matte wooden apple box with steady calm eyes.', 'PANEL 5 (Bottom-Center): Kinetic gentle turn capturing airy movement in loose ends.', 'PANEL 6 (Bottom-Right): Relaxed candid half-smile outtake closing the studio roll.'] },
+    // --- 1×3 Triptych Series (3 Panels) ---
+    ps_trip_monochrome_shadow: { label: '🎬 1×3 Triptych: Monochrome Shadow → Profile → Gaze', panels: ['PANEL 1 (Left Panel): Diagonal silver-gelatin window shadow cutting gently across cheekbone.', 'PANEL 2 (Center Panel): Crisp 90-degree silhouette study against raw plaster wall.', 'PANEL 3 (Right Panel): Calm direct frontal monochrome headshot with authentic pores.'] },
+    ps_trip_saree_motion: { label: '🎬 1×3 Triptych: Pallu Adjust → Spin → Courtyard Smile', panels: ['PANEL 1 (Left Panel): Adjusting pleated silk pallu delicately over bare shoulder in sun.', 'PANEL 2 (Center Panel): Gentle flowing turn catching zari border swirling in motion.', 'PANEL 3 (Right Panel): Serene over-shoulder smile bathed in golden archway light.'] },
+    ps_trip_flash_candid: { label: '🎬 1×3 Triptych: Cool Stance → Hair Tuck → Flash Laugh', panels: ['PANEL 1 (Left Panel): Unapologetic direct-flash standing pose against loft plaster.', 'PANEL 2 (Center Panel): Tucking a loose front strand behind ear with raised-brow smirk.', 'PANEL 3 (Right Panel): Unscripted candid laugh with sharp flash catchlights and grain.'] },
+    ps_trip_rain_window: { label: '🎬 1×3 Triptych: Mist Pane → Chai Pause → Soft Glance', panels: ['PANEL 1 (Left Panel): Resting shoulder softly beside rain-speckled glass window.', 'PANEL 2 (Center Panel): Cradling warm ceramic cup looking gently outward in cool light.', 'PANEL 3 (Right Panel): Turning back toward camera with quiet serene half-smile.'] },
+    ps_trip_studio_wind: { label: '🎬 1×3 Triptych: Still → Fan Lift → Hair Settle', panels: ['PANEL 1 (Left Panel): Calm composed studio portrait before wind machine starts.', 'PANEL 2 (Center Panel): Studio fan lifting layered lengths dynamically across shoulder.', 'PANEL 3 (Right Panel): Hair settling softly around jawline with poised parted-lip gaze.'] },
+    ps_trip_heritage_arch: { label: '🎬 1×3 Triptych: Archway Wide → Jhumka Detail → Dusk Gaze', panels: ['PANEL 1 (Left Panel): Wide frame beneath carved sandstone arch drenched in honey light.', 'PANEL 2 (Center Panel): Close crop touching ornate jhumka beside gleaming cheekbone.', 'PANEL 3 (Right Panel): Intimate dusk glance back over shoulder in warm twilight haze.'] },
     custom: { label: '✦ Custom Per-Panel Mix & Match (Choose Each Panel Below)', panels: [] }
   };
 
@@ -192,7 +234,16 @@
     car_golden_hour: [['Seated near window', 'Dreamy half-lidded'], ['neck/collarbone', 'Sultry parted-lip'], ['Seated relaxed leaning forward', 'Shy amused smile'], ['Leaning slightly forward', 'Playful wink']],
     elevator_mirror_selfie: [['Hand on hip, strong stance', 'Sultry parted-lip'], ['Arm raised behind head', 'Chin-tilted alluring'], ['Turned 3/4 sideways', 'Coy downward smile'], ['One shoulder nudged forward', 'Warm candid smile']],
     cafe_table_candid: [['Chin resting lightly on knuckles', 'Warm candid smile'], ['Leaning slightly forward', 'Chin-tilted alluring'], ['Turned 3/4 sideways', 'Shy amused smile'], ['neck/collarbone', 'Soft lip-bite']],
-    balcony_breeze_six: [['Leaning slightly forward', 'Sultry parted-lip'], ['Tucking front hair', 'Coy downward smile'], ['Arm raised behind head', 'Dreamy half-lidded'], ['Turned 3/4 sideways', 'Chin-tilted alluring'], ['neck/collarbone', 'Shy amused smile'], ['One shoulder nudged forward', 'Playful wink']]
+    balcony_breeze_six: [['Leaning slightly forward', 'Sultry parted-lip'], ['Tucking front hair', 'Coy downward smile'], ['Arm raised behind head', 'Dreamy half-lidded'], ['Turned 3/4 sideways', 'Chin-tilted alluring'], ['neck/collarbone', 'Shy amused smile'], ['One shoulder nudged forward', 'Playful wink']],
+    ps_ed_parisian_staircase: [['Walking', 'Poised'], ['Looking back over her shoulder', 'Calm'], ['Seated relaxed', 'Dreamy'], ['Turned 3/4 sideways', 'Confident']],
+    ps_ed_monochrome_silver: [['Turned 3/4 sideways', 'Calm'], ['Profile', 'Composed'], ['Leaning shoulder', 'Direct'], ['Chin tilted', 'Serene']],
+    ps_ed_direct_flash_backstage: [['Leaning slightly forward', 'Smirk'], ['Seated', 'Raised-brow'], ['Tucking front hair', 'Laugh'], ['One shoulder nudged forward', 'Confident']],
+    ps_her_saree_pallu: [['Adjusting', 'Warm candid smile'], ['Turning', 'Graceful'], ['Seated', 'Serene'], ['neck/collarbone', 'Coy downward smile']],
+    ps_her_jhumka_glow: [['Earring', 'Warm candid smile'], ['Tucking front hair', 'Coy downward smile'], ['neck/collarbone', 'Serene'], ['Looking back over her shoulder', 'Playful']],
+    ps_fit_pilates_loft: [['Tying', 'Calm'], ['Stretch', 'Serene'], ['Leaning slightly forward', 'Warm candid smile'], ['Seated relaxed', 'Confident']],
+    ps_fit_skincare_ritual: [['Cheek', 'Calm'], ['Hair', 'Fresh'], ['Face', 'Serene'], ['Turned 3/4 sideways', 'Warm candid smile']],
+    ps_six_fashion_week_backstage: [['Leaning', 'Cool'], ['Hair', 'Focused'], ['Adjusting', 'Fierce'], ['Walking', 'Confident'], ['Profile', 'Composed'], ['Laugh', 'Warm candid smile']],
+    ps_six_minimal_cyc: [['Standing', 'Neutral'], ['Profile', 'Calm'], ['Pocket', 'Confident'], ['Seated', 'Composed'], ['Turning', 'Soft'], ['Relaxed', 'Warm candid smile']]
   };
 
   function findOptIdx(arr, substr, fallback = 0) {
@@ -253,6 +304,7 @@
   let psCollagePresetOutfitKey = 'charcoal_zip';
   let psCollagePresetGlassesKey = 'clear_frames';
   let psCollageCat = 'auto_custom';
+  let psCollagePackSearch = '';
   let lastShotTabsSig = '';
   let lookbookShots = { all: '', '1': '', '2': '', '3': '', '4': '' };
 
@@ -710,12 +762,16 @@
       : (psCollageGridLayout === 'triptych' ? ['Left Panel', 'Center Panel', 'Right Panel'] : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
     const packGroups = [
       { id: 'auto_custom', label: '⚙️ Auto & Custom', keys: ['auto', 'custom'] },
+      { id: 'editorial_studio', label: '🖤 High-Fashion & Studio (2×2)', keys: ['ps_ed_parisian_staircase', 'ps_ed_monochrome_silver', 'ps_ed_direct_flash_backstage', 'ps_ed_sculpted_shadow', 'ps_ed_color_gel_studio', 'ps_ed_tailored_suit_power', 'ps_ed_silk_scarf_wind', 'ps_ed_bw_profile_series'] },
+      { id: 'heritage_festive', label: '🥻 Heritage, Festive & Cultural (2×2)', keys: ['ps_her_saree_pallu', 'ps_her_jhumka_glow', 'ps_her_haveli_golden', 'ps_her_monsoon_chai', 'ps_her_festive_diya', 'ps_her_indowestern_fusion'] },
+      { id: 'travel_street', label: '✈️ Travel, Streets & Culture (2×2)', keys: ['ps_trv_airport_jetset', 'ps_trv_night_market', 'ps_trv_train_window', 'ps_trv_bookshop_aisle', 'ps_trv_rooftop_city', 'ps_trv_art_gallery'] },
+      { id: 'fitness_reset', label: '🧘 Fitness, Spa & Morning Reset (2×2)', keys: ['ps_fit_pilates_loft', 'ps_fit_robe_steam', 'ps_fit_balcony_yoga', 'ps_fit_skincare_ritual'] },
       { id: 'seductive', label: '🔥 Seductive & Flirty (2×2)', keys: ['casual_seductive', 'playful_wink', 'over_shoulder_tease', 'glasses_flirty', 'date_night_ready', 'editorial_close_portraits', 'silk_slip_seduction', 'lip_bite_mirror_tease', 'velvet_couch_allure', 'off_shoulder_glamour', 'ps_seductive_strap_tease', 'ps_seductive_chin_hand', 'ps_seductive_afterdark', 'ps_seductive_hair_play', 'ps_seductive_close_lash'] },
       { id: 'indoor_life', label: '🏠 Indoor, Bedroom & Lifestyle (2×2)', keys: ['indian_bedroom_selfie_quartet', 'bedroom_candid', 'couch_lounging_sultry', 'mirror_selfie_tease', 'elevator_mirror_selfie', 'window_light_soft', 'morning_golden_selfie', 'fresh_tousled_vibe', 'coy_shy_smile', 'cafe_table_candid', 'car_golden_hour', 'ps_lifestyle_balcony_coffee', 'ps_lifestyle_book_nook', 'ps_lifestyle_golden_walk', 'ps_lifestyle_rainy_window', 'ps_lifestyle_staircase_editorial'] },
       { id: 'two_person', label: '👥 2-Person: Couple & Duo (2×2)', keys: ['ps_duo_couple_couch_2x2', 'ps_duo_balcony_sunset_2x2', 'ps_duo_cafe_date_2x2', 'ps_duo_mirror_glam_2x2', 'ps_duo_kitchen_morning_2x2', 'ps_duo_car_roadtrip_2x2', 'ps_duo_rain_umbrella_2x2', 'ps_duo_afterdark_lounge_2x2', 'ps_duo_staircase_editorial_2x2', 'ps_duo_studio_flash_2x2'] },
-      { id: 'six_panel', label: '🎞️ 6-Panel Contact & Story (2×3)', keys: ['six_panel_candid', 'six_panel_flirty_mix', 'six_panel_bedroom_story', 'six_panel_hair_showcase', 'balcony_breeze_six', 'six_panel_sultry_glaze', 'six_panel_wink_and_tease', 'ps_six_golden_window', 'ps_six_mirror_glam', 'ps_six_cafe_afternoon', 'ps_six_evening_velvet', 'ps_six_car_roadtrip', 'ps_six_monochrome_mood', 'ps_six_morning_sheets', 'ps_six_glasses_editorial'] },
+      { id: 'six_panel', label: '🎞️ 6-Panel Contact & Story (2×3)', keys: ['six_panel_candid', 'six_panel_flirty_mix', 'six_panel_bedroom_story', 'six_panel_hair_showcase', 'balcony_breeze_six', 'six_panel_sultry_glaze', 'six_panel_wink_and_tease', 'ps_six_golden_window', 'ps_six_mirror_glam', 'ps_six_cafe_afternoon', 'ps_six_evening_velvet', 'ps_six_car_roadtrip', 'ps_six_monochrome_mood', 'ps_six_morning_sheets', 'ps_six_glasses_editorial', 'ps_six_fashion_week_backstage', 'ps_six_heritage_palace', 'ps_six_monsoon_street', 'ps_six_direct_flash_night', 'ps_six_color_gel_proof', 'ps_six_minimal_cyc'] },
       { id: 'two_person_six', label: '💕 2-Person: 6-Panel Story (2×3)', keys: ['ps_duo_six_date_night', 'ps_duo_six_weekend_home', 'ps_duo_six_editorial_chemistry', 'ps_duo_six_golden_rooftop', 'ps_duo_six_studio_portrait', 'ps_duo_six_monsoon_walk'] },
-      { id: 'triptych', label: '🎬 1×3 Triptych Series (3 Panels)', keys: ['ps_trip_solo_glance', 'ps_trip_solo_hair_play', 'ps_trip_solo_evening', 'ps_trip_solo_cafelight', 'ps_trip_duo_embrace', 'ps_trip_duo_date', 'ps_trip_duo_golden', 'ps_trip_duo_studio'] }
+      { id: 'triptych', label: '🎬 1×3 Triptych Series (3 Panels)', keys: ['ps_trip_solo_glance', 'ps_trip_solo_hair_play', 'ps_trip_solo_evening', 'ps_trip_solo_cafelight', 'ps_trip_duo_embrace', 'ps_trip_duo_date', 'ps_trip_duo_golden', 'ps_trip_duo_studio', 'ps_trip_monochrome_shadow', 'ps_trip_saree_motion', 'ps_trip_flash_candid', 'ps_trip_rain_window', 'ps_trip_studio_wind', 'ps_trip_heritage_arch'] }
     ];
     const activeGroup = packGroups.find(g => g.keys.includes(psCollagePack)) || packGroups[0];
     if (!psCollageCat) psCollageCat = activeGroup.id;
@@ -746,6 +802,15 @@
     }, selIdx);
 
     const buildPackSelectOpts = () => {
+      const q = (psCollagePackSearch || '').trim().toLowerCase();
+      if (q) {
+        const matched = packGroups.map(g => ({
+          label: g.label,
+          keys: g.keys.filter(k => COLLAGE_POSE_PACKS[k] && (k.toLowerCase().includes(q) || COLLAGE_POSE_PACKS[k].label.toLowerCase().includes(q)))
+        })).filter(g => g.keys.length);
+        if (!matched.length) return `<option value="" disabled>No packs matching "${ctx.escapeHtml(q)}"</option>`;
+        return matched.map(g => `<optgroup label="${ctx.escapeHtml(g.label)}">${g.keys.map(k => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`).join('')}</optgroup>`).join('');
+      }
       if (curCatId === 'all') {
         const used = new Set();
         const html = packGroups.map(g => {
@@ -762,13 +827,20 @@
       return grp.keys.filter(k => COLLAGE_POSE_PACKS[k]).map(k => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`).join('');
     };
 
+    const readMixes = () => {
+      if (root.AfterglowVault?.getPoseMixes) return root.AfterglowVault.getPoseMixes();
+      try { const m = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]'); return Array.isArray(m) ? m : []; } catch (e) { return []; }
+    };
+    const writeMixes = (mixes) => {
+      if (root.AfterglowVault?.savePoseMixes) return root.AfterglowVault.savePoseMixes(mixes);
+      try { localStorage.setItem('afterglow-saved-pose-mixes-v1', JSON.stringify(mixes.slice(0, 24))); } catch (e) {}
+    };
+
     let savedMixesHtml = '';
-    try {
-      const mixes = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]');
-      if (Array.isArray(mixes) && mixes.length) {
-        savedMixesHtml = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><span style="font-size:11px;font-weight:700;color:var(--muted);">Saved Mixes:</span>${mixes.map((m, mi) => `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:11px;"><button type="button" class="ps-load-mix" data-mix="${mi}" style="background:none;border:none;padding:0;font-weight:650;color:var(--accent);">${ctx.escapeHtml(m.name)}</button><button type="button" class="ps-del-mix" data-mix="${mi}" style="background:none;border:none;padding:0;color:var(--muted);" title="Delete">✕</button></span>`).join('')}</div>`;
-      }
-    } catch (e) {}
+    const mixes = readMixes();
+    if (Array.isArray(mixes) && mixes.length) {
+      savedMixesHtml = `<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;"><span style="font-size:11px;font-weight:700;color:var(--muted);">Saved Mixes (Vault-backed):</span>${mixes.map((m, mi) => `<span style="display:inline-flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:2px 6px;font-size:11px;"><button type="button" class="ps-load-mix" data-mix="${mi}" style="background:none;border:none;padding:0;font-weight:650;color:var(--accent);">${ctx.escapeHtml(m.name)}</button><button type="button" class="ps-del-mix" data-mix="${mi}" style="background:none;border:none;padding:0;color:var(--muted);" title="Delete">✕</button></span>`).join('')}</div>`;
+    }
 
     const card = document.createElement('div');
     card.className = 'collage-director-card';
@@ -797,6 +869,10 @@
             <option value="all" ${curCatId === 'all' ? 'selected' : ''}>📋 Show All (${Object.keys(COLLAGE_POSE_PACKS).length})</option>
           </select>
         </div>
+      </div>
+      <div class="collage-preset-bar" style="margin-bottom:8px;">
+        <label for="psCollagePackSearch">Search Packs:</label>
+        <div style="flex:1 1 240px;"><input type="search" id="psCollagePackSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search ${Object.keys(COLLAGE_POSE_PACKS).length} collage packs (saree, flash, monochrome, pilates, duo…)" value="${ctx.escapeHtml(psCollagePackSearch || '')}"></div>
       </div>
       <div class="collage-preset-bar">
         <label for="psCollagePackSelect">Pose Pack:</label>
@@ -837,6 +913,11 @@
       renderPsCollageDirector(wrap, ctx);
       ctx.buildPrompt();
     });
+    card.querySelector('#psCollagePackSearch')?.addEventListener('input', e => {
+      psCollagePackSearch = e.target.value || '';
+      const sel = card.querySelector('#psCollagePackSelect');
+      if (sel) sel.innerHTML = buildPackSelectOpts();
+    });
     card.querySelector('#psCollagePackSelect')?.addEventListener('change', e => {
       psCollagePack = e.target.value;
       if (psCollagePack !== 'auto' && psCollagePack !== 'custom') syncPsCustomPanelsFromPack(psCollagePack);
@@ -874,36 +955,30 @@
       ctx.toast('🎲 Shuffled poses & expressions across all panels!');
     });
     card.querySelector('#btnSavePoseMix')?.addEventListener('click', () => {
-      const name = root.prompt('Name this reusable pose mix:', 'Mix ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
+      const name = root.prompt('Name this reusable pose mix (backed up with Vault):', 'Mix ' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
       if (!name || !name.trim()) return;
-      let mixes = [];
-      try { mixes = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]'); } catch (e) {}
-      if (!Array.isArray(mixes)) mixes = [];
-      mixes.unshift({ name: name.trim(), grid: psCollageGridLayout, panels: psCustomPanels.map(x => ({ ...x })) });
-      try { localStorage.setItem('afterglow-saved-pose-mixes-v1', JSON.stringify(mixes.slice(0, 12))); } catch (e) {}
+      const curMixes = readMixes().slice();
+      curMixes.unshift({ name: name.trim(), grid: psCollageGridLayout, panels: psCustomPanels.map(x => ({ ...x })) });
+      writeMixes(curMixes);
       renderPsCollageDirector(wrap, ctx);
       ctx.toast(`Saved pose mix "${name.trim()}"!`);
     });
     card.querySelectorAll('.ps-load-mix').forEach(b => b.addEventListener('click', () => {
-      try {
-        const mixes = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]');
-        const m = mixes[Number(b.dataset.mix)];
-        if (m && Array.isArray(m.panels)) {
-          psCustomPanels = m.panels.map(x => ({ ...x }));
-          if (m.grid && ['2x2', '2x3', 'triptych', 'set'].includes(m.grid)) psCollageGridLayout = m.grid;
-          psCollagePack = 'custom';
-          renderPsCollageDirector(wrap, ctx);
-          ctx.buildPrompt();
-          ctx.toast(`Loaded pose mix "${m.name}"!`);
-        }
-      } catch (e) {}
+      const curMixes = readMixes();
+      const m = curMixes[Number(b.dataset.mix)];
+      if (m && Array.isArray(m.panels)) {
+        psCustomPanels = m.panels.map(x => ({ ...x }));
+        if (m.grid && ['2x2', '2x3', 'triptych', 'set'].includes(m.grid)) psCollageGridLayout = m.grid;
+        psCollagePack = 'custom';
+        renderPsCollageDirector(wrap, ctx);
+        ctx.buildPrompt();
+        ctx.toast(`Loaded pose mix "${m.name}"!`);
+      }
     }));
     card.querySelectorAll('.ps-del-mix').forEach(b => b.addEventListener('click', () => {
-      try {
-        const mixes = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]');
-        mixes.splice(Number(b.dataset.mix), 1);
-        localStorage.setItem('afterglow-saved-pose-mixes-v1', JSON.stringify(mixes));
-      } catch (e) {}
+      const curMixes = readMixes().slice();
+      curMixes.splice(Number(b.dataset.mix), 1);
+      writeMixes(curMixes);
       renderPsCollageDirector(wrap, ctx);
     }));
     card.querySelectorAll('.ps-panel-pose').forEach(pSel => pSel.addEventListener('change', e => {
@@ -953,6 +1028,35 @@
     refSectionId: 'look',
     moistureSectionId: 'look',
     moistureAfterFieldId: 'hair',
+    roleToggle: {
+      sectionId: 'pose',
+      label: 'Shoot setup:',
+      getValue: (ctx) => {
+        const p = ctx?.values?.malePresence?.text || 'solo';
+        return p === 'female_grooming_men' ? 'grooming' : (p !== 'solo' ? 'costar' : 'solo');
+      },
+      onSelect: (id, ctx) => {
+        if (id === 'solo') {
+          ctx.values.malePresence = ctx.fields.malePresence.opts.find(o => o.text === 'solo') || ctx.fields.malePresence.opts[0];
+          ctx.values.maleInteraction = ctx.fields.maleInteraction.opts.find(o => o.text === 'none') || ctx.fields.maleInteraction.opts[0];
+        } else if (id === 'costar') {
+          if (!ctx.values.malePresence || ctx.values.malePresence.text === 'solo' || ctx.values.malePresence.text === 'female_grooming_men') {
+            ctx.values.malePresence = ctx.fields.malePresence.opts.find(o => o.text === 'romantic') || ctx.fields.malePresence.opts[1];
+          }
+          const m = ctx.fields.maleInteraction.opts.find(o => o.cat === ctx.values.malePresence.text && o.text !== 'none');
+          if (m) ctx.values.maleInteraction = m;
+        } else if (id === 'grooming') {
+          ctx.values.malePresence = ctx.fields.malePresence.opts.find(o => o.text === 'female_grooming_men') || ctx.fields.malePresence.opts[ctx.fields.malePresence.opts.length - 1];
+          const m = ctx.fields.maleInteraction.opts.find(o => o.cat === 'female_grooming_men' && o.text !== 'none');
+          if (m) ctx.values.maleInteraction = m;
+        }
+      },
+      options: [
+        { id: 'solo', label: '👩 Solo Posing', sub: 'Sole female subject' },
+        { id: 'costar', label: '👥 Co-Star & Crew', sub: 'Partner / creative crew' },
+        { id: 'grooming', label: '✂️ Grooming Men', sub: 'Model as active practitioner' }
+      ]
+    },
     wardrobeSeparates: {
       sectionId: 'wardrobe',
       ensembleId: 'btnWardrobeEnsemble',
@@ -1037,6 +1141,37 @@
           ctx.buildPrompt();
         });
         slot.appendChild(card);
+
+        const srCard = document.createElement('div');
+        srCard.className = 'quick-chips-card';
+        srCard.style.cssText = 'flex-direction:column;align-items:stretch;gap:6px;margin-top:8px;';
+        srCard.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:12px;">🖼️ Image 2 Style Reference Transfer</strong>
+            ${styleRef ? `<button type="button" class="btn btn-quiet btn-small" id="btnClearStyleRef">Clear</button>` : ''}
+          </div>
+          <input type="text" id="styleRefNoteInput" placeholder="Optional Image 2 style description (e.g. silk slip, warm sepia palette, loft room)…" value="${ctx.escapeHtml(typeof styleRef === 'string' ? styleRef : (styleRef?.note || ''))}" style="width:100%;font-size:12px;padding:6px 8px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;">
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="sr-toggle" data-key="hair" ${transferToggles.hair ? 'checked' : ''}> Hair</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="sr-toggle" data-key="outfit" ${transferToggles.outfit ? 'checked' : ''}> Outfit</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="sr-toggle" data-key="palette" ${transferToggles.palette ? 'checked' : ''}> Color Palette</label>
+            <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;"><input type="checkbox" class="sr-toggle" data-key="scene" ${transferToggles.scene ? 'checked' : ''}> Scene / Set</label>
+          </div>`;
+        srCard.querySelector('#styleRefNoteInput')?.addEventListener('input', e => {
+          const v = e.target.value.trim();
+          styleRef = v ? { note: v } : null;
+          ctx.buildPrompt();
+        });
+        srCard.querySelector('#btnClearStyleRef')?.addEventListener('click', () => {
+          styleRef = null;
+          ctx.renderFields();
+          ctx.buildPrompt();
+        });
+        srCard.querySelectorAll('.sr-toggle').forEach(chk => chk.addEventListener('change', e => {
+          transferToggles[e.target.dataset.key] = !!e.target.checked;
+          ctx.buildPrompt();
+        }));
+        slot.appendChild(srCard);
 
         if (styleRef && transferToggles && transferToggles.hair) {
           const notice = document.createElement('div');
@@ -1367,6 +1502,7 @@
       psCollagePresetOutfitKey = 'charcoal_zip';
       psCollagePresetGlassesKey = 'clear_frames';
       psCollageCat = 'auto_custom';
+      psCollagePackSearch = '';
       lastShotTabsSig = '';
       Object.assign(transferToggles, { hair: true, outfit: false, palette: false, scene: false });
       ctx.setLookbookMode(false, 'all');
@@ -1731,6 +1867,13 @@
       } else {
         lines.push(checks.map(x => '• ' + x).join('\n'));
       }
+      if (styleRef) {
+        const srNote = typeof styleRef === 'string' ? styleRef : (styleRef?.note || '');
+        const srParts = ['hair', 'outfit', 'palette', 'scene'].filter(k => transferToggles?.[k]);
+        if (srParts.length) {
+          lines.push('', 'IMAGE 2 STYLE REFERENCE TRANSFER', `Transfer ONLY [${srParts.join(', ')}] from Image 2${srNote ? `: ${srNote}` : ''} while strictly keeping the subject's identity and solo/cast rules intact.`);
+        }
+      }
       if (customDirection.trim()) lines.push('', 'ADDITIONAL CREATIVE DIRECTION', customDirection.trim());
       if (isPsAiFace && psRefDirectives?.closingMandate) lines.push('', psRefDirectives.closingMandate);
 
@@ -1902,6 +2045,14 @@
       buildLookbookSeries: (checks, negs, extra, opts) => buildLookbookSeries(ctx, checks, negs, extra, opts)
     })
   };
+
+  if (root.AfterglowCollages?.STUDIO_COLLAGE_PACKS && !root.AfterglowCollages.STUDIO_COLLAGE_PACKS.photoshoot) {
+    root.AfterglowCollages.STUDIO_COLLAGE_PACKS.photoshoot = Object.fromEntries(
+      Object.entries(COLLAGE_POSE_PACKS)
+        .filter(([k]) => k !== 'auto' && k !== 'custom')
+        .map(([k, v]) => [k, { label: v.label, panels: v.panels || [], layout: (v.panels?.length === 6 ? '2x3' : (v.panels?.length === 3 ? 'triptych' : '2x2')), twoPerson: !!v.twoPerson }])
+    );
+  }
 
   root.AfterglowEngine.createStudio(studioConfig);
 })(window);

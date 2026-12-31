@@ -7,7 +7,26 @@
 
   const VAULT_KEY = 'afterglow_prompt_vault_v1';
   const BOARDS_KEY = 'afterglow_vault_boards_v1';
+  const POSE_MIXES_KEY = 'afterglow-saved-pose-mixes-v1';
   const LAST_EXPORT_KEY = 'afterglow_vault_last_export';
+
+  function loadPoseMixes() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(POSE_MIXES_KEY) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function savePoseMixes(mixes) {
+    try {
+      localStorage.setItem(POSE_MIXES_KEY, JSON.stringify(Array.isArray(mixes) ? mixes.slice(0, 24) : []));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 
   function loadBoards() {
     try {
@@ -228,12 +247,13 @@
   function exportJson() {
     const items = loadAll();
     const boards = loadBoards();
+    const poseMixes = loadPoseMixes();
     downloadBlob(
       `afterglow-prompt-vault-${new Date().toISOString().slice(0, 10)}.json`,
-      JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), items, boards }, null, 2),
+      JSON.stringify({ version: 2, exportedAt: new Date().toISOString(), items, boards, poseMixes }, null, 2),
       'application/json'
     );
-    if (!items.length && !boards.length) {
+    if (!items.length && !boards.length && !poseMixes.length) {
       showVaultNotice('Exported empty Vault backup.', false);
       return;
     }
@@ -266,7 +286,8 @@
   function importJsonData(parsed) {
     const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
     const incomingBoards = Array.isArray(parsed?.boards) ? parsed.boards : [];
-    if (!incoming.length && !incomingBoards.length) return 0;
+    const incomingMixes = Array.isArray(parsed?.poseMixes) ? parsed.poseMixes : [];
+    if (!incoming.length && !incomingBoards.length && !incomingMixes.length) return 0;
     const existing = loadAll();
     const promptToId = new Map(existing.map(x => [x.prompt, x.id]));
     const seen = new Set(existing.map(x => x.prompt));
@@ -338,6 +359,21 @@
       if (boardsChanged && !saveBoards(boards)) {
         showVaultNotice('Storage quota exceeded while importing Campaign Boards.', true);
       }
+    }
+    if (incomingMixes.length) {
+      const existingMixes = loadPoseMixes();
+      const mixNames = new Set(existingMixes.map(m => String(m?.name || '').toLowerCase()));
+      let mixesChanged = false;
+      incomingMixes.forEach(m => {
+        if (!m || !m.name || !Array.isArray(m.panels)) return;
+        const k = String(m.name).toLowerCase();
+        if (!mixNames.has(k)) {
+          existingMixes.push({ name: String(m.name).slice(0, 60), grid: ['2x2', '2x3', 'triptych', 'set'].includes(m.grid) ? m.grid : '2x2', panels: m.panels });
+          mixNames.add(k);
+          mixesChanged = true;
+        }
+      });
+      if (mixesChanged) savePoseMixes(existingMixes);
     }
     updateVaultBadge();
     return added;
@@ -844,6 +880,8 @@
   root.AfterglowVault = {
     getAll: loadAll,
     getBoards: loadBoards,
+    getPoseMixes: loadPoseMixes,
+    savePoseMixes,
     addEntry,
     removeEntry,
     toggleStar,

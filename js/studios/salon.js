@@ -1065,7 +1065,25 @@
     ['Male Barber Nape Shave · Swirling Warm Badger-Brush Lather on Bare Nape', 'barber_nape_lather_brush', 'Intimate Stool & Close Barber Work', 'with upper hair clipped high, the male barber swirls warm white shaving lather from a badger brush across her bare lower nape'],
     ['Male Barber Nape Shave · Straight-Razor Glide Down Foamed Bare Nape', 'barber_nape_razor_glide', 'Intimate Stool & Close Barber Work', 'male barber bracing her crown gently forward and gliding a folded straight razor cleanly through warm lather along her bare nape'],
     ['Male Barber Nape Shave · Behind-Ear & V-Nape Straight-Razor Sculpt', 'barber_nape_behind_ear_razor', 'Intimate Stool & Close Barber Work', 'male barber folding her ear lightly forward and sculpting a crisp behind-ear and V-nape hairline with a gleaming straight razor'],
-    ['Male Barber Nape Shave · Soothing Balm & Cool Towel on Freshly Shaved Nape', 'barber_nape_shave_balm', 'Intimate Stool & Close Barber Work', 'male barber smoothing calming post-shave balm across her freshly shaved, glass-smooth bare nape while she glances sideways coyly']
+    ['Male Barber Nape Shave · Soothing Balm & Cool Towel on Freshly Shaved Nape', 'barber_nape_shave_balm', 'Intimate Stool & Close Barber Work', 'male barber smoothing calming post-shave balm across her freshly shaved, glass-smooth bare nape while she glances sideways coyly'],
+    ['Coloring · Foil Balayage Hand-Painting with Flat Tint Brush', 'color_foil_balayage', 'Hair Coloring & Treatments', 'male colorist lifting a fine hair ribbon over a crisp silver foil sheet while hand-painting warm creamy lightener evenly with a flat bristle salon tint brush'],
+    ['Coloring · Precision Root Touch-Up Along Clean Center Part', 'color_root_touchup', 'Hair Coloring & Treatments', 'stylist drawing a laser-clean center parting with a tail comb and brushing fresh root color smoothly from a ceramic tint bowl'],
+    ['Coloring · Basin Gloss Toning & Luminous Wet Emulsion', 'color_basin_gloss', 'Hair Coloring & Treatments', 'reclined peacefully at the ceramic washbasin as gloved hands massage luminous demi-permanent gloss evenly through soaked glossy hair strands'],
+    ['Coloring · Highlight Foil Lift Check Under Warm Pendant', 'color_foil_check', 'Hair Coloring & Treatments', 'client sitting calmly with neatly layered silver highlight foils around her crown as the stylist opens one foil corner to inspect lift tone'],
+    ['Coloring · Hooded Steamer Deep Conditioning Hair Mask', 'color_steamer_hood', 'Hair Coloring & Treatments', 'relaxed beneath a gentle warm misting salon steamer hood as nourishing gloss mask glistens smoothly through damp lengths'],
+    ['Coloring · Keratin Smoothing Flat-Iron Seal Pass', 'color_keratin_seal', 'Hair Coloring & Treatments', 'sleek glass-smooth hair passing steadily through ceramic flat-iron plates sealing glossy keratin treatment with subtle rising vapor'],
+    ['Spa · Scalp Detox Exfoliation & Soothing Mist', 'spa_scalp_detox', 'Hair Coloring & Treatments', 'close shot of stylist gently parting hair sections to apply cool purifying scalp detox serum with a precision nozzle dropper'],
+    ['Spa · Ayurvedic Champi Oil Pour & Shoulder Release', 'spa_champi_oil', 'Hair Coloring & Treatments', 'warm golden herbal oil poured slowly onto the crown parted neatly before rhythmic champi scalp massage with bare oil-sheened hands'],
+    ['Mood · Monsoon Rain-Streaked Window Chai Break', 'mood_monsoon_chai', 'Atmosphere & Editorial Mood', 'freshly styled client seated near rain-speckled salon window holding a steaming glass of chai while cool overcast light mixes with warm tungsten bulbs'],
+    ['Mood · After-Hours Neon Doorway Fade Silhouette', 'mood_neon_afterhours', 'Atmosphere & Editorial Mood', 'late-evening barbershop with half-drawn shutters and amber-cyan street neon glowing outside rain-damp glass framing calm poised silhouette'],
+    ['Mood · Golden-Hour Heritage Courtyard Chair', 'mood_courtyard_golden', 'Atmosphere & Editorial Mood', 'sun-drenched heritage salon archways bathed in low honey afternoon rim light illuminating fresh layers and classic chrome chair'],
+    ['Mood · Monochrome Silver-Gelatin Barbershop Study', 'mood_bw_barbershop', 'Atmosphere & Editorial Mood', 'timeless high-contrast black-and-white documentary portrait of quiet precision shear work illuminated by crisp diagonal window beam'],
+    ['Mood · Candlelit Luxury Penthouse Blowout Finish', 'mood_penthouse_blowout', 'Atmosphere & Editorial Mood', 'opulent warm-lit penthouse styling suite capturing bouncy freshly blown-out waves catching soft twilight chandelier bokeh'],
+    ['Mood · Editorial Backstage Vanity Bulb Prep', 'mood_backstage_prep', 'Atmosphere & Editorial Mood', 'candid backstage hair prep frame beneath glowing Edison bulbs as section clips drop and final shine mist catches air'],
+    ['Mood · Mirrorless Studio Minimalist Haircut', 'mood_mirrorless_studio', 'Atmosphere & Editorial Mood', 'clean architectural mirrorless styling studio focusing directly on crisp cut silhouette against raw lime-plaster wall'],
+    ['Bridal · Festive Blowout Pin-Set & Jewelry Check', 'bridal_festive_pinset', 'Hair Coloring & Treatments', 'poised seated portrait with soft sculpted waves clipped with pearl pins and warm golden light glinting off delicate earrings'],
+    ['Barber · Female Model Brushing Beard/Root Tint on Male Client', 'barber_beard_tint_brush', 'Intimate Stool & Close Barber Work', 'our adult female model (barber) leaning beside her seated male client brushing subtle dark beard/root tint with a fine salon tint brush'],
+    ['Barber · Female Model Pressing Cold Alum Block & Towel on Male Client', 'barber_alum_towel_finish', 'Intimate Stool & Close Barber Work', 'our adult female model (barber) gently gliding a translucent damp alum block followed by a cool fresh cotton towel along her male client\'s freshly shaved jawline']
   ]);
 
   const SALON_PRESET_GROUPS = [
@@ -1090,7 +1108,37 @@
       ['close_sensory_macro', 'Close Sensory Macro Arc (Misting → Macro Shears → Clippings → Talc Cloud)'],
       ['curly_dry_sculpt', 'Curly Dry-Sculpt Journey (Clips → Dry Carving → Channel Sculpt → Reveal)'],
       ['wet_veil_geometric_chop', 'Wet-Veil Geometric Chop (Comb-Down Veil → Curtain Bangs → Clip Drop → Mirror)'],
-      ['cape_sweep_cleanup', 'Cape Sweep & Cleanup Ritual (Chair Pump → Cape Dusting → Paddle Sweep → Reveal)']
+      ['cape_sweep_cleanup', 'Cape Sweep & Cleanup Ritual (Chair Pump → Cape Dusting → Paddle Sweep → Reveal)'],
+      ['bridal_festive_blowout', 'Bridal & Festive Blow-Dry Pin-Set (Mist → Round Brush → Pin-Set → Reveal)'],
+      ['wolf_cut_razor_shatter', 'Wolf-Cut Razor Shatter Arc (Sectioning → Feather Razor → Diffuser → Reveal)'],
+      ['pixie_big_chop_arc', 'Pixie Big-Chop Bravery Arc (Consultation → Blunt Chop → Nape Taper → Reveal)'],
+      ['curtain_bangs_refresh', 'Curtain Bangs Refresh Quickie (Mist → Curtain Bangs → Blowout → Mirror)'],
+      ['luxury_bounce_series', 'Luxury Round-Brush Bounce (Basin → Blowout → Curved Ends → Mirror)'],
+      ['six_frame_undercut_taper', '6-Frame Undercut & Taper Sheet (Clip High → Buzz → Carve → Foil → Towel → Reveal)']
+    ] },
+    { id: 'coloring_spa', label: '🎨 Coloring, Gloss & Spa Treatments', items: [
+      ['balayage_foil_arc', 'Balayage Foil Transformation (Parting → Hand-Paint → Foil Check → Reveal)'],
+      ['root_touchup_journey', 'Root Touch-Up Journey (Consultation → Root Brush → Gloss Rinse → Mirror)'],
+      ['basin_gloss_reset', 'Basin Gloss Toning Reset (Wash → Gloss Emulsion → Steamer Hood → Blowout)'],
+      ['steamer_mask_ritual', 'Hooded Steamer Hair-Mask Ritual (Scalp Detox → Oil Pour → Steamer → Reveal)'],
+      ['bleach_lift_studio', 'Bleach Highlight Processing Arc (Sectioning → Foil Paint → Lift Check → Gloss)'],
+      ['keratin_smooth_arc', 'Keratin Glass-Smoothing Arc (Wash → Blowout → Flat-Iron Seal → Mirror)'],
+      ['scalp_detox_champi', 'Scalp Detox & Champi Upgrade (Detox → Oil Pour → Massage → Rinse)'],
+      ['color_to_blowout_reveal', 'Color-to-Blowout Makeover (Root Brush → Basin Gloss → Round Brush → Reveal)'],
+      ['festive_spa_glow', 'Festive Gloss & Pin-Set Prep (Steamer → Gloss → Curved Ends → Pin-Set)'],
+      ['six_panel_color_makeover', '6-Panel Full Color Makeover (Consult → Foil → Check → Gloss → Seal → Reveal)']
+    ] },
+    { id: 'editorial_mood', label: '🌧️ Editorial, Monsoon & After-Hours', items: [
+      ['monsoon_window_chai', 'Monsoon Window Chai Cut (Mist → Scissor Cut → Chai Pause → Reveal)'],
+      ['neon_afterhours_fade', 'Neon After-Hours Fade (Doorway → Clipper Taper → Razor Line → Mirror)'],
+      ['golden_courtyard_trim', 'Golden-Hour Heritage Courtyard Trim (Courtyard → Blunt Cut → Profile → Reveal)'],
+      ['bw_barbershop_study', 'Monochrome Barbershop Study (B&W Frame → Macro Tools → Shears → Profile)'],
+      ['penthouse_blowout_suite', 'Luxury Penthouse Blowout Suite (Wash → Round Brush → Penthouse → Reveal)'],
+      ['sunday_morning_quiet_trim', 'Quiet Sunday Morning Trim (Consult → Dry Sculpt → Duster → Chai)'],
+      ['mirrorless_studio_sculpt', 'Mirrorless Studio Sculpt (Studio → Point Cut → Side Profile → Close)'],
+      ['backstage_editorial_prep', 'Editorial Backstage Hair Prep (Backstage → Clips → Diffuser → Reveal)'],
+      ['lowkey_silhouette_cut', 'Low-Key Rim-Lit Silhouette Cut (Silhouette → Razor Ends → Profile → Mirror)'],
+      ['six_panel_day_in_shop', '6-Panel Day in the Shop (Morning → Consult → Cut → Wash → Chai → Dusk)']
     ] },
     { id: 'active_2p', label: '🛠️ 2-Person: Active Work & Craft', items: [
       ['active_bangs_trim_flirt', '✂️ Active Curtain Bangs Trim & Gaze 2×2'],
@@ -1216,7 +1264,13 @@
       ['female_barber_shave_2p', '👩🏻‍🔧 Female Barber: Straight-Razor Shave & Balm 2×2'],
       ['female_barber_fade_2p', '👩🏻‍🔧 Female Barber: Clipper Fade & Ear Trim 2×2'],
       ['female_barber_hottowel_2p', '👩🏻‍🔧 Female Barber: Hot Towel, Mist & Clipper-Over-Comb 2×2'],
-      ['female_barber_scissor_2p', '👩🏻‍🔧 Female Barber: Wet Scissor Cut & Point-Cutting 2×2']
+      ['female_barber_scissor_2p', '👩🏻‍🔧 Female Barber: Wet Scissor Cut & Point-Cutting 2×2'],
+      ['female_barber_beard_tint_2p', '👩🏻‍🔧 Female Barber: Beard/Root Tint & Lineup 2×2'],
+      ['female_barber_razor_towel_2p', '👩🏻‍🔧 Female Barber: Hot Towel & Straight-Razor Combo 2×2'],
+      ['female_barber_scissor_comb_2p', '👩🏻‍🔧 Female Barber: Classic Scissor-Over-Comb 2×2'],
+      ['female_barber_skin_fade_2p', '👩🏻‍🔧 Female Barber: Skin-Fade Lineup Arc 2×2'],
+      ['female_barber_alum_balm_2p', '👩🏻‍🔧 Female Barber: Alum Block & Cool Towel Finish 2×2'],
+      ['female_barber_six_master', '👩🏻‍🔧 6-Panel Female Barber Master Session (2×3)']
     ] },
     { id: 'nape_undercut', label: '⚡ Nape Undercuts, Tapers & Razor Collages', items: [
       ['nape_taper_grad_2p', '⚡ Nape Taper & Scissor Graduation 2×2'],
@@ -1384,7 +1438,43 @@
     female_barber_shave_2p: ['active_flirt_steam_unwrap', 'active_flirt_razor_collarbone', 'foil_nape_shave', 'post_shave_balm'],
     female_barber_fade_2p: ['active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'active_flirt_trimmer_ear', 'active_flirt_clipper_brushoff'],
     female_barber_hottowel_2p: ['steam_towel_nape', 'active_flirt_mist_gaze', 'active_flirt_clipper_comb', 'barber_satisfied_finish'],
-    female_barber_scissor_2p: ['consultation_chair', 'active_flirt_wet_cut_cape', 'scissor_point_cutting', 'barber_satisfied_finish']
+    female_barber_scissor_2p: ['consultation_chair', 'active_flirt_wet_cut_cape', 'scissor_point_cutting', 'barber_satisfied_finish'],
+    // --- New Classic & Craft ---
+    bridal_festive_blowout: ['spray_misting', 'blowout_round_brush', 'bridal_festive_pinset', 'front_mirror_admire'],
+    wolf_cut_razor_shatter: ['sectioning_clips', 'feathering_razor_ends', 'diffuser_volume', 'front_mirror_admire'],
+    pixie_big_chop_arc: ['consultation_chair', 'scissor_blunt_perimeter', 'nape_triangle_carve', 'front_mirror_admire'],
+    curtain_bangs_refresh: ['spray_misting', 'scissor_curtain_bangs', 'blowout_curved_ends', 'front_mirror_admire'],
+    luxury_bounce_series: ['shampoo_basin', 'blowout_round_brush', 'blowout_curved_ends', 'front_mirror_admire'],
+    six_frame_undercut_taper: ['flirt_cape_clip_adjust', 'active_flirt_undercut_buzz', 'nape_triangle_carve', 'active_flirt_foil_jaw', 'nape_hot_towel_press', 'nape_double_mirror_reveal'],
+    // --- New Coloring, Gloss & Spa ---
+    balayage_foil_arc: ['carbon_comb_parting', 'color_foil_balayage', 'color_foil_check', 'front_mirror_admire'],
+    root_touchup_journey: ['consultation_chair', 'color_root_touchup', 'color_basin_gloss', 'front_mirror_admire'],
+    basin_gloss_reset: ['shampoo_basin', 'color_basin_gloss', 'color_steamer_hood', 'blowout_curved_ends'],
+    steamer_mask_ritual: ['spa_scalp_detox', 'spa_champi_oil', 'color_steamer_hood', 'front_mirror_admire'],
+    bleach_lift_studio: ['sectioning_clips', 'color_foil_balayage', 'color_foil_check', 'color_basin_gloss'],
+    keratin_smooth_arc: ['shampoo_basin', 'blowout_round_brush', 'color_keratin_seal', 'front_mirror_admire'],
+    scalp_detox_champi: ['spa_scalp_detox', 'spa_champi_oil', 'scalp_massage_rinse', 'front_mirror_admire'],
+    color_to_blowout_reveal: ['color_root_touchup', 'color_basin_gloss', 'blowout_round_brush', 'front_mirror_admire'],
+    festive_spa_glow: ['color_steamer_hood', 'color_basin_gloss', 'blowout_curved_ends', 'bridal_festive_pinset'],
+    six_panel_color_makeover: ['consultation_chair', 'color_foil_balayage', 'color_foil_check', 'color_basin_gloss', 'color_keratin_seal', 'front_mirror_admire'],
+    // --- New Editorial, Monsoon & After-Hours ---
+    monsoon_window_chai: ['spray_misting', 'scissor_blunt_perimeter', 'mood_monsoon_chai', 'front_mirror_admire'],
+    neon_afterhours_fade: ['mood_neon_afterhours', 'active_flirt_clipper_nape', 'razor_perimeter_nape', 'front_mirror_admire'],
+    golden_courtyard_trim: ['mood_courtyard_golden', 'scissor_blunt_perimeter', 'side_profile_check', 'front_mirror_admire'],
+    bw_barbershop_study: ['mood_bw_barbershop', 'macro_hands_tools', 'scissor_over_comb', 'side_profile_check'],
+    penthouse_blowout_suite: ['shampoo_basin', 'blowout_round_brush', 'mood_penthouse_blowout', 'front_mirror_admire'],
+    sunday_morning_quiet_trim: ['consultation_chair', 'dry_curl_carving', 'talcum_neck_duster', 'mood_monsoon_chai'],
+    mirrorless_studio_sculpt: ['mood_mirrorless_studio', 'scissor_point_cutting', 'side_profile_check', 'front_mirror_admire'],
+    backstage_editorial_prep: ['mood_backstage_prep', 'sectioning_clips', 'diffuser_volume', 'front_mirror_admire'],
+    lowkey_silhouette_cut: ['mood_neon_afterhours', 'feathering_razor_ends', 'side_profile_check', 'front_mirror_admire'],
+    six_panel_day_in_shop: ['mood_courtyard_golden', 'consultation_chair', 'scissor_blunt_perimeter', 'shampoo_basin', 'mood_monsoon_chai', 'mood_neon_afterhours'],
+    // --- New Female Barber Grooming ---
+    female_barber_beard_tint_2p: ['consultation_chair', 'barber_beard_tint_brush', 'active_flirt_trimmer_ear', 'barber_satisfied_finish'],
+    female_barber_razor_towel_2p: ['nape_hot_towel_press', 'active_flirt_razor_collarbone', 'barber_alum_towel_finish', 'barber_satisfied_finish'],
+    female_barber_scissor_comb_2p: ['spray_misting', 'scissor_over_comb', 'active_flirt_trimmer_ear', 'barber_satisfied_finish'],
+    female_barber_skin_fade_2p: ['active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'active_flirt_foil_jaw', 'barber_alum_towel_finish'],
+    female_barber_alum_balm_2p: ['active_flirt_razor_collarbone', 'barber_alum_towel_finish', 'post_shave_balm', 'barber_satisfied_finish'],
+    female_barber_six_master: ['consultation_chair', 'nape_hot_towel_press', 'active_flirt_clipper_nape', 'scissor_over_comb', 'barber_alum_towel_finish', 'barber_satisfied_finish']
   };
 
   function getStageMatchingSceneId(stageLabel, stageText) {
@@ -1588,6 +1678,7 @@
   let salonCollageGridLayout = '2x2';
   let salonPresetCat = 'classic';
   let salonPresetSearch = '';
+  let salonStylistGender = 'all_male'; // 'all_male' | 'unisex'
 
   const SALON_STAGE_CATEGORIES = expandOpts([
     ['✦ All Service Stages', 'all'],
@@ -2112,7 +2203,17 @@
     onShufflePresets: (ctx) => { activeSalonStarterPresets = generateSalonPresets(); ctx.renderPresets(); ctx.toast('↻ Shuffled salon looks.'); },
 
     renderBeforeFields(secId, slot, ctx) {
-      if (secId === 'salonHairSec') {
+      if (secId === 'salonVenueSec' && salonRole === 'client') {
+        const gCard = document.createElement('div');
+        gCard.className = 'quick-chips-card';
+        gCard.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><span>💈</span><strong style="font-size:12px;">Stylist &amp; Shop Staff:</strong></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-small ${salonStylistGender === 'all_male' ? 'btn-primary' : 'btn-secondary'}" data-sg="all_male">All-Male Barbershop</button><button type="button" class="btn btn-small ${salonStylistGender === 'unisex' ? 'btn-primary' : 'btn-secondary'}" data-sg="unisex">Unisex / Mixed Salon</button></div>`;
+        gCard.querySelectorAll('button[data-sg]').forEach(btn => btn.addEventListener('click', () => {
+          salonStylistGender = btn.dataset.sg === 'unisex' ? 'unisex' : 'all_male';
+          ctx.renderFields();
+          ctx.buildPrompt();
+        }));
+        slot.appendChild(gCard);
+      } else if (secId === 'salonHairSec') {
         const card = document.createElement('div');
         card.className = 'hair-texture-protect-card';
         card.innerHTML = `
@@ -2344,6 +2445,7 @@
       salonCollageGlassesKey = 'clear_frames';
       salonPresetCat = 'classic';
       salonPresetSearch = '';
+      salonStylistGender = 'all_male';
       Object.assign(transferToggles, { hair: true, outfit: true, background: true, pose: false });
       document.querySelectorAll('#freeSeriesCountWrap .free-series-cnt-btn').forEach(b => {
         const act = Number(b.dataset.count) === freeSeriesCount;
@@ -2369,7 +2471,8 @@
       schk: salonCollageHairKey,
       scok: salonCollageOutfitKey,
       scgk: salonCollageGlassesKey,
-      scgl: salonCollageGridLayout
+      scgl: salonCollageGridLayout,
+      ssg: salonStylistGender
     }),
 
     deserializeState(raw, ctx) {
@@ -2400,6 +2503,7 @@
       if (raw.scok) salonCollageOutfitKey = raw.scok;
       if (raw.scgk) salonCollageGlassesKey = raw.scgk;
       if (raw.scgl) salonCollageGridLayout = raw.scgl;
+      if (raw.ssg === 'unisex' || raw.ssg === 'all_male') salonStylistGender = raw.ssg;
       syncSalonStageWithSeatingMode(ctx);
     },
 
@@ -2738,6 +2842,9 @@
       } else if (isSoloClient) {
         lines.push('SOLO FEMALE CLIENT SCENE:');
         lines.push(`• Solitary Female Model: The female client ${isStanding ? 'standing at her styling station' : (isStool ? 'perched on the low backless stool' : 'seated in the styling chair')} is strictly alone with zero other women in the shop.`);
+      } else if (salonStylistGender === 'unisex') {
+        lines.push('UNISEX SALON ENVIRONMENT:');
+        lines.push('• Primary Subject: The female client is the clear hero focus of the frame; stylists and background salon patrons may be mixed/unisex matching the selected venue.');
       } else {
         lines.push('SOLITARY FEMALE SUBJECT & ALL-MALE ENVIRONMENT:');
         lines.push('• Solitary Female Model: The female client is strictly the ONLY woman/girl in the entire image.');
@@ -3004,7 +3111,9 @@
 
       const primaryExclusion = isFemaleModelBarber
         ? 'male barber cutting female hair, female client wearing cape, female model seated as client, secondary woman in shop'
-        : 'female barber, woman hairdresser, female stylist, female assistant, secondary woman in shop, other women';
+        : (salonStylistGender === 'unisex'
+            ? 'duplicate client face, extra merged limbs'
+            : 'female barber, woman hairdresser, female stylist, female assistant, secondary woman in shop, other women');
       const salonNegatives = [
         primaryExclusion,
         'cartoon, anime, 3d render, CGI plastic skin, doll-like hair',
@@ -3168,9 +3277,24 @@
       getFaceObfuscModeOpts: () => faceObfuscModeOpts,
       setStyleRef: (r) => { styleRef = r; ctx.renderFields(); ctx.buildPrompt(); },
       getTransferToggles: () => transferToggles,
+      getStylistGender: () => salonStylistGender,
+      setStylistGender: (g) => { salonStylistGender = (g === 'unisex') ? 'unisex' : 'all_male'; ctx.renderFields(); ctx.buildPrompt(); },
       COLLAGE_PRESETS
     })
   };
+
+  if (root.AfterglowCollages?.STUDIO_COLLAGE_PACKS && !root.AfterglowCollages.STUDIO_COLLAGE_PACKS.salon) {
+    const scMap = Object.fromEntries(salonCollageScenes.map(s => [s.text, s.desc || s.label]));
+    const salOut = {};
+    SALON_PRESET_GROUPS.forEach(g => {
+      g.items.forEach(([k, lbl]) => {
+        if (k === 'custom' || !COLLAGE_PRESETS[k]) return;
+        const p = COLLAGE_PRESETS[k];
+        salOut[k] = { cat: g.label, label: lbl, panels: p.map((sid, i) => `Panel ${i + 1}: ${scMap[sid] || sid}`), layout: (p.length === 6 ? '2x3' : (p.length === 3 ? 'triptych' : '2x2')) };
+      });
+    });
+    root.AfterglowCollages.STUDIO_COLLAGE_PACKS.salon = salOut;
+  }
 
   root.AfterglowEngine.createStudio(studioConfig);
   if (!root.AfterglowStudio && root.AfterglowSalon) root.AfterglowStudio = root.AfterglowSalon;
