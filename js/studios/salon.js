@@ -1661,71 +1661,6 @@
     ] }
   ];
 
-  // --- WORLD SHOPS & TRADITIONS MATRIX (+720 named presets -> 1,040+ total in salon) ---
-  const SL_WORLD_SHOPS = [
-    ['mumbai_irani', 'Mumbai Irani', 'era_1970s_teak'],
-    ['old_delhi', 'Old Delhi Heritage', 'era_1970s_teak'],
-    ['jaipur_haveli', 'Jaipur Haveli', 'mood_courtyard_golden'],
-    ['varanasi_ghat', 'Varanasi Ghat Dawn', 'mood_courtyard_golden'],
-    ['chennai_classic', 'Chennai South Indian', 'era_1970s_teak'],
-    ['kolkata_heritage', 'Kolkata North Heritage', 'era_1970s_teak'],
-    ['bandra_boho', 'Bandra West Bohemian', 'mood_backstage_prep'],
-    ['tokyo_omotesando', 'Tokyo Omotesando', 'era_tokyo_minimal'],
-    ['seoul_gangnam', 'Seoul Gangnam Head-Spa', 'era_tokyo_minimal'],
-    ['paris_haussmann', 'Paris Haussmann', 'era_parisian_molding'],
-    ['london_savile', 'London Savile Row', 'era_1950s_chrome'],
-    ['milan_brera', 'Milan Brera Atelier', 'era_parisian_molding'],
-    ['brooklyn_vintage', 'Brooklyn Vintage Shop', 'era_1950s_chrome'],
-    ['istanbul_hamam', 'Istanbul Classic Hamam', 'nape_hot_towel_press'],
-    ['moroccan_medina', 'Marrakech Medina Salon', 'mood_courtyard_golden'],
-    ['dubai_marina', 'Dubai Marina Penthouse', 'mood_penthouse_blowout'],
-    ['lisbon_azulejo', 'Lisbon Azulejo Salon', 'mood_courtyard_golden'],
-    ['naples_barber', 'Naples Heritage Barber', 'era_1950s_chrome'],
-    ['chicago_1950s', '1950s Chicago Chrome', 'era_1950s_chrome'],
-    ['bali_botanical', 'Bali Botanical Spa', 'spa_steam_infusion'],
-    ['kyoto_zen', 'Kyoto Cedar Zen', 'era_tokyo_minimal'],
-    ['berlin_concrete', 'Berlin Raw Concrete', 'mood_neon_afterhours'],
-    ['buenos_aires', 'Buenos Aires Classic', 'mood_bw_barbershop'],
-    ['mexico_roma', 'Mexico City Roma', 'mood_monsoon_chai']
-  ];
-  const SL_WORLD_ARCS = [
-    ['french_bob', 'French Bob Cut', (s) => [s, 'spray_misting', 'cut_french_bob_chin', 'front_mirror_admire']],
-    ['butterfly', 'Butterfly Blowout', (s) => [s, 'cut_butterfly_wings', 'blowout_round_brush', 'front_mirror_admire']],
-    ['straight_razor', 'Straight-Razor Shave', (s) => [s, 'tool_scuttle_lather', 'barber_nape_razor_glide', 'barber_alum_towel_finish']],
-    ['hot_towel', 'Hot-Towel Ritual', (s) => [s, 'nape_hot_towel_press', 'tool_leather_strop', 'post_shave_balm']],
-    ['skin_fade', 'Skin Fade & Lineup', (s) => [s, 'active_flirt_clipper_guard', 'cut_fade_blend_sight', 'active_flirt_foil_jaw']],
-    ['nape_undercut', 'Nape Undercut', (s) => [s, 'flirt_cape_clip_adjust', 'nape_triangle_carve', 'nape_double_mirror_reveal']],
-    ['balayage_gloss', 'Balayage & Gloss', (s) => [s, 'color_foil_balayage', 'color_basin_gloss', 'color_gloss_inspect']],
-    ['champi_spa', 'Champi Oil Spa', (s) => [s, 'spa_scalp_detox', 'spa_champi_oil', 'scalp_massage_rinse']],
-    ['female_barber', 'Female Barber Session', (s) => [s, 'tool_cape_snap', 'scissor_over_comb', 'barber_satisfied_finish']],
-    ['bw_doc', 'Monochrome Doc', (s) => ['mood_bw_barbershop', s, 'macro_hands_tools', 'side_profile_check']]
-  ];
-
-  const SL_WORLD_PRESET_ITEMS = { world_2x2: [], world_triptych: [], world_2x3: [] };
-  const SL_WORLD_SETTING_NOTES = {};
-  SL_WORLD_SHOPS.forEach(([shSlug, shName, shScene]) => {
-    SL_WORLD_ARCS.forEach(([aSlug, aName, make4]) => {
-      const f4 = make4(shScene);
-      const k4 = `slw_${shSlug}_${aSlug}_2x2`;
-      COLLAGE_PRESETS[k4] = f4;
-      SL_WORLD_PRESET_ITEMS.world_2x2.push([k4, `🌍 ${shName} · ${aName} (2×2)`]);
-      SL_WORLD_SETTING_NOTES[k4] = `${shName} salon/barbershop setting`;
-      salonCollageFlow.push(O(`🌍 ${shName} · ${aName} (2×2)`, k4, 'world_2x2'));
-
-      const k3 = `slwt_${shSlug}_${aSlug}_1x3`;
-      COLLAGE_PRESETS[k3] = [f4[0], f4[2], f4[3]];
-      SL_WORLD_PRESET_ITEMS.world_triptych.push([k3, `🎬 1×3 ${shName} · ${aName}`]);
-      SL_WORLD_SETTING_NOTES[k3] = `${shName} salon/barbershop setting`;
-      salonCollageFlow.push(O(`🎬 1×3 ${shName} · ${aName}`, k3, 'world_triptych'));
-
-      const k6 = `slws_${shSlug}_${aSlug}_2x3`;
-      COLLAGE_PRESETS[k6] = [f4[0], 'consultation_chair', f4[1], f4[2], 'side_profile_check', f4[3]];
-      SL_WORLD_PRESET_ITEMS.world_2x3.push([k6, `🎞️ 6-Panel ${shName} · ${aName} (2×3)`]);
-      SL_WORLD_SETTING_NOTES[k6] = `${shName} salon/barbershop setting`;
-      salonCollageFlow.push(O(`🎞️ 6-Panel ${shName} · ${aName} (2×3)`, k6, 'world_2x3'));
-    });
-  });
-
   SL_MATRIX_GROUPS.forEach(grp => {
     SALON_PRESET_GROUPS.splice(SALON_PRESET_GROUPS.length - 1, 0, {
       id: grp.id,
@@ -1737,11 +1672,6 @@
       salonCollageFlow.push(O(l, k, grp.id));
     });
   });
-  SALON_PRESET_GROUPS.splice(SALON_PRESET_GROUPS.length - 1, 0,
-    { id: 'world_2x2', label: `🌍 World Salons & Barbershops (2×2 · ${SL_WORLD_PRESET_ITEMS.world_2x2.length})`, items: SL_WORLD_PRESET_ITEMS.world_2x2 },
-    { id: 'world_triptych', label: `🎬 World Salon 1×3 Triptychs (${SL_WORLD_PRESET_ITEMS.world_triptych.length})`, items: SL_WORLD_PRESET_ITEMS.world_triptych },
-    { id: 'world_2x3', label: `🎞️ World Salon 6-Panel Rolls (2×3 · ${SL_WORLD_PRESET_ITEMS.world_2x3.length})`, items: SL_WORLD_PRESET_ITEMS.world_2x3 }
-  );
 
   function getStageMatchingSceneId(stageLabel, stageText) {
     const text = ((stageLabel || '') + ' ' + (stageText || '')).toLowerCase();
@@ -1945,8 +1875,6 @@
   let salonPresetCat = 'all';
   let salonPresetSearch = '';
   let salonStylistGender = 'all_male'; // 'all_male' | 'unisex'
-  let salonCustomConcept = '';
-  let salonForgedPanels = null;
 
   const SALON_STAGE_CATEGORIES = expandOpts([
     ['✦ All Service Stages', 'all'],
@@ -2250,20 +2178,6 @@
           </select>
         </div>
       </div>
-      <div class="collage-preset-bar" style="margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <span style="font-size:11.5px;font-weight:700;">∞ Anything in the World:</span>
-        <input type="text" id="salonForgeConceptInput" placeholder="Type ANY salon concept (e.g. 1920s Paris jazz lounge bob cut, underwater spa wash, neon Tokyo wolf cut)…" value="${ctx.escapeHtml(salonCustomConcept)}" style="flex:1 1 240px;font-size:12px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
-        <select id="salonForgeArcStyle" aria-label="Salon Custom Arc Style" style="font-size:11.5px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
-          <option value="journey">Prep → Cut → Reveal</option>
-          <option value="craft">Macro Tool Craft</option>
-          <option value="wash_blow">Wash → Style → Shine</option>
-          <option value="shave">Lather → Razor → Balm</option>
-          <option value="color">Foil → Gloss → Reveal</option>
-          <option value="mood">Mood / Documentary</option>
-        </select>
-        <button type="button" class="btn btn-primary btn-small" id="btnSalonForgeCollage">✨ Forge Collage</button>
-        ${salonForgedPanels ? `<button type="button" class="btn btn-quiet btn-small" id="btnSalonClearForge">✕ Clear</button>` : ''}
-      </div>
       <div class="collage-preset-bar" style="margin-bottom:8px;">
         <label for="collagePresetSearch">Search Presets:</label>
         <div style="flex:1 1 240px;"><input type="search" id="collagePresetSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search presets (clipper, mist, seductive, blowdry…)" value="${ctx.escapeHtml(salonPresetSearch || '')}"></div>
@@ -2361,36 +2275,6 @@
       renderSalonCollageDirector(wrap, ctx);
       ctx.buildPrompt();
       ctx.toast(`⚡ Built fresh ${panelCnt}-panel ${focus === 'any' ? 'Smart' : focus.replace('_', ' ')} Arc!`);
-    });
-    card.querySelector('#salonForgeConceptInput')?.addEventListener('input', e => {
-      salonCustomConcept = e.target.value;
-    });
-    card.querySelector('#btnSalonForgeCollage')?.addEventListener('click', () => {
-      const concept = (card.querySelector('#salonForgeConceptInput')?.value || '').trim();
-      if (!concept) { ctx.toast('Type any salon, haircut, era, or fantasy concept first!'); return; }
-      const arc = card.querySelector('#salonForgeArcStyle')?.value || 'journey';
-      salonCustomConcept = concept;
-      const beats = {
-        journey: ['initial consultation & crisp cape draping establishing the space', 'precision parting, misting & sectioning prep', 'active cutting/styling pass with clear single-tool ergonomics', 'side-profile symmetry check & micro-detailing', 'soft neck duster cleanup & finishing sweep', 'mirror reveal with genuine relaxed half-smile'],
-        craft: ['wide establishing shot anchoring the chair, tools & atmosphere', 'tight macro of fingers, comb & clean parting line', 'active blade/shears/clipper execution with crisp separation', 'steady detail finish around temple or nape hairline', 'subtle texture check under directional practical light', 'calm closing craftsman portrait admiring finished work'],
-        wash_blow: ['serene basin recline with warm water mist & glossy strands', 'gentle scalp massage & nourishing gloss emulsion', 'towel-turban unwrap prepping damp ribboned lengths', 'dynamic round-brush blowout under directed warm airflow', 'glossy reflection inspection beneath pendant lights', 'bouncy finished hair toss & bright candid reveal'],
-        shave: ['steaming hot herbal towel press softening skin', 'warm white lather swirled evenly with badger brush', 'steady folding straight-razor glide pulling light skin tension', 'clean behind-ear / edge-up precision detailing', 'cool translucent alum block & damp towel soothe', 'finished smooth jawline reveal with relaxed smile'],
-        color: ['consultation checking target tone swatches under daylight', 'clean foil sectioning & flat tint-brush painting', 'mid-process lift check peeking neatly inside one foil', 'basin gloss toning rinse & luminous emulsion', 'steamer hood or silk-press shine seal pass', 'mirror reveal showing multi-dimensional glossy color'],
-        mood: ['quiet atmospheric wide frame showing architecture & light', 'candid preparation moment between takes', 'intimate close-up framing hands, textures & expression', 'soft ambient break (chai / mirror check / steam haze)', 'sculpted side-profile silhouette bathed in rim light', 'unscripted documentary closing frame as evening settles']
-      }[arc] || [];
-      salonForgedPanels = Array.from({ length: panelCnt }, (_, i) =>
-        `• FRAME ${i + 1} (${panelPositions[i]}): [${concept}] — ${beats[i % beats.length]}.`
-      );
-      const co = salonCollageFlow.find(f => f.text === 'custom');
-      if (co) ctx.values.salonCollageFlow = co;
-      renderSalonCollageDirector(wrap, ctx);
-      ctx.buildPrompt();
-      ctx.toast(`✨ Forged custom ${panelCnt}-panel salon collage for "${concept}"!`);
-    });
-    card.querySelector('#btnSalonClearForge')?.addEventListener('click', () => {
-      salonForgedPanels = null;
-      renderSalonCollageDirector(wrap, ctx);
-      ctx.buildPrompt();
     });
     card.querySelector('#btnSalonSendPhotoshoot')?.addEventListener('click', () => root.AfterglowHandoff?.sendToStudio('photoshoot.html'));
     card.querySelector('#btnSalonSendTransform')?.addEventListener('click', () => root.AfterglowHandoff?.sendToStudio('transformation.html'));
@@ -2801,8 +2685,6 @@
       salonPresetCat = 'all';
       salonPresetSearch = '';
       salonStylistGender = 'all_male';
-      salonCustomConcept = '';
-      salonForgedPanels = null;
       Object.assign(transferToggles, { hair: true, outfit: true, background: true, pose: false });
       document.querySelectorAll('#freeSeriesCountWrap .free-series-cnt-btn').forEach(b => {
         const act = Number(b.dataset.count) === freeSeriesCount;
@@ -3402,16 +3284,10 @@
           return isStanding ? sanitizeStanding(r) : (isStool ? sanitizeStool(r) : r);
         };
         const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
-        const worldNote = SL_WORLD_SETTING_NOTES[curSalonFlow] || '';
-        if (worldNote) lines.push(`WORLD SHOP SETTING LOCK: ${worldNote} across every panel.`, '');
-        if (salonForgedPanels && salonForgedPanels.length) {
-          salonForgedPanels.slice(0, panelCnt).forEach(p => lines.push(p, ''));
-        } else {
-          for (let i = 0; i < panelCnt; i++) {
-            const fid = fIds[i] || (i === 4 ? 'side_profile_check' : 'front_mirror_admire');
-            const flbl = cleanUiLabel(fLbls[i] || (i === 4 ? 'Side Profile Check' : 'Mirror Reveal')).toUpperCase();
-            lines.push(`• FRAME ${i + 1} — ${flbl}:\n${cleanDir(fid)}`, '');
-          }
+        for (let i = 0; i < panelCnt; i++) {
+          const fid = fIds[i] || (i === 4 ? 'side_profile_check' : 'front_mirror_admire');
+          const flbl = cleanUiLabel(fLbls[i] || (i === 4 ? 'Side Profile Check' : 'Mirror Reveal')).toUpperCase();
+          lines.push(`• FRAME ${i + 1} — ${flbl}:\n${cleanDir(fid)}`, '');
         }
         if (root.AfterglowCollages?.getOverlapLookClause) {
           const ov = root.AfterglowCollages.getOverlapLookClause({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey);

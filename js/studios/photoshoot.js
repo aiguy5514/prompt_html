@@ -478,212 +478,6 @@
     PS_MATRIX_KEY_MAP.duo_expanded.push(kd);
   });
 
-  // --- WORLD ATLAS INFINITE-FEEL EXPANSION (+720 named packs -> 1,000+ total in photoshoot) ---
-  const PS_CITIES = [
-    ['tokyo', 'Tokyo Shinjuku', 'rain-lit neon Tokyo alleyway', 'amber-cyan neon street bounce'],
-    ['kyoto', 'Kyoto Bamboo & Machiya', 'traditional wooden Kyoto machiya lane', 'soft dappled lantern light'],
-    ['seoul', 'Seoul Seongsu Loft', 'minimalist concrete Seoul café street', 'cool crisp diffused daylight'],
-    ['paris', 'Parisian Haussmann', 'wrought-iron Paris balcony overlooking boulevards', 'creamy overcast European daylight'],
-    ['milan', 'Milan Brera Courtyard', 'terracotta Milanese portico and courtyard', 'warm angled afternoon sunlight'],
-    ['london', 'London Notting Hill', 'pastel townhouse steps and stone curb', 'soft misty British daylight'],
-    ['nyc', 'New York SoHo Loft', 'cast-iron SoHo building and fire escape', 'crisp golden canyon sunbeams'],
-    ['mumbai', 'Mumbai Bandra & Sea Link', 'sea-facing Bandra promenade and heritage café', 'humid golden Arabian Sea light'],
-    ['jaipur', 'Jaipur Pink Haveli', 'carved sandstone haveli courtyard and arches', 'liquid honey Rajasthani sunset'],
-    ['udaipur', 'Udaipur Lake Palace', 'white marble terrace overlooking shimmering lake', 'warm pastel twilight reflection'],
-    ['goa', 'Goa Fontainhas Villa', 'cobalt-and-ochre Portuguese veranda', 'bright tropical late-afternoon sun'],
-    ['varanasi', 'Varanasi Stone Ghats', 'ancient riverside sandstone steps at dawn', 'misty saffron sunrise glow'],
-    ['kerala', 'Kerala Backwaters', 'teak houseboat deck framed by palms', 'soft humid emerald morning'],
-    ['santorini', 'Santorini Caldera', 'whitewashed cliff terrace above Aegean blue', 'crisp radiant Mediterranean sun'],
-    ['amalfi', 'Amalfi Lemon Cliff', 'coastal stone terrace draped in bougainvillea', 'warm gleaming sea-bounce gold'],
-    ['marrakech', 'Marrakech Riad', 'mosaic zellige riad courtyard with archways', 'slatted warm desert sunbeams'],
-    ['istanbul', 'Istanbul Rooftop', 'historic rooftop terrace above domed skyline', 'amber dusk glow and lantern haze'],
-    ['lisbon', 'Lisbon Alfama Tiles', 'azimuth blue-tiled tram hillside lane', 'warm breezy Atlantic afternoon'],
-    ['barcelona', 'Barcelona Gothic Patio', 'carved stone patio with wrought iron', 'striped warm Catalan sunlight'],
-    ['prague', 'Prague Cobblestone', 'historic cobblestone bridge at twilight', 'cool blue hour with amber lamps'],
-    ['vienna', 'Vienna Grand Café', 'marble-and-velvet Viennese coffeehouse', 'soft tall-window afternoon light'],
-    ['zurich', 'Zurich Lake Promenade', 'minimalist alpine lake pier and mist', 'crisp clear mountain daylight'],
-    ['reykjavik', 'Reykjavik Black Sand', 'volcanic basalt cliff overlooking moody sea', 'pale dramatic Nordic sky'],
-    ['bali', 'Bali Ubud Canopy', 'open-air teak villa overlooking jungle ridge', 'warm humid golden-hour haze'],
-    ['bangkok', 'Bangkok Night Market', 'glowing rooftop and lantern-lit lane', 'vivid tungsten and neon bokeh'],
-    ['singapore', 'Singapore Heritage Shophouse', 'pastel Peranakan tiled colonnade', 'soft tropical shade daylight'],
-    ['dubai', 'Dubai Marina Terrace', 'glass high-rise sky lounge overlooking water', 'sleek twilight gold and blue'],
-    ['capetown', 'Cape Town Coast', 'dramatic cliffside road above ocean waves', 'warm southern sunset rim light'],
-    ['rio', 'Rio Ipanema Terrace', 'breezy modernist coastal balcony with palms', 'bright radiant golden sun'],
-    ['havana', 'Havana Vintage Plaza', 'sun-bleached pastel colonial balcony', 'warm analog afternoon glow'],
-    ['mexico', 'Mexico City Roma', 'lush leafy courtyard with terracotta walls', 'soft golden dappled daylight'],
-    ['amsterdam', 'Amsterdam Canal', 'brick canal bridge and autumn trees', 'silvery overcast water reflection'],
-    ['venice', 'Venice Canal Steps', 'weathered marble canal landing at dawn', 'dreamy misty lagoon light'],
-    ['florence', 'Florence Ponte & Stone', 'renaissance stone balustrade at sunset', 'warm Tuscan honey backlight'],
-    ['sydney', 'Sydney Harbour Deck', 'minimalist timber deck overlooking blue bay', 'crisp breezy coastal daylight'],
-    ['jodhpur', 'Jodhpur Blue Lane', 'indigo lime-washed heritage lanes', 'sharp graphic afternoon sun']
-  ];
-  const PS_PROFESSIONS = [
-    ['architect', 'Architect Drafting Studio', 'sunlit architectural table with blueprints', 'crisp north skylight'],
-    ['painter', 'Oil Painter Loft', 'linen drop-cloth art studio with canvases', 'soft directional window light'],
-    ['photographer', 'Analog Film Photographer', 'loft workspace with vintage 35mm cameras', 'warm window + tungsten fill'],
-    ['sculptor', 'Clay Sculptor Atelier', 'raw stone atelier with ceramic plinths', 'sculptural side daylight'],
-    ['florist', 'Artisan Florist Table', 'flower-filled rustic wooden shop counter', 'bright natural greenhouse light'],
-    ['baker', 'Morning Sourdough Baker', 'warm flour-dusted artisan bakery counter', 'golden sunrise oven glow'],
-    ['barista', 'Specialty Espresso Barista', 'marble espresso bar with brass grinder', 'cozy morning window beams'],
-    ['violinist', 'Classical Violinist', 'wood-paneled rehearsal hall with music stand', 'warm overhead concert spotlight'],
-    ['vinyl_dj', 'Vinyl Record Selector', 'turntable booth lined with glowing LP sleeves', 'moody amber-magenta glow'],
-    ['ballerina', 'Ballet Studio Rehearsal', 'tall-mirrored wooden barre dance hall', 'airy sunlit dust-mote rays'],
-    ['dancer', 'Contemporary Movement', 'expansive raw concrete dance loft', 'dramatic diagonal window shaft'],
-    ['writer', 'Novelist Writing Desk', 'vintage oak desk beside rainy garden window', 'soft overcast lamp warmth'],
-    ['ceramicist', 'Pottery Wheel Ceramicist', 'clay-toned stoneware pottery studio', 'gentle north-facing daylight'],
-    ['botanist', 'Greenhouse Botanist', 'glass botanical conservatory with rare ferns', 'humid emerald filtered rays'],
-    ['couturier', 'Fashion Atelier Designer', 'dress-form draping studio with silk bolts', 'clean crisp studio daylight'],
-    ['equestrian', 'Equestrian Stableyard', 'timber horse barn archway at sunrise', 'warm misty pasture gold'],
-    ['tennis', 'Clay Court Tennis', 'sunlit terracotta tennis court baseline', 'crisp late-afternoon sun'],
-    ['fencer', 'Classic Fencing Hall', 'wood-floored vintage fencing salle', 'dramatic high clerestory light'],
-    ['boxer', 'Vintage Boxing Gym', 'canvas ring ropes and worn leather bags', 'gritty warm overhead bulbs'],
-    ['swimmer', 'Sunlit Lap Pool', 'tiled outdoor lap pool stone edge', 'rippling cyan caustic glow'],
-    ['surfer', 'Coastal Dawn Surfer', 'sandy shoreline with vintage longboard', 'pale golden ocean sunrise'],
-    ['skater', 'Sunset Cruiser Skater', 'palm-lined concrete boardwalk at dusk', 'warm peach horizon glow'],
-    ['cyclist', 'Vintage Road Cyclist', 'cobblestone morning café curb and bike', 'fresh golden morning rays'],
-    ['sommelier', 'Cellar Sommelier', 'candlelit stone wine cellar aisle', 'rich warm amber chiaroscuro'],
-    ['perfumer', 'Apothecary Perfumer', 'glass-vial organ bench in sunlit atelier', 'delicate diffused window light'],
-    ['astronomer', 'Observatory Stargazer', 'rooftop terrace under deep twilight dome', 'indigo dusk with warm lantern'],
-    ['chef', 'Chef Tasting Kitchen', 'stainless & marble chef counter with herbs', 'warm moody kitchen pendants'],
-    ['tailor', 'Bespoke Master Tailor', 'dark wool-paneled tailoring cutting table', 'focused brass desk lamp'],
-    ['reader', 'Rare Book Archivist', 'floor-to-ceiling timber library stacks', 'soft dusty skylight shafts'],
-    ['musician', 'Rooftop Guitar Acoustic', 'strung-bulb apartment terrace at dusk', 'warm nostalgic sunset rim']
-  ];
-  const PS_AVANT_GARDE = [
-    ['glass_prism', 'Glass Prism Rainbow Refraction', 'dark minimalist cyclorama', 'split rainbow prism light beams'],
-    ['liquid_chrome', 'Liquid Chrome Silver Reflection', 'futuristic mirror-steel studio', 'cool sculpted specular rim light'],
-    ['underwater_silk', 'Floating Silk Underwater Illusion', 'deep teal backlit studio set', 'rippling aquatic caustic glow'],
-    ['smoke_silhouette', 'Soft Haze & Backlit Silhouette', 'velvet-black atmospheric stage', 'piercing warm backlight beam'],
-    ['projected_gobo', 'Projected Floral Shadow Gobos', 'raw white lime-plaster wall', 'graphic botanical light patterns'],
-    ['color_block', 'Color-Block Paper Cyclorama', 'bold terracotta & cobalt backdrop', 'crisp graphic softbox light'],
-    ['shadow_grid', 'Architectural Shadow Grid', 'minimalist concrete light box', 'razor-sharp diagonal stripes'],
-    ['gold_leaf', 'Gold-Leaf Beauty Macro', 'warm bronze draped studio', 'luminous golden beauty dish'],
-    ['rain_box', 'Backlit Studio Rain Curtain', 'dark slate indoor rain set', 'high-speed backlit water drops'],
-    ['wind_tunnel', 'Couture Wind-Tunnel Motion', 'expansive neutral gray cyc', 'punchy strobe motion-freeze'],
-    ['porcelain_light', 'Porcelain High-Key Beauty', 'translucent ivory diffused tent', 'creamy shadowless beauty glow'],
-    ['infrared_garden', 'Dreamy Infrared Botanical', 'lush flowering garden path', 'surreal rosy-silver sunlight'],
-    ['neon_halo', 'Neon Ring Halo Portrait', 'matte charcoal studio corner', 'soft cyan-coral halo rim'],
-    ['velvet_curtain', 'Heavy Velvet Theater Drape', 'deep burgundy stage curtains', 'single theatrical spotlight'],
-    ['crystal_bokeh', 'Crystal Chandelier Foreground', 'opulent warm glass studio', 'sparkling foreground light orbs'],
-    ['mirror_infinity', 'Infinity Panel Reflections', 'architectural glass gallery', 'layered glowing rim strips'],
-    ['silver_foil', 'Crinkled Silver Foil Bounce', 'raw editorial studio corner', 'sparkling metallic key wrap'],
-    ['strobe_blur', 'Rear-Curtain Flash Motion', 'moody night lounge corridor', 'crisp flash + silky light trails'],
-    ['double_exp', 'Dreamy Dual-Tone Exposure', 'minimal dark neutral studio', 'amber & indigo overlapping light'],
-    ['chalk_mono', 'Matte Chalk Monochrome', 'pale limestone studio backdrop', 'velvety low-contrast B&W'],
-    ['petal_fall', 'Drifting Rose Petal Studio', 'soft warm cream cyclorama', 'airy backlit romantic haze'],
-    ['frosted_glass', 'Frosted Glass Silhouette', 'translucent glass partition set', 'soft luminous diffused edge'],
-    ['paper_lantern', 'Floating Paper Lantern Sea', 'twilight courtyard deck', 'warm clustered amber orbs'],
-    ['disco_ball', 'Mirrorball Fragment Sparkle', 'midnight dark velvet studio', 'scattered silver-gold speckles'],
-    ['desert_mirror', 'Desert Mirror Horizon', 'open sunlit terracotta flats', 'radiant sunset reflection'],
-    ['ice_frost', 'Icy Blue Editorial Frost', 'pale glacial studio backdrop', 'crisp cool blue rim glow'],
-    ['amber_smoke', 'Amber Incense & chiaroscuro', 'dark teak heritage room', 'golden sunbeam cutting through haze'],
-    ['laser_line', 'Single Crimson Horizon Line', 'pitch-black studio stage', 'minimal geometric laser glow'],
-    ['silk_drape', 'Billowing Ivory Silk Canopy', 'bright sunlit rooftop tent', 'airy translucent warm fill'],
-    ['water_ripple', 'Overhead Shallow Water Ripple', 'minimalist stone reflection pool', 'clean sunlit ripple caustics']
-  ];
-  const PS_GLOBAL_FASHION = [
-    ['anarkali', 'Flowing Anarkali Heritage', 'heritage courtyard colonnade', 'golden afternoon backlight'],
-    ['kurta_chic', 'Modern Minimalist Kurta', 'sunlit limestone veranda', 'soft natural window light'],
-    ['kimono_drape', 'Silk Kimono-Inspired Wrap', 'serene cedar wood gallery', 'diffused Zen daylight'],
-    ['street_oversized', 'Oversized Urban Streetwear', 'brutalist concrete plaza', 'punchy late-day directional sun'],
-    ['balletcore', 'Soft Balletcore Tulle & Ribbon', 'sunlit pale plaster room', 'airy pastel morning light'],
-    ['cottagecore', 'Cottagecore Linen Meadow', 'wildflower sunlit garden edge', 'creamy golden-hour haze'],
-    ['dark_academia', 'Dark Academia Wool & Tweed', 'timber vintage library hall', 'warm brass lamp daylight'],
-    ['resort_kaftan', 'Coastal Resort Silk Kaftan', 'whitewashed sea terrace', 'bright ocean-bounce gold'],
-    ['velvet_opera', 'Evening Velvet Opera Gown', 'grand marble staircase', 'warm chandelier glow'],
-    ['denim_on_denim', 'Vintage Denim-on-Denim', 'rooftop concrete loft', 'crisp afternoon sun'],
-    ['bridal_couture', 'Modern Bridal Ivory Couture', 'sunlit conservatory atrium', 'luminous airy softbox'],
-    ['festival_boho', 'Festival Fringe & Sunset', 'open desert terrace', 'amber golden backlight'],
-    ['mod_60s', '1960s Graphic Mod Mini', 'bold minimalist studio', 'punchy clean studio flash'],
-    ['disco_70s', '1970s Metallic Disco Glam', 'warm retro velvet lounge', 'amber sparkle bokeh'],
-    ['power_80s', '1980s Power-Shoulder Suit', 'marble corporate atrium', 'sharp architectural key light'],
-    ['grunge_90s', '1990s Raw Loft Grunge', 'raw brick hallway', 'grainy direct 35mm flash'],
-    ['cyber_tech', 'Neo-Tokyo Techwear Chic', 'rain-slicked neon crosswalk', 'cool cyan-amber neon'],
-    ['regency_silk', 'Regency Empire-Waist Silk', 'ornate antique salon room', 'soft painterly window light'],
-    ['tennis_prep', 'Classic Tennis-Club Preppy', 'hedge-lined clay court', 'bright sunny afternoon'],
-    ['noir_trench', 'Classic Noir Belted Trench', 'misty evening streetlamp', 'high-contrast B&W rim'],
-    ['cocktail_satin', 'Cocktail Satin Mini & Heels', 'candlelit rooftop bar', 'warm amber city bokeh'],
-    ['atelier_work', 'Minimalist Atelier Workwear', 'raw wood design studio', 'clean north window light'],
-    ['pastel_suit', 'Pastel Monochrome Suit', 'bright airy plaster gallery', 'soft diffused daylight'],
-    ['gold_brocade', 'Regal Gold Brocade Cape', 'carved sandstone palace', 'warm liquid sunset glow'],
-    ['leather_trench', 'Glossy Black Leather Trench', 'wet night avenue awning', 'cool neon wet reflections'],
-    ['boho_suede', 'Warm Suede & Fringe Edit', 'sunlit terracotta canyon', 'golden afternoon sun'],
-    ['minimal_slip', 'Minimalist Bias-Cut Slip', 'espresso velvet studio', 'sculpted softbox sheen'],
-    ['pearl_tweed', 'Classic Pearl & Tweed', 'Parisian café terrace', 'creamy overcast daylight'],
-    ['mesh_layer', 'Editorial Sheer Mesh Layer', 'charcoal studio cyclorama', 'linear rim backlight'],
-    ['emerald_silk', 'Emerald Silk Evening Drape', 'dark wood cocktail lounge', 'warm brass lamp key']
-  ];
-  const PS_HAIR_LIGHT_MATRIX = [
-    ['french_bob', 'French Bob'], ['butterfly', 'Butterfly Layers'], ['wolf_cut', 'Wolf Cut'],
-    ['glass_bob', 'Sleek Glass Bob'], ['high_pony', 'High Ponytail'], ['curtain_bangs', 'Curtain Bangs'],
-    ['wet_hydro', 'Wet-Look Hydro'], ['blowout_90s', '90s Blowout'], ['natural_curls', 'Defined Curls'],
-    ['gamine_pixie', 'Gamine Pixie'], ['hime_cut', 'Hime Geometry'], ['shag_fringe', 'Shaggy Fringe'],
-    ['side_sweep', 'Side-Swept Drape'], ['low_chignon', 'Low Chignon'], ['claw_updo', 'Claw-Clip Release'],
-    ['blunt_lob', 'Blunt Lob']
-  ];
-  const PS_LIGHT_MOODS = [
-    ['golden', 'Golden Hour', 'warm honey backlight'],
-    ['flash', 'Direct Flash', 'crisp 35mm on-camera flash'],
-    ['mono', 'Monochrome B&W', 'silver-gelatin contrast'],
-    ['window', 'Soft Window', 'diffused north daylight'],
-    ['neon', 'Night Neon', 'amber-cyan evening glow'],
-    ['lowkey', 'Low-Key Moody', 'sculpted chiaroscuro shadow']
-  ];
-
-  const addWorldPack = (groupKey, key, label, panels, extra = {}) => {
-    if (!PS_MATRIX_KEY_MAP[groupKey]) PS_MATRIX_KEY_MAP[groupKey] = [];
-    COLLAGE_POSE_PACKS[key] = { label, panels, ...extra };
-    PS_MATRIX_KEY_MAP[groupKey].push(key);
-  };
-
-  // 1) World Cities: 36 cities × 3 distinct vibes (2×2) + 36 triptychs + 36 2×3 rolls + 36 duos = 216 packs
-  PS_CITIES.forEach(([slug, name, setting, light]) => {
-    addWorldPack('world_cities', `psw_${slug}_ed_2x2`, `🌍 ${name}: Editorial Lookbook (2×2)`, PS_ARC_TEMPLATES['2x2'](setting, light));
-    addWorldPack('world_cities', `psw_${slug}_night_2x2`, `🌃 ${name}: After-Dark Mood (2×2)`, PS_ARC_TEMPLATES['2x2'](`${setting} at dusk/night`, `moody evening lamps & twilight bokeh`));
-    addWorldPack('world_cities', `psw_${slug}_candid_2x2`, `☕ ${name}: Candid Street Diary (2×2)`, PS_ARC_TEMPLATES['2x2'](`candid café and street corner near ${setting}`, `natural handheld 35mm ${light}`));
-    addWorldPack('world_triptychs', `pswt_${slug}_1x3`, `🎬 1×3 World Triptych: ${name}`, PS_ARC_TEMPLATES.triptych(setting, light));
-    addWorldPack('world_six', `psws_${slug}_2x3`, `🎞️ 6-Panel ${name} Travel Roll (2×3)`, PS_ARC_TEMPLATES['2x3'](setting, light));
-    addWorldPack('world_duos', `pswd_${slug}_2x2`, `💕 2-Person: ${name} Couple Story (2×2)`, [
-      `PANEL 1 (Top-Left): Candid establishing couple walk in ${setting} bathed in ${light}.`,
-      `PANEL 2 (Top-Right): Pausing close together with his arm around her waist as she turns back smiling.`,
-      `PANEL 3 (Bottom-Left): Intimate close profile beside local architecture whispering softly.`,
-      `PANEL 4 (Bottom-Right): Warm closing two-shot gazing effortlessly into lens under ${light}.`
-    ], { twoPerson: true });
-  });
-
-  // 2) Creative Lives & Professions: 30 × (2×2 + 1×3 + 2×3) = 90 packs
-  PS_PROFESSIONS.forEach(([slug, name, setting, light]) => {
-    addWorldPack('creative_lives', `pspr_${slug}_2x2`, `💼 ${name} (2×2)`, PS_ARC_TEMPLATES['2x2'](setting, light));
-    addWorldPack('world_triptychs', `psprt_${slug}_1x3`, `🎬 1×3 Story: ${name}`, PS_ARC_TEMPLATES.triptych(setting, light));
-    addWorldPack('world_six', `psprs_${slug}_2x3`, `🎞️ 6-Panel ${name} Day-in-Life (2×3)`, PS_ARC_TEMPLATES['2x3'](setting, light));
-  });
-
-  // 3) Avant-Garde & Fine-Art Studio: 30 × (2×2 + 1×3 + 2×3) = 90 packs
-  PS_AVANT_GARDE.forEach(([slug, name, setting, light]) => {
-    addWorldPack('avant_garde', `psag_${slug}_2x2`, `🎨 ${name} (2×2)`, PS_ARC_TEMPLATES['2x2'](setting, light));
-    addWorldPack('world_triptychs', `psagt_${slug}_1x3`, `🎬 1×3 Fine-Art: ${name}`, PS_ARC_TEMPLATES.triptych(setting, light));
-    addWorldPack('world_six', `psags_${slug}_2x3`, `🎞️ 6-Panel ${name} Proof (2×3)`, PS_ARC_TEMPLATES['2x3'](setting, light));
-  });
-
-  // 4) Global Fashion & Decades: 30 × (2×2 + 1×3 + 2×3) = 90 packs
-  PS_GLOBAL_FASHION.forEach(([slug, name, setting, light]) => {
-    addWorldPack('global_fashion', `psgf_${slug}_2x2`, `👗 ${name} (2×2)`, PS_ARC_TEMPLATES['2x2'](setting, light));
-    addWorldPack('world_triptychs', `psgft_${slug}_1x3`, `🎬 1×3 Style: ${name}`, PS_ARC_TEMPLATES.triptych(setting, light));
-    addWorldPack('world_six', `psgfs_${slug}_2x3`, `🎞️ 6-Panel ${name} Lookbook (2×3)`, PS_ARC_TEMPLATES['2x3'](setting, light));
-  });
-
-  // 5) Haircut × Lighting Matrix: 16 cuts × 6 light moods = 96 packs
-  PS_HAIR_LIGHT_MATRIX.forEach(([hSlug, hName]) => {
-    PS_LIGHT_MOODS.forEach(([lSlug, lName, lDesc]) => {
-      addWorldPack('hair_light_matrix', `pshl_${hSlug}_${lSlug}_2x2`, `💇‍♀️ ${hName} · ${lName} (2×2)`, [
-        `PANEL 1 (Top-Left): Frontal portrait showcasing ${hName} shape & parting under ${lDesc}.`,
-        `PANEL 2 (Top-Right): Crisp side-profile framing jawline and silhouette edge with ${lDesc}.`,
-        `PANEL 3 (Bottom-Left): Subtle kinetic hair turn catching airborne flyaways and texture.`,
-        `PANEL 4 (Bottom-Right): Tight close-up focusing on individual strands, skin pores, and ${lDesc}.`
-      ]);
-    });
-  });
-
   const PACK_PANEL_PAIR_HINTS = {
     casual_seductive: [['Leaning slightly forward', 'Sultry parted-lip'], ['Arm raised behind head', 'Chin-tilted alluring'], ['Turned 3/4 sideways', 'Coy downward smile'], ['One shoulder nudged forward', 'Playful wink']],
     bedroom_candid: [['Chin resting lightly on knuckles', 'Warm candid smile'], ['Arm raised behind head', 'Chin-tilted alluring'], ['Seated relaxed leaning forward', 'Coy downward smile'], ['Tucking front hair', 'Shy amused smile']],
@@ -776,8 +570,6 @@
   let psCollagePresetGlassesKey = 'clear_frames';
   let psCollageCat = 'all';
   let psCollagePackSearch = '';
-  let psCustomConcept = '';
-  let psForgedPanels = null;
   let lastShotTabsSig = '';
   let lookbookShots = { all: '', '1': '', '2': '', '3': '', '4': '' };
 
@@ -1251,15 +1043,7 @@
       { id: 'hair_showcase', label: '💇‍♀️ Haircut & Texture Showcase (2×2)', keys: PS_MATRIX_KEY_MAP.hair_showcase || [] },
       { id: 'locations_sets', label: '📍 Iconic Locations & Sets (2×2)', keys: PS_MATRIX_KEY_MAP.locations_sets || [] },
       { id: 'six_expanded', label: '🎞️ 6-Panel Theme Contact Rolls (2×3)', keys: PS_MATRIX_KEY_MAP.six_expanded || [] },
-      { id: 'duo_expanded', label: '💕 2-Person: Expanded Duo Stories (2×2)', keys: PS_MATRIX_KEY_MAP.duo_expanded || [] },
-      { id: 'world_cities', label: '🌍 World Cities & Destinations (2×2)', keys: PS_MATRIX_KEY_MAP.world_cities || [] },
-      { id: 'world_duos', label: '💑 World Couple Trips (2×2)', keys: PS_MATRIX_KEY_MAP.world_duos || [] },
-      { id: 'creative_lives', label: '💼 Professions, Arts & Sports (2×2)', keys: PS_MATRIX_KEY_MAP.creative_lives || [] },
-      { id: 'avant_garde', label: '🎨 Avant-Garde & Fine-Art Studio (2×2)', keys: PS_MATRIX_KEY_MAP.avant_garde || [] },
-      { id: 'global_fashion', label: '👗 Global Fashion & Decades (2×2)', keys: PS_MATRIX_KEY_MAP.global_fashion || [] },
-      { id: 'hair_light_matrix', label: '💇‍♀️ Haircut × Lighting Matrix (2×2)', keys: PS_MATRIX_KEY_MAP.hair_light_matrix || [] },
-      { id: 'world_triptychs', label: '🎬 World 1×3 Triptychs (3 Panels)', keys: PS_MATRIX_KEY_MAP.world_triptychs || [] },
-      { id: 'world_six', label: '🎞️ World 2×3 Contact Rolls (6 Panels)', keys: PS_MATRIX_KEY_MAP.world_six || [] }
+      { id: 'duo_expanded', label: '💕 2-Person: Expanded Duo Stories (2×2)', keys: PS_MATRIX_KEY_MAP.duo_expanded || [] }
     ];
     const curCatId = psCollageCat || 'all';
 
@@ -1362,20 +1146,6 @@
           </select>
         </div>
       </div>
-      <div class="collage-preset-bar" style="margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <span style="font-size:11.5px;font-weight:700;">∞ Anything in the World:</span>
-        <input type="text" id="psForgeConceptInput" placeholder="Type ANY concept (e.g. cyberpunk Tokyo rain in red saree, 1920s Paris jazz club, Mars studio)…" value="${ctx.escapeHtml(psCustomConcept)}" style="flex:1 1 240px;font-size:12px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
-        <select id="psForgeArcStyle" aria-label="Custom Collage Arc Style" style="font-size:11.5px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
-          <option value="story">Story / Journey</option>
-          <option value="editorial">Editorial Proof</option>
-          <option value="wide_macro">Wide → Macro</option>
-          <option value="kinetic">Kinetic Motion</option>
-          <option value="intimate">Intimate / Seductive</option>
-          <option value="duo">2-Person Duo</option>
-        </select>
-        <button type="button" class="btn btn-primary btn-small" id="btnPsForgeCollage">✨ Forge Collage</button>
-        ${psForgedPanels ? `<button type="button" class="btn btn-quiet btn-small" id="btnPsClearForge">✕ Clear</button>` : ''}
-      </div>
       <div class="collage-preset-bar" style="margin-bottom:8px;">
         <label for="psCollagePackSearch">Search Packs:</label>
         <div style="flex:1 1 240px;"><input type="search" id="psCollagePackSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search ${Object.keys(COLLAGE_POSE_PACKS).length} collage packs (saree, flash, monochrome, pilates, duo…)" value="${ctx.escapeHtml(psCollagePackSearch || '')}"></div>
@@ -1419,35 +1189,6 @@
       renderPsCollageDirector(wrap, ctx);
       ctx.buildPrompt();
     });
-    card.querySelector('#psForgeConceptInput')?.addEventListener('input', e => {
-      psCustomConcept = e.target.value;
-    });
-    card.querySelector('#btnPsForgeCollage')?.addEventListener('click', () => {
-      const concept = (card.querySelector('#psForgeConceptInput')?.value || '').trim();
-      if (!concept) { ctx.toast('Type any concept, city, era, or fantasy first!'); return; }
-      const arc = card.querySelector('#psForgeArcStyle')?.value || 'story';
-      psCustomConcept = concept;
-      const beats = {
-        story: ['establishing wide arrival frame introducing the world and silhouette', 'mid-motion candid turn capturing energy and outfit movement', 'quiet close pause interacting naturally with surroundings', 'intimate portrait glance locking eyes toward the lens', 'environmental detail crop framing atmosphere and textures', 'spontaneous closing outtake smiling softly as the scene settles'],
-        editorial: ['clean head-to-toe editorial stance anchoring composition', 'angled 3/4 fashion pose highlighting tailoring and hair silhouette', 'pure side-profile study tracing jawline and dramatic light', 'close beauty crop showcasing authentic pores and micro-texture', 'overhead artistic angle emphasizing depth and lines', 'composed signature closing portrait with magnetic poise'],
-        wide_macro: ['sweeping wide establishing scene showcasing full scale and mood', 'medium waist-up framing integrating posture and backdrop', 'tight chest-up beauty framing highlighting hair strands and gaze', 'extreme close-up detail macro on texture, jewelry, and light catch', 'angled 3/4 profile framing atmospheric bokeh', 'intimate final portrait uniting face and light'],
-        kinetic: ['initial poised stillness just before motion begins', 'dynamic mid-stride step sweeping fabric and hair sideways', 'dramatic turn catching airborne hair wisps in backlight', 'spontaneous mid-laugh catch framed slightly off-center', 'flowing silhouette pause against moving light', 'calm grounded reset looking softly back at the lens'],
-        intimate: ['soft teasing glance angled 3/4 in atmospheric light', 'fingertips resting lightly near collarbone or hair strand', 'leaning subtly closer with alluring parted-lip poise', 'over-shoulder coy look back with warm shadow depth', 'tight close-up framed delicately through eyelashes', 'playful warm half-smile closing frame'],
-        duo: ['establishing two-shot walking or standing close inside the world', 'his arm resting naturally at her waist as she turns toward him', 'intimate close profile whispering near her ear or cheek', 'shared unscripted candid laugh in glowing ambience', 'gentle hand-hold detail framed against authentic textures', 'warm closing couple portrait looking toward the lens together']
-      }[arc] || [];
-      psForgedPanels = Array.from({ length: panelCount }, (_, i) =>
-        `PANEL ${i + 1} (${panelPositions[i]}): [${concept}] — ${beats[i % beats.length]}.`
-      );
-      psCollagePack = 'custom';
-      renderPsCollageDirector(wrap, ctx);
-      ctx.buildPrompt();
-      ctx.toast(`✨ Forged custom ${panelCount}-panel collage for "${concept}"!`);
-    });
-    card.querySelector('#btnPsClearForge')?.addEventListener('click', () => {
-      psForgedPanels = null;
-      renderPsCollageDirector(wrap, ctx);
-      ctx.buildPrompt();
-    });
     card.querySelector('#psCollagePackSearch')?.addEventListener('input', e => {
       psCollagePackSearch = e.target.value || '';
       const sel = card.querySelector('#psCollagePackSelect');
@@ -1455,16 +1196,14 @@
     });
     card.querySelector('#psCollagePackSelect')?.addEventListener('change', e => {
       psCollagePack = e.target.value;
-      psForgedPanels = null;
       if (psCollagePack !== 'auto' && psCollagePack !== 'custom') syncPsCustomPanelsFromPack(psCollagePack);
       renderPsCollageDirector(wrap, ctx);
       ctx.buildPrompt();
     });
     card.querySelectorAll('.ps-grid-layout-btn').forEach(btn => btn.addEventListener('click', () => {
       psCollageGridLayout = btn.dataset.grid;
-      psForgedPanels = null;
-      const isSixPack = /^(?:six_panel_|ps_six_|pss_|psws_|psprs_|psags_|psgfs_|ps_duo_six_|balcony_breeze_six)/.test(psCollagePack);
-      const isTripPack = /^(?:ps_trip_|pst_|pswt_|psprt_|psagt_|psgft_)/.test(psCollagePack);
+      const isSixPack = /^(?:six_panel_|ps_six_|pss_|ps_duo_six_|balcony_breeze_six)/.test(psCollagePack);
+      const isTripPack = /^(?:ps_trip_|pst_)/.test(psCollagePack);
       if (psCollageGridLayout === '2x3' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isSixPack) {
         psCollagePack = 'six_panel_flirty_mix'; syncPsCustomPanelsFromPack(psCollagePack);
       } else if (psCollageGridLayout === 'triptych' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isTripPack) {
@@ -1516,7 +1255,6 @@
         psCustomPanels[i] = { poseIdx: pickUnique(pose, pRe, usedP), exprIdx: pickUnique(expression, moodExprRe, usedE) };
       }
       psCollagePack = 'custom';
-      psForgedPanels = null;
       renderPsCollageDirector(wrap, ctx);
       ctx.buildPrompt();
       ctx.toast(`⚡ Built fresh ${panelCount}-panel ${moodVal === 'any' ? 'Smart' : moodVal} Arc!`);
@@ -2077,8 +1815,6 @@
       psCollagePresetGlassesKey = 'clear_frames';
       psCollageCat = 'all';
       psCollagePackSearch = '';
-      psCustomConcept = '';
-      psForgedPanels = null;
       lastShotTabsSig = '';
       Object.assign(transferToggles, { hair: true, outfit: false, palette: false, scene: false });
       ctx.setLookbookMode(false, 'all');
@@ -2493,9 +2229,7 @@
         if (pack && pack.twoPerson) lines.push('TWO-PERSON COLLAGE LOCK: Every panel features the exact same two subjects (the woman matching the selected hairstyle/outfit plus her male partner) with consistent wardrobe, lighting, and natural candid chemistry across all panels.');
         if (psCollageLockHair) lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelHairName}.`);
         if (psCollageLockOutfit) lines.push(`OUTFIT LOCK ACROSS ALL PANELS: Every single panel must keep the exact same wardrobe/outfit styling without unrequested swaps.`);
-        if (psForgedPanels && psForgedPanels.length) {
-          psForgedPanels.slice(0, panelCount).forEach(p => lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)));
-        } else if (psCollagePack !== 'custom' && pack && pack.panels.length) pack.panels.slice(0, panelCount).forEach(p => lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)));
+        if (psCollagePack !== 'custom' && pack && pack.panels.length) pack.panels.slice(0, panelCount).forEach(p => lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)));
         else {
           for (let i = 0; i < panelCount; i++) {
             const pSt = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
