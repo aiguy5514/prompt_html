@@ -478,6 +478,251 @@
     PS_MATRIX_KEY_MAP.duo_expanded.push(kd);
   });
 
+  // --- PURE POSE / EXPRESSION / ANGLE / HAIR-PLAY / POSTURE / DUO TYPES (+192 packs, zero location spam) ---
+  const addPosePack = (g, k, label, panels, extra = {}) => {
+    if (!PS_MATRIX_KEY_MAP[g]) PS_MATRIX_KEY_MAP[g] = [];
+    COLLAGE_POSE_PACKS[k] = { label, panels, ...extra };
+    PS_MATRIX_KEY_MAP[g].push(k);
+  };
+  const makePose4 = (p1, p2, p3, p4) => [
+    `PANEL 1 (Top-Left): ${p1}.`,
+    `PANEL 2 (Top-Right): ${p2}.`,
+    `PANEL 3 (Bottom-Left): ${p3}.`,
+    `PANEL 4 (Bottom-Right): ${p4}.`
+  ];
+  const makePose3 = (p1, p2, p3) => [
+    `PANEL 1 (Left Panel): ${p1}.`,
+    `PANEL 2 (Center Panel): ${p2}.`,
+    `PANEL 3 (Right Panel): ${p3}.`
+  ];
+  const makePose6 = (arr) => [
+    `PANEL 1 (Top-Left): ${arr[0]}.`, `PANEL 2 (Top-Center): ${arr[1]}.`, `PANEL 3 (Top-Right): ${arr[2]}.`,
+    `PANEL 4 (Bottom-Left): ${arr[3]}.`, `PANEL 5 (Bottom-Center): ${arr[4]}.`, `PANEL 6 (Bottom-Right): ${arr[5]}.`
+  ];
+
+  // 1) Sultry, Flirty & Teasing Pose Archetypes (24 packs)
+  [
+    ['lip_bite_lash', 'Lip-Bite & Lash Peek', 'Chin dipped looking up through lashes', 'Subtle lower-lip bite leaning subtly forward', 'Head tilted 3/4 with soft parted lips', 'Playful knowing half-smile directly into lens'],
+    ['over_shoulder_gl', 'Over-Shoulder Glance', 'Turned away revealing sleek back silhouette', 'Slow pivot glancing over one bare shoulder', 'Chin tucked near shoulder with coy eyes', 'Confident look-back smirk as hair falls forward'],
+    ['collarbone_strap', 'Collarbone & Strap Tease', 'Fingertips grazing lightly along bare collarbone', 'One strap eased softly off the shoulder', 'Tilted neck exposing jawline and clavicle line', 'Alluring parted-lip gaze holding subtle tension'],
+    ['chin_tilt_lips', 'Chin-Tilt & Parted Lips', 'Head tipped gently back relaxing jawline', 'Slightly parted lips with calm steady eyes', 'Hand resting lightly beneath chin curve', 'Soft confident downward glance through lashes'],
+    ['hair_tuck_smirk', 'Hair-Tuck & Shy Smirk', 'Loose strand gently hooked behind one ear', 'Coy raised-brow smirk tilting head sideways', 'Fingers lingering softly near temple', 'Warm amused grin leaning marginally closer'],
+    ['wink_pout_play', 'Playful Wink & Soft Pout', 'Cheeky single-eye wink with shoulders angled', 'Subtle playful pout leaning forward lightly', 'Brows lifted in teasing amusement', 'Bright unguarded half-laugh closing beat'],
+    ['back_arch_hip', 'Back-Arch & Hip Shift', 'Weight shifted onto one hip creating soft S-curve', 'Subtle back arch angled 3/4 from camera', 'One hand grazing outer waist curve', 'Over-shoulder poised glare toward the lens'],
+    ['lean_in_close', 'Lean-In Intimate Close', 'Leaning slightly forward into lens space', 'Resting forearms together with open shoulders', 'Tight close-up holding unwavering gaze', 'Soft breathless half-smile at minimal distance'],
+    ['finger_on_lips', 'Finger-on-Lips Hush', 'One fingertip resting delicately on lower lip', 'Coy sideways eye glance over knuckle', 'Quiet playful smirk angled off-axis', 'Relaxed knowing gaze dropping hand softly'],
+    ['raised_arm_stretch', 'Raised-Arm Stretch Allure', 'One arm lifted lazily behind head', 'Both arms stretched gracefully framing crown', 'Ribcage line lengthened in relaxed 3/4 angle', 'Dreamy half-lidded gaze looking forward'],
+    ['cheek_knuckles', 'Cheek on Bent Knuckles', 'Chin resting casually on curved knuckles', 'Elbows propped with attentive teasing eyes', 'Subtle head tilt with soft amused smirk', 'Warm direct look leaning slightly in'],
+    ['shoulder_nudged', 'Forward-Nudged Shoulder', 'One shoulder nudged coyly forward', 'Chin dipped behind raised shoulder curve', 'Soft sidelong look through dark lashes', 'Flirty half-smile returning toward camera'],
+    ['collar_adjust', 'Slow Collar / Lapel Ease', 'Fingers lightly opening or adjusting neckline', 'Pausing mid-motion with lowered eyelids', 'Head angled showing smooth neck contour', 'Steady magnetic gaze straight at lens'],
+    ['neck_expose', 'Exposed Neck & Head-Tilt', 'Head tipped gently sideways baring neck', 'All hair swept casually to opposite shoulder', 'Relaxed parted lips catching soft rim light', 'Calm alluring side-glance into lens'],
+    ['bare_shoulder_prof', 'Bare-Shoulder Profile', 'Pure side profile tracing bare shoulder slope', 'Subtle chin turn halfway toward lens', 'Hair wisps floating softly across collarbone', 'Quiet direct eye contact over shoulder'],
+    ['knees_up_coy', 'Knees-Up Seated Coy', 'Seated with knees tucked close under chin', 'Arms draped softly around bent knees', 'Peeking shyly over knee with warm smile', 'Relaxed amused tilt leaning cheek to arm'],
+    ['eyes_closed_tilt', 'Eyes-Closed Head-Back', 'Eyes gently shut basking with chin lifted', 'Relaxed neck and collarbone completely open', 'Lips slightly parted in peaceful exhale', 'Slow opening into calm magnetic gaze'],
+    ['brow_raise_smirk', 'Raised-Brow Smirk', 'Subtle single-brow raise challenging camera', 'Crooked playful smirk turning head 3/4', 'Shoulders relaxed with cool unbothered lean', 'Direct confident lock with faint grin'],
+    ['soft_pout_tilt', 'Soft Pout & Head Tilt', 'Gentle relaxed pout tilting head slightly', 'Hands tucked casually near waist or collar', 'Teasing side-glance away then back', 'Warm coy half-smile easing tension'],
+    ['low_chin_down', 'Chin-Down Intense Eyes', 'Head dropped low looking straight upward', 'Intense focused eyes beneath soft brows', 'Minimalist still posture maximizing eye contact', 'Tiny knowing curve at corner of lips'],
+    ['side_cross_leg', 'Side-Seated Cross-Leg', 'Seated sideways with ankles neatly crossed', 'Torso twisted calmly back toward camera', 'One hand draped softly along thigh or edge', 'Poised alluring half-smile'],
+    ['unbothered_stare', 'Unbothered Cool Stare', 'Slouched cool posture facing straight on', 'Steady unflinching deadpan magnetic eyes', 'Subtle shoulder drop radiating ease', 'Minimal half-smirk barely parting lips'],
+    ['slow_smile_break', 'Stoic-to-Warm Tease', 'Cool neutral expression in straight framing', 'Hint of amusement gathering at eye corners', 'Coy sideways lip-curl turning slightly', 'Full effortless charming grin breaking through'],
+    ['temple_peek', 'Hair-Grazing Lash Peek', 'Fingertips lightly holding stray strand near cheek', 'Eyes peeking shyly past loose front layer', 'Softened jaw angle with parted lips', 'Confident teasing stare straight into lens']
+  ].forEach(([s, t, a, b, c, d]) => addPosePack('pose_sultry', `psp_sul_${s}`, `🔥 ${t} (2×2)`, makePose4(a, b, c, d)));
+
+  // 2) Hair-Play, Wind & Movement Poses (24 packs)
+  [
+    ['hair_flip_freeze', 'Mid-Air Hair-Flip Freeze', 'Head dipped forward loading hair motion', 'Dynamic upward hair-flip caught mid-arc', 'Airborne wispy ribbons radiating across frame', 'Hair settling gracefully around cheekbones'],
+    ['fingers_crown', 'Fingers Raking Through Crown', 'Both hands sliding softly into hairline roots', 'Lifting crown volume naturally with spread fingers', 'Eyes half-closed enjoying airy lift', 'Relaxed fresh-tousled tumble down shoulders'],
+    ['ear_tuck_reveal', 'Slow Ear-Tuck Reveal', 'Front hair covering half cheekbone before tuck', 'Delicate index finger sweeping strand behind ear', 'Jawline and earring revealed cleanly', 'Warm composed smile showing open face-frame'],
+    ['both_hands_lift', 'Both-Hands Volume Lift', 'Palms gently cupping sides lifting lengths', 'Head tilted back showing soft root bounce', 'Releasing hair softly down past neck', 'Crisp front portrait displaying full airy shape'],
+    ['side_sweep_toss', 'Side-Sweep Shoulder Toss', 'Hair parted evenly down both sides', 'Quick head toss sweeping everything left', 'Rich cascading weight draping one shoulder', 'Poised side-profile highlighting bare opposite neck'],
+    ['hair_one_eye', 'One-Eye Peek Curtain', 'Thick silky front sweep over right eye', 'Single uncovered eye gazing straight ahead', 'Chin angled slightly sharpening asymmetric line', 'Gentle head tilt keeping mysterious veil'],
+    ['full_hair_veil', 'Front Hair-Veil Study', 'Sleek smooth sheet draped symmetrically forward', 'Chin tucked subtly highlighting length edge', 'Slight 3/4 turn keeping eyes softly veiled', 'Airy curtain separating cleanly at jaw'],
+    ['claw_clip_drop', 'Claw-Clip Release Drop', 'Hair gathered high pinned with claw clip', 'Fingers pinching clip open behind crown', 'Hair cascading freely downward mid-drop', 'Fresh loose wavy bounce settling around shoulders'],
+    ['pony_pull_profile', 'Ponytail Tension & Profile', 'Gathering lengths tightly upward behind head', 'High anchored ponytail angled 90° profile', 'Tugging tail end playfully over shoulder', 'Sleek smooth hairline framed sharply'],
+    ['hair_shake_laugh', 'Hair-Shake Mid-Laugh', 'Gentle head shake loosening styled ends', 'Dynamic flying wisps catching rim light', 'Spontaneous crinkle-eyed genuine laugh', 'Calm settled smile with natural movement'],
+    ['nape_lift_high', 'High Nape-Expose Lift', 'Gathering all back hair high above neck', 'Holding mass cleanly aloft with both hands', 'Clean rear-angle view of slender bare nape', 'Glancing over shoulder while hair drapes down'],
+    ['blowout_bounce', 'Blowout Bounce Turn', 'Calm frontal view showing rounded ends', 'Quick gentle shoulder turn springing curves outward', 'Mid-stride bounce highlighting glossy sheen', 'Soft settled frame showcasing lush volume'],
+    ['wet_slick_back', 'Wet-Strand Slick-Back', 'Damp ribbons pulled straight back off forehead', 'Fingertips smoothing temple edges cleanly', 'Watery glossy strands clinging subtly to neck', 'Intense focused front close-up'],
+    ['curtain_part_check', 'Curtain-Bangs Symmetry Check', 'Both hands smoothing arched fringe outward', 'Checking balanced cheekbone framing straight-on', 'Tilting chin slightly left then right', 'Satisfied subtle smirk with airy separation'],
+    ['wind_face_sweep', 'Breeze Across Cheek', 'Still hair framing shoulders cleanly', 'Cross-breeze sweeping wispy strands across cheek', 'Raising one hand lightly to catch loose lock', 'Dreamy parted-lip smile into the wind'],
+    ['twirl_strand', 'Playful Strand-Twirling', 'Index finger gently curling one front piece', 'Glancing playfully off-axis lost in thought', 'Coiling strand near corner of jawline', 'Coy smirk catching eyes straight at lens'],
+    ['over_shldr_fall', 'Over-Shoulder Cascade', 'Standing rear 3/4 showing full back length', 'Sweeping lengths forward across collarbone', 'Looking back through layered front cascade', 'Front frame displaying seamless layered taper'],
+    ['hold_ends_check', 'Holding & Checking Ends', 'Cradling bottom ends lightly between fingers', 'Looking downward admiring cut edge texture', 'Gently fanning blunt/feathered perimeter', 'Pleased soft glance upward toward camera'],
+    ['crown_tease', 'Crown-Root Volume Tease', 'Fingertips lifting topmost crown section', 'Checking height and airy lightness in profile', 'Letting soft layers drop into natural part', 'Confident composed frontal portrait'],
+    ['back_fan_silh', 'Back Silhouette Fan', 'Pure rear view displaying full haircut outline', 'Gentle head sway fanning tapered layers wide', 'Slight shoulder dip catching backlit halo', 'Sharp over-shoulder glance breaking stillness'],
+    ['slow_ribbon_turn', 'Slow-Turn Strand Trail', 'Facing left in calm side-profile', 'Pivoting slowly creating subtle strand trail', 'Passing straight-on with weightless framing', 'Finishing 3/4 right highlighting texture'],
+    ['brush_both_back', 'Brushing Back Both Sides', 'Sweeping both temples softly away with palms', 'Revealing full clean forehead and cheekbones', 'Elbows wide framing poised jawline', 'Relaxed fresh-faced smile releasing hands'],
+    ['fresh_part_angle', 'Deep Side-Part Flip', 'Center-part balanced front view', 'Flipping hair sharply into deep side part', 'Heavy diagonal drape framing one brow', 'Editorial intense gaze maximizing asymmetry'],
+    ['tousle_ends', 'Tousled Messy Finish', 'Sleek smooth starting texture', 'Lightly scrunching mid-lengths upward', 'Piecey lived-in texture framing cheeks', 'Unbothered cool smirk with effortless mess']
+  ].forEach(([s, t, a, b, c, d]) => addPosePack('pose_hair_play', `psp_hp_${s}`, `💇‍♀️ ${t} (2×2)`, makePose4(a, b, c, d)));
+
+  // 3) Expression & Micro-Emotion Arcs (24 packs)
+  [
+    ['laugh_to_serious', 'Laugh → Serious Shift', 'Bursting into candid wide laugh', 'Soft chuckle winding down naturally', 'Calm composed half-smile settling', 'Cool serious unflinching editorial stare'],
+    ['shy_to_bold', 'Shy → Bold Confidence', 'Looking shyly downward with soft smile', 'Shy sideways peek through lashes', 'Chin rising with steady self-assurance', 'Direct bold fearless eye contact'],
+    ['calm_to_wink', 'Calm → Playful Wink', 'Serene neutral front gaze', 'Faint smirk forming at one lip corner', 'Playful cheeky single-eye wink', 'Amused grin relaxing shoulders'],
+    ['coy_to_smirk', 'Coy → Knowing Smirk', 'Gentle lowered-lid coy glance', 'Eyes drifting up with subtle curiosity', 'Sharp knowing crooked smirk', 'Confident slight chin-tilt stare'],
+    ['smile_to_pout', 'Smile → Teasing Pout', 'Warm relaxed approachable smile', 'Playful eyebrow raise softening grin', 'Cute relaxed teasing pout', 'Soft parted-lip glance straight ahead'],
+    ['dreamy_to_focus', 'Dreamy → Laser Focus', 'Soft unfocused gaze drifting off-camera', 'Gentle daydream head tilt', 'Eyes snapping sharply onto lens', 'Crystal-clear intense magnetic stare'],
+    ['serious_to_giggle', 'Serious → Unfiltered Giggle', 'Stern composed straight-on portrait', 'Lips pressing barely holding back a smile', 'Breaking into bright genuine giggle', 'Warm relaxed post-laugh glow'],
+    ['playful_to_sultry', 'Playful → Sultry Shift', 'Light cheerful smiling tilt', 'Relaxed smirk lowering eyelids slightly', 'Parted-lip alluring heavy-lidded gaze', 'Magnetic close-up tension'],
+    ['surprised_amused', 'Surprised → Amused', 'Subtle widening eyes catching camera', 'Brows lifted in playful disbelief', 'Warm amused mid-smile settling', 'Easy laughing side glance'],
+    ['cool_to_warm', 'Ice-Cool → Golden Warmth', 'Aloof high-fashion blank stare', 'Subtle softening around jawline', 'Kind quiet half-smile', 'Radiant heartfelt direct smile'],
+    ['poised_unfiltered', 'Poised → Unfiltered', 'Textbook clean portrait posture', 'Tiny shoulder shrug breaking formality', 'Mid-sentence candid laugh', 'Effortless unposed real moment'],
+    ['closed_to_direct', 'Eyes Closed → Direct Gaze', 'Eyes softly closed inhaling calmly', 'Lashes fluttering halfway open', 'Direct serene unflinching eye contact', 'Gentle grounded half-smile'],
+    ['unbothered_ed', '4 Shades of Unbothered', 'Chilled flat editorial gaze', 'Tiny lip-curl of mild amusement', 'Side-eye unimpressed elegance', 'Chin-up cool detached stare'],
+    ['crinkle_smiles', '4 Warm Crinkle-Eye Smiles', 'Quiet closed-lip tender smile', 'Gentle open teeth-showing warmth', 'Crinkle-eyed joyful genuine laugh', 'Soft lingering post-smile glow'],
+    ['power_stares', '4 Power Editorial Stares', 'Centered commanding straight gaze', 'Over-shoulder piercing glance', 'Chin-down sharp focused eyes', 'Angled profile authority look'],
+    ['nostalgic_drift', 'Soft Nostalgic Drift', 'Looking thoughtfully out past frame', 'Slight wistful curve at lips', 'Resting chin quietly on palm', 'Returning softly to camera with calm eyes'],
+    ['mischievous_side', 'Mischievous Side-Eye', 'Head angled left eyes cutting right', 'Tiny sly grin sneaking across lips', 'Leaning marginally closer with raised brow', 'Playful wink giving away the joke'],
+    ['mid_sentence', 'Mid-Conversation Candids', 'Caught softly starting a thought', 'Animated amused eyes mid-laugh', 'Attentive listening head tilt', 'Easy relaxed closing smile'],
+    ['serene_closed', 'Serene Closed-Lip Calm', 'Perfect symmetrical tranquil gaze', 'Gentle sideways profile calm', 'Softly lowered thoughtful eyes', 'Peaceful effortless stillness'],
+    ['raised_brow_set', 'Raised-Brow Challenge', 'Single slight questioning brow lift', 'Playful doubting crooked smirk', 'Leaning forward awaiting answer', 'Amused approving nod smile'],
+    ['quiet_mood', 'Quiet Contemplative Mood', 'Still reflective downward gaze', 'Muted distant side-profile', 'Soft vulnerable direct look', 'Calm steady composure'],
+    ['radiant_joy', 'Pure Radiant Energy', 'Bright sunlit authentic grin', 'Head tipped back in full laugh', 'Hand covering half-smile playfully', 'Glowing joyful direct gaze'],
+    ['half_lidded_set', '4 Heavy-Lidded Moods', 'Dreamy relaxed straight gaze', 'Soft parted-lip slight tilt', 'Side-angled sultry half-lid', 'Close intense intimate stare'],
+    ['deadpan_cool', 'Deadpan Fashion Editorial', 'Zero-expression sculptural front', 'Minimalist side-glance off-axis', 'Sharp chin-up neutral stance', 'Effortless unforced cool']
+  ].forEach(([s, t, a, b, c, d]) => addPosePack('pose_expressions', `psp_ex_${s}`, `🎭 ${t} (2×2)`, makePose4(a, b, c, d)));
+
+  // 4) Camera Angles, Framing & Composition Styles (24 packs)
+  [
+    ['high_angle_down', 'High-Angle Look-Down', 'Elevated 45° overhead looking straight down', 'High angled 3/4 framing shoulders & hair crown', 'Tight high-angle eyes looking straight up', 'Wide elevated full-body geometry'],
+    ['low_angle_hero', 'Low-Angle Hero Look-Up', 'Low knee-height commanding portrait', 'Upward 3/4 silhouette sharpening jawline', 'Ground-level full-length vertical power', 'Close low-angle chin-up confidence'],
+    ['dutch_kinetic', 'Dutch-Tilt Kinetic', 'Dynamic subtle 15° diagonal tilt', 'Off-axis energetic leaning pose', 'Tilted tight profile catching movement', 'Reversed diagonal closing frame'],
+    ['pure_profile', '90° Pure Profile Study', 'Exact left 90° profile silhouette', 'Exact right 90° profile balance', 'Tight jawline-to-nape profile macro', 'Subtle profile turn revealing eyelashes'],
+    ['rear_3q', '3/4 Rear Over-Shoulder', 'Clean rear 3/4 showing full hair back', 'Slight head turn revealing cheekbone curve', 'Full glance back over bare shoulder', 'Tight rear-nape silhouette close-up'],
+    ['macro_beauty', 'Extreme Beauty Macro', 'Tight eye & lash detail crop', 'Lips, nose bridge & skin micro-pore crop', 'Temple hair-strand emergence macro', 'Complete tight face framing ears & jaw'],
+    ['wide_negspace', 'Minimalist Negative Space', 'Tiny subject offset bottom-left vast wall', 'Subject centered low with expansive headroom', 'Clean asymmetric right-side anchor', 'Medium anchor balancing clean geometry'],
+    ['tight_eyes_collar', 'Eyes-to-Collarbone Crop', 'Forehead lightly cropped emphasizing eyes', 'Tight horizontal band across lashes & cheeks', 'Collarbone-to-lips soft framing', 'Intimate tight headshot fill'],
+    ['overhead_flatlay', 'Overhead Reclined Lay', 'Straight-down overhead reclining calmly', 'Hair fanned softly around crown overhead', 'Slight angled top-down arms relaxed', 'Overhead close-up eyes meeting lens'],
+    ['waist_up_classic', 'Classic Waist-Up Editorial', 'Centered waist-up symmetrical stance', 'Angled waist-up hand on hip', 'Relaxed seated waist-up lean', 'Over-shoulder waist-up turn'],
+    ['full_length_set', 'Head-to-Toe Full Length', 'Crisp frontal full-length silhouette', 'Mid-stride walking full-length flow', 'Seated full-length crossed ankles', 'Rear full-length glance back'],
+    ['frame_edge_peek', 'Half-Hidden Frame-Edge', 'Peeking cleanly around left frame edge', 'Tight right-third vertical crop', 'Partially veiled off-center framing', 'Stepping boldly fully into center'],
+    ['forehead_cropped', 'Forehead-Cropped Intimacy', 'Intimate close-up cropping top hairline', 'Ultra-tight cheekbone & gaze emphasis', 'Slight side-angle cropped close portrait', 'Balanced lips-and-eyes editorial fill'],
+    ['hands_framing', 'Framing Face with Hands', 'Palms gently bracketing cheeks', 'Fingers softly framing temples', 'One hand hovering near jawline shadow', 'Chin cradled lightly framing eyes'],
+    ['silhouette_edge', 'Rim-Lit Silhouette Edge', 'Pure backlit edge-glow silhouette', '3/4 rim-lit profile cutting dark ground', 'Subtle front fill revealing eye catchlights', 'Full outlined hair halo shot'],
+    ['center_symmetry', 'Centered Symmetrical Wes', 'Dead-center frontal strict symmetry', 'Centered seated knees parallel', 'Centered hair-part macro', 'Centered wide architectural anchor'],
+    ['rule_of_thirds', 'Rule-of-Thirds Storytelling', 'Left-third subject gazing across right', 'Right-third subject glancing left', 'Lower-third dramatic headroom', 'Upper-third intimate eye-line anchor'],
+    ['foreground_depth', 'Soft Foreground Depth', 'Blurred shoulder/fabric frame left edge', 'Layered foreground bokeh framing gaze', 'Peeking crisply past foreground shape', 'Clean unobstructed payoff close-up'],
+    ['floor_eye_level', 'Floor-Level Eye-Line', 'Camera resting flat on floor looking across', 'Low seated cross-legged eye-level', 'Close floor-level reclined profile', 'Dramatic low full-height perspective'],
+    ['kneeling_eye', 'Kneeling Intimate Eye-Level', 'Photographer low matching relaxed stool height', 'Natural eye-to-eye candid proximity', 'Close side-angle waist-level portrait', 'Direct calm intimate connection'],
+    ['telephoto_candid', 'Telephoto Compressed Candid', 'Long-lens creamy blurred background walk', 'Compressed intimate head-and-shoulders', 'Side-angle candid oblivious glance', 'Sharp catchlight glance discovering lens'],
+    ['wide_angle_close', 'Wide-Angle Dynamic Close', 'Punchy 24mm close leaning-in attitude', 'Exaggerated confident stance perspective', 'Slightly upward energetic candid', 'Fun intimate arm-reach selfie feel'],
+    ['four_crop_zoom', 'Wide → Medium → Close → Macro', 'Full head-to-toe environmental anchor', 'Mid-thigh/waist classic 3/4 crop', 'Tight head-and-shoulders beauty', 'Extreme macro lashes, hair & skin pores'],
+    ['reverse_zoom', 'Macro → Close → Medium → Wide', 'Opening extreme texture/eye macro', 'Pulling back to tight beauty headshot', 'Medium torso showing outfit & gesture', 'Final wide full-silhouette reveal']
+  ].forEach(([s, t, a, b, c, d]) => addPosePack('pose_angles', `psp_an_${s}`, `📸 ${t} (2×2)`, makePose4(a, b, c, d)));
+
+  // 5) Body Posture, Seated, Floor & Hand-Gesture Styles (24 packs)
+  [
+    ['seated_lean', 'Seated Forward Lean', 'Perched cleanly forward elbows near knees', 'One hand supporting chin listening closely', 'Relaxed open shoulders angled 3/4', 'Slight sideways lean smiling warmly'],
+    ['seated_cross', 'Seated Cross-Legged Poise', 'Neat crossed legs tall upright spine', 'Hands resting gracefully across top knee', 'Slight torso twist turning back', 'Calm composed direct eye contact'],
+    ['chair_backward', 'Backwards-Chair Straddle', 'Arms draped casually across chair back', 'Chin propped lightly over forearms', 'Cheeky smirk peaking sideways', 'Cool upright elbow-lean stare'],
+    ['low_stool_perch', 'Low-Stool Perch Series', 'Centered backless stool upright posture', 'Slight leaning-in intimacy', 'Sideways perch ankle crossed over ankle', 'Over-shoulder glance back from stool'],
+    ['floor_hug_knees', 'Floor Knees-Hugged Calm', 'Seated flat hugging knees loosely', 'Cheek resting softly against bent knee', 'Head lifted peeking warmly forward', 'Relaxed stretch leaning one palm back'],
+    ['floor_recline', 'Floor Reclined One-Palm', 'Propped lazily on one extended palm', 'Opposite hand resting near collarbone', 'Soft angled side-recline framing hips', 'Dreamy half-lidded camera gaze'],
+    ['wall_lean_knee', 'Wall-Lean One-Knee-Up', 'Shoulder propped coolly against wall', 'One foot braced softly behind on wall', 'Head turned sharply toward lens', 'Subtle smirk arms loosely crossed'],
+    ['arms_crossed_pow', 'Arms-Crossed Power', 'Strong stance clean folded arms', 'Slight side-angle confident chin', 'Hands tucked casually beneath elbows', 'Direct commanding unflinching stare'],
+    ['hands_in_pockets', 'Hands-in-Pockets Effortless', 'Thumbs hooked lightly inside pockets', 'Relaxed wide stride looking sideways', 'Back-pocket lean curving shoulder line', 'Easy candid smile facing forward'],
+    ['hands_behind_back', 'Hands-Behind-Back Innocent', 'Clasp lightly behind waist leaning forward', 'Gentle coy shoulder roll sideways', 'Upward playful look beneath lashes', 'Sweet warm grin shifting weight'],
+    ['hand_on_hip', 'Hand-on-Hip Classic Curve', 'Clean single hand anchored at hip', 'Opposite hand relaxed brushing thigh', 'Both hands resting lightly framing waist', 'Confident editorial stance turning 3/4'],
+    ['collar_cuff', 'Garment Adjust Micro-Gestures', 'Straightening cuff smoothly at wrist', 'Adjusting lapel or shoulder seam', 'Smooth tug settling hem line', 'Looking up sharply mid-adjustment'],
+    ['jewelry_touch', 'Jewelry-Touching Grace', 'Fingers brushing tiny earring hoop', 'Delicate pinch sliding necklace chain', 'Resting ringed fingers lightly on collarbone', 'Checking bracelet wrist angled gracefully'],
+    ['chin_palm', 'Chin-in-Palm Thinker', 'Soft single palm cupping chin edge', 'Sideways dreamy gaze resting elbow', 'Both palms cradling face lightly', 'Playful wry smile over fingertips'],
+    ['temple_touch', 'Light Temple Finger-Touch', 'Tips resting lightly at outer temple', 'Brushing eyebrow corner softly upward', 'Hand grazing side of cheekbone', 'Relaxed dropping hand with warm look'],
+    ['walk_toward', 'Walking-Toward-Lens Stride', 'Brisk confident forward step', 'Hair & fabric trailing smoothly behind', 'Mid-stride glance off-axis smiling', 'Close arrival frame meeting camera'],
+    ['walk_away_back', 'Walking-Away Look-Back', 'Full rear stride moving calmly away', 'Mid-step turn looking back over shoulder', 'Paused glance holding cheeky smirk', 'Soft waving or hair-tuck parting beat'],
+    ['mid_step_turn', 'Mid-Step Dynamic Turn', 'Pivoting cleanly on ball of foot', 'Coat/dress flaring naturally with turn', 'Hair catching sweeping diagonal arc', 'Grounded smiling freeze landing pose'],
+    ['stretch_arch', 'Graceful Stretch & Arch', 'Interlaced fingers reaching overhead', 'Side bend lengthening waist contour', 'Chest lifted shoulders rolled back cleanly', 'Exhaling calmly into poised ease'],
+    ['slouched_candid', 'Relaxed Slouched Candid', 'Easy shoulder slump seated naturally', 'One knee angled wide relaxed posture', 'Head resting casually against hand', 'Unfiltered cool real-life half-smile'],
+    ['leaning_railing', 'Railing / Edge Lean', 'Elbows resting smoothly along railing', 'Sideways hip lean turning toward camera', 'One hand trailing loosely along edge', 'Breezy over-shoulder look back'],
+    ['standing_contrapp', 'Classic Contrapposto', 'Weight settled onto back hip effortlessly', 'Gentle opposite tilt of shoulders & hips', 'Soft relaxed dangling arms', 'Sculptural poised gaze straight on'],
+    ['tiptoe_lift', 'Light Tiptoe Poise', 'Subtle upward reach lifting silhouette', 'Graceful elongated calf and posture', 'Soft joyful mid-laugh balance', 'Warm grounded flat-foot finish'],
+    ['hands_closeup', 'Expressive Hand-Gesture Study', 'Fingers softly curling near collarbone', 'Open palm gently shielding sun/light', 'Delicate tuck behind ear silhouette', 'Relaxed resting fingers framing lap']
+  ].forEach(([s, t, a, b, c, d]) => addPosePack('pose_postures', `psp_po_${s}`, `🪑 ${t} (2×2)`, makePose4(a, b, c, d)));
+
+  // 6) Couple & 2-Person Interaction Types (24 packs, zero cities)
+  [
+    ['forehead_close', 'Forehead-to-Forehead Close', 'Standing inches apart gazing warmly', 'Foreheads resting lightly eyes softly shut', 'Slight sideways nose-graze smile', 'Calm intimate close portrait together'],
+    ['whisper_ear', 'Whisper-in-Ear Smile', 'He leans close tilting toward her ear', 'Her eyes brighten with amused coy smile', 'Soft hand resting lightly on his sleeve', 'Shared quiet chuckle looking slightly away'],
+    ['waist_hold_look', 'Waist-Hold Over-Shoulder', 'His arm settles gently around her waist', 'She pivots back smiling over shoulder', 'Close profile chest-to-back stillness', 'Warm two-shot facing straight ahead'],
+    ['back_hug', 'Warm Back-Hug Embrace', 'Both arms wrapped calmly from behind', 'Her hands resting warmly over his forearms', 'Cheek pressed lightly beside her temple', 'Easy genuine comfort facing lens'],
+    ['hand_pull', 'Hand-in-Hand Pull-Back', 'Her reaching back grabbing his hand', 'Mid-stride playful tug forward', 'Looking back over shoulder laughing', 'Side-by-side close closing walk'],
+    ['cheek_kiss', 'Surprise Cheek-Kiss', 'Candid lean planting soft kiss on cheek', 'Her eyes squeezing shut in delighted laugh', 'Hand gently steadying his jaw', 'Warm rosy post-kiss smile together'],
+    ['shoulder_rest', 'Shoulder-Rest Drift', 'Her head tucked comfortably onto his shoulder', 'His cheek resting lightly near her crown', 'Calm peaceful breathing stillness', 'Soft mutual glance toward lens'],
+    ['chin_lift', 'Gentle Chin-Lift Gaze', 'His fingertips tilting her chin lightly up', 'Direct magnetic locked eye contact', 'Close profile breath-away stillness', 'Soft knowing half-smile parting moment'],
+    ['collar_fix', 'Fixing His Collar / Tie', 'Her both hands adjusting his shirt collar', 'He looks down calmly smiling at her', 'Pausing mid-fix holding eye contact', 'Playful final pat on his lapel'],
+    ['lapel_grab', 'Playful Lapel-Grab Pull', 'Her tugging lightly on his jacket lapel', 'Drawing him a step closer playfully', 'Raised-brow smirk challenging gaze', 'Close warm candid laugh together'],
+    ['nose_graze', 'Almost-Kiss Nose-Graze', 'Profiles inches apart noses nearly touching', 'Quiet heavy-lidded magnetic pause', 'Soft parted lips holding warm tension', 'Shy giggling pull-back break'],
+    ['shared_laugh', 'Shared Unfiltered Laugh', 'Mid-joke leaning heads together', 'Full crinkled-eye authentic laughter', 'His hand brushing shoulder warmly', 'Glowing relaxed post-laugh portrait'],
+    ['back_to_back', 'Back-to-Back Editorial Duo', 'Standing tall shoulders aligned back-to-back', 'Heads turned cleanly matching profile', 'Contrasting confident expressions', 'Unified sharp fashion two-shot'],
+    ['knee_touch', 'Seated Knee-to-Knee Close', 'Seated side-by-side knees lightly touching', 'Angled inward leaning elbows close', 'Quiet intense conversation frame', 'Soft amused mutual smile'],
+    ['hair_lift_neck', 'Lifting Hair Off Her Neck', 'His hand gently sweeping hair over one shoulder', 'Her eyes fluttering softly chin tilted', 'Close profile admiring neckline', 'Warm appreciative smile returning'],
+    ['slow_dance', 'Slow-Dance Spin & Hold', 'One hand holding hers high turning', 'Gentle dip leaning into his shoulder', 'Mid-spin laugh flowing fabric', 'Warm swaying close chest hold'],
+    ['profile_match', 'Mirrored Profile Duo', 'Facing opposite edges symmetrical profiles', 'Turning inward facing one another', 'Tight eye-line matching portrait', 'Calm unified frontal duo'],
+    ['arm_linked', 'Arm-Linked Easy Stride', 'Walking side-by-side arms cleanly linked', 'Glancing sideways sharing inside joke', 'Paused relaxed lean toward each other', 'Easy poised standing portrait'],
+    ['hands_macro', 'Interlocked Hands & Detail', 'Close macro of fingers loosely lacing', 'Thumb gently tracing back of hand', 'Medium waist crop showing closeness', 'Warm upper portrait completing arc'],
+    ['shoulder_bump', 'Playful Shoulder-Bump', 'Casual laughing shoulder nudge side-by-side', 'Playful raised-brow banter look', 'Arm thrown briefly around shoulders', 'Wide joyful unposed friendship/couple'],
+    ['table_reach', 'Across-Table Hand Reach', 'Leaning lightly across looking straight ahead', 'His hand resting gently over hers', 'Chin resting on opposite palm smiling', 'Warm intimate two-shot closeness'],
+    ['eye_standoff', 'Magnetic Gaze Standoff', 'Facing straight side-angle serious poise', 'Holding unbroken eye contact close', 'Slow soft smirk cracking tension', 'Calm confident close-up duo'],
+    ['convo_break', 'Candid Conversation Break', 'She gestures naturally mid-story', 'He laughs warmly listening intently', 'Brief pause glancing toward camera', 'Natural relaxed between-takes poise'],
+    ['tall_frame_in', 'Framing Her from Behind', 'He stands half-step behind bracketing shoulders', 'She leans calmly forward facing camera', 'Hands resting gently along arms/waist', 'Sharp high-fashion duo silhouette']
+  ].forEach(([s, t, a, b, c, d]) => addPosePack('pose_duo_types', `psp_duo_${s}`, `💕 2-Person: ${t} (2×2)`, makePose4(a, b, c, d), { twoPerson: true }));
+
+  // 7) 24 Crisp 1×3 Pose-Transition Triptychs + 24 Crisp 2×3 Expression/Angle/Hair Sheets
+  [
+    ['still_turn_wink', 'Still → Turn → Wink', 'Calm poised frontal stillness', 'Mid-turn looking over shoulder', 'Playful cheeky wink straight on'],
+    ['down_lift_toss', 'Hair Down → Lift → Toss', 'Hair resting calmly on shoulders', 'Both hands lifting crown volume', 'Sweeping toss settling effortlessly'],
+    ['shy_coy_bold', 'Shy → Coy → Bold', 'Shy downward lowered lashes', 'Coy sideways half-smile peek', 'Bold unflinching direct gaze'],
+    ['wide_med_macro', 'Wide → 3/4 → Macro', 'Full head-to-toe silhouette', 'Medium waist-up fashion pose', 'Tight eyes & hair texture macro'],
+    ['back_prof_front', 'Back → Profile → Front', 'Pure rear haircut silhouette', 'Clean 90° side profile turn', 'Direct frontal beauty close-up'],
+    ['neutral_smirk_laugh', 'Neutral → Smirk → Laugh', 'Cool deadpan neutral gaze', 'Subtle amused crooked smirk', 'Unfiltered radiant full laugh'],
+    ['stand_lean_seat', 'Stand → Lean → Seat', 'Tall poised standing stance', 'Relaxed wall/edge shoulder lean', 'Comfortable seated chin-in-palm'],
+    ['tuck_tilt_smile', 'Ear-Tuck → Tilt → Smile', 'Fingers tucking front strand back', 'Head tilted baring jawline', 'Warm confident finished smile'],
+    ['clip_open_flow', 'Clipped → Unclip → Flow', 'Hair gathered high with clip', 'Fingers releasing clip mid-motion', 'Loose bouncy waves falling free'],
+    ['high_eye_low', 'High-Angle → Eye → Low', 'Elevated 45° look-down', 'Direct level eye-to-eye frame', 'Commanding low-angle hero up'],
+    ['center_left_right', 'Center → Left → Right', 'Balanced center-part symmetry', 'Dynamic left-profile angle', 'Warm right-profile balance'],
+    ['veil_peek_open', 'Veiled → Peek → Open', 'Hair swept concealing upper face', 'One-eye asymmetric peek', 'Open clear frontal beauty'],
+    ['serious_lip_grin', 'Serious → Lip-Bite → Grin', 'Intense serious stare', 'Soft teasing lower-lip bite', 'Charming bright breaking grin'],
+    ['hands_hide_frame_drop', 'Shield → Frame → Open', 'Playful hand partially shielding cheek', 'Hands gracefully framing jawline', 'Open unobstructed portrait'],
+    ['walk_pause_turn', 'Walk → Pause → Turn Back', 'Dynamic forward stride', 'Natural pause mid-step', 'Over-shoulder glance back'],
+    ['collar_strap_gaze', 'Collar → Strap → Gaze', 'Fingertips brushing collarbone', 'Subtle shoulder strap ease', 'Steady alluring eye contact'],
+    ['closed_flutter_lock', 'Closed → Flutter → Lock', 'Eyes softly resting closed', 'Lashes fluttering half-open', 'Direct magnetic gaze lock'],
+    ['pout_brow_wink', 'Pout → Brow → Wink', 'Cute relaxed soft pout', 'Teasing raised eyebrow', 'Playful wink closing frame'],
+    ['side_swing_settle', 'Side → Swing → Settle', 'Pure side-profile silhouette', 'Dynamic hair swing motion', 'Calm settled front finish'],
+    ['duo_step_hold_whisp', 'Duo: Approach → Hold → Whisper', 'Standing slightly apart eyes meet', 'Stepping close waist hold', 'Intimate whisper near cheek'],
+    ['duo_laugh_gaze_kiss', 'Duo: Laugh → Gaze → Kiss', 'Shared bright mid-laugh', 'Quiet softening locked gaze', 'Sweet cheek-kiss close'],
+    ['duo_back_turn_close', 'Duo: Back → Turn → Close', 'Cool back-to-back stance', 'Turning profiles inward', 'Tight intimate closing two-shot'],
+    ['duo_hand_pull_walk', 'Duo: Reach → Pull → Walk', 'Hand reaching out softly', 'Playful tug smiling back', 'Side-by-side linked walk'],
+    ['duo_fix_smirk_hug', 'Duo: Collar Fix → Smirk → Hug', 'Adjusting lapel thoughtfully', 'Playful smirk close-up', 'Warm effortless embrace']
+  ].forEach(([s, t, a, b, c]) => addPosePack('pose_triptychs', `pspt_${s}`, `🎬 1×3 Arc: ${t}`, makePose3(a, b, c), s.startsWith('duo_') ? { twoPerson: true } : {}));
+
+  [
+    ['6_flirty_expr', '6 Flirty Micro-Expressions', ['Soft parted-lip gaze', 'Subtle lower-lip bite', 'Raised-brow playful smirk', 'Coy downward lash peek', 'Cheeky single-eye wink', 'Warm knowing half-smile']],
+    ['6_hair_angles', '6 Hair-Play & Texture Views', ['Front symmetry parting', 'Pure left profile silhouette', 'Pure right profile contour', 'Over-shoulder back cascade', 'Fingers lifting crown volume', 'Wind-kissed close texture']],
+    ['6_hand_gestures', '6 Expressive Hand Gestures', ['Ear-tuck delicate index', 'Fingertips on collarbone', 'Chin resting on knuckles', 'One fingertip near lips', 'Hands raking gently back', 'Relaxed collar adjust']],
+    ['6_camera_angles', '6 Camera-Angle Contact Test', ['Elevated high-angle down', 'Direct straight eye-level', 'Low-angle hero up', 'Subtle Dutch diagonal tilt', 'Pure 90° side profile', 'Extreme close-up macro']],
+    ['6_seated_shifts', '6 Seated Posture Variations', ['Upright crossed ankles', 'Forward leaning elbows propped', 'Sideways arm-rest twist', 'Backwards chair straddle', 'Low stool intimate perch', 'Relaxed slouched lean']],
+    ['6_standing_shifts', '6 Standing Pose Variations', ['Strong contrapposto hip', 'Hands hooked in pockets', 'Arms folded confident', 'Wall-lean one-knee-up', 'Walking forward stride', 'Walk-away look-back']],
+    ['6_floor_lounges', '6 Floor & Lounging Poses', ['Knees hugged softly', 'Reclined propped on palm', 'Side-lying relaxed profile', 'Cross-legged candid sit', 'Elbows propped looking up', 'Soft chin-on-knee peek']],
+    ['6_smile_spectrum', '6-Step Smile Spectrum', ['Deadpan neutral editorial', 'Hint of eye warmth', 'Closed-lip gentle smile', 'Coy crooked half-smirk', 'Open bright toothy grin', 'Full crinkled-eye laugh']],
+    ['6_eye_directions', '6 Eye-Direction Variations', ['Direct locked lens gaze', 'Drifting left off-camera', 'Drifting right dreamy', 'Shy downward lowered lashes', 'Upward look through brows', 'Playful sideways side-eye']],
+    ['6_crop_ladder', '6-Step Crop Ladder', ['Wide environmental full', 'Full head-to-toe frame', 'Mid-thigh 3/4 fashion', 'Waist-up classic portrait', 'Tight head-and-shoulders', 'Extreme eye & hair macro']],
+    ['6_sultry_sequence', '6 Sultry Progression Beats', ['Calm sideways allure', 'One shoulder nudged forward', 'Collarbone touch pause', 'Chin-dipped lash peek', 'Soft lower-lip bite', 'Magnetic close wink']],
+    ['6_wind_dynamics', '6 Wind & Motion Frames', ['Still pre-breeze calm', 'First gentle wisp across cheek', 'Side-sweep rising cleanly', 'Full mid-air flip arc', 'Caught laughing mid-gust', 'Settled natural bounce']],
+    ['6_veil_tiers', '6 Face-Veil Coverage Shifts', ['0% open full face', '15% temple micro-wisps', '30% soft cheekbone curtain', '50% one-eye asymmetric peek', '75% deep diagonal sweep', '95% sleek hair-veil silhouette']],
+    ['6_profile_orbit', '6-Point Head Orbit', ['0° dead-center frontal', '30° slight turn left', '60° sharp 3/4 left', '90° pure left profile', '135° rear over-shoulder', 'Back-silhouette turn right']],
+    ['6_candid_diary', '6 Unposed Candid Moments', ['Caught fixing hair strap', 'Mid-laugh unexpected turn', 'Quiet adjusting sleeve', 'Relaxed yawn/sigh exhale', 'Blinking soft transition', 'Natural genuine grin']],
+    ['6_power_editorial', '6 High-Fashion Power Beats', ['Wide command stance', 'Sharp blazer/lapel grip', 'Severe chin-up stare', 'Back-turn fierce look', 'Seated power elbow lean', 'Crisp straight-on close']],
+    ['6_soft_romantic', '6 Soft Gentle Beats', ['Dreamy closed-eyes tilt', 'Tender soft closed smile', 'Gentle ear-tuck pause', 'Palms cradling chin', 'Calm window-style drift', 'Warm gentle parting gaze']],
+    ['6_duo_chemistry', '6 Couple Chemistry Beats', ['Standing close eyes meet', 'Arm resting lightly at waist', 'Whisper near cheek smile', 'Foreheads resting closed', 'Shared unfiltered laugh', 'Warm tight closing two-shot']],
+    ['6_duo_editorial', '6 Couple Editorial Angles', ['Back-to-back tall duo', 'Side-by-side sharp profiles', 'Her leaning back on chest', 'Hand resting on lapel', 'Seated knee-to-knee close', 'Direct unified flash frame']],
+    ['6_duo_playful', '6 Playful Couple Outtakes', ['Cheeky shoulder bump', 'Pulling hand playfully', 'Surprise cheek kiss laugh', 'Teasing hair ruffle', 'Goofy shared grin', 'Cozy arms-around finish']],
+    ['6_duo_intimate', '6 Intimate Couple Beats', ['Soft chin-lift gaze', 'Lifting hair off neck', 'Nose-graze almost-kiss', 'Hands interlaced macro', 'Temple-to-cheek calm', 'Soft lingering half-smile']],
+    ['6_glasses_play', '6 Eyewear & Glasses Poses', ['Peeking over upper rim', 'Sliding frame down slightly', 'Holding temple tip playfully', 'Adjusting bridge cleanly', 'Side-profile frame geometry', 'Frames tucked away in hair']],
+    ['6_ponytail_angles', '6 Ponytail Showcase Angles', ['Clean front crown lift', '45° ponytail arch view', '90° pure tail profile', 'Tugging tail over shoulder', 'Rear centered tail fall', 'Slick hairline macro']],
+    ['6_bob_lob_angles', '6 Bob & Lob Showcase Angles', ['Sharp frontal jaw frame', 'Left chin-line profile', 'Right sleek edge profile', 'Subtle head-tilt swing', 'Rear blunt perimeter line', 'Tucking one side behind ear']]
+  ].forEach(([s, t, arr]) => addPosePack('pose_sheets', `psps_${s}`, `🎞️ 6-Panel ${t} (2×3)`, makePose6(arr), s.includes('duo') ? { twoPerson: true } : {}));
+
   const PACK_PANEL_PAIR_HINTS = {
     casual_seductive: [['Leaning slightly forward', 'Sultry parted-lip'], ['Arm raised behind head', 'Chin-tilted alluring'], ['Turned 3/4 sideways', 'Coy downward smile'], ['One shoulder nudged forward', 'Playful wink']],
     bedroom_candid: [['Chin resting lightly on knuckles', 'Warm candid smile'], ['Arm raised behind head', 'Chin-tilted alluring'], ['Seated relaxed leaning forward', 'Coy downward smile'], ['Tucking front hair', 'Shy amused smile']],
@@ -570,6 +815,8 @@
   let psCollagePresetGlassesKey = 'clear_frames';
   let psCollageCat = 'all';
   let psCollagePackSearch = '';
+  let psCustomStyleNote = '';
+  let psForgedPanels = null;
   let lastShotTabsSig = '';
   let lookbookShots = { all: '', '1': '', '2': '', '3': '', '4': '' };
 
@@ -1043,7 +1290,15 @@
       { id: 'hair_showcase', label: '💇‍♀️ Haircut & Texture Showcase (2×2)', keys: PS_MATRIX_KEY_MAP.hair_showcase || [] },
       { id: 'locations_sets', label: '📍 Iconic Locations & Sets (2×2)', keys: PS_MATRIX_KEY_MAP.locations_sets || [] },
       { id: 'six_expanded', label: '🎞️ 6-Panel Theme Contact Rolls (2×3)', keys: PS_MATRIX_KEY_MAP.six_expanded || [] },
-      { id: 'duo_expanded', label: '💕 2-Person: Expanded Duo Stories (2×2)', keys: PS_MATRIX_KEY_MAP.duo_expanded || [] }
+      { id: 'duo_expanded', label: '💕 2-Person: Expanded Duo Stories (2×2)', keys: PS_MATRIX_KEY_MAP.duo_expanded || [] },
+      { id: 'pose_sultry', label: '🔥 Flirty & Teasing Pose Archetypes (2×2)', keys: PS_MATRIX_KEY_MAP.pose_sultry || [] },
+      { id: 'pose_hair_play', label: '💇‍♀️ Hair-Play & Movement Poses (2×2)', keys: PS_MATRIX_KEY_MAP.pose_hair_play || [] },
+      { id: 'pose_expressions', label: '🎭 Expression & Emotion Arcs (2×2)', keys: PS_MATRIX_KEY_MAP.pose_expressions || [] },
+      { id: 'pose_angles', label: '📸 Camera Angles & Framing Styles (2×2)', keys: PS_MATRIX_KEY_MAP.pose_angles || [] },
+      { id: 'pose_postures', label: '🪑 Postures, Seated, Floor & Gestures (2×2)', keys: PS_MATRIX_KEY_MAP.pose_postures || [] },
+      { id: 'pose_duo_types', label: '💕 Couple Interaction Archetypes (2×2)', keys: PS_MATRIX_KEY_MAP.pose_duo_types || [] },
+      { id: 'pose_triptychs', label: '🎬 1×3 Pose-Transition Triptychs (3 Panels)', keys: PS_MATRIX_KEY_MAP.pose_triptychs || [] },
+      { id: 'pose_sheets', label: '🎞️ 2×3 Expression & Angle Sheets (6 Panels)', keys: PS_MATRIX_KEY_MAP.pose_sheets || [] }
     ];
     const curCatId = psCollageCat || 'all';
 
@@ -1146,6 +1401,20 @@
           </select>
         </div>
       </div>
+      <div class="collage-preset-bar" style="margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:11.5px;font-weight:700;">∞ Custom Pose / Vibe:</span>
+        <input type="text" id="psForgePoseInput" placeholder="Describe ANY pose style, vibe, expression, or angle (e.g. shy-to-bold hair flip, cheeky wink seated sideways, fierce low-angle)…" value="${ctx.escapeHtml(psCustomStyleNote)}" style="flex:1 1 240px;font-size:12px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
+        <select id="psForgePoseArc" aria-label="Custom Pose Arc" style="font-size:11.5px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
+          <option value="progression">Progression (Subtle → Bold)</option>
+          <option value="angles">Angle Ladder (Wide → Macro)</option>
+          <option value="expressions">Expression Shifts</option>
+          <option value="hair_motion">Hair-Play &amp; Motion</option>
+          <option value="intimate">Flirty / Teasing</option>
+          <option value="duo">2-Person Interaction</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-small" id="btnPsForgePose">✨ Forge Sequence</button>
+        ${psForgedPanels ? `<button type="button" class="btn btn-quiet btn-small" id="btnPsClearPoseForge">✕ Clear</button>` : ''}
+      </div>
       <div class="collage-preset-bar" style="margin-bottom:8px;">
         <label for="psCollagePackSearch">Search Packs:</label>
         <div style="flex:1 1 240px;"><input type="search" id="psCollagePackSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search ${Object.keys(COLLAGE_POSE_PACKS).length} collage packs (saree, flash, monochrome, pilates, duo…)" value="${ctx.escapeHtml(psCollagePackSearch || '')}"></div>
@@ -1189,6 +1458,33 @@
       renderPsCollageDirector(wrap, ctx);
       ctx.buildPrompt();
     });
+    card.querySelector('#psForgePoseInput')?.addEventListener('input', e => { psCustomStyleNote = e.target.value; });
+    card.querySelector('#btnPsForgePose')?.addEventListener('click', () => {
+      const vibe = (card.querySelector('#psForgePoseInput')?.value || '').trim();
+      if (!vibe) { ctx.toast('Type any pose style, vibe, expression, or angle first!'); return; }
+      const arc = card.querySelector('#psForgePoseArc')?.value || 'progression';
+      psCustomStyleNote = vibe;
+      const beats = {
+        progression: ['calm opening stance introducing posture and silhouette', 'slight angled 3/4 shift building energy', 'close leaning-in focal moment with expressive eyes', 'confident peak bold pose locking onto lens', 'playful side-glance breaking stillness', 'relaxed effortless closing portrait'],
+        angles: ['full-length environmental framing showing full posture', 'waist-up classic 3/4 perspective', 'tight head-and-shoulders beauty crop', 'extreme close-up lashes, hair & skin texture', 'pure 90° side-profile silhouette', 'elevated angled look-up portrait'],
+        expressions: ['cool composed neutral stare', 'subtle softening half-smile', 'coy sideways raised-brow smirk', 'warm crinkle-eyed genuine laugh', 'alluring parted-lip close gaze', 'playful cheeky wink'],
+        hair_motion: ['still balanced hair shape before movement', 'fingers lifting crown volume gently', 'dynamic mid-turn sweeping strands across cheek', 'airy tossed motion catching light wisps', 'delicate ear-tuck exposing jawline', 'fresh settled effortless bounce'],
+        intimate: ['shoulder nudged coyly forward with soft glance', 'fingertips grazing lightly near collarbone', 'chin dipped peeking up through eyelashes', 'subtle lower-lip bite leaning slightly in', 'over-shoulder teasing look back', 'playful knowing half-smile'],
+        duo: ['standing close eyes meeting naturally', 'his arm resting gently around her waist', 'intimate whisper near her ear or cheek', 'shared unfiltered candid laugh', 'delicate hand-hold detail frame', 'warm closing two-shot facing lens']
+      }[arc] || [];
+      psForgedPanels = Array.from({ length: panelCount }, (_, i) =>
+        `PANEL ${i + 1} (${panelPositions[i]}): [${vibe}] — ${beats[i % beats.length]}.`
+      );
+      psCollagePack = 'custom';
+      renderPsCollageDirector(wrap, ctx);
+      ctx.buildPrompt();
+      ctx.toast(`✨ Forged ${panelCount}-panel pose sequence for "${vibe}"!`);
+    });
+    card.querySelector('#btnPsClearPoseForge')?.addEventListener('click', () => {
+      psForgedPanels = null;
+      renderPsCollageDirector(wrap, ctx);
+      ctx.buildPrompt();
+    });
     card.querySelector('#psCollagePackSearch')?.addEventListener('input', e => {
       psCollagePackSearch = e.target.value || '';
       const sel = card.querySelector('#psCollagePackSelect');
@@ -1196,14 +1492,16 @@
     });
     card.querySelector('#psCollagePackSelect')?.addEventListener('change', e => {
       psCollagePack = e.target.value;
+      psForgedPanels = null;
       if (psCollagePack !== 'auto' && psCollagePack !== 'custom') syncPsCustomPanelsFromPack(psCollagePack);
       renderPsCollageDirector(wrap, ctx);
       ctx.buildPrompt();
     });
     card.querySelectorAll('.ps-grid-layout-btn').forEach(btn => btn.addEventListener('click', () => {
       psCollageGridLayout = btn.dataset.grid;
-      const isSixPack = /^(?:six_panel_|ps_six_|pss_|ps_duo_six_|balcony_breeze_six)/.test(psCollagePack);
-      const isTripPack = /^(?:ps_trip_|pst_)/.test(psCollagePack);
+      psForgedPanels = null;
+      const isSixPack = /^(?:six_panel_|ps_six_|pss_|psps_|ps_duo_six_|balcony_breeze_six)/.test(psCollagePack);
+      const isTripPack = /^(?:ps_trip_|pst_|pspt_)/.test(psCollagePack);
       if (psCollageGridLayout === '2x3' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isSixPack) {
         psCollagePack = 'six_panel_flirty_mix'; syncPsCustomPanelsFromPack(psCollagePack);
       } else if (psCollageGridLayout === 'triptych' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isTripPack) {
@@ -1815,6 +2113,8 @@
       psCollagePresetGlassesKey = 'clear_frames';
       psCollageCat = 'all';
       psCollagePackSearch = '';
+      psCustomStyleNote = '';
+      psForgedPanels = null;
       lastShotTabsSig = '';
       Object.assign(transferToggles, { hair: true, outfit: false, palette: false, scene: false });
       ctx.setLookbookMode(false, 'all');
@@ -2229,7 +2529,9 @@
         if (pack && pack.twoPerson) lines.push('TWO-PERSON COLLAGE LOCK: Every panel features the exact same two subjects (the woman matching the selected hairstyle/outfit plus her male partner) with consistent wardrobe, lighting, and natural candid chemistry across all panels.');
         if (psCollageLockHair) lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelHairName}.`);
         if (psCollageLockOutfit) lines.push(`OUTFIT LOCK ACROSS ALL PANELS: Every single panel must keep the exact same wardrobe/outfit styling without unrequested swaps.`);
-        if (psCollagePack !== 'custom' && pack && pack.panels.length) pack.panels.slice(0, panelCount).forEach(p => lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)));
+        if (psForgedPanels && psForgedPanels.length) {
+          psForgedPanels.slice(0, panelCount).forEach(p => lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)));
+        } else if (psCollagePack !== 'custom' && pack && pack.panels.length) pack.panels.slice(0, panelCount).forEach(p => lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)));
         else {
           for (let i = 0; i < panelCount; i++) {
             const pSt = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };

@@ -1661,6 +1661,203 @@
     ] }
   ];
 
+  // --- PURE TECHNIQUE / TOOL / ANGLE / REACTION / PROXIMITY / FEMALE-BARBER TYPES (+180 presets, zero location spam) ---
+  const SL_TYPE_GROUPS = [
+    { id: 'sl_tech_cuts', label: '✂️ Cutting Techniques & Transitions (30 Arcs)', items: [
+      ['stc_point_cut_2x2', 'Point-Cutting Texturize Arc 2×2', ['sectioning_clips', 'scissor_point_cutting', 'side_profile_check', 'front_mirror_admire']],
+      ['stc_scissor_comb_2x2', 'Scissor-Over-Comb Blend 2×2', ['carbon_comb_parting', 'scissor_over_comb', 'cut_fade_blend_sight', 'talcum_neck_duster']],
+      ['stc_blunt_line_2x2', 'Blunt Razor-Straight Line 2×2', ['spray_misting', 'scissor_blunt_perimeter', 'flat_iron_c_bevel', 'side_profile_check']],
+      ['stc_dry_carve_2x2', 'Dry Visual Curl Carving 2×2', ['spa_paddle_brush', 'dry_curl_carving', 'cut_curl_diffuser', 'front_mirror_admire']],
+      ['stc_channel_sculpt_2x2', 'Channel Carving Movement 2×2', ['sectioning_clips', 'channel_carving_crown', 'blowout_round_brush', 'front_mirror_admire']],
+      ['stc_thinning_bulk_2x2', 'Thinning Shears Weight-Removal 2×2', ['carbon_comb_parting', 'thinning_shears_bulk', 'side_profile_check', 'talcum_neck_duster']],
+      ['stc_wet_veil_chop_2x2', 'Wet-Veil Geometric Chop 2×2', ['comb_down_veil_soak', 'scissor_blunt_perimeter', 'side_profile_check', 'front_mirror_admire']],
+      ['stc_bangs_twist_2x2', 'Twisted Curtain Bangs Slice 2×2', ['spray_misting', 'twisted_butterfly_bangs', 'blowout_curved_ends', 'front_mirror_admire']],
+      ['stc_faceframe_2x2', 'Cheekbone Face-Frame Notch 2×2', ['spray_misting', 'scissor_face_framing', 'flirt_ear_tuck', 'front_mirror_admire']],
+      ['stc_crown_lift_2x2', 'Elevated Crown Layering 2×2', ['sectioning_clips', 'scissor_crown_layers', 'blowout_round_brush', 'front_mirror_admire']],
+      ['stc_big_chop_2x2', 'Big-Chop Bravery Journey 2×2', ['consultation_chair', 'tool_cape_snap', 'scissor_blunt_perimeter', 'tool_chair_spin_reveal']],
+      ['stc_ucut_elev_2x2', 'U-Cut Back Elevation 2×2', ['carbon_comb_parting', 'cut_ucut_back', 'blowout_round_brush', 'nape_double_mirror_reveal']],
+      ['stc_vcut_point_2x2', 'V-Cut Feathered Taper 2×2', ['spray_misting', 'cut_vcut_back', 'feathering_razor_ends', 'nape_double_mirror_reveal']],
+      ['stc_micro_trim_2x2', 'Clean Micro-Trim Dust-Off 2×2', ['consultation_chair', 'scissor_point_cutting', 'cape_hair_dusting', 'front_mirror_admire']],
+      ['stc_french_sharp_2x2', 'French Bob Chin-Line Cut 2×2', ['comb_down_veil_soak', 'cut_french_bob_chin', 'side_profile_check', 'front_mirror_admire']],
+      ['stc_pixie_tuft_2x2', 'Pixie Crown Point-Cut 2×2', ['sectioning_clips', 'cut_pixie_crown', 'cut_bixie_nape', 'tool_chair_spin_reveal']],
+      ['stc_hime_slice_2x2', 'Hime Blunt Cheek Slice 2×2', ['carbon_comb_parting', 'cut_hime_slice', 'cut_silk_press', 'side_profile_check']],
+      ['stc_birkin_vert_2x2', 'Birkin Bangs Vertical Notch 2×2', ['spray_misting', 'cut_birkin_bangs', 'blowout_curved_ends', 'postcut_mirror_lash_peek']],
+      ['stc_microbang_2x2', 'Micro-Bangs Symmetry Pass 2×2', ['comb_down_veil_soak', 'cut_micro_bangs', 'side_profile_check', 'front_mirror_admire']],
+      ['stc_wolf_shatter_2x2', 'Wolf-Cut Razor Shatter 2×2', ['sectioning_clips', 'cut_wolf_faceframe', 'feathering_razor_ends', 'diffuser_volume']],
+      ['stc_t_point_1x3', '1×3 Section → Point-Cut → Check', ['sectioning_clips', 'scissor_point_cutting', 'side_profile_check']],
+      ['stc_t_comb_1x3', '1×3 Parting → Scissor-Comb → Duster', ['carbon_comb_parting', 'scissor_over_comb', 'talcum_neck_duster']],
+      ['stc_t_veil_1x3', '1×3 Wet Veil → Blunt → Reveal', ['comb_down_veil_soak', 'scissor_blunt_perimeter', 'front_mirror_admire']],
+      ['stc_t_thin_1x3', '1×3 Clips → Thinning → Blowout', ['sectioning_clips', 'thinning_shears_bulk', 'blowout_round_brush']],
+      ['stc_t_face_1x3', '1×3 Mist → Face-Frame → Smile', ['spray_misting', 'scissor_face_framing', 'front_mirror_admire']],
+      ['stc_t_back_1x3', '1×3 U-Cut → Duster → Double-Mirror', ['cut_ucut_back', 'talcum_neck_duster', 'nape_double_mirror_reveal']],
+      ['stc_6_precision', '6-Panel Precision Shear Proof 2×3', ['carbon_comb_parting', 'sectioning_clips', 'scissor_blunt_perimeter', 'scissor_point_cutting', 'thinning_shears_bulk', 'front_mirror_admire']],
+      ['stc_6_layering', '6-Panel Layer Elevation Proof 2×3', ['spray_misting', 'scissor_crown_layers', 'channel_carving_crown', 'scissor_face_framing', 'blowout_round_brush', 'side_profile_check']],
+      ['stc_6_bangs', '6-Panel Fringe & Bangs Study 2×3', ['spray_misting', 'twisted_butterfly_bangs', 'scissor_curtain_bangs', 'cut_birkin_bangs', 'blowout_curved_ends', 'front_mirror_admire']],
+      ['stc_6_bob_master', '6-Panel Bob Craft Master Sheet 2×3', ['consultation_chair', 'comb_down_veil_soak', 'cut_french_bob_chin', 'flat_iron_c_bevel', 'side_profile_check', 'front_mirror_admire']]
+    ] },
+    { id: 'sl_tech_clippers', label: '⚡ Clipper, Fade, Taper & Undercut (30 Arcs)', items: [
+      ['scl_skin_fade_2x2', 'Skin-Fade Seamless Blend 2×2', ['active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'cut_fade_blend_sight', 'active_flirt_foil_jaw']],
+      ['scl_drop_fade_2x2', 'Low Drop-Fade Contour 2×2', ['active_flirt_clipper_guard', 'active_flirt_trimmer_ear', 'cut_fade_blend_sight', 'nape_double_mirror_reveal']],
+      ['scl_temple_taper_2x2', 'Crisp Temple Taper Line 2×2', ['active_flirt_trimmer_sideburn', 'cut_fade_blend_sight', 'active_flirt_clipper_brushoff', 'front_mirror_admire']],
+      ['scl_clip_comb_2x2', 'Clipper-Over-Comb Shelf 2×2', ['active_flirt_clipper_guard', 'active_flirt_clipper_comb', 'cut_fade_blend_sight', 'talcum_neck_duster']],
+      ['scl_tri_undercut_2x2', 'Triangle Nape Undercut 2×2', ['flirt_cape_clip_adjust', 'active_flirt_undercut_buzz', 'nape_triangle_carve', 'nape_finger_velvet_trace']],
+      ['scl_hidden_buzz_2x2', 'Hidden Undercut Reveal 2×2', ['flirt_cape_clip_adjust', 'active_flirt_undercut_buzz', 'active_flirt_clipper_brushoff', 'nape_double_mirror_reveal']],
+      ['scl_foil_finish_2x2', 'Dual-Foil Glass Nape 2×2', ['active_flirt_undercut_buzz', 'active_flirt_foil_jaw', 'barber_alum_towel_finish', 'nape_finger_velvet_trace']],
+      ['scl_tblade_ear_2x2', 'T-Blade Behind-Ear Arc 2×2', ['active_flirt_trimmer_ear', 'barber_nape_behind_ear_razor', 'cut_fade_blend_sight', 'active_flirt_duster_shoulder']],
+      ['scl_sideburn_pt_2x2', 'Sideburn Point Detailing 2×2', ['active_flirt_trimmer_sideburn', 'side_profile_check', 'active_flirt_clipper_brushoff', 'front_mirror_admire']],
+      ['scl_guard_step_2x2', 'Guard-Step Progression 2×2', ['active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'cut_fade_blend_sight', 'tool_chair_spin_reveal']],
+      ['scl_v_nape_2x2', 'Crisp V-Nape Sculpt 2×2', ['flirt_cape_clip_adjust', 'barber_nape_behind_ear_razor', 'active_flirt_foil_jaw', 'nape_double_mirror_reveal']],
+      ['scl_brush_clean_2x2', 'Fade Brush-Off & Reveal 2×2', ['active_flirt_clipper_nape', 'active_flirt_clipper_brushoff', 'talcum_neck_duster', 'tool_chair_spin_reveal']],
+      ['scl_bixie_blend_2x2', 'Soft Bixie Clipper-to-Shear 2×2', ['active_flirt_clipper_nape', 'cut_bixie_nape', 'scissor_over_comb', 'side_profile_check']],
+      ['scl_nape_steam_2x2', 'Buzz → Steam Towel → Trace 2×2', ['active_flirt_undercut_buzz', 'nape_hot_towel_press', 'nape_finger_velvet_trace', 'nape_double_mirror_reveal']],
+      ['scl_taper_rear_2x2', 'Rear Taper Symmetry Check 2×2', ['active_flirt_clipper_nape', 'cut_fade_blend_sight', 'nape_double_mirror_reveal', 'active_flirt_rear_mirror_smirk']],
+      ['scl_t_guard_1x3', '1×3 Guard Snap → Buzz → Blend', ['active_flirt_clipper_guard', 'active_flirt_undercut_buzz', 'cut_fade_blend_sight']],
+      ['scl_t_foil_1x3', '1×3 Buzz → Foil Smooth → Trace', ['active_flirt_undercut_buzz', 'active_flirt_foil_jaw', 'nape_finger_velvet_trace']],
+      ['scl_t_tri_1x3', '1×3 Clip High → Triangle → Mirror', ['flirt_cape_clip_adjust', 'nape_triangle_carve', 'nape_double_mirror_reveal']],
+      ['scl_t_ear_1x3', '1×3 Trimmer Ear → Brush → Smile', ['active_flirt_trimmer_ear', 'active_flirt_clipper_brushoff', 'front_mirror_admire']],
+      ['scl_t_burn_1x3', '1×3 Sideburn → Profile → Check', ['active_flirt_trimmer_sideburn', 'side_profile_check', 'active_flirt_rear_mirror_smirk']],
+      ['scl_t_comb_1x3', '1×3 Clipper-Comb → Sight → Duster', ['active_flirt_clipper_comb', 'cut_fade_blend_sight', 'talcum_neck_duster']],
+      ['scl_t_spin_1x3', '1×3 Nape Buzz → Brush → Spin', ['active_flirt_clipper_nape', 'active_flirt_clipper_brushoff', 'tool_chair_spin_reveal']],
+      ['scl_t_balm_1x3', '1×3 Foil → Hot Towel → Balm', ['active_flirt_foil_jaw', 'nape_hot_towel_press', 'barber_nape_shave_balm']],
+      ['scl_6_skinfade', '6-Panel Full Skin-Fade Sheet 2×3', ['tool_cape_snap', 'active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'cut_fade_blend_sight', 'active_flirt_foil_jaw', 'tool_chair_spin_reveal']],
+      ['scl_6_undercut', '6-Panel Undercut Reveal Sheet 2×3', ['flirt_cape_clip_adjust', 'active_flirt_undercut_buzz', 'nape_triangle_carve', 'active_flirt_foil_jaw', 'nape_finger_velvet_trace', 'nape_double_mirror_reveal']],
+      ['scl_6_lineup', '6-Panel Edge-Up & Lineup Sheet 2×3', ['active_flirt_trimmer_sideburn', 'active_flirt_trimmer_ear', 'barber_nape_behind_ear_razor', 'cut_fade_blend_sight', 'active_flirt_clipper_brushoff', 'side_profile_check']],
+      ['scl_6_taper_art', '6-Panel Taper Transition Proof 2×3', ['active_flirt_clipper_guard', 'active_flirt_clipper_comb', 'scissor_over_comb', 'cut_fade_blend_sight', 'talcum_neck_duster', 'front_mirror_admire']],
+      ['scl_6_nape_ritual', '6-Panel Nape Shave & Taper 2×3', ['flirt_cape_clip_adjust', 'nape_hot_towel_press', 'active_flirt_clipper_nape', 'barber_nape_razor_glide', 'barber_alum_towel_finish', 'nape_double_mirror_reveal']],
+      ['scl_6_clean_buzz', '6-Panel Short Taper & Brush-Off 2×3', ['consultation_chair', 'active_flirt_clipper_guard', 'active_flirt_trimmer_ear', 'active_flirt_foil_jaw', 'active_flirt_clipper_brushoff', 'tool_chair_spin_reveal']],
+      ['scl_6_asym_cut', '6-Panel Asymmetrical Undercut 2×3', ['sectioning_clips', 'active_flirt_undercut_buzz', 'nape_triangle_carve', 'scissor_blunt_perimeter', 'side_profile_check', 'postcut_playful_wink']]
+    ] },
+    { id: 'sl_tech_razors', label: '🪒 Razor, Lather, Shave & Towel (30 Arcs)', items: [
+      ['srz_strop_blade_2x2', 'Leather Strop → Blade Glide 2×2', ['tool_leather_strop', 'tool_scuttle_lather', 'barber_nape_razor_glide', 'barber_alum_towel_finish']],
+      ['srz_badger_swirl_2x2', 'Badger Lather & Nape Glide 2×2', ['barber_nape_lather_brush', 'barber_nape_razor_glide', 'nape_hot_towel_press', 'barber_nape_shave_balm']],
+      ['srz_behind_ear_2x2', 'Behind-Ear Razor Precision 2×2', ['flirt_cape_clip_adjust', 'barber_nape_behind_ear_razor', 'barber_alum_towel_finish', 'active_flirt_rear_mirror_smirk']],
+      ['srz_brow_shav_2x2', 'Eyebrow Arch Micro-Shavette 2×2', ['groom_brow_shavette', 'side_profile_check', 'talcum_neck_duster', 'front_mirror_admire']],
+      ['srz_hot_steam_2x2', 'Steaming Towel Relax Combo 2×2', ['nape_hot_towel_press', 'steam_towel_nape', 'barber_alum_towel_finish', 'post_shave_balm']],
+      ['srz_alum_soothe_2x2', 'Alum Fitkari & Cool Balm 2×2', ['barber_nape_razor_glide', 'barber_alum_towel_finish', 'post_shave_balm', 'tool_chair_spin_reveal']],
+      ['srz_feather_ends_2x2', 'Feather-Razor Texture Shatter 2×2', ['spray_misting', 'feathering_razor_ends', 'cut_wolf_faceframe', 'front_mirror_admire']],
+      ['srz_neck_cleanup_2x2', 'Crisp Neckline Razor Cleanup 2×2', ['barber_nape_lather_brush', 'razor_perimeter_nape', 'barber_alum_towel_finish', 'nape_double_mirror_reveal']],
+      ['srz_cheek_edge_2x2', 'Straight-Razor Cheek Edge-Up 2×2', ['active_flirt_steam_unwrap', 'active_flirt_razor_collarbone', 'barber_alum_towel_finish', 'post_shave_balm']],
+      ['srz_underarm_damp_2x2', 'Damp Skin Safety-Razor Arc 2×2', ['steam_towel_nape', 'armpit_shave', 'post_shave_balm', 'front_mirror_admire']],
+      ['srz_chest_shave_2x2', 'Warm Lather Chest Shave Arc 2×2', ['tool_scuttle_lather', 'chest_hair_shave', 'barber_alum_towel_finish', 'post_shave_balm']],
+      ['srz_body_smooth_2x2', 'Body Grooming Smooth Finish 2×2', ['nape_hot_towel_press', 'body_hair_shave', 'post_shave_balm', 'barber_satisfied_finish']],
+      ['srz_scuttle_whip_2x2', 'Scuttle Whip → Brush → Shave 2×2', ['tool_scuttle_lather', 'barber_nape_lather_brush', 'barber_nape_razor_glide', 'post_shave_balm']],
+      ['srz_steam_blade_2x2', 'Steam Wrap → Blade → Chill 2×2', ['nape_hot_towel_press', 'razor_perimeter_nape', 'barber_alum_towel_finish', 'barber_satisfied_finish']],
+      ['srz_razor_duster_2x2', 'Razor Line → Duster → Admire 2×2', ['razor_perimeter_nape', 'talcum_neck_duster', 'nape_double_mirror_reveal', 'front_mirror_admire']],
+      ['srz_t_strop_1x3', '1×3 Strop → Lather → Glide', ['tool_leather_strop', 'barber_nape_lather_brush', 'barber_nape_razor_glide']],
+      ['srz_t_towel_1x3', '1×3 Hot Towel → Blade → Balm', ['nape_hot_towel_press', 'barber_nape_razor_glide', 'post_shave_balm']],
+      ['srz_t_alum_1x3', '1×3 Razor → Alum → Cool Towel', ['barber_nape_razor_glide', 'barber_alum_towel_finish', 'post_shave_balm']],
+      ['srz_t_brow_1x3', '1×3 Brow Shavette → Profile → Smile', ['groom_brow_shavette', 'side_profile_check', 'front_mirror_admire']],
+      ['srz_t_feath_1x3', '1×3 Mist → Feather Razor → Bounce', ['spray_misting', 'feathering_razor_ends', 'blowout_curved_ends']],
+      ['srz_t_ear_1x3', '1×3 Behind-Ear → Alum → Rear Check', ['barber_nape_behind_ear_razor', 'barber_alum_towel_finish', 'nape_double_mirror_reveal']],
+      ['srz_t_scut_1x3', '1×3 Scuttle → Cheek Line → Done', ['tool_scuttle_lather', 'active_flirt_razor_collarbone', 'barber_satisfied_finish']],
+      ['srz_t_nape_1x3', '1×3 Lather → Upward Razor → Duster', ['barber_nape_lather_brush', 'razor_perimeter_nape', 'talcum_neck_duster']],
+      ['srz_6_full_ritual', '6-Panel Complete Barber Shave 2×3', ['tool_leather_strop', 'tool_scuttle_lather', 'nape_hot_towel_press', 'barber_nape_lather_brush', 'barber_nape_razor_glide', 'barber_alum_towel_finish']],
+      ['srz_6_nape_detail', '6-Panel Nape Shave & Sculpt 2×3', ['flirt_cape_clip_adjust', 'nape_hot_towel_press', 'barber_nape_lather_brush', 'barber_nape_behind_ear_razor', 'barber_alum_towel_finish', 'nape_double_mirror_reveal']],
+      ['srz_6_feather_cut', '6-Panel Feather-Razor Styling 2×3', ['spray_misting', 'sectioning_clips', 'feathering_razor_ends', 'cut_wolf_faceframe', 'blowout_round_brush', 'front_mirror_admire']],
+      ['srz_6_detail_groom', '6-Panel Precision Brow & Nape 2×3', ['groom_brow_shavette', 'active_flirt_trimmer_sideburn', 'razor_perimeter_nape', 'barber_alum_towel_finish', 'talcum_neck_duster', 'front_mirror_admire']],
+      ['srz_6_hot_cold', '6-Panel Steam, Blade & Balm 2×3', ['steam_towel_nape', 'tool_scuttle_lather', 'active_flirt_razor_collarbone', 'nape_hot_towel_press', 'barber_alum_towel_finish', 'post_shave_balm']],
+      ['srz_6_shave_gloss', '6-Panel Lather-to-Smooth Macro 2×3', ['tool_leather_strop', 'barber_nape_lather_brush', 'barber_nape_razor_glide', 'barber_nape_shave_balm', 'nape_finger_velvet_trace', 'side_profile_check']],
+      ['srz_6_body_care', '6-Panel Complete Grooming Care 2×3', ['nape_hot_towel_press', 'armpit_shave', 'chest_hair_shave', 'body_hair_shave', 'barber_alum_towel_finish', 'post_shave_balm']]
+    ] },
+    { id: 'sl_cam_angles', label: '📸 Camera Angles & POV Styles (30 Arcs)', items: [
+      ['sca_mirror_pov_2x2', 'Mirror-POV Direct Quartet 2×2', ['front_mirror_admire', 'flirt_mirror_bangs_check', 'postcut_mirror_lash_peek', 'postcut_mirror_lipbite']],
+      ['sca_over_shldr_2x2', 'Over-Shoulder Barber POV 2×2', ['over_shoulder_mirror', 'scissor_over_comb', 'side_profile_check', 'handheld_mirror_reveal']],
+      ['sca_macro_tools_2x2', 'Extreme Tool & Hands Macro 2×2', ['macro_hands_tools', 'carbon_comb_parting', 'scissor_point_cutting', 'talcum_neck_duster']],
+      ['sca_profile_study_2x2', 'Pure Side-Profile Cut Study 2×2', ['side_profile_check', 'active_flirt_trimmer_sideburn', 'razor_perimeter_nape', 'postcut_mirror_lipbite']],
+      ['sca_rear_focus_2x2', 'Rear Nape & Double-Mirror 2×2', ['flirt_cape_clip_adjust', 'nape_triangle_carve', 'nape_double_mirror_reveal', 'nape_finger_velvet_trace']],
+      ['sca_wide_close_2x2', 'Wide → Medium → Close → Macro 2×2', ['wide_shop_bustle', 'consultation_chair', 'scissor_blunt_perimeter', 'macro_hands_tools']],
+      ['sca_macro_wide_2x2', 'Macro → Close → Medium → Wide 2×2', ['macro_hands_tools', 'side_profile_check', 'blowout_round_brush', 'wide_shop_bustle']],
+      ['sca_wet_backlight_2x2', 'Backlit Water-Mist Freeze 2×2', ['spray_misting', 'comb_down_veil_soak', 'scalp_massage_rinse', 'spa_cold_rinse']],
+      ['sca_collar_cape_2x2', 'Collar & Cape Texture Focus 2×2', ['tool_cape_snap', 'flirt_cape_collarbone', 'cape_hair_dusting', 'paddle_cape_sweep']],
+      ['sca_overhead_basin_2x2', 'Overhead Basin Recline Angles 2×2', ['shampoo_basin', 'flirt_basin_gaze', 'scalp_massage_rinse', 'spa_cold_rinse']],
+      ['sca_stool_close_2x2', 'Low-Stool Eye-Level Angles 2×2', ['stool_barber_leaning', 'stool_scissor_close', 'postcut_stool_lean', 'stool_nape_intimate']],
+      ['sca_mirrorless_2x2', 'Reflection-Free Direct Angles 2×2', ['mood_mirrorless_studio', 'scissor_point_cutting', 'side_profile_check', 'postcut_playful_wink']],
+      ['sca_bw_highcon_2x2', 'High-Contrast B&W Angle Study 2×2', ['mood_bw_barbershop', 'macro_hands_tools', 'tool_leather_strop', 'side_profile_check']],
+      ['sca_gloss_light_2x2', 'Highlight & Gloss Angle Proof 2×2', ['color_gloss_inspect', 'cut_silk_press', 'blowout_curved_ends', 'front_mirror_admire']],
+      ['sca_chair_spin_2x2', 'Hydraulic Pump & Spin Dynamics 2×2', ['chair_hydraulic', 'scissor_blunt_perimeter', 'tool_chair_spin_reveal', 'front_mirror_admire']],
+      ['sca_t_wcm_1x3', '1×3 Wide → Close → Macro', ['wide_shop_bustle', 'scissor_blunt_perimeter', 'macro_hands_tools']],
+      ['sca_t_front_prof_1x3', '1×3 Front → Profile → Rear', ['front_mirror_admire', 'side_profile_check', 'nape_double_mirror_reveal']],
+      ['sca_t_hands_1x3', '1×3 Parting → Shears → Duster', ['carbon_comb_parting', 'macro_hands_tools', 'talcum_neck_duster']],
+      ['sca_t_mirror_1x3', '1×3 OTS Mirror → Direct → Smile', ['over_shoulder_mirror', 'flirt_mirror_bangs_check', 'front_mirror_admire']],
+      ['sca_t_basin_1x3', '1×3 Basin → Gaze → Cold Rinse', ['shampoo_basin', 'flirt_basin_gaze', 'spa_cold_rinse']],
+      ['sca_t_mist_1x3', '1×3 Mist → Cut → Profile', ['spray_misting', 'scissor_point_cutting', 'side_profile_check']],
+      ['sca_t_cape_1x3', '1×3 Cape Snap → Dusting → Unfasten', ['tool_cape_snap', 'cape_hair_dusting', 'flirt_cape_unfasten']],
+      ['sca_t_spin_1x3', '1×3 Chair Pump → Cut → Spin', ['chair_hydraulic', 'scissor_over_comb', 'tool_chair_spin_reveal']],
+      ['sca_6_orbit', '6-Angle 360° Haircut Orbit 2×3', ['front_mirror_admire', 'side_profile_check', 'nape_double_mirror_reveal', 'over_shoulder_mirror', 'macro_hands_tools', 'tool_chair_spin_reveal']],
+      ['sca_6_pov_mix', '6-Style Camera POV Contact 2×3', ['wide_shop_bustle', 'over_shoulder_mirror', 'macro_hands_tools', 'stool_barber_leaning', 'nape_double_mirror_reveal', 'front_mirror_admire']],
+      ['sca_6_doc_sheet', '6-Frame Raw Documentary Roll 2×3', ['consultation_chair', 'tool_cape_snap', 'spray_misting', 'scissor_over_comb', 'cape_hair_dusting', 'mood_monsoon_chai']],
+      ['sca_6_close_sens', '6-Frame Close Sensory Macro 2×3', ['spray_misting', 'carbon_comb_parting', 'macro_hands_tools', 'razor_perimeter_nape', 'talcum_neck_duster', 'nape_finger_velvet_trace']],
+      ['sca_6_basin_angles', '6-Frame Washbasin Study 2×3', ['shampoo_basin', 'flirt_basin_gaze', 'scalp_massage_rinse', 'spa_bond_mask', 'spa_cold_rinse', 'spa_towel_turban']],
+      ['sca_6_gloss_angles', '6-Frame Shine & Texture Angles 2×3', ['spa_paddle_brush', 'blowout_round_brush', 'cut_silk_press', 'color_gloss_inspect', 'side_profile_check', 'postcut_collarbone_sweep']],
+      ['sca_6_rear_angles', '6-Frame Rear Silhouette Proof 2×3', ['flirt_cape_clip_adjust', 'cut_ucut_back', 'cut_vcut_back', 'nape_triangle_carve', 'nape_finger_velvet_trace', 'nape_double_mirror_reveal']]
+    ] },
+    { id: 'sl_vibe_expr', label: '🔥 Client Reactions, Proximity & Reveals (30 Arcs)', items: [
+      ['sve_shy_bold_2x2', 'Shy-to-Bold Reveal Arc 2×2', ['consultation_chair', 'postcut_coy_turn', 'front_mirror_admire', 'postcut_playful_wink']],
+      ['sve_bliss_eyes_2x2', 'Eyes-Closed Spa Bliss 2×2', ['shampoo_basin', 'scalp_massage_rinse', 'nape_hot_towel_press', 'spa_towel_turban']],
+      ['sve_mirror_smirk_2x2', 'Coy Mirror Smirks Quartet 2×2', ['postcut_mirror_lash_peek', 'postcut_mirror_lipbite', 'flirt_mirror_fingers', 'postcut_playful_wink']],
+      ['sve_cape_reveal_2x2', 'Cape Unfasten Bare-Shoulder 2×2', ['flirt_cape_collarbone', 'cape_hair_dusting', 'flirt_cape_unfasten', 'postcut_collarbone_sweep']],
+      ['sve_ear_tuck_2x2', 'Ear-Tuck & Whisper Intimacy 2×2', ['flirt_ear_tuck', 'flirt_chair_whisper', 'flirt_chin_tilt_trim', 'postcut_mirror_lash_peek']],
+      ['sve_stool_close_2x2', 'Low-Stool Intimate Proximity 2×2', ['stool_barber_leaning', 'stool_scissor_close', 'postcut_stool_lean', 'flirt_mirror_fingers']],
+      ['sve_spin_wink_2x2', 'Chair-Spin Surprise & Wink 2×2', ['scissor_face_framing', 'tool_chair_spin_reveal', 'flirt_blowout_laugh', 'postcut_playful_wink']],
+      ['sve_towel_glow_2x2', 'Damp Towel Slip & Glow 2×2', ['shampoo_basin', 'spa_towel_turban', 'postcut_towel_slip', 'front_mirror_admire']],
+      ['sve_bangs_peek_2x2', 'Curtain-Bangs Lash Peek 2×2', ['scissor_curtain_bangs', 'postcut_bangs_finger_lips', 'postcut_mirror_lash_peek', 'postcut_playful_wink']],
+      ['sve_neck_arch_2x2', 'Bare-Neck Arch & Trace 2×2', ['flirt_cape_clip_adjust', 'active_flirt_undercut_buzz', 'nape_finger_velvet_trace', 'flirt_collar_brush']],
+      ['sve_hair_toss_2x2', 'Post-Blowout Hair-Toss Joy 2×2', ['blowout_round_brush', 'flirt_blowout_laugh', 'postcut_collarbone_sweep', 'postcut_playful_wink']],
+      ['sve_lip_bite_2x2', 'Soft Lip-Bite Side Check 2×2', ['side_profile_check', 'postcut_mirror_lipbite', 'postcut_leaning_smirk', 'postcut_coy_turn']],
+      ['sve_calm_zen_2x2', 'Calm Meditative Reset 2×2', ['spa_paddle_brush', 'spa_champi_oil', 'color_steamer_hood', 'front_mirror_admire']],
+      ['sve_arm_lift_2x2', 'Playful Arm-Lift & Stretch 2×2', ['postcut_arm_lift', 'postcut_collarbone_sweep', 'postcut_leaning_smirk', 'postcut_playful_wink']],
+      ['sve_duster_flirt_2x2', 'Lingering Duster & Smirk 2×2', ['active_flirt_duster_shoulder', 'flirt_collar_brush', 'flirt_ear_tuck', 'postcut_playful_wink']],
+      ['sve_t_calm_wink_1x3', '1×3 Calm → Reveal → Wink', ['consultation_chair', 'tool_chair_spin_reveal', 'postcut_playful_wink']],
+      ['sve_t_whisp_1x3', '1×3 Whisper → Ear-Tuck → Smirk', ['flirt_chair_whisper', 'flirt_ear_tuck', 'postcut_mirror_lipbite']],
+      ['sve_t_bliss_1x3', '1×3 Basin → Towel → Dewy Smile', ['scalp_massage_rinse', 'nape_hot_towel_press', 'postcut_towel_slip']],
+      ['sve_t_cape_1x3', '1×3 Cape Lean → Unfasten → Sweep', ['flirt_cape_collarbone', 'flirt_cape_unfasten', 'postcut_collarbone_sweep']],
+      ['sve_t_bangs_1x3', '1×3 Trim → Lash Peek → Lip-Bite', ['scissor_curtain_bangs', 'postcut_bangs_finger_lips', 'postcut_mirror_lipbite']],
+      ['sve_t_nape_1x3', '1×3 Clip High → Trace → Wink', ['flirt_cape_clip_adjust', 'nape_finger_velvet_trace', 'postcut_playful_wink']],
+      ['sve_t_toss_1x3', '1×3 Dryer → Laugh → Admire', ['flirt_dryer_breeze', 'flirt_blowout_laugh', 'front_mirror_admire']],
+      ['sve_t_stool_1x3', '1×3 Stool Lean → Chin-Tilt → Gaze', ['stool_barber_leaning', 'flirt_chin_tilt_trim', 'postcut_stool_lean']],
+      ['sve_6_reveal_moods', '6 Post-Cut Reveal Moods 2×3', ['front_mirror_admire', 'postcut_coy_turn', 'postcut_mirror_lash_peek', 'postcut_mirror_lipbite', 'postcut_collarbone_sweep', 'postcut_playful_wink']],
+      ['sve_6_intimate_arc', '6 Intimate Proximity Arc 2×3', ['flirt_cape_collarbone', 'flirt_chair_whisper', 'flirt_ear_tuck', 'flirt_chin_tilt_trim', 'flirt_collar_brush', 'flirt_cape_unfasten']],
+      ['sve_6_bliss_spa', '6 Calm Bliss & Steam Arc 2×3', ['spa_paddle_brush', 'shampoo_basin', 'scalp_massage_rinse', 'nape_hot_towel_press', 'color_steamer_hood', 'postcut_towel_slip']],
+      ['sve_6_solo_flirt', '6 Solo Post-Cut Flirty Roll 2×3', ['postcut_leaning_smirk', 'postcut_arm_lift', 'postcut_bangs_finger_lips', 'postcut_stool_lean', 'postcut_mirror_lipbite', 'postcut_playful_wink']],
+      ['sve_6_laugh_joy', '6 Spontaneous Laughs & Joy 2×3', ['consultation_chair', 'flirt_blowout_laugh', 'tool_chair_spin_reveal', 'postcut_arm_lift', 'postcut_coy_turn', 'front_mirror_admire']],
+      ['sve_6_bare_neck', '6 Bare-Neck & Collarbone Roll 2×3', ['flirt_cape_clip_adjust', 'nape_hot_towel_press', 'nape_finger_velvet_trace', 'flirt_collar_brush', 'flirt_cape_unfasten', 'postcut_collarbone_sweep']],
+      ['sve_6_mirror_story', '6 Mirror-Gaze Storytelling 2×3', ['over_shoulder_mirror', 'flirt_mirror_bangs_check', 'flirt_mirror_fingers', 'postcut_mirror_lash_peek', 'postcut_mirror_lipbite', 'front_mirror_admire']]
+    ] },
+    { id: 'sl_fb_actions', label: '👩🏻‍🔧 Female Model as Barber Types (30 Arcs)', items: [
+      ['sfb_shear_focus_2x2', 'FB: Focused Shear Cut 2×2', ['tool_cape_snap', 'spray_misting', 'scissor_blunt_perimeter', 'barber_satisfied_finish']],
+      ['sfb_overcomb_2x2', 'FB: Scissor-Over-Comb Taper 2×2', ['carbon_comb_parting', 'scissor_over_comb', 'cut_fade_blend_sight', 'barber_satisfied_finish']],
+      ['sfb_fade_line_2x2', 'FB: Skin-Fade & Sight Check 2×2', ['active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'cut_fade_blend_sight', 'barber_satisfied_finish']],
+      ['sfb_razor_shave_2x2', 'FB: Straight-Razor Shave 2×2', ['tool_scuttle_lather', 'active_flirt_razor_collarbone', 'barber_alum_towel_finish', 'post_shave_balm']],
+      ['sfb_hot_towel_2x2', 'FB: Hot Towel & Steam Care 2×2', ['nape_hot_towel_press', 'steam_towel_nape', 'barber_alum_towel_finish', 'barber_satisfied_finish']],
+      ['sfb_lather_whip_2x2', 'FB: Scuttle Lather & Swirl 2×2', ['tool_leather_strop', 'tool_scuttle_lather', 'barber_nape_lather_brush', 'barber_nape_razor_glide']],
+      ['sfb_water_mist_2x2', 'FB: Backlit Mist & Parting 2×2', ['tool_cape_snap', 'active_flirt_mist_gaze', 'carbon_comb_parting', 'scissor_point_cutting']],
+      ['sfb_guard_snap_2x2', 'FB: Guard Snap & Buzz Fade 2×2', ['active_flirt_clipper_guard', 'active_flirt_undercut_buzz', 'active_flirt_foil_jaw', 'active_flirt_clipper_brushoff']],
+      ['sfb_ear_edge_2x2', 'FB: Behind-Ear Edge-Up 2×2', ['active_flirt_trimmer_ear', 'barber_nape_behind_ear_razor', 'cut_fade_blend_sight', 'barber_satisfied_finish']],
+      ['sfb_beard_tint_2x2', 'FB: Beard & Root Tint Brush 2×2', ['consultation_chair', 'barber_beard_tint_brush', 'active_flirt_trimmer_ear', 'barber_satisfied_finish']],
+      ['sfb_alum_cool_2x2', 'FB: Alum Block & Cool Towel 2×2', ['active_flirt_razor_collarbone', 'barber_alum_towel_finish', 'post_shave_balm', 'tool_chair_spin_reveal']],
+      ['sfb_duster_laugh_2x2', 'FB: Duster Sweep & Shared Laugh 2×2', ['active_flirt_clipper_brushoff', 'active_flirt_duster_shoulder', 'talcum_neck_duster', 'barber_satisfied_finish']],
+      ['sfb_chair_spin_2x2', 'FB: Cut → Duster → Chair Spin 2×2', ['scissor_over_comb', 'talcum_neck_duster', 'tool_chair_spin_reveal', 'barber_satisfied_finish']],
+      ['sfb_brow_clean_2x2', 'FB: Brow Micro-Shavette 2×2', ['groom_brow_shavette', 'side_profile_check', 'talcum_neck_duster', 'barber_satisfied_finish']],
+      ['sfb_consult_lean_2x2', 'FB: Consult → Prep → Finish 2×2', ['consultation_chair', 'tool_cape_snap', 'scissor_point_cutting', 'barber_satisfied_finish']],
+      ['sfb_t_strop_1x3', '1×3 FB: Strop → Shave → Alum', ['tool_leather_strop', 'active_flirt_razor_collarbone', 'barber_alum_towel_finish']],
+      ['sfb_t_fade_1x3', '1×3 FB: Fade → Sight → Spin', ['active_flirt_clipper_nape', 'cut_fade_blend_sight', 'tool_chair_spin_reveal']],
+      ['sfb_t_tint_1x3', '1×3 FB: Tint Brush → Lineup → Done', ['barber_beard_tint_brush', 'active_flirt_trimmer_ear', 'barber_satisfied_finish']],
+      ['sfb_t_mist_1x3', '1×3 FB: Mist → Scissor-Comb → Done', ['active_flirt_mist_gaze', 'scissor_over_comb', 'barber_satisfied_finish']],
+      ['sfb_t_towel_1x3', '1×3 FB: Hot Towel → Balm → Spin', ['nape_hot_towel_press', 'post_shave_balm', 'tool_chair_spin_reveal']],
+      ['sfb_t_ear_1x3', '1×3 FB: Ear Trim → Brush-Off → Done', ['active_flirt_trimmer_ear', 'active_flirt_clipper_brushoff', 'barber_satisfied_finish']],
+      ['sfb_t_brow_1x3', '1×3 FB: Brow Shave → Duster → Done', ['groom_brow_shavette', 'talcum_neck_duster', 'barber_satisfied_finish']],
+      ['sfb_t_nape_1x3', '1×3 FB: Nape Foil → Balm → Mirror', ['active_flirt_foil_jaw', 'barber_alum_towel_finish', 'active_flirt_rear_mirror_smirk']],
+      ['sfb_6_master_cut', '6-Panel FB: Full Master Haircut 2×3', ['consultation_chair', 'tool_cape_snap', 'active_flirt_mist_gaze', 'scissor_over_comb', 'talcum_neck_duster', 'barber_satisfied_finish']],
+      ['sfb_6_master_shave', '6-Panel FB: Full Royal Shave 2×3', ['tool_leather_strop', 'tool_scuttle_lather', 'nape_hot_towel_press', 'active_flirt_razor_collarbone', 'barber_alum_towel_finish', 'post_shave_balm']],
+      ['sfb_6_master_fade', '6-Panel FB: Full Skin-Fade 2×3', ['tool_cape_snap', 'active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'cut_fade_blend_sight', 'active_flirt_foil_jaw', 'tool_chair_spin_reveal']],
+      ['sfb_6_full_groom', '6-Panel FB: Complete Grooming 2×3', ['barber_beard_tint_brush', 'groom_brow_shavette', 'active_flirt_trimmer_ear', 'nape_hot_towel_press', 'barber_alum_towel_finish', 'barber_satisfied_finish']],
+      ['sfb_6_nape_craft', '6-Panel FB: Nape Undercut & Line 2×3', ['flirt_cape_clip_adjust', 'active_flirt_undercut_buzz', 'barber_nape_behind_ear_razor', 'active_flirt_foil_jaw', 'barber_alum_towel_finish', 'active_flirt_rear_mirror_smirk']],
+      ['sfb_6_casual_vibe', '6-Panel FB: Easy Candid Session 2×3', ['consultation_chair', 'active_flirt_cape_lean', 'active_flirt_mist_gaze', 'scissor_point_cutting', 'active_flirt_duster_shoulder', 'barber_satisfied_finish']],
+      ['sfb_6_after_hours', '6-Panel FB: Quiet Late Session 2×3', ['mood_neon_afterhours', 'tool_leather_strop', 'active_flirt_razor_collarbone', 'barber_alum_towel_finish', 'tool_chair_spin_reveal', 'barber_satisfied_finish']]
+    ] }
+  ];
+  SL_MATRIX_GROUPS.push(...SL_TYPE_GROUPS);
+
   SL_MATRIX_GROUPS.forEach(grp => {
     SALON_PRESET_GROUPS.splice(SALON_PRESET_GROUPS.length - 1, 0, {
       id: grp.id,
@@ -1875,6 +2072,8 @@
   let salonPresetCat = 'all';
   let salonPresetSearch = '';
   let salonStylistGender = 'all_male'; // 'all_male' | 'unisex'
+  let salonCustomVibe = '';
+  let salonForgedPanels = null;
 
   const SALON_STAGE_CATEGORIES = expandOpts([
     ['✦ All Service Stages', 'all'],
@@ -2178,6 +2377,20 @@
           </select>
         </div>
       </div>
+      <div class="collage-preset-bar" style="margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <span style="font-size:11.5px;font-weight:700;">∞ Custom Technique / Vibe:</span>
+        <input type="text" id="salonForgeVibeInput" placeholder="Describe ANY cut, tool, angle, reaction, or grooming sequence (e.g. shy-to-bold pixie chop, slow nape razor macro)…" value="${ctx.escapeHtml(salonCustomVibe)}" style="flex:1 1 240px;font-size:12px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
+        <select id="salonForgeVibeArc" aria-label="Salon Custom Arc Style" style="font-size:11.5px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
+          <option value="journey">Prep → Cut → Reveal</option>
+          <option value="craft">Macro Tool Craft</option>
+          <option value="angles">Angle Ladder</option>
+          <option value="reactions">Client Reactions</option>
+          <option value="shave">Lather → Razor → Balm</option>
+          <option value="barber">Female Barber Flow</option>
+        </select>
+        <button type="button" class="btn btn-primary btn-small" id="btnSalonForgeVibe">✨ Forge Sequence</button>
+        ${salonForgedPanels ? `<button type="button" class="btn btn-quiet btn-small" id="btnSalonClearVibeForge">✕ Clear</button>` : ''}
+      </div>
       <div class="collage-preset-bar" style="margin-bottom:8px;">
         <label for="collagePresetSearch">Search Presets:</label>
         <div style="flex:1 1 240px;"><input type="search" id="collagePresetSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search presets (clipper, mist, seductive, blowdry…)" value="${ctx.escapeHtml(salonPresetSearch || '')}"></div>
@@ -2275,6 +2488,34 @@
       renderSalonCollageDirector(wrap, ctx);
       ctx.buildPrompt();
       ctx.toast(`⚡ Built fresh ${panelCnt}-panel ${focus === 'any' ? 'Smart' : focus.replace('_', ' ')} Arc!`);
+    });
+    card.querySelector('#salonForgeVibeInput')?.addEventListener('input', e => { salonCustomVibe = e.target.value; });
+    card.querySelector('#btnSalonForgeVibe')?.addEventListener('click', () => {
+      const vibe = (card.querySelector('#salonForgeVibeInput')?.value || '').trim();
+      if (!vibe) { ctx.toast('Type any cutting technique, tool, angle, or reaction first!'); return; }
+      const arc = card.querySelector('#salonForgeVibeArc')?.value || 'journey';
+      salonCustomVibe = vibe;
+      const beats = {
+        journey: ['initial consultation & crisp cape drape', 'parting, misting & clean sectioning prep', 'active cutting/styling pass with clear single-tool grip', 'side-profile symmetry check & micro-detail', 'soft neck-duster sweep cleanup', 'mirror reveal with genuine relaxed half-smile'],
+        craft: ['wide framing anchoring chair & practitioner posture', 'tight macro of fingers, comb & clean parting', 'crisp blade/shears/clipper execution frame', 'fine detail finish along temple or nape hairline', 'texture check under directional light', 'calm closing craftsman portrait'],
+        angles: ['wide shop establishing frame', 'over-shoulder mirror reflection POV', 'pure 90° side-profile silhouette', 'extreme macro hands & tool ergonomics', 'rear double-mirror perimeter reveal', 'direct frontal mirror payoff'],
+        reactions: ['calm anticipatory seated posture', 'eyes softly closed in serene focus', 'coy sideways mirror smirk checking progress', 'playful surprised glance during big reveal', 'warm relieved laugh checking movement', 'confident finished half-smile'],
+        shave: ['steaming hot towel press softening skin', 'warm badger-brush lather swirl', 'steady straight-razor pass with light skin tension', 'clean behind-ear edge-up precision', 'cool alum block & damp towel soothe', 'finished smooth jawline reveal'],
+        barber: ['female model (barber) snapping cape & prepping tools', 'backlit water misting & clean parting check', 'focused precision cutting/fading pass', 'crisp detail cleanup along hairline/nape', 'soft duster brush & shared mirror laugh', 'calm satisfied step-back admirations']
+      }[arc] || [];
+      salonForgedPanels = Array.from({ length: panelCnt }, (_, i) =>
+        `• FRAME ${i + 1} (${panelPositions[i]}): [${vibe}] — ${beats[i % beats.length]}.`
+      );
+      const co = salonCollageFlow.find(f => f.text === 'custom');
+      if (co) ctx.values.salonCollageFlow = co;
+      renderSalonCollageDirector(wrap, ctx);
+      ctx.buildPrompt();
+      ctx.toast(`✨ Forged ${panelCnt}-panel salon sequence for "${vibe}"!`);
+    });
+    card.querySelector('#btnSalonClearVibeForge')?.addEventListener('click', () => {
+      salonForgedPanels = null;
+      renderSalonCollageDirector(wrap, ctx);
+      ctx.buildPrompt();
     });
     card.querySelector('#btnSalonSendPhotoshoot')?.addEventListener('click', () => root.AfterglowHandoff?.sendToStudio('photoshoot.html'));
     card.querySelector('#btnSalonSendTransform')?.addEventListener('click', () => root.AfterglowHandoff?.sendToStudio('transformation.html'));
@@ -2685,6 +2926,8 @@
       salonPresetCat = 'all';
       salonPresetSearch = '';
       salonStylistGender = 'all_male';
+      salonCustomVibe = '';
+      salonForgedPanels = null;
       Object.assign(transferToggles, { hair: true, outfit: true, background: true, pose: false });
       document.querySelectorAll('#freeSeriesCountWrap .free-series-cnt-btn').forEach(b => {
         const act = Number(b.dataset.count) === freeSeriesCount;
@@ -3284,10 +3527,14 @@
           return isStanding ? sanitizeStanding(r) : (isStool ? sanitizeStool(r) : r);
         };
         const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
-        for (let i = 0; i < panelCnt; i++) {
-          const fid = fIds[i] || (i === 4 ? 'side_profile_check' : 'front_mirror_admire');
-          const flbl = cleanUiLabel(fLbls[i] || (i === 4 ? 'Side Profile Check' : 'Mirror Reveal')).toUpperCase();
-          lines.push(`• FRAME ${i + 1} — ${flbl}:\n${cleanDir(fid)}`, '');
+        if (salonForgedPanels && salonForgedPanels.length) {
+          salonForgedPanels.slice(0, panelCnt).forEach(p => lines.push(p, ''));
+        } else {
+          for (let i = 0; i < panelCnt; i++) {
+            const fid = fIds[i] || (i === 4 ? 'side_profile_check' : 'front_mirror_admire');
+            const flbl = cleanUiLabel(fLbls[i] || (i === 4 ? 'Side Profile Check' : 'Mirror Reveal')).toUpperCase();
+            lines.push(`• FRAME ${i + 1} — ${flbl}:\n${cleanDir(fid)}`, '');
+          }
         }
         if (root.AfterglowCollages?.getOverlapLookClause) {
           const ov = root.AfterglowCollages.getOverlapLookClause({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey);
