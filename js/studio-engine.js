@@ -2100,7 +2100,10 @@
         });
         const hintEl = el('agRoleSubHint');
         const activeOpt = (sub.options || []).find(o => o.id === subVal);
-        if (hintEl) hintEl.textContent = activeOpt?.hint || '';
+        const resolvedHint = (typeof sub.getHint === 'function')
+          ? sub.getHint(subVal, ctx)
+          : (typeof activeOpt?.hint === 'function' ? activeOpt.hint(ctx) : (activeOpt?.hint || ''));
+        if (hintEl) hintEl.textContent = resolvedHint;
         if (show && activeOpt) subLabel = activeOpt.label;
       }
 

@@ -85,7 +85,7 @@
     if (isSalon && sameToolLock && toolLabel) {
       parts.push(`Keep ONLY ${toolLabel} across every frame, varying camera angle and framing.`);
     } else if (isSalon) {
-      parts.push('Keep each panel focused on one clear action without mixing tools across frames.');
+      parts.push('Keep each single panel focused on one clear action without mixing conflicting tools inside the same panel.');
     }
     if (surfaceMode === 'lather_shave') {
       parts.push('Keep shaving lather on the shaved jawline/neck with a clean cape collar.');
@@ -101,7 +101,7 @@
     if (isSalon && sameToolLock) {
       negs.push('switching tools between frames');
     } else if (isSalon) {
-      negs.push('mixed tools across panels');
+      negs.push('multiple conflicting tools held simultaneously inside the same single panel');
     }
     return negs;
   }
@@ -130,7 +130,17 @@
       hot_towel: `Both of ${p} hands cradle and press a steaming folded white cotton herbal towel gently along the client's cheeks and jawline, leaving the breathing area comfortable.`,
       facial_brush: `${p} right hand holds ONE soft wooden-handle facial brush or applicator while ${p} left hand lightly supports the chair headrest or towel edge.`,
       focus_mitts: `Both of ${p} hands wear securely strapped leather boxing focus mitts held at chest/shoulder height, elbows tucked cleanly with athletic braced stance as the client strikes.`,
-      stopwatch: `${p} right hand holds a matte stopwatch or phone timer near waist height while ${p} left hand gestures an encouraging form cue with natural grounded posture.`
+      stopwatch: `${p} right hand holds a matte stopwatch or phone timer near waist height while ${p} left hand gestures an encouraging form cue with natural grounded posture.`,
+      champi_hands: `Both of ${p} bare oil-sheened hands work rhythmically across the scalp and crown using open fingertips and gentle palm pressure (zero cutting tools, zero scissors, zero razor).`,
+      shampoo_hands: `Both of ${p} bare wet hands cradle and gently massage soothing shampoo lather through the soaked hair at the washbasin (zero cutting tools, zero dry brushes).`,
+      alum_block: `${p} right hand glides ONE translucent damp potassium alum stone gently across freshly shaved skin while ${p} left fingertips steady surrounding skin tension (zero razor blade or scissors).`,
+      steam_towel_nape: `Both of ${p} hands press and wrap a warm steaming folded white cotton towel smoothly along the back of the neck and shoulders.`,
+      safety_razor_body: `${p} right hand grips ONE classic chrome double-edge safety razor flat against lightly damp or thin-gel skin while ${p} left fingertips pull gentle surrounding skin tension (no thick facial beard foam unless requested).`,
+      eyebrow_shavette: `${p} right hand guides ONE slim precision eyebrow shavette gently along the brow arch contour while ${p} left fingertips pull the temple skin taut cleanly clear of the eye.`,
+      flame_wand: `${p} right hand flicks ONE slim Turkish cotton flame wand briskly in short controlled passes clear of the scalp hair while ${p} left hand shields the upper ear safely.`,
+      lip_brush: `${p} right hand holds ONE fine tapered lip tint brush like a pen applying color cleanly along the lip line while ${p} left hand rests calmly clear of the face.`,
+      section_clips: `${p} hands cleanly lift a parted hair ribbon and fasten ONE hinged salon duckbill or butterfly sectioning clip near the crown (zero cutting shears in hand).`,
+      color_brush: `${p} right hand sweeps ONE flat bristle salon tint brush evenly along an isolated hair strand over a foil sheet while ${p} left hand supports the foil or tail-comb cleanly.`
     };
     return Object.prototype.hasOwnProperty.call(specs, toolId) ? specs[toolId] : '';
   }
@@ -158,7 +168,17 @@
       hot_towel: 'suffocating towel covering full face harshly, dry wrinkled rag',
       facial_brush: 'duplicate brushes fused in one hand',
       focus_mitts: 'fused boxing mitts, backwards gloves, floating pads',
-      stopwatch: 'gibberish timer numbers, extra fingers gripping phone'
+      stopwatch: 'gibberish timer numbers, extra fingers gripping phone',
+      champi_hands: 'scissors or shears during head massage, cutting tools during champi',
+      shampoo_hands: 'scissors or clippers in wash basin, dry hairdryer over running water',
+      alum_block: 'open razor blade fused to alum stone, heavy white shaving foam over alum block',
+      steam_towel_nape: 'burning flames on towel, scissors held with hot towel',
+      safety_razor_body: 'jawline razor angle on body skin, thick facial beard lather on bare underarms',
+      eyebrow_shavette: 'blade poking eyeball, fused tweezers and shavette',
+      flame_wand: 'hair catching fire, open roaring flames near scalp',
+      lip_brush: 'scissors or barber razor near lips, smudged clown lipstick',
+      section_clips: 'cutting shears while only clipping hair, tangled floating clips',
+      color_brush: 'cutting scissors held with tint brush, paint splattered across face'
     };
     const out = ['floating limbs, hovering claw fingers'];
     ids.forEach(id => {

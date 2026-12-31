@@ -210,10 +210,23 @@ function dedupeNegatives(arr){
   const seen = new Set();
   const out = [];
   (arr || []).forEach(item => {
-    String(item || '').split(',').forEach(part => {
-      const cleaned = part.trim().replace(/^•\s*/, '');
+    const raw = String(item || '').trim();
+    if (!raw) return;
+    // Split on commas outside parentheses, then repair stray leading conjunction fragments
+    const parts = raw.split(/,(?![^()]*\))/);
+    const merged = [];
+    parts.forEach(p => {
+      const cleaned = p.trim().replace(/^•\s*/, '');
+      if (!cleaned) return;
+      if (merged.length && /^(?:or|and)\b/i.test(cleaned)) {
+        merged[merged.length - 1] = `${merged[merged.length - 1]}, ${cleaned}`;
+      } else {
+        merged.push(cleaned);
+      }
+    });
+    merged.forEach(cleaned => {
       const key = cleaned.toLowerCase();
-      if(cleaned && !seen.has(key)){
+      if (cleaned && !seen.has(key)) {
         seen.add(key);
         out.push(cleaned);
       }

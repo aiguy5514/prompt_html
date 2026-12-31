@@ -975,6 +975,7 @@
     'selectCollageFrame6',
     'salonCollageUploadedHairSel',
     'salonCollageUploadedOutfitSel',
+    'salonCollageUploadedGlassesSel',
     'psCollageUploadedHairSelect',
     'psCollageUploadedOutfitSelect',
     'studioCollageUploadedHairSel',

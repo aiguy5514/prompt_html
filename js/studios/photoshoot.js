@@ -29,7 +29,7 @@
   const {
     parseVeilTier, detectHairArchitecture, getVeilRule,
     sanitizeHairForVeil, sanitizeMakeupForVeil, sanitizeHiddenFaceText,
-    sanitizeForAiFace, dedupeNegatives,
+    sanitizeForAiFace, neutralizeHeritageForAiFace, dedupeNegatives,
     buildObfuscClause, getObfuscNegatives
   } = root.AfterglowVeil;
 
@@ -252,13 +252,22 @@
   let psCollagePresetHairKey = 'butterfly';
   let psCollagePresetOutfitKey = 'charcoal_zip';
   let psCollagePresetGlassesKey = 'clear_frames';
+  let psCollageCat = 'auto_custom';
+  let lastShotTabsSig = '';
   let lookbookShots = { all: '', '1': '', '2': '', '3': '', '4': '' };
 
   function sanitizeMirrorProseLocal(t) {
     if (!t) return t;
     return String(t)
-      .replace(/mirrors/gi, 'studio panels')
-      .replace(/\bmirror\b/gi, 'panel');
+      .replace(/\bno visible mirrors\b/gi, 'clean matte walls')
+      .replace(/\bwithout mirrors\b/gi, 'with matte walls')
+      .replace(/\bfloor-to-ceiling mirror walls\b/gi, 'floor-to-ceiling architectural wall panels')
+      .replace(/\btri-fold mirrors\b/gi, 'architectural folding screens')
+      .replace(/\bwall mirrors\b/gi, 'wall paneling')
+      .replace(/\b(?:vanity|hollywood(?: bulb)?)\s+mirror(?:\s+frame)?\b/gi, 'warm bulb vanity frame')
+      .replace(/\bmirror-(still|lacquer|polished|bright|flat|gloss)\b/gi, 'glass-$1')
+      .replace(/\bmirrors\b/gi, 'architectural wall panels')
+      .replace(/\bmirror\b/gi, 'wall panel');
   }
 
   function getFullHairDescription(ctx) {
@@ -411,7 +420,7 @@
     const exprRaw = root.AfterglowRefPicker?.resolveEffectiveExpression ? root.AfterglowRefPicker.resolveEffectiveExpression(S(val('expression'))) : S(val('expression'));
     const exprDesc = sanitizeHiddenFaceText(isAiFace ? sanitizeForAiFace(exprRaw) : exprRaw, hideEyes, veilTier, obfuscMode);
     const gestDesc = val('gesture');
-    const bgDesc = isLbRefBg ? root.AfterglowRefPicker.getInheritedFieldText('background') : S(val('background')).replace(/tri-fold mirrors/gi, ctx.checkState.noMirror ? 'architectural folding screens' : 'tri-fold mirrors').replace(/wall mirrors/gi, ctx.checkState.noMirror ? 'wall paneling' : 'wall mirrors');
+    const bgDesc = isLbRefBg ? root.AfterglowRefPicker.getInheritedFieldText('background') : S(val('background'));
     const lightDesc = val('lighting');
     const gradeDesc = val('grade');
     const qualDesc = val('quality');
@@ -426,7 +435,7 @@
     const veilRuleObj = getVeilRule(veilTier, hairArch);
     const veilLine = faceCovVal ? ` Face-behind-hair veil: ${faceCovVal}.${veilRuleObj && !['auto', '0', '10_15'].includes(veilTier) ? ' ' + veilRuleObj.strict : ''}` : '';
     const intentContext = isFemaleGroomingMen
-      ? (isAiFace ? 'capturing this newly synthesized adult female model as the active barber/groomer performing relaxing grooming services for her seated male partner' : 'capturing the same adult woman as the active barber/groomer performing relaxing grooming services for her seated male partner')
+      ? (isAiFace ? 'capturing this newly synthesized adult female model as the active grooming practitioner performing relaxing care for her seated male partner' : 'capturing the same adult woman as the active grooming practitioner performing relaxing care for her seated male partner')
       : 'immediately post-makeover';
     const dedupedNegs = dedupeNegatives(negatives);
     const negsText = (Array.isArray(dedupedNegs) && dedupedNegs.length) ? dedupedNegs.map(x => '• ' + x).join('\n') : '';
@@ -438,7 +447,9 @@
         Object.keys(resObj).forEach(k => {
           resObj[k] = (lbFaceDirective ? lbFaceDirective + '\n\n' : '') + resObj[k]
             .replace(/the same adult woman/gi, 'this newly synthesized adult model')
+            .replace(/from the supplied reference photo/gi, 'with newly synthesized independent facial features')
             .replace(/from the supplied reference/gi, 'with newly synthesized independent facial features')
+            .replace(/from the reference photo/gi, 'with newly synthesized independent facial features')
             .replace(/from reference/gi, 'with newly synthesized independent facial features')
             .replace(/Identical identity from reference/gi, 'Consistent newly synthesized model identity across all frames')
             .replace(/Exact same identity/gi, 'Consistent newly synthesized model identity')
@@ -448,6 +459,8 @@
             .replace(/same adult woman/gi, 'newly synthesized adult model')
             .replace(/Maintain exact facial identity/gi, 'Maintain consistent facial continuity of this newly synthesized model')
             .replace(/Exact facial identity/gi, 'Consistent newly synthesized facial identity')
+            .replace(/\bbarber\/groomer\b/gi, 'grooming practitioner')
+            .replace(/\bbarber\b/gi, 'grooming stylist')
             + (lbClosing ? '\n\n' + lbClosing : '');
         });
       }
@@ -464,24 +477,26 @@
       return finalizeLbRes({ all: allPanels, '1': panel1, '2': panel2, '3': panel3 });
     }
 
+    const veilClean = veilLine ? veilLine.replace(/\.+$/, '') : '';
     if (lookbookFormat === 'feature_5') {
-      const f1 = [`${lbPrefix} — SHOT 1: MACRO BEAUTY PORTRAIT & SKIN LUSTER`, '', 'CREATIVE INTENT', `Extreme close-up beauty portrait of the same adult woman ${intentContext}. Razor-sharp photographic focus on the ${facePortraitFocusText}.`, '', 'HAIR & BEAUTY FOCUS', `Hairstyle: ${hairDesc}.${veilLine}${moistClause} Color: ${hairCol}. Finish: ${hairFin}. Makeup: ${makeupDesc}. Visible skin micro-pores and delicate volume.`, '', 'FRAMING & LIGHTING', `Framing: Intimate macro headshot. ${eyeFocusText} Lighting: ${lightDesc}. Color grade: ${gradeDesc}.`, '', 'IDENTITY & SAFEGUARDS', chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
-      const f2 = [`${lbPrefix} — SHOT 2: HALF-LENGTH PROFILE & ACCESSORY DETAIL`, '', 'CREATIVE INTENT', `Waist-up profile editorial crop capturing neckline, accessories (${accDesc}), and hair silhouette (${intentContext}).`, '', 'WARDROBE & STYLING', `Outfit: ${outfitDesc} (${outfitFitDesc}). Accessories: ${accDesc}.`, '', 'POSE & EXPRESSION', hasMalePresence ? `Interaction: ${maleInterDesc}. Expression: ${exprDesc}. Hair: ${hairDesc}${veilLine}.` : `Pose: ${poseDesc}. Expression: ${exprDesc}. Hand detail: ${gestDesc}. Hair: ${hairDesc}${veilLine}.`, '', 'SETTING & LIGHTING', `Location: ${bgDesc}. Lighting: ${lightDesc}. Color grade: ${gradeDesc}.`, '', 'SERIES CONTINUITY', '• Unbroken continuity with Shot 1.\n' + chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
-      const f3 = [`${lbPrefix} — SHOT 3: FULL-LENGTH ARCHITECTURAL SILHOUETTE`, '', 'CREATIVE INTENT', `Full-length head-to-toe editorial silhouette of the same adult woman against the architectural depth of ${bgDesc}.`, '', 'WARDROBE & POSTURE', `Complete styling of ${outfitDesc}. Pose: ${poseDesc}. Expression: ${exprDesc}.`, '', 'PERSPECTIVE & SCALE', `Wide environmental composition. Lighting: ${lightDesc}. Color grade: ${gradeDesc}. Aspect ratio: ${aspDesc}.`, '', 'SERIES CONTINUITY', '• Unbroken continuity with Shots 1 and 2.\n' + chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
-      const f4 = [`${lbPrefix} — SHOT 4: DYNAMIC IN-BETWEEN MOVEMENT & TURN`, '', 'CREATIVE INTENT', `Candid editorial in-motion take capturing hair inertia, natural fabric sweep, and authentic spontaneous reaction (${intentContext}).`, '', 'KINETIC DYNAMICS', `Hair: ${hairDesc}${veilLine} moving naturally mid-turn. Expression: ${exprDesc}.`, '', 'SETTING & LIGHTING', `Location: ${bgDesc}. Lighting: ${lightDesc}. Color grade: ${gradeDesc}.`, '', 'SERIES CONTINUITY', '• Unbroken continuity across the editorial spread.\n' + chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
-      const f5 = [`${lbPrefix} — SHOT 5: TACTILE TEXTURE & ACCESSORY MACRO`, '', 'CREATIVE INTENT', 'Artistic close-up macro accent showcasing tactile textile weave, jewelry craftsmanship, and atmospheric light caustics.', '', 'TEXTURE ACCENT', `Focus on accessories (${accDesc}), tactile texture of ${outfitDesc}, and individual hair strand luster of ${hairDesc}${veilLine}.`, '', 'OPTICAL FINISH', `Creamy background bokeh. Lighting: ${lightDesc}. Color grade: ${gradeDesc}.`, '', 'SERIES CONTINUITY', '• Harmonized material continuity.\n' + chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
-      const allF = [`${lbPrefix} — 5-SHOT HIGH-FASHION EDITORIAL SPREAD`, '', 'SERIES CONCEPT & CONTINUITY', `Capture the same adult woman across an extensive 5-shot high-fashion editorial spread (${intentContext}). Identical identity, exact same haircut (${hairDesc})${veilLine}, matching hair color (${hairCol}), consistent wardrobe (${outfitDesc}), and unified color grade (${gradeDesc}) across all five frames.`, '', '=== SHOT 1: MACRO BEAUTY PORTRAIT & SKIN LUSTER ===', `Tight macro headshot on ${hairDesc}${veilLine}, skin pores, and ${hideEyes ? 'veiled profile' : 'direct eye contact'}.`, '', '=== SHOT 2: HALF-LENGTH PROFILE & ACCESSORY DETAIL ===', `Waist-up torso crop. Garment: ${outfitDesc}. Accessories: ${accDesc}.`, '', '=== SHOT 3: FULL-LENGTH ARCHITECTURAL SILHOUETTE ===', `Head-to-toe wide composition in ${bgDesc}.`, '', '=== SHOT 4: DYNAMIC IN-BETWEEN MOVEMENT & TURN ===', `Kinetic mid-motion frame. Hair: ${hairDesc}${veilLine}. Expression: ${exprDesc}.`, '', '=== SHOT 5: TACTILE TEXTURE & ACCESSORY MACRO ===', `Artistic close-up accent on ${accDesc} and fabric weave.`, '', 'LIGHTING, CAMERA & FINISH', `Lighting: ${lightDesc}. Camera angle & lens: ${val('angle')}, ${val('lens')}. Style: ${val('style')}. Grade: ${gradeDesc}. Quality: ${qualDesc}. Ratio: ${aspDesc}.`, '', 'IDENTITY & REALISM SAFEGUARDS', chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const f1 = [`${lbPrefix} — SHOT 1: MACRO BEAUTY PORTRAIT & SKIN LUSTER`, '', 'CREATIVE INTENT', `Extreme close-up beauty portrait of the same adult woman ${intentContext}. Razor-sharp photographic focus on the ${facePortraitFocusText}.${hasMalePresence ? ' Solitary female model rule: zero secondary women.' : ''}`, '', 'HAIR & BEAUTY FOCUS', `Hairstyle: ${hairDesc}.${veilClean ? veilClean + '.' : ''}${moistClause} Color: ${hairCol}. Finish: ${hairFin}. Makeup: ${makeupDesc}. Visible skin micro-pores and delicate volume.`, '', 'FRAMING & LIGHTING', `Framing: Intimate macro headshot. ${eyeFocusText} Lighting: ${lightDesc}. Color grade: ${gradeDesc}.`, '', 'IDENTITY & SAFEGUARDS', chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const f2 = [`${lbPrefix} — SHOT 2: HALF-LENGTH PROFILE & ACCESSORY DETAIL`, '', 'CREATIVE INTENT', `Waist-up profile editorial crop capturing neckline, accessories (${accDesc}), and hair silhouette (${intentContext}).${hasMalePresence ? ' Solitary female model rule: zero secondary women.' : ''}`, '', 'WARDROBE & STYLING', `Outfit: ${outfitDesc} (${outfitFitDesc}). Accessories: ${accDesc}.`, '', 'POSE & EXPRESSION', hasMalePresence ? `Interaction: ${maleInterDesc}. Expression: ${exprDesc}. Hair: ${hairDesc}${veilClean}.` : `Pose: ${poseDesc}. Expression: ${exprDesc}. Hand detail: ${gestDesc}. Hair: ${hairDesc}${veilClean}.`, '', 'SETTING & LIGHTING', `Location: ${bgDesc}. Lighting: ${lightDesc}. Color grade: ${gradeDesc}.`, '', 'SERIES CONTINUITY', '• Unbroken continuity with Shot 1.\n' + chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const f3 = [`${lbPrefix} — SHOT 3: FULL-LENGTH ARCHITECTURAL SILHOUETTE`, '', 'CREATIVE INTENT', `Full-length head-to-toe editorial silhouette of the same adult woman against the architectural depth of ${bgDesc}.${hasMalePresence ? ` Interaction: ${maleInterDesc}. Solitary female model rule: zero secondary women.` : ''}`, '', 'WARDROBE & POSTURE', hasMalePresence ? `Complete styling of ${outfitDesc}. Interaction: ${maleInterDesc}. Expression: ${exprDesc}.` : `Complete styling of ${outfitDesc}. Pose: ${poseDesc}. Expression: ${exprDesc}.`, '', 'PERSPECTIVE & SCALE', `Wide environmental composition. Lighting: ${lightDesc}. Color grade: ${gradeDesc}. Aspect ratio: ${aspDesc}.`, '', 'SERIES CONTINUITY', '• Unbroken continuity with Shots 1 and 2.\n' + chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const f4 = [`${lbPrefix} — SHOT 4: DYNAMIC IN-BETWEEN MOVEMENT & TURN`, '', 'CREATIVE INTENT', `Candid editorial in-motion take capturing hair inertia, natural fabric sweep, and authentic spontaneous reaction (${intentContext}).${hasMalePresence ? ' Solitary female model rule: zero secondary women.' : ''}`, '', 'KINETIC DYNAMICS', hasMalePresence ? `Hair: ${hairDesc}${veilClean} moving naturally mid-turn. Interaction: ${maleInterDesc}. Expression: ${exprDesc}.` : `Hair: ${hairDesc}${veilClean} moving naturally mid-turn. Expression: ${exprDesc}.`, '', 'SETTING & LIGHTING', `Location: ${bgDesc}. Lighting: ${lightDesc}. Color grade: ${gradeDesc}.`, '', 'SERIES CONTINUITY', '• Unbroken continuity across the editorial spread.\n' + chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const f5 = [`${lbPrefix} — SHOT 5: TACTILE TEXTURE & ACCESSORY MACRO`, '', 'CREATIVE INTENT', `Artistic close-up macro accent showcasing tactile textile weave, jewelry craftsmanship, and atmospheric light caustics.${hasMalePresence ? ' Solitary female model rule: zero secondary women.' : ''}`, '', 'TEXTURE ACCENT', `Focus on accessories (${accDesc}), tactile texture of ${outfitDesc}, and individual hair strand luster of ${hairDesc}${veilClean}.`, '', 'OPTICAL FINISH', `Creamy background bokeh. Lighting: ${lightDesc}. Color grade: ${gradeDesc}.`, '', 'SERIES CONTINUITY', '• Harmonized material continuity.\n' + chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const allF = [`${lbPrefix} — 5-SHOT HIGH-FASHION EDITORIAL SPREAD`, '', 'SERIES CONCEPT & CONTINUITY', `Capture the same adult woman across an extensive 5-shot high-fashion editorial spread (${intentContext}). Identical identity, exact same haircut (${hairDesc})${veilClean}, matching hair color (${hairCol}), consistent wardrobe (${outfitDesc}), and unified color grade (${gradeDesc}) across all five frames.${hasMalePresence ? ' Solitary female model rule: zero secondary women in any frame.' : ''}`, '', '=== SHOT 1: MACRO BEAUTY PORTRAIT & SKIN LUSTER ===', `Tight macro headshot on ${hairDesc}.${veilClean ? veilClean + '.' : ''} Visible skin pores, and ${hideEyes ? 'veiled profile' : 'direct eye contact'}.`, '', '=== SHOT 2: HALF-LENGTH PROFILE & ACCESSORY DETAIL ===', hasMalePresence ? `Waist-up torso crop. Garment: ${outfitDesc}. Accessories: ${accDesc}. Interaction: ${maleInterDesc}.` : `Waist-up torso crop. Garment: ${outfitDesc}. Accessories: ${accDesc}.`, '', '=== SHOT 3: FULL-LENGTH ARCHITECTURAL SILHOUETTE ===', hasMalePresence ? `Head-to-toe wide composition in ${bgDesc}. Interaction: ${maleInterDesc}.` : `Head-to-toe wide composition in ${bgDesc}.`, '', '=== SHOT 4: DYNAMIC IN-BETWEEN MOVEMENT & TURN ===', hasMalePresence ? `Kinetic mid-motion frame. Hair: ${hairDesc}${veilClean}. Interaction: ${maleInterDesc}. Expression: ${exprDesc}.` : `Kinetic mid-motion frame. Hair: ${hairDesc}${veilClean}. Expression: ${exprDesc}.`, '', '=== SHOT 5: TACTILE TEXTURE & ACCESSORY MACRO ===', `Artistic close-up accent on ${accDesc} and fabric weave.`, '', 'LIGHTING, CAMERA & FINISH', `Lighting: ${lightDesc}. Camera angle & lens: ${val('angle')}, ${val('lens')}. Style: ${val('style')}. Grade: ${gradeDesc}. Quality: ${qualDesc}. Ratio: ${aspDesc}.`, '', (extraLines?.length ? 'ADDITIONAL STYLING DETAILS\n' + extraLines.join('\n') + '\n\n' : '') + 'IDENTITY & REALISM SAFEGUARDS', chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
       return finalizeLbRes({ all: allF, '1': f1, '2': f2, '3': f3, '4': f4, '5': f5 });
     }
 
     if (lookbookFormat === 'contact_6') {
-      const c1 = [`${lbPrefix} — FRAME 1: SETTING ARRIVAL & ENVIRONMENTAL CONTEXT`, '', `Medium-wide establishing shot of the same adult woman arriving in ${bgDesc} (${intentContext}). Outfit: ${outfitDesc}.`, '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
-      const c2 = [`${lbPrefix} — FRAME 2: MACRO BEAUTY HEADSHOT & GAZE`, '', `Intimate beauty macro headshot. Razor-sharp detail and haircut architecture (${hairDesc}${veilLine}). Finish: ${hairFin}. Makeup: ${makeupDesc}.`, '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
-      const c3 = [`${lbPrefix} — FRAME 3: MEDIUM POSED LOOK & GARMENT SILHOUETTE`, '', `Three-quarter fashion crop capturing ${outfitDesc}. Pose: ${poseDesc}. Expression: ${exprDesc}.`, '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
-      const c4 = [`${lbPrefix} — FRAME 4: KINETIC IN-MOTION TURN & HAIR DYNAMICS`, '', `Action freeze frame capturing ${hairDesc}${veilLine} caught mid-turn with natural airborne flyaways. Expression: ${exprDesc}.`, '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
-      const c5 = [`${lbPrefix} — FRAME 5: LOW-ANGLE FULL ENVIRONMENTAL SWEEP`, '', `Low-angle full-length composition in ${bgDesc} featuring ${outfitDesc}. Expression: ${exprDesc}.`, '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const soloRule = hasMalePresence ? ' Solitary female model rule: zero secondary women.' : '';
+      const c1 = [`${lbPrefix} — FRAME 1: SETTING ARRIVAL & ENVIRONMENTAL CONTEXT`, '', `Medium-wide establishing shot of the same adult woman arriving in ${bgDesc} (${intentContext}). Outfit: ${outfitDesc}.${soloRule}`, '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const c2 = [`${lbPrefix} — FRAME 2: MACRO BEAUTY HEADSHOT & GAZE`, '', `Intimate beauty macro headshot. Razor-sharp detail and haircut architecture (${hairDesc}${veilClean}). Finish: ${hairFin}. Makeup: ${makeupDesc}.${soloRule}`, '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const c3 = [`${lbPrefix} — FRAME 3: MEDIUM POSED LOOK & GARMENT SILHOUETTE`, '', hasMalePresence ? `Three-quarter fashion crop capturing ${outfitDesc}. Interaction: ${maleInterDesc}. Expression: ${exprDesc}.${soloRule}` : `Three-quarter fashion crop capturing ${outfitDesc}. Pose: ${poseDesc}. Expression: ${exprDesc}.`, '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const c4 = [`${lbPrefix} — FRAME 4: KINETIC IN-MOTION TURN & HAIR DYNAMICS`, '', hasMalePresence ? `Action freeze frame capturing ${hairDesc}${veilClean} caught mid-turn with natural airborne flyaways. Interaction: ${maleInterDesc}. Expression: ${exprDesc}.${soloRule}` : `Action freeze frame capturing ${hairDesc}${veilClean} caught mid-turn with natural airborne flyaways. Expression: ${exprDesc}.`, '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const c5 = [`${lbPrefix} — FRAME 5: LOW-ANGLE FULL ENVIRONMENTAL SWEEP`, '', hasMalePresence ? `Low-angle full-length composition in ${bgDesc} featuring ${outfitDesc}. Interaction: ${maleInterDesc}. Expression: ${exprDesc}.${soloRule}` : `Low-angle full-length composition in ${bgDesc} featuring ${outfitDesc}. Expression: ${exprDesc}.`, '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
       const c6 = [`${lbPrefix} — FRAME 6: ${(isAiFace || hideEyes) ? 'CANDID POST-SHOT POISE & NATURAL RESET' : 'CANDID POST-SHOT LAUGH & NATURAL RESET'}`, '', (isAiFace || hideEyes) ? 'Calm composed expression with relaxed shoulders and natural post-shot poise.' : 'Spontaneous candid laughter with relaxed facial muscles and relaxed shoulders.', '', `Lighting: ${lightDesc}. Grade: ${gradeDesc}.`, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
-      const allC = [`${lbPrefix} — 6-FRAME EDITORIAL CONTACT SHEET`, '', 'SERIES CONCEPT & CONTINUITY', `Capture the same adult woman across a 6-frame editorial contact sheet (${intentContext}). Exact same identity, haircut (${hairDesc})${veilLine}, hair color (${hairCol}), wardrobe (${outfitDesc}), and color grade (${gradeDesc}).`, '', '=== FRAME 1: SETTING ARRIVAL ===', `Medium-wide establishing in ${bgDesc}.`, '=== FRAME 2: MACRO BEAUTY ===', hideEyes ? `Tight macro headshot on hair veil texture and skin micro-pores.` : `Tight macro headshot with razor-sharp iris detail and skin pores.`, '=== FRAME 3: MEDIUM POSE ===', `${outfitDesc}. Pose: ${poseDesc}. Expression: ${exprDesc}.`, '=== FRAME 4: KINETIC TURN ===', `Hair: ${hairDesc}${veilLine} moving mid-turn.`, '=== FRAME 5: LOW-ANGLE FULL ===', `Full-length sweep in ${bgDesc}.`, `=== FRAME 6: CANDID RESET ===`, (isAiFace || hideEyes) ? 'Natural post-shot composure.' : 'Authentic spontaneous laughter between takes.', '', 'IDENTITY & REALISM SAFEGUARDS', chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
+      const allC = [`${lbPrefix} — 6-FRAME EDITORIAL CONTACT SHEET`, '', 'SERIES CONCEPT & CONTINUITY', `Capture the same adult woman across a 6-frame editorial contact sheet (${intentContext}). Exact same identity, haircut (${hairDesc})${veilClean}, hair color (${hairCol}), wardrobe (${outfitDesc}), and color grade (${gradeDesc}).${soloRule}`, '', '=== FRAME 1: SETTING ARRIVAL ===', `Medium-wide establishing in ${bgDesc}.`, '=== FRAME 2: MACRO BEAUTY ===', hideEyes ? `Tight macro headshot on hair veil texture and skin micro-pores.` : `Tight macro headshot with razor-sharp iris detail and skin pores.`, '=== FRAME 3: MEDIUM POSE ===', hasMalePresence ? `${outfitDesc}. Interaction: ${maleInterDesc}. Expression: ${exprDesc}.` : `${outfitDesc}. Pose: ${poseDesc}. Expression: ${exprDesc}.`, '=== FRAME 4: KINETIC TURN ===', `Hair: ${hairDesc}${veilClean} moving mid-turn.`, '=== FRAME 5: LOW-ANGLE FULL ===', `Full-length sweep in ${bgDesc}.`, `=== FRAME 6: CANDID RESET ===`, (isAiFace || hideEyes) ? 'Natural post-shot composure.' : 'Authentic spontaneous laughter between takes.', '', (extraLines?.length ? 'ADDITIONAL STYLING DETAILS\n' + extraLines.join('\n') + '\n\n' : '') + 'IDENTITY & REALISM SAFEGUARDS', chkBlock, custNote, '', 'AVOID / NEGATIVE GUIDANCE', negsText].filter(Boolean).join('\n');
       return finalizeLbRes({ all: allC, '1': c1, '2': c2, '3': c3, '4': c4, '5': c5, '6': c6 });
     }
 
@@ -510,13 +525,19 @@
     const list = config[fmt] || config.campaign_4;
     if (!list.some(s => s.id === ctx.getActiveShot())) ctx.setActiveShot('all');
     const curShot = ctx.getActiveShot();
-    tabsEl.innerHTML = list.map(s => `<button type="button" class="shot-tab ${s.id === curShot ? 'active' : ''}" data-shot="${s.id}">${s.label}</button>`).join('');
-    tabsEl.querySelectorAll('.shot-tab').forEach(tab => {
+    const sig = `${isLb}|${fmt}|${curShot}`;
+    if (sig === lastShotTabsSig && tabsEl.children.length > 0) return;
+    lastShotTabsSig = sig;
+    tabsEl.innerHTML = list.map(s => `<button type="button" class="shot-tab ${s.id === curShot ? 'active' : ''}" data-shot="${s.id}">${s.label}</button>`).join('')
+      + (root.AfterglowHandoff ? `<button type="button" class="shot-tab" id="btnLbSendStoryboard" title="Send look to Storyboard Sequencer">↗ Storyboard</button><button type="button" class="shot-tab" id="btnLbSendVideo" title="Send look to Video Director">↗ Video</button>` : '');
+    tabsEl.querySelectorAll('.shot-tab[data-shot]').forEach(tab => {
       tab.addEventListener('click', () => {
         ctx.setActiveShot(tab.dataset.shot);
         ctx.buildPrompt();
       });
     });
+    tabsEl.querySelector('#btnLbSendStoryboard')?.addEventListener('click', () => root.AfterglowHandoff?.sendToStudio('storyboard.html'));
+    tabsEl.querySelector('#btnLbSendVideo')?.addEventListener('click', () => root.AfterglowHandoff?.sendToStudio('video.html'));
   }
 
   function syncLookbookUi(ctx) {
@@ -535,7 +556,7 @@
   const filterCat = (id, famField) => (opts, ctx) => {
     const c = ctx.values[famField]?.text;
     if (!c || c === 'all') return opts;
-    const filtered = opts.filter(o => (o.cat && o.cat !== 'General' ? o.cat === c : getItemCategory(id, o) === c));
+    const filtered = opts.filter(o => (o.cat && o.cat !== 'General' && o.cat !== 'all' ? o.cat === c : getItemCategory(id, o) === c));
     return filtered.length ? filtered : opts;
   };
 
@@ -656,8 +677,22 @@
   };
 
   function generateStarterPresets() {
-    const out = [];
-    for (let i = 0; i < 8; i++) out.push(genLook(fields));
+    const curatedSpecs = [
+      { id: 'cur_flash', icon: '⚡', title: 'Direct-Flash Backstage', hair: /bob|shag|wolf|layer/i, outfit: /leather|black|denim|tank/i, background: /loft|whitewash|concrete|studio/i, lighting: /flash/i, style: /flash|candid|35mm/i },
+      { id: 'cur_monsoon', icon: '🌧️', title: 'Monsoon Window Portrait', hair: /wave|curtain|layer|butterfly/i, outfit: /cardigan|knit|linen|cotton/i, background: /window|apartment|cafe|indian/i, lighting: /overcast|window|soft/i, style: /candid|documentary/i },
+      { id: 'cur_golden', icon: '🌅', title: 'Golden-Hour Balcony', hair: /blowout|wave|layer|pony/i, outfit: /silk|satin|slip|halter|dress/i, background: /balcony|terrace|rooftop/i, lighting: /golden|sunset|rim/i, style: /editorial|lifestyle/i },
+      { id: 'cur_minimal', icon: '◻', title: 'Minimalist White Cyc', hair: /sleek|bob|blunt|bun|low/i, outfit: /minimal|tailored|blazer|ivory|white/i, background: /white studio|seamless|cyclorama/i, lighting: /softbox|beauty|bright/i, style: /lookbook|editorial/i }
+    ];
+    const pickMatch = (fid, re) => fields[fid]?.opts?.find(o => o.text && re.test(o.label));
+    const out = curatedSpecs.map(sp => {
+      const set = {};
+      ['hair', 'outfit', 'background', 'lighting', 'style'].forEach(k => {
+        const m = pickMatch(k, sp[k]);
+        if (m) set[k] = m;
+      });
+      return { id: sp.id, icon: sp.icon, title: sp.title, sub: [set.hair?.label || '', set.background?.label || ''].filter(Boolean).join(' · '), set };
+    });
+    for (let i = 0; i < 4; i++) out.push(genLook(fields));
     return out;
   }
   let activeStarterPresets = generateStarterPresets();
@@ -683,11 +718,11 @@
       { id: 'triptych', label: '🎬 1×3 Triptych Series (3 Panels)', keys: ['ps_trip_solo_glance', 'ps_trip_solo_hair_play', 'ps_trip_solo_evening', 'ps_trip_solo_cafelight', 'ps_trip_duo_embrace', 'ps_trip_duo_date', 'ps_trip_duo_golden', 'ps_trip_duo_studio'] }
     ];
     const activeGroup = packGroups.find(g => g.keys.includes(psCollagePack)) || packGroups[0];
-    if (!window._psCollageCat) window._psCollageCat = activeGroup.id;
-    else if (window._psCollageCat !== 'all' && !packGroups.some(g => g.id === window._psCollageCat && g.keys.includes(psCollagePack))) {
-      window._psCollageCat = activeGroup.id;
+    if (!psCollageCat) psCollageCat = activeGroup.id;
+    else if (psCollageCat !== 'all' && !packGroups.some(g => g.id === psCollageCat && g.keys.includes(psCollagePack))) {
+      psCollageCat = activeGroup.id;
     }
-    const curCatId = window._psCollageCat;
+    const curCatId = psCollageCat;
 
     const categorizeOpt = (arr, groups, classifyFn, selIdx) => {
       const buckets = groups.map(g => ({ label: g, items: [] }));
@@ -696,11 +731,11 @@
         `<optgroup label="${ctx.escapeHtml(b.label)}">${b.items.map(({ o, idx }) => `<option value="${idx}" ${idx === selIdx ? 'selected' : ''}>${ctx.escapeHtml(o.label)}</option>`).join('')}</optgroup>`
       ).join('');
     };
-    const buildPoseOpts = (selIdx) => categorizeOpt(pose, ['🔥 Casual Seductive & Candid', '💇‍♀️ Hair & Face Framing', '🪑 Seated & Leaning', '✨ Editorial, Standing & Motion'], (o, idx) => {
+    const buildPoseOpts = (selIdx) => categorizeOpt(pose, ['🔥 Casual Seductive & Candid', '💇‍♀️ Hair & Face Framing', '🪑 Seated & Leaning', '✨ Editorial, Standing & Motion'], (o) => {
       const s = (o.label || '').toLowerCase();
-      if (idx >= 44 || /collarbone|knuckles|nudged forward|wink|arch|3\/4 sideways|leaning slightly forward/.test(s)) return 0;
-      if (/hair|chin|earring|neckline|collar|bracelet/.test(s)) return 1;
-      if (/seat|sit|stool|chair|lean|wall|table|window|floor/.test(s)) return 2;
+      if (/collarbone|knuckles|nudged forward|wink|arch|3\/4 sideways|leaning slightly forward|lip|teas|flirt|sultry|coy|smirk|strap|playful/.test(s)) return 0;
+      if (/hair|chin|earring|neckline|collar|bracelet|tuck|temple|neck|shoulder glance/.test(s)) return 1;
+      if (/seat|sit|stool|chair|lean|wall|table|window|floor|couch|sofa|bed|kneel|crouch/.test(s)) return 2;
       return 3;
     }, selIdx);
     const buildExprOpts = (selIdx) => categorizeOpt(expression, ['🔥 Flirty, Sultry & Playful', '😊 Warm, Candid & Smiling', '✨ Editorial, Poised & Dreamy'], (o) => {
@@ -793,7 +828,7 @@
 
     card.querySelector('#psCollageCatSelect')?.addEventListener('change', e => {
       const nextCat = e.target.value;
-      window._psCollageCat = nextCat;
+      psCollageCat = nextCat;
       const grp = packGroups.find(g => g.id === nextCat);
       if (nextCat !== 'all' && grp && !grp.keys.includes(psCollagePack)) {
         psCollagePack = grp.keys[0];
@@ -810,8 +845,15 @@
     });
     card.querySelectorAll('.ps-grid-layout-btn').forEach(btn => btn.addEventListener('click', () => {
       psCollageGridLayout = btn.dataset.grid;
-      if (psCollageGridLayout === '2x3' && psCollagePack === 'casual_seductive') { psCollagePack = 'six_panel_flirty_mix'; syncPsCustomPanelsFromPack(psCollagePack); }
-      else if (psCollageGridLayout !== '2x3' && /^six_panel_|^balcony_breeze_six$/.test(psCollagePack)) { psCollagePack = 'casual_seductive'; syncPsCustomPanelsFromPack(psCollagePack); }
+      const isSixPack = /^(?:six_panel_|ps_six_|ps_duo_six_|balcony_breeze_six)/.test(psCollagePack);
+      const isTripPack = /^ps_trip_/.test(psCollagePack);
+      if (psCollageGridLayout === '2x3' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isSixPack) {
+        psCollagePack = 'six_panel_flirty_mix'; syncPsCustomPanelsFromPack(psCollagePack);
+      } else if (psCollageGridLayout === 'triptych' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isTripPack) {
+        psCollagePack = 'ps_trip_solo_glance'; syncPsCustomPanelsFromPack(psCollagePack);
+      } else if ((psCollageGridLayout === '2x2' || psCollageGridLayout === 'set') && (isSixPack || isTripPack)) {
+        psCollagePack = 'casual_seductive'; syncPsCustomPanelsFromPack(psCollagePack);
+      }
       renderPsCollageDirector(wrap, ctx);
       ctx.buildPrompt();
     }));
@@ -837,7 +879,7 @@
       let mixes = [];
       try { mixes = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]'); } catch (e) {}
       if (!Array.isArray(mixes)) mixes = [];
-      mixes.unshift({ name: name.trim(), panels: psCustomPanels.map(x => ({ ...x })) });
+      mixes.unshift({ name: name.trim(), grid: psCollageGridLayout, panels: psCustomPanels.map(x => ({ ...x })) });
       try { localStorage.setItem('afterglow-saved-pose-mixes-v1', JSON.stringify(mixes.slice(0, 12))); } catch (e) {}
       renderPsCollageDirector(wrap, ctx);
       ctx.toast(`Saved pose mix "${name.trim()}"!`);
@@ -846,7 +888,14 @@
       try {
         const mixes = JSON.parse(localStorage.getItem('afterglow-saved-pose-mixes-v1') || '[]');
         const m = mixes[Number(b.dataset.mix)];
-        if (m && Array.isArray(m.panels)) { psCustomPanels = m.panels.map(x => ({ ...x })); psCollagePack = 'custom'; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); ctx.toast(`Loaded pose mix "${m.name}"!`); }
+        if (m && Array.isArray(m.panels)) {
+          psCustomPanels = m.panels.map(x => ({ ...x }));
+          if (m.grid && ['2x2', '2x3', 'triptych', 'set'].includes(m.grid)) psCollageGridLayout = m.grid;
+          psCollagePack = 'custom';
+          renderPsCollageDirector(wrap, ctx);
+          ctx.buildPrompt();
+          ctx.toast(`Loaded pose mix "${m.name}"!`);
+        }
       } catch (e) {}
     }));
     card.querySelectorAll('.ps-del-mix').forEach(b => b.addEventListener('click', () => {
@@ -977,8 +1026,12 @@
         card.querySelector('#preserveTextureToggleBtn')?.addEventListener('click', () => {
           preserveHairTexture = !preserveHairTexture;
           ctx.checkState.hairTexturePreserve = preserveHairTexture;
-          if (preserveHairTexture && ctx.fields.hairTexture) {
-            ctx.values.hairTexture = ctx.fields.hairTexture.opts.find(o => o.label.includes('Preserve original')) || ctx.fields.hairTexture.opts[0];
+          if (ctx.fields.hairTexture) {
+            if (preserveHairTexture) {
+              ctx.values.hairTexture = ctx.fields.hairTexture.opts.find(o => o.label.includes('Preserve original')) || ctx.fields.hairTexture.opts[0];
+            } else if (ctx.values.hairTexture?.label?.includes('Preserve original')) {
+              ctx.values.hairTexture = ctx.fields.hairTexture.opts.find(o => o.text && !o.label.includes('Preserve original')) || ctx.fields.hairTexture.opts[0];
+            }
           }
           ctx.renderFields();
           ctx.buildPrompt();
@@ -1026,7 +1079,7 @@
           ctx.renderFields(); ctx.buildPrompt();
         });
         sw.querySelector('#btnPoseGrooming')?.addEventListener('click', () => {
-          ctx.values.malePresence = ctx.fields.malePresence.opts.find(o => o.text === 'female_grooming_men') || ctx.fields.malePresence.opts[5];
+          ctx.values.malePresence = ctx.fields.malePresence.opts.find(o => o.text === 'female_grooming_men') || ctx.fields.malePresence.opts[ctx.fields.malePresence.opts.length - 1];
           const m = ctx.fields.maleInteraction.opts.find(o => o.cat === 'female_grooming_men' && o.text !== 'none');
           if (m) ctx.values.maleInteraction = m;
           ctx.renderFields(); ctx.buildPrompt();
@@ -1050,6 +1103,21 @@
           ctx.renderFields(); ctx.buildPrompt();
         }));
         slot.appendChild(wind);
+      } else if (secId === 'scene') {
+        const lCard = document.createElement('div');
+        lCard.className = 'quick-chips-card';
+        lCard.innerHTML = `<div style="display:flex;align-items:center;gap:8px;"><span>💡</span><strong style="font-size:12px;">Lighting Setup:</strong></div><div style="display:flex;gap:6px;flex-wrap:wrap;"><button type="button" class="btn btn-secondary btn-small" data-light="direct flash">⚡ Direct Flash</button><button type="button" class="btn btn-secondary btn-small" data-light="window">🪟 Soft Window</button><button type="button" class="btn btn-secondary btn-small" data-light="golden">🌅 Golden Rim</button><button type="button" class="btn btn-secondary btn-small" data-light="low-key|moody">🌙 Moody Low-Key</button><button type="button" class="btn btn-secondary btn-small" data-light="overcast">☁️ Overcast Flat</button></div>`;
+        lCard.querySelectorAll('button[data-light]').forEach(btn => btn.addEventListener('click', () => {
+          const re = new RegExp(btn.dataset.light, 'i');
+          const match = ctx.fields.lighting?.opts?.find(o => o.text && re.test(o.label));
+          if (match) {
+            ctx.values.lighting = match;
+            if (ctx.fields.lightingCategory) ctx.values.lightingCategory = ctx.fields.lightingCategory.opts[0];
+            ctx.renderFields();
+            ctx.buildPrompt();
+          }
+        }));
+        slot.appendChild(lCard);
       }
     },
 
@@ -1233,20 +1301,45 @@
     onOutputTypeChange(o, ctx) {
       if (['set', 'triptych', 'contact'].includes(o)) {
         psCollageGridLayout = (o === 'contact' ? '2x3' : o);
-        ctx.setOutputType('collage');
+        if (ctx.getOutputType() !== 'collage') ctx.setOutputType('collage');
       }
       const fWrap = document.getElementById('freeSeriesCountWrap');
       if (fWrap) fWrap.style.display = (ctx.getOutputType() === 'free_series') ? 'flex' : 'none';
       if (ctx.getOutputType() === 'collage' && psCollagePack === 'auto') {
-        psCollagePack = (psCollageGridLayout === '2x3') ? 'six_panel_flirty_mix' : 'casual_seductive';
+        psCollagePack = (psCollageGridLayout === '2x3') ? 'six_panel_flirty_mix' : (psCollageGridLayout === 'triptych' ? 'ps_trip_solo_glance' : 'casual_seductive');
         syncPsCustomPanelsFromPack(psCollagePack);
       }
       const dirWrap = document.getElementById('finishCollageDirectorWrap');
       if (dirWrap) renderPsCollageDirector(dirWrap, ctx);
     },
 
+    onFieldChange(id, o, ctx) {
+      if (id === 'malePresence') {
+        const nextP = o?.text || 'solo';
+        if (nextP === 'solo') {
+          ctx.values.maleInteraction = ctx.fields.maleInteraction.opts.find(x => x.text === 'none') || ctx.fields.maleInteraction.opts[0];
+        } else if (!ctx.values.maleInteraction || ctx.values.maleInteraction.text === 'none' || ctx.values.maleInteraction.cat !== nextP) {
+          const m = ctx.fields.maleInteraction.opts.find(x => x.cat === nextP && x.text !== 'none');
+          if (m) ctx.values.maleInteraction = m;
+        }
+      } else if (id === 'hairTexture') {
+        const isPreserve = !!o?.label?.includes('Preserve original');
+        preserveHairTexture = isPreserve;
+        ctx.checkState.hairTexturePreserve = isPreserve;
+      }
+    },
+
     onCheckChange(id, checked, ctx) {
-      if (id === 'hairTexturePreserve') preserveHairTexture = !!checked;
+      if (id === 'hairTexturePreserve') {
+        preserveHairTexture = !!checked;
+        if (ctx.fields.hairTexture) {
+          if (preserveHairTexture) {
+            ctx.values.hairTexture = ctx.fields.hairTexture.opts.find(o => o.label.includes('Preserve original')) || ctx.fields.hairTexture.opts[0];
+          } else if (ctx.values.hairTexture?.label?.includes('Preserve original')) {
+            ctx.values.hairTexture = ctx.fields.hairTexture.opts.find(o => o.text && !o.label.includes('Preserve original')) || ctx.fields.hairTexture.opts[0];
+          }
+        }
+      }
     },
 
     onRatioChange(r, ctx) {
@@ -1259,6 +1352,10 @@
       styleRef = null;
       freeSeriesCount = 4;
       psCollagePack = 'auto';
+      psCustomPanels = Array.from({ length: 6 }, (_, i) => {
+        const hints = PACK_PANEL_PAIR_HINTS.six_panel_flirty_mix[i] || ['', ''];
+        return { poseIdx: findOptIdx(pose, hints[0], i), exprIdx: findOptIdx(expression, hints[1], i) };
+      });
       psCollageLockHair = true;
       psCollageLockOutfit = true;
       psCollageOverlapHair = false;
@@ -1269,10 +1366,16 @@
       psCollagePresetHairKey = 'butterfly';
       psCollagePresetOutfitKey = 'charcoal_zip';
       psCollagePresetGlassesKey = 'clear_frames';
-      window._psCollageCat = 'auto_custom';
+      psCollageCat = 'auto_custom';
+      lastShotTabsSig = '';
       Object.assign(transferToggles, { hair: true, outfit: false, palette: false, scene: false });
       ctx.setLookbookMode(false, 'all');
       syncLookbookUi(ctx);
+      document.querySelectorAll('#freeSeriesCountWrap .free-series-cnt-btn').forEach(b => {
+        const act = Number(b.dataset.count) === freeSeriesCount;
+        b.classList.toggle('btn-primary', act);
+        b.classList.toggle('btn-secondary', !act);
+      });
     },
 
     serializeState: (ctx) => ({
@@ -1333,7 +1436,7 @@
       const poseStr = (values.pose?.label || '') + ' ' + (val('pose') || '');
       const gestStr = (values.gesture?.label || '') + ' ' + (val('gesture') || '');
       const gazeStr = (values.gaze?.label || '') + ' ' + (val('gaze') || '');
-      const hideRe = /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple|face.*not visible|face.*turned away|turned.*looking away|gazing away|gaze.*away|turned.*away|sideways.*away|gazing.*distance/i;
+      const hideRe = /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple|face.*not visible|face.*turned away|facing away from camera|looking straight away/i;
       const isFaceHidden = hideRe.test(angleStr) || hideRe.test(poseStr) || /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple/i.test(gestStr) || /face.*hidden|hid\w*.*face|face.*not visible/i.test(gazeStr);
 
       const psObfuscMode = values.faceObfuscMode?.text || 'none';
@@ -1355,30 +1458,31 @@
       if (hasPsObfusc) checks.push(`Apply strict face privacy (${(values.faceObfuscMode?.label || psObfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim()}): facial features must remain concealed per chosen obfuscation method with zero clear identity portraits.`);
       if (isPsAiFace) checks.push('Synthesize a fresh, photorealistic, unique face autonomously with natural skin texture, visible pores, and distinct autonomous facial anatomy (completely independent facial bone structure).');
       else {
-        if (isFaceHidden) checks.push('Preserve the same adult woman from the supplied reference, retaining her warm Indian skin tone, body proportions, and hair fiber while respecting that her face is turned sideways looking away and not visible to the lens.');
-        else if (isFullVeil) checks.push('Preserve the same adult woman from the supplied reference, retaining her warm Indian skin tone, body proportions, and hair fiber with ZERO visible eyes, brows, nose, or lips—95–100% of her face hidden cleanly behind a sleek continuous fine-tooth-combed satin hair sheet matched strictly to her haircut length + 3/4 chin-tucked poise.');
-        else if (isPs80_85) checks.push('Preserve the same adult woman from the supplied reference, retaining her warm Indian skin tone and lower-chin/lip texture with ZERO visible eyeballs/pupils/eyebrows—80–85% of her upper face hidden behind a sleek fine-tooth-combed satin hair sheet matched to her haircut length + slight chin dip.');
-        else if (isPs65_70) checks.push('Preserve the same adult woman from the supplied reference, retaining her warm Indian skin tone and lower-cheek texture while keeping forehead, both eyebrows, nose bridge, and one full eye 100% hidden behind a sleek fine-tooth-combed satin sweep + 3/4 chin dip.');
-        else if (psTier === '50' || psTier === '40_45') checks.push('Preserve the same adult woman from the supplied reference through her exposed lower face and single uncovered eye, while keeping the opposite eye 100% hidden behind a continuous sleek glossy diagonal hair sheet matched strictly to her haircut length.');
-        else checks.push('Preserve the same adult woman from the supplied reference, retaining her recognizable facial identity and features; do not replace her with another person or introduce identity drift.');
+        if (isFaceHidden) checks.push('Preserve the same adult woman from the supplied reference, retaining her natural skin tone, body proportions, and hair fiber while respecting that her face is turned away and not visible to the lens.');
+        else if (isFullVeil) checks.push('Preserve the same adult woman from the supplied reference, retaining her natural skin tone, body proportions, and hair fiber with zero visible eyes, brows, nose, or lips—95–100% of her face veiled behind a sleek fine-tooth-combed hair sheet matched to her haircut length + 3/4 chin-tucked poise.');
+        else if (isPs80_85) checks.push('Preserve the same adult woman from the supplied reference, retaining her natural skin tone and lower-chin/lip texture with zero visible eyes or brows—80–85% of her upper face veiled behind a sleek fine-tooth-combed hair sheet matched to her haircut length + slight chin dip.');
+        else if (isPs65_70) checks.push('Preserve the same adult woman from the supplied reference, retaining her natural skin tone and lower-cheek texture while keeping forehead, both eyebrows, nose bridge, and one full eye hidden behind a sleek fine-tooth-combed satin sweep + 3/4 chin dip.');
+        else if (psTier === '50' || psTier === '40_45') checks.push('Preserve the same adult woman from the supplied reference through her exposed lower face and single uncovered eye, while keeping the opposite eye hidden behind a continuous glossy diagonal hair sheet matched to her haircut length.');
+        else checks.push('Preserve the same adult woman from the supplied reference with her recognizable facial identity; no identity drift.');
       }
-      if (effectiveHasMale) checks.push('Strictly feature ONLY one woman in the image—she is the solitary female model. All colleagues, co-models, hair stylists, makeup artists, wardrobe assistants, and groomers interacting with her must strictly be male (completely exclude any secondary women or female background subjects).');
-      else if (checkState.soloSubject || (styleRef && transferToggles?.hair) || styleRef) checks.push('Strictly feature ONLY the single solo female subject in the image; completely exclude any hairdresser, hair stylist, man working on hair, salon staff, stylist hands touching hair, or secondary person from reference photos.');
-      if (checkState.skin) checks.push('Keep natural skin texture, visible pores, realistic facial asymmetry and fine details; no waxy or airbrushed skin.');
-      if (checkState.body) checks.push(isPsAiFace ? 'Render authentic, believable natural body proportions tailored to this newly synthesized model; do not slim, reshape or exaggerate anatomy.' : 'Preserve her natural body proportions; do not slim, reshape or exaggerate anatomy.');
-      if (checkState.skinTone) checks.push(isPsAiFace ? 'Maintain natural, believable warm skin tone with realistic dermal undertones and visible pores (rendered on this newly synthesized model).' : 'Keep skin tone consistent with the reference image and maintain believable colors.');
+      if (effectiveHasMale) checks.push('Solitary female model rule: strictly one woman in frame; all co-stars and crew are male.');
+      else if (checkState.soloSubject || (styleRef && transferToggles?.hair) || styleRef) checks.push('Solo female subject only: exclude any stylist, hairdresser, hands touching hair, or secondary person.');
+      if (checkState.skin && !isFullVeil) checks.push('Natural skin texture with visible micro-pores and subtle asymmetry (no waxy airbrushing).');
+      else if (checkState.skin && isFullVeil) checks.push('Natural visible skin texture with micro-pores on the neck, shoulders, and hands (no waxy airbrushing).');
+      if (checkState.body) checks.push(isPsAiFace ? 'Authentic natural body proportions tailored to this newly synthesized model.' : 'Preserve her natural body proportions without slimming or reshaping.');
+      if (checkState.skinTone && detailLevel === 'full') checks.push(isPsAiFace ? 'Natural warm skin undertones rendered on this newly synthesized model.' : 'Keep skin tone consistent with the reference image.');
 
       const psFullHairDesc = S(getFullHairDescription(ctx));
       const psIsExplicitWetHair = /\bwet\b|\bdamp\b|hydro|ocean-soaked|drenched|post-swim|wet-look/i.test((values.hair?.label || '') + ' ' + psFullHairDesc + ' ' + (values.makeover?.text || ''));
-      if (checkState.hairStrands) {
-        if (isDeepOrHeavyVeil) checks.push('Render a continuous, smooth, fine-tooth-combed glossy satin sheet over the covered facial zone with zero thin patchy skin gaps and zero separated wet spaghetti strings over the mouth.');
-        else if (photoHairMoisture === 'wet') checks.push('Soaked Hair Strand Physics: Heavy saturated wet strand separation, water-clumped hair ribbons clinging smoothly around temples and organic scalp root emergence, with realistic wet weight and zero fluffy flyaways.');
-        else if (photoHairMoisture === 'damp') checks.push('Damp Hair Strand Physics: Cleanly aligned damp hair strands with organic follicle root emergence at the parting, subtle translucent moisture luster along temples, and natural non-uniform light catch.');
-        else checks.push('Render individual hair strands emerging organically from the scalp parting, fine natural baby hairs along temples and nape, subtle micro-flyaways catching ambient light, believable volume, and non-uniform natural sheen (zero plastic or wig-like uniformity).');
+      if (checkState.hairStrands && detailLevel !== 'compact') {
+        if (isDeepOrHeavyVeil) checks.push('Continuous fine-tooth-combed glossy satin sheet over the covered facial zone with zero patchy gaps.');
+        else if (photoHairMoisture === 'wet') checks.push('Soaked Hair Strand Physics: Heavy saturated wet strand separation clinging smoothly around temples with organic scalp emergence.');
+        else if (photoHairMoisture === 'damp') checks.push('Damp Hair Strand Physics: Cleanly aligned damp hair strands with subtle translucent moisture luster and organic root emergence.');
+        else checks.push('Individual hair strands emerging organically from the scalp parting with fine temple baby hairs and subtle flyaways.');
       }
       if (checkState.hairTexturePreserve || preserveHairTexture) {
         const isAiTex = root.AfterglowRefPicker?.isFeatureInherited('hairTexture');
-        checks.push(isPsAiFace ? (isAiTex ? 'Render authentic natural hair strand texture faithfully transferred from the reference photo onto this newly synthesized model.' : 'Render authentic natural hair strand texture freshly synthesized for this new model.') : "Strictly preserve the reference subject's natural organic hair texture, authentic strand density, natural fiber thickness, and organic straight-to-subtle-wave behavior; do not alter her natural hair texture into synthetic curls, artificial waves, or heavy blowout distortion.");
+        checks.push(isPsAiFace ? (isAiTex ? 'Transfer authentic natural hair strand texture from the reference photo onto this newly synthesized model.' : 'Render authentic natural hair strand texture freshly synthesized for this new model.') : "Preserve the reference subject's natural organic hair texture, strand density, and fiber thickness without unrequested perm or synthetic distortion.");
       }
       if (checkState.fabric) checks.push('Render realistic fabric weight, stitching, folds, seams, fit and garment behavior.');
       if (checkState.hands) checks.push('Keep hands, fingers and anatomy believable with natural hand placement.');
@@ -1389,7 +1493,8 @@
         if (isPsAiFace) { if (root.AfterglowRefPicker?.isFeatureInherited('accessories')) checks.push('Style contemporary jewelry harmonized with the wardrobe.'); }
         else checks.push('Retain signature reference accessories when visible and requested, such as glasses, a nose ring or recognizable jewelry.');
       }
-      if (checkState.backgroundReal) checks.push('Use plausible environmental details and a lived-in scene rather than generic or artificial background elements.');
+      const isSeamlessBg = /seamless|white studio|cyclorama|paper backdrop|solid .*backdrop/i.test(val('background') || '');
+      if (checkState.backgroundReal && !isSeamlessBg) checks.push('Use plausible environmental details and a lived-in scene rather than generic or artificial background elements.');
       if (checkState.noMirror) checks.push('Avoid mirrors and reflection-heavy surfaces; do not create duplicate or inaccurate reflections.');
       if (checkState.noText) checks.push('No text overlays, logos, graphic labels or watermarks.');
       if (checkState.candid) checks.push('Keep body language and expression candid, natural and spontaneous rather than stiffly staged.');
@@ -1406,7 +1511,7 @@
           ? (hasMalePresence ? 'Create one finished photorealistic image featuring the female model with the specified male co-star / crew interaction (she is strictly the solitary woman in the frame).' : 'Create one finished photorealistic image featuring strictly one solo female subject with zero other people, no hairstylist, and no hands in her hair.')
           : (hasMalePresence ? 'Create one finished photorealistic image featuring the female model with the specified male co-star / crew interaction (solitary female model rule).' : 'Create one finished photorealistic image.'),
         collage: `Create one 2×2 collage with four clearly distinct poses and expressions. Keep the ${collageKeepText} consistent across all four panels${(!effectiveHasMale && (checkState.soloSubject || styleRef)) ? ' (strictly solo female subject in all frames, no secondary person or stylist)' : (effectiveHasMale ? ' (solitary female model rule: zero secondary women)' : '')}.`,
-        free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical candid 35mm documentary frames separated by thin dark divider borders. Keep the same subject, haircut, outfit, grounded architectural depth, and scene continuity across all ${freeSeriesCount} frames while varying camera angle, focal length, pose, and natural expression per frame.`,
+        free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical candid 35mm documentary frames separated by thin dark divider borders. Keep the same subject, haircut, outfit, grounded architectural depth, and scene continuity across all ${freeSeriesCount} frames while varying camera angle, focal length, pose, and natural expression per frame${effectiveHasMale ? ' (solitary female model rule: zero secondary women)' : ((checkState.soloSubject || styleRef) ? ' (strictly solo female subject only)' : '')}.`,
         set: `Create four separate photorealistic images with different poses and expressions. Keep the ${isPsAiFace ? 'newly synthesized female model' : 'same single woman'}, haircut, outfit and overall visual styling consistent across the set${(checkState.soloSubject || styleRef) ? ' (solo female subject only)' : ''}.`,
         triptych: `Create one three-panel editorial triptych with three distinct candid poses; maintain continuity of identity, hairstyle, outfit and setting across panels${hasMalePresence ? ' (solitary female model rule: zero secondary women)' : ' (solo female subject only)'}.`,
         contact: `Create one six-frame contact sheet with varied candid poses and facial expressions; maintain the same identity, hairstyle, outfit, setting and mood in every frame${hasMalePresence ? ' (solitary female model rule: zero secondary women)' : ' (solo female subject only)'}.`
@@ -1462,9 +1567,10 @@
         if (psVeilRuleObj?.primary) lines.push(psVeilRuleObj.primary);
       } else {
         const psEffectiveMakeup = root.AfterglowRefPicker?.isFeatureInherited('makeup') ? root.AfterglowRefPicker.getInheritedFieldText('makeup') : (psMakeupSafe || val('makeup') || 'natural editorial makeup');
+        const psMakeupClean = psEffectiveMakeup.replace(/^makeup:\s*/i, '');
         const outfitLine = (!overlapOutfitObj?.outfitDesc && root.AfterglowRefPicker?.isFeatureInherited('wardrobe'))
-          ? `• Model (Reference Subject): Identical adult South Asian woman from reference photo wearing exact wardrobe & garment construction from reference photo; makeup: ${psEffectiveMakeup}.`
-          : `• Model (Reference Subject): Identical adult South Asian woman from reference photo wearing ${overlapOutfitObj?.outfitDesc || outfitSummary}; makeup: ${psEffectiveMakeup}.`;
+          ? `• Model (Reference Subject): Same adult woman from reference photo wearing exact wardrobe & garment construction from reference photo; makeup: ${psMakeupClean}.`
+          : `• Model (Reference Subject): Same adult woman from reference photo wearing ${overlapOutfitObj?.outfitDesc || outfitSummary}; makeup: ${psMakeupClean}.`;
         lines.push(outfitLine);
         if (overlapHairObj?.hairDesc) lines.push(`• Signature Post-Makeover Haircut (Collage Overlap Override): Authentic natural hair sculpted into ${overlapHairObj.hairLabel} (${overlapHairObj.hairDesc}).${psFaceCovVal ? ' Face-behind-hair veil: ' + psFaceCovVal + '.' : ''}`);
         else if (root.AfterglowRefPicker?.isFeatureInherited('haircut')) lines.push(`• Signature Post-Makeover Haircut: Replicate the exact hairstyle silhouette, length, haircut, and parting directly from the reference photo.${psFaceCovVal ? ' Face-behind-hair veil: ' + psFaceCovVal + '.' : ''}`);
@@ -1512,7 +1618,7 @@
       let moVal = S(val('makeover'));
       if (isFemaleGroomingMen) moVal = 'the adult female model is captured in an intimate, artisan grooming and pampering session as the active practitioner shaving, detailing, or performing soothing massage on her seated male partner';
       else if (!hasMalePresence && ((styleRef && transferToggles?.hair) || checkState.soloSubject) && /stylist|styling chair|barber detailing|straight[- ]razor/i.test(moVal)) moVal = 'the sleek post-makeover haircut has just been completed, showcasing her finished salon styling with a confident, candid reaction as a solo subject';
-      lines.push(moVal + '.', '', 'HAIR AND BEAUTY');
+      lines.push(moVal ? (moVal.charAt(0).toUpperCase() + moVal.slice(1) + '.') : '', '', 'HAIR AND BEAUTY');
 
       const isRefHaircut = root.AfterglowRefPicker?.isFeatureInherited('haircut');
       const isRefHairTexture = root.AfterglowRefPicker?.isFeatureInherited('hairTexture');
@@ -1525,7 +1631,7 @@
 
       const textureDirective = isRefHairTexture ? root.AfterglowRefPicker.getInheritedFieldText('hairTexture')
         : ((preserveHairTexture || values.hairTexture?.label?.includes('Preserve original'))
-          ? (isPsAiFace ? 'freshly synthesized natural hair texture, realistic strand thickness, strand density, and authentic hair fiber behavior' : "strictly preserve the subject's authentic natural organic hair texture, natural strand thickness, strand density, realistic straight-to-softly-tapered blowout curve, and authentic hair fiber behavior from the reference image")
+          ? (isPsAiFace ? 'freshly synthesized natural hair texture, realistic strand thickness, strand density, and authentic hair fiber behavior' : "preserve the subject's authentic natural hair texture, strand density, and organic fiber behavior from the reference image")
           : (val('hairTexture') || 'natural hair texture with realistic strand separation'));
       const rawPsHairCol = val('hairColor');
       const hairColorDirective = isRefHairColor
@@ -1591,7 +1697,13 @@
       lines.push(`MANDATORY CAMERA & FRAMING OVERRIDE (re-shoot from this exact new camera position): Framing: ${val('framing')}.${val('angle') ? ' Camera angle: ' + val('angle') + '.' : ''} Lens / perspective: ${val('lens')}. Composition: ${val('composition')}. Aspect ratio: ${val('aspect')}.`);
       lines.push('', 'SCENE, LIGHT AND FINISH');
       if (isRefBg) lines.push(`Location: ${root.AfterglowRefPicker.getInheritedFieldText('background')} Lighting: ${val('lighting')}. Photography style: ${val('style')}. Color grade: ${val('grade')}. Image quality: ${val('quality')}.`);
-      else lines.push(`Location: ${S(val('background'))}.${val('placeDetail') ? ' Setting detail: ' + S(val('placeDetail')) + '.' : ''} Lighting: ${val('lighting')}. Photography style: ${val('style')}. Color grade: ${val('grade')}. Image quality: ${val('quality')}.`);
+      else {
+        const psRawBg = S(val('background'));
+        const psBgFinal = isPsAiFace ? neutralizeHeritageForAiFace(psRawBg) : psRawBg;
+        const psRawPlace = val('placeDetail') ? S(val('placeDetail')) : '';
+        const psPlaceFinal = isPsAiFace && psRawPlace ? neutralizeHeritageForAiFace(psRawPlace) : psRawPlace;
+        lines.push(`Location: ${psBgFinal}.${psPlaceFinal ? ' Setting detail: ' + psPlaceFinal + '.' : ''} Lighting: ${val('lighting')}. Photography style: ${val('style')}. Color grade: ${val('grade')}. Image quality: ${val('quality')}.`);
+      }
       lines.push('');
 
       const HAIR_MICRO_IDS = new Set(['fringe', 'parting', 'hairVolume', 'hairAccessories', 'hairTexture', 'hairLength', 'ponyStyle', 'ponyBaseHeight', 'ponyBaseWrap', 'ponyTailStyle', 'ponyTailFall', 'ponyTailEnd', 'sideSweepSide', 'sideSweepFlip', 'sideSweepEnd', 'sideSweepFinish']);
@@ -1622,7 +1734,7 @@
       if (customDirection.trim()) lines.push('', 'ADDITIONAL CREATIVE DIRECTION', customDirection.trim());
       if (isPsAiFace && psRefDirectives?.closingMandate) lines.push('', psRefDirectives.closingMandate);
 
-      let negatives = ['identity drift or a different face', 'unrequested facial feature changes or body reshaping', 'over-smoothed, waxy or plastic skin', 'synthetic hair clumps, wig-like hairline, painted-on scalp part, plastic mannequin hair, uniform CGI hair sheen, or helmet-like hair', 'distorted hands, fingers or anatomy', 'unrealistic fabric, impossible folds or wardrobe artifacts', 'stiff posing, vacant expressions or generic AI-stock-photo styling', 'excessive saturation, oversharpening or fake-looking lighting', 'duplicate accessories, visual glitches or obvious AI artifacts'];
+      let negatives = ['identity drift', 'different face', 'unrequested facial feature changes', 'body reshaping', 'over-smoothed waxy skin', 'plastic skin', 'synthetic hair clumps', 'wig-like hairline', 'painted-on scalp part', 'plastic mannequin hair', 'uniform CGI hair sheen', 'helmet-like hair', 'distorted hands', 'malformed fingers', 'wardrobe artifacts', 'impossible fabric folds', 'stiff posing', 'vacant expressions', 'excessive saturation', 'oversharpening', 'fake AI lighting', 'duplicate accessories', 'obvious AI artifacts'];
       if (isPsAiFace) negatives = negatives.filter(n => !n.includes('identity drift') && !n.includes('unrequested facial feature'));
       if (psRefDirectives?.negativeAdditions?.length) negatives.push(...psRefDirectives.negativeAdditions);
       if (effectiveHasMale) negatives.push('any secondary woman, female co-model, female stylist, female makeup artist, female assistant, or other women in background');
@@ -1646,7 +1758,9 @@
 
       if (detailLevel === 'full') {
         const focusClause = hideEyes ? 'Keep the hairstyle silhouette, draped hair veil, and photographic textures in clear focus' : 'Keep the face and hairstyle in clear focus, with photographic detail and natural imperfections';
-        lines.push('', 'OUTPUT INSTRUCTIONS', `${finalOutputText} ${val('quality')}. ${focusClause}.`);
+        const qStr = val('quality') || '';
+        const qCap = qStr ? qStr.charAt(0).toUpperCase() + qStr.slice(1) + '.' : '';
+        lines.push('', 'OUTPUT INSTRUCTIONS', [finalOutputText, qCap, focusClause + '.'].filter(Boolean).join(' '));
       } else {
         lines.push('', 'OUTPUT', finalOutputText);
       }
@@ -1656,7 +1770,7 @@
         const panelCount = psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4);
         const panelPositions = psCollageGridLayout === '2x3' ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right'] : (psCollageGridLayout === 'triptych' ? ['Left Panel', 'Center Panel', 'Right Panel'] : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
         const psSelHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
-        lines.push('', 'COLLAGE PANEL CHOREOGRAPHY');
+        lines.push('', psCollageGridLayout === 'set' ? '4-SHOT EDITORIAL SET CHOREOGRAPHY' : 'COLLAGE PANEL CHOREOGRAPHY');
         if (pack && pack.twoPerson) lines.push('TWO-PERSON COLLAGE LOCK: Every panel features the exact same two subjects (the woman matching the selected hairstyle/outfit plus her male partner) with consistent wardrobe, lighting, and natural candid chemistry across all panels.');
         if (psCollageLockHair) lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelHairName}.`);
         if (psCollageLockOutfit) lines.push(`OUTFIT LOCK ACROSS ALL PANELS: Every single panel must keep the exact same wardrobe/outfit styling without unrequested swaps.`);
@@ -1682,8 +1796,13 @@
 
       const psMoistLabels = { dry: 'Dry & Blown-out', damp: 'Damp / Misted', wet: 'Soaked Wet' };
       const wIds = (wardrobeMode === 'separates') ? ['topPiece', 'bottomPiece'] : ['outfit'];
-      const sumIds = hasMalePresence ? ['hair', 'hairFaceCoverage', ...wIds, 'malePresence', 'maleInteraction', 'background'] : ['hair', 'hairFaceCoverage', ...wIds, 'pose', 'expression', 'background'];
+      const sumIds = (outputType === 'collage' && isTwoPersonPackActive && !hasMalePresence)
+        ? ['hair', 'hairFaceCoverage', ...wIds, 'background']
+        : (hasMalePresence ? ['hair', 'hairFaceCoverage', ...wIds, 'malePresence', 'maleInteraction', 'background'] : ['hair', 'hairFaceCoverage', ...wIds, 'pose', 'expression', 'background']);
       const summaryTags = sumIds.filter(id => ctx.fields[id] && values[id]).map(id => ({ label: ctx.fields[id].label, value: values[id].label }));
+      if (outputType === 'collage' && psCollagePack !== 'auto') {
+        summaryTags.push({ label: 'Collage Pack', value: COLLAGE_POSE_PACKS[psCollagePack]?.label || psCollagePack });
+      }
       summaryTags.splice(2, 0, { label: 'Moisture', value: psMoistLabels[photoHairMoisture] || 'Dry' });
 
       const fieldStatus = {};
@@ -1694,10 +1813,26 @@
       } else {
         ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
       }
+      if (outputType === 'collage' && psCollagePack !== 'auto') {
+        mark('pose', 'overridden', 'Controlled per panel by Collage Pose Pack', 'collage');
+        mark('expression', 'overridden', 'Controlled per panel by Collage Pose Pack', 'collage');
+      }
+      if (outputType === 'collage') {
+        if (psCollageOverlapHair && psCollagePresetHairKey !== 'keep') mark('hair', 'overridden', 'Overridden by Collage Haircut selector', 'collage');
+        if (psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') mark('outfit', 'overridden', 'Overridden by Collage Outfit selector', 'collage');
+        if (psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') mark('accessories', 'rewritten', 'Combined with Collage Glasses selector', 'collage');
+      }
+      if (styleRef && transferToggles?.hair) mark('hair', 'overridden', 'Transferred from Image 2 style ref', 'ref');
+      if (isTightFraming) mark('footwear', 'ignored', 'Out of frame in tight crop', 'framing');
+      if (values.framing?.text) mark('cameraDistance', 'ignored', 'Superseded by Framing selection', 'framing');
       if (isFaceHidden || hideEyes) {
         const veilWhy = isFaceHidden ? 'Face concealed by pose/angle' : (hasPsObfusc ? 'Masked by privacy obfuscation' : `Occluded by ${psFaceCovLabel || 'heavy hair veil'}`);
         mark('makeup', isFullVeil ? 'ignored' : 'rewritten', veilWhy, 'veil');
         mark('expression', isFaceHidden || isFullVeil ? 'ignored' : 'rewritten', veilWhy, 'veil');
+        ['eyewear', 'eyeLook', 'gaze', 'browStyle'].forEach(id => mark(id, 'ignored', veilWhy, 'veil'));
+      }
+      if (psTier === '95_100' || psObfuscMode === 'turned_away' || psObfuscMode === 'chiaroscuro_shadow') {
+        mark('lipLook', 'ignored', 'Hidden by veil/obfuscation', 'veil');
       }
       if (photoHairMoisture === 'wet') mark('hair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
       else if (photoHairMoisture === 'damp') mark('hair', 'rewritten', 'Damp misted texture applied', 'moisture');
@@ -1739,7 +1874,7 @@
         });
       });
       if (/^#(grooming|men-grooming)$/i.test(window.location.hash)) {
-        ctx.values.malePresence = ctx.fields.malePresence.opts.find(o => o.text === 'female_grooming_men') || ctx.fields.malePresence.opts[5];
+        ctx.values.malePresence = ctx.fields.malePresence.opts.find(o => o.text === 'female_grooming_men') || ctx.fields.malePresence.opts[ctx.fields.malePresence.opts.length - 1];
         const m = ctx.fields.maleInteraction.opts.find(o => o.cat === 'female_grooming_men' && o.text !== 'none');
         if (m) ctx.values.maleInteraction = m;
         api.goSection('pose', false);

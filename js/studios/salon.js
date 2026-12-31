@@ -472,7 +472,13 @@
     ['💇‍♀️ Hand Styling · Indian male barber parting & lifting voluminous hair by hand (no scissors)', 'hand-styling hair check: the Indian male barber in a black polo shirt and wristwatch stands beside the chair, gently lifting and parting her voluminous dark wavy hair near her temple and crown with both hands while she smiles warmly at the camera', 'styling'],
     ['💄 Lip Tint · Male artist applying lip tint with fine brush in local parlor/backstage', 'backstage lip-tint touch-up: the Indian male artist in a collared shirt and metal-band wristwatch leans in closely, applying pink-red lip tint with a fine lip brush while holding a second tube in his other hand as she sits calmly', 'cleanup'],
     ['🪒 Razor Craft · Underarm safety-razor shave on damp skin (Selfie-Arm POV, no heavy lather)', "underarm safety-razor shave (Selfie-POV): the client raises one arm toward the camera lens with a bright candid smile while the barber's hands hold a chrome safety razor cleanly against her underarm hair on damp skin (zero heavy foam lather) and steady near her shoulder strap", 'razor'],
-    ['🪒 Razor Craft · Side-angle underarm safety-razor shave by male barber (no heavy lather)', 'side-angle underarm safety-razor shave: the Indian male barber in a striped shirt leans in from the side holding a black-handled safety razor against her raised underarm on clean damp skin while she smiles brightly at the camera', 'razor']
+    ['🪒 Razor Craft · Side-angle underarm safety-razor shave by male barber (no heavy lather)', 'side-angle underarm safety-razor shave: the Indian male barber in a striped shirt leans in from the side holding a black-handled safety razor against her raised underarm on clean damp skin while she smiles brightly at the camera', 'razor'],
+    ['🎨 Coloring · Foil balayage hand-painting with flat tint brush', 'foil balayage application: the male colorist lifts a fine hair ribbon over a crisp silver foil sheet while sweeping warm creamy lightener evenly with a flat bristle salon tint brush (zero cutting scissors)', 'coloring'],
+    ['🎨 Coloring · Precision root touch-up brush along center parting', 'root touch-up coloring: the male stylist draws a clean parting with a tail comb and glides a flat salon tint brush neatly along new growth at the roots using a mixing bowl nearby (zero shears)', 'coloring'],
+    ['🎨 Coloring · Basin gloss toning rinse & sheen emulsion', 'gloss toning at the washbasin: reclined comfortably at the ceramic shampoo bowl, the male stylist works luminous demi-permanent gloss evenly through damp hair strands with gloved hands (zero cutting tools)', 'coloring'],
+    ['🎨 Coloring · Bleach highlight foil processing check', 'highlight processing check: sitting calmly beneath warm salon lights with neatly folded silver highlight foils layered cleanly around her crown, the male stylist opens one foil corner gently to inspect lift progress', 'coloring'],
+    ['🎨 Coloring · Hooded steamer deep hair-mask conditioning', 'deep conditioning steamer session: relaxed beneath a gentle warm misting salon steamer hood after color treatment, nourishing mask glistening smoothly through damp lengths with calm peaceful eyes', 'coloring'],
+    ['🎨 Coloring · Female model (barber) applying beard/root tint brush to male client', 'active grooming color touch-up: our adult female model (barber) leans calmly beside her seated male client, brushing subtle dark tint precisely along his temple/beard line with a fine salon tint brush', 'coloring']
   ]);
 
   const salonStylist = expandOpts([
@@ -1081,7 +1087,10 @@
       ['multi_angle', 'Multi-Angle Moment Showcase (Wide → Macro Hands → Profile → POV)'],
       ['dual_mirror', 'Dual-Mirror Reveal & Aftercare (Face Framing → Duster → Rear Mirror → Admire)'],
       ['backstage_editorial_flow', 'Editorial Backstage Arc (Wave Set → Clips Drop → Diffuser → Mirror)'],
-      ['close_sensory_macro', 'Close Sensory Macro Arc (Misting → Macro Shears → Clippings → Talc Cloud)']
+      ['close_sensory_macro', 'Close Sensory Macro Arc (Misting → Macro Shears → Clippings → Talc Cloud)'],
+      ['curly_dry_sculpt', 'Curly Dry-Sculpt Journey (Clips → Dry Carving → Channel Sculpt → Reveal)'],
+      ['wet_veil_geometric_chop', 'Wet-Veil Geometric Chop (Comb-Down Veil → Curtain Bangs → Clip Drop → Mirror)'],
+      ['cape_sweep_cleanup', 'Cape Sweep & Cleanup Ritual (Chair Pump → Cape Dusting → Paddle Sweep → Reveal)']
     ] },
     { id: 'active_2p', label: '🛠️ 2-Person: Active Work & Craft', items: [
       ['active_bangs_trim_flirt', '✂️ Active Curtain Bangs Trim & Gaze 2×2'],
@@ -1242,6 +1251,9 @@
     razor_sculpt_flow: ['sectioning_clips', 'feathering_razor_ends', 'foil_nape_shave', 'handheld_mirror_reveal'],
     backstage_editorial_flow: ['wide_shop_bustle', 'macro_hands_tools', 'diffuser_volume', 'barber_satisfied_finish'],
     close_sensory_macro: ['carbon_comb_parting', 'macro_hands_tools', 'duckbill_wave_set', 'talcum_neck_duster'],
+    curly_dry_sculpt: ['cape_neck_strip', 'dry_curl_carving', 'channel_carving_crown', 'front_mirror_admire'],
+    wet_veil_geometric_chop: ['comb_down_veil_soak', 'scissor_curtain_bangs', 'clip_release_drop', 'front_mirror_admire'],
+    cape_sweep_cleanup: ['chair_hydraulic', 'cape_hair_dusting', 'paddle_cape_sweep', 'front_mirror_admire'],
     casual_seductive_reveal: ['postcut_leaning_smirk', 'postcut_arm_lift', 'postcut_coy_turn', 'postcut_playful_wink'],
     flirty_wink_reveal: ['front_mirror_admire', 'postcut_coy_turn', 'postcut_arm_lift', 'postcut_playful_wink'],
     butterfly_wet_to_blowout: ['spray_misting', 'twisted_butterfly_bangs', 'blowout_round_brush', 'front_mirror_admire'],
@@ -1433,9 +1445,9 @@
       .replace(/Dual-Mirror Reveal:?/gi, 'Rear Reveal:')
       .replace(/\bhandheld mirrors?\b/gi, 'rear haircut silhouette')
       .replace(/\bvanity mirrors?\b/gi, 'vanity panel')
-      .replace(/\bwall mirrors?\b/gi, 'station wall')
+      .replace(/\bwall mirrors?\b/gi, 'station wall paneling')
       .replace(/\bmirrored\b/gi, 'styling')
-      .replace(/\bmirrors\b/gi, 'wall panels')
+      .replace(/\bmirrors\b/gi, 'styling wall panels')
       .replace(/\bmirror\b/gi, 'styling station')
       .replace(/\brecursive reflections\b/gi, 'atmospheric depth')
       .replace(/\boptical reflections\b|\blight reflections\b/gi, 'lighting highlights')
@@ -1448,23 +1460,28 @@
       .replace(/ {2,}/g, ' ').trim();
   }
 
-  function sanitizeCapeText(capeText, isFemaleModelBarber) {
+  function sanitizeCapeText(capeText, isFemaleModelBarber, stationMode = 'chair') {
     if (!capeText) return 'a silky black nylon salon cutting cape fastened cleanly at the collar';
-    const hasHardcodedGarment = /kurti|cropped tank|crop top|baby tee|denim shorts|denim cutoffs|denim waistband|bandeau|halter|t-shirt|crewneck|sweater|jeans|button-down|shirt|slacks|trousers/i.test(capeText);
+    const clientNoun = stationMode === 'standing' ? 'standing male client' : (stationMode === 'stool' ? 'male client on the low stool' : 'seated male client');
+    const hasHardcodedGarment = /kurti|cropped tank|crop top|crop vest|baby tee|tank top|denim shorts|denim cutoffs|denim waistband|bandeau|halter|t-shirt|crewneck|sweater|jeans|button-down|shirt|slacks|trousers/i.test(capeText);
     if (isFemaleModelBarber) {
       if (hasHardcodedGarment || /client's|her\b/i.test(capeText)) {
-        if (/pinstriped|striped/i.test(capeText)) return "a retro pinstriped barber cape draped neatly across the seated male client's shoulders and lap";
-        if (/navy/i.test(capeText)) return "a lightweight dark navy salon cape fastened snugly around the seated male client's neck";
-        if (/white/i.test(capeText)) return "a crisp white nylon salon cutting cape draped cleanly over the seated male client's shoulders";
-        if (/terracotta/i.test(capeText)) return "a warm terracotta cotton barber drape fastened cleanly over the seated male client's collar";
-        if (/dusty rose/i.test(capeText)) return "a soft cotton barber cutting drape fastened cleanly around the seated male client's shoulders";
-        return "a silky black nylon salon cutting cape fastened snugly around the seated male client's collar over a crisp white sanitary strip";
+        if (/pinstriped|striped/i.test(capeText)) return `a retro pinstriped barber cape draped neatly across the ${clientNoun}'s shoulders and lap`;
+        if (/navy/i.test(capeText)) return `a lightweight dark navy salon cape fastened snugly around the ${clientNoun}'s neck`;
+        if (/white/i.test(capeText)) return `a crisp white nylon salon cutting cape draped cleanly over the ${clientNoun}'s shoulders`;
+        if (/terracotta/i.test(capeText)) return `a warm terracotta cotton barber drape fastened cleanly over the ${clientNoun}'s collar`;
+        if (/dusty rose/i.test(capeText)) return `a soft cotton barber cutting drape fastened cleanly around the ${clientNoun}'s shoulders`;
+        return `a silky black nylon salon cutting cape fastened snugly around the ${clientNoun}'s collar over a crisp white sanitary strip`;
       }
       return capeText;
     }
     if (hasHardcodedGarment) {
-      let capeBase = capeText.split(/\b(?:revealing|showing|peeking open over|peeking out beneath|leaving a|over a soft|over a black|over an asymmetric|over cropped|over graphic|over fitted|over distressed)\b/i)[0].replace(/,\s*$/, '').trim();
-      return `${capeBase || 'a professional salon cutting cape'}, loosely draped to reveal subtle hints of her chosen under-cape wardrobe`;
+      let capeBase = capeText
+        .replace(/\([^)]*(?:tank|crop|denim|shorts|top|tee|jeans|shirt|vest|halter|bandeau|sweater)[^)]*\)/gi, '')
+        .split(/\b(?:revealing|showing|peeking open over|peeking out beneath|leaving a|over a soft|over a black|over an asymmetric|over cropped|over graphic|over fitted|over distressed)\b/i)[0]
+        .replace(/,\s*$/, '')
+        .trim();
+      return `${capeBase || 'no barber cape'}, loosely open to show her chosen under-cape wardrobe`;
     }
     return capeText;
   }
@@ -1569,6 +1586,22 @@
   let salonCollageOutfitKey = 'charcoal_zip';
   let salonCollageGlassesKey = 'clear_frames';
   let salonCollageGridLayout = '2x2';
+  let salonPresetCat = 'classic';
+  let salonPresetSearch = '';
+
+  const SALON_STAGE_CATEGORIES = expandOpts([
+    ['✦ All Service Stages', 'all'],
+    ['✂️ Cutting & Shears', 'cutting'],
+    ['🪒 Razor & Shave Craft', 'razor'],
+    ['⚡ Clipper & Fade', 'clipper'],
+    ['🧰 Prep & Sectioning', 'prep'],
+    ['🎨 Coloring & Chemical', 'coloring'],
+    ['💨 Blowout & Styling', 'styling'],
+    ['🚿 Wash & Basin', 'wash'],
+    ['♨️ Steam & Hot Towel', 'steam'],
+    ['💆‍♀️ Champi & Scalp Massage', 'champi'],
+    ['✨ Cleanup & Finish', 'cleanup']
+  ]);
 
   const filterCat = (id, famField) => (opts, ctx) => {
     const c = ctx.values[famField]?.text;
@@ -1589,12 +1622,19 @@
     salonBustle: { label: 'Crowd density & bustle', section: 'salonVenueSec', opts: salonBustle, def: 0, fineTune: true },
     salonStationProps: { label: 'Counter & station props', section: 'salonVenueSec', opts: salonStationProps, def: 0, fineTune: true },
 
+    salonStageCategory: { label: 'Service category filter', section: 'salonStageSec', opts: SALON_STAGE_CATEGORIES, def: 0, fineTune: true },
     salonStage: {
       label: () => (salonRole === 'barber' ? 'Barber grooming action & moment' : 'Haircut progress & moment'),
       section: 'salonStageSec',
       opts: salonStage,
       def: 0,
-      filterOpts: (opts) => (salonRole === 'barber' ? opts.filter(isBarberStageOpt) : opts.filter(o => !isBarberStageOpt(o)))
+      filterOpts: (opts, ctx) => {
+        const byRole = (salonRole === 'barber' ? opts.filter(isBarberStageOpt) : opts.filter(o => !isBarberStageOpt(o)));
+        const cat = ctx?.values?.salonStageCategory?.text || 'all';
+        if (!cat || cat === 'all') return byRole;
+        const m = byRole.filter(o => o.cat === cat);
+        return m.length ? m : byRole;
+      }
     },
     salonStylist: { label: 'Barber / Stylist presence', section: 'salonStageSec', opts: salonStylist, def: 0, isVisible: () => salonRole === 'client' },
     salonChairPose: { label: 'Client chair pose & posture', section: 'salonStageSec', opts: salonChairPose, def: 0, isVisible: () => salonRole === 'client' && salonStation === 'chair' },
@@ -1655,12 +1695,12 @@
     salonQuality: { label: 'Photography style & texture', section: 'salonCameraSec', opts: salonQuality, def: 0, fineTune: true },
 
     salonCollageFlow: { label: '2×2 Collage Storyboard Flow', section: 'finish', opts: salonCollageFlow, def: 0 },
-    salonCollageFrame1: { label: 'Panel 1 Scene (Top-Left)', section: 'finish', opts: salonCollageScenes, def: 0 },
-    salonCollageFrame2: { label: 'Panel 2 Scene (Top-Right)', section: 'finish', opts: salonCollageScenes, def: 11 },
-    salonCollageFrame3: { label: 'Panel 3 Scene (Bottom-Left)', section: 'finish', opts: salonCollageScenes, def: 27 },
-    salonCollageFrame4: { label: 'Panel 4 Scene (Bottom-Right)', section: 'finish', opts: salonCollageScenes, def: 26 },
-    salonCollageFrame5: { label: 'Panel 5 Scene (Bottom-Center)', section: 'finish', opts: salonCollageScenes, def: 28 },
-    salonCollageFrame6: { label: 'Panel 6 Scene (Bottom-Right)', section: 'finish', opts: salonCollageScenes, def: 36 }
+    salonCollageFrame1: { label: 'Panel 1 Scene (Top-Left)', section: 'finish', opts: salonCollageScenes, def: Math.max(0, salonCollageScenes.findIndex(s => s.text === 'consultation_chair')) },
+    salonCollageFrame2: { label: 'Panel 2 Scene (Top-Right)', section: 'finish', opts: salonCollageScenes, def: Math.max(0, salonCollageScenes.findIndex(s => s.text === 'scissor_blunt_perimeter')) },
+    salonCollageFrame3: { label: 'Panel 3 Scene (Bottom-Left)', section: 'finish', opts: salonCollageScenes, def: Math.max(0, salonCollageScenes.findIndex(s => s.text === 'side_profile_check')) },
+    salonCollageFrame4: { label: 'Panel 4 Scene (Bottom-Right)', section: 'finish', opts: salonCollageScenes, def: Math.max(0, salonCollageScenes.findIndex(s => s.text === 'front_mirror_admire')) },
+    salonCollageFrame5: { label: 'Panel 5 Scene (Bottom-Center)', section: 'finish', opts: salonCollageScenes, def: Math.max(0, salonCollageScenes.findIndex(s => s.text === 'side_profile_check')) },
+    salonCollageFrame6: { label: 'Panel 6 Scene (Bottom-Right)', section: 'finish', opts: salonCollageScenes, def: Math.max(0, salonCollageScenes.findIndex(s => s.text === 'front_mirror_admire')) }
   };
 
   const STATION_HINTS = {
@@ -1782,12 +1822,12 @@
 
     const curPreset = ctx.values.salonCollageFlow?.text || 'journey';
     const matchedGrp = SALON_PRESET_GROUPS.find(g => g.items.some(([v]) => v === curPreset)) || SALON_PRESET_GROUPS[0];
-    if (!window._salonPresetCat) window._salonPresetCat = matchedGrp.id;
-    else if (window._salonPresetCat !== 'all' && !SALON_PRESET_GROUPS.some(g => g.id === window._salonPresetCat && g.items.some(([v]) => v === curPreset))) {
-      window._salonPresetCat = matchedGrp.id;
+    if (!salonPresetCat) salonPresetCat = matchedGrp.id;
+    else if (salonPresetCat !== 'all' && !SALON_PRESET_GROUPS.some(g => g.id === salonPresetCat && g.items.some(([v]) => v === curPreset))) {
+      salonPresetCat = matchedGrp.id;
     }
-    const curCatId = window._salonPresetCat;
-    const q = (window._salonPresetSearch || '').trim().toLowerCase();
+    const curCatId = salonPresetCat;
+    const q = (salonPresetSearch || '').trim().toLowerCase();
     const buildPresetSelHtml = (catId) => {
       if (q) {
         const matched = SALON_PRESET_GROUPS.map(g => ({ label: g.label, items: g.items.filter(([v, l]) => l.toLowerCase().includes(q) || v.toLowerCase().includes(q)) })).filter(g => g.items.length);
@@ -1829,10 +1869,11 @@
           <span class="collage-director-badge">${gridBadge}</span>
           <h4 class="collage-director-title">Direct Individual Scenes for All ${panelCnt} Collage Panels</h4>
           <p class="collage-director-subtitle">Choose from ${salonCollageScenes.length} authentic salon moments or quick-load curated storyboards.</p>
-          <div id="collageDirectorHints" class="collage-director-hints"></div>
+          <div id="collageDirectorHints" class="collage-director-hints" style="font-size:11px;color:var(--muted);margin-top:4px;">Tip: ${salonRole === 'barber' ? 'Barber mode active — frames swap to female model cutting/shaving male client.' : 'Use Search or Preset Filter to browse curated multi-panel flows.'} ${salonCollageGridLayout === '2x3' ? 'Showing all 6 panels.' : (salonCollageGridLayout === 'triptych' ? 'Showing 3 panels.' : 'Showing 4 panels.')}</div>
         </div>
-        <div class="collage-director-actions">
+        <div class="collage-director-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
           <button type="button" class="btn-director-sync" id="btnSyncStageToCollage">↺ Sync Panel 2 with Haircut Stage</button>
+          ${root.AfterglowHandoff ? `<button type="button" class="btn-director-sync" id="btnSalonSendPhotoshoot" title="Send haircut & style to Makeover Photoshoot">↗ Photoshoot</button><button type="button" class="btn-director-sync" id="btnSalonSendTransform" title="Send look to Before / After Studio">↗ Before/After</button>` : ''}
         </div>
       </div>
       <div class="collage-preset-bar" style="margin-bottom:8px;">
@@ -1846,7 +1887,7 @@
       </div>
       <div class="collage-preset-bar" style="margin-bottom:8px;">
         <label for="collagePresetSearch">Search Presets:</label>
-        <div style="flex:1 1 240px;"><input type="search" id="collagePresetSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search presets (clipper, mist, seductive, blowdry…)" value="${ctx.escapeHtml(window._salonPresetSearch || '')}"></div>
+        <div style="flex:1 1 240px;"><input type="search" id="collagePresetSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search presets (clipper, mist, seductive, blowdry…)" value="${ctx.escapeHtml(salonPresetSearch || '')}"></div>
       </div>
       <div class="collage-preset-bar">
         <label for="collagePresetSelect">Quick Storyboard Preset:</label>
@@ -1905,17 +1946,19 @@
       ctx.buildPrompt();
     };
 
+    card.querySelector('#btnSalonSendPhotoshoot')?.addEventListener('click', () => root.AfterglowHandoff?.sendToStudio('photoshoot.html'));
+    card.querySelector('#btnSalonSendTransform')?.addEventListener('click', () => root.AfterglowHandoff?.sendToStudio('transformation.html'));
     card.querySelector('#collagePresetCatSelect')?.addEventListener('change', e => {
-      window._salonPresetCat = e.target.value;
+      salonPresetCat = e.target.value;
       const grp = SALON_PRESET_GROUPS.find(g => g.id === e.target.value);
       const firstVal = grp?.items?.[0]?.[0];
       if (firstVal && firstVal !== 'custom' && !grp.items.some(([v]) => v === curPreset)) applyPresetKey(firstVal);
       else renderSalonCollageDirector(wrap, ctx);
     });
     card.querySelector('#collagePresetSearch')?.addEventListener('input', e => {
-      window._salonPresetSearch = e.target.value || '';
+      salonPresetSearch = e.target.value || '';
       const sel = card.querySelector('#collagePresetSelect');
-      if (sel) sel.innerHTML = buildPresetSelHtml(window._salonPresetCat || 'classic');
+      if (sel) sel.innerHTML = buildPresetSelHtml(salonPresetCat || 'classic');
     });
     card.querySelector('#collagePresetSelect')?.addEventListener('change', e => {
       const val = e.target.value;
@@ -2017,14 +2060,15 @@
       subToggle: {
         label: 'Client station:',
         getValue: () => salonStation,
+        getHint: (subVal) => (STATION_HINTS[salonRole] || STATION_HINTS.client)[subVal] || '',
         onSelect: (id, ctx) => {
           salonStation = (id === 'stool' || id === 'standing') ? id : 'chair';
           syncSalonStageWithSeatingMode(ctx);
         },
         options: [
-          { id: 'chair', label: '💈 Classic Chair', hint: 'Hydraulic barber chair · standard working distance' },
-          { id: 'stool', label: '🪑 Stool Close-Up', hint: 'Low backless stool · closer face-to-face styling' },
-          { id: 'standing', label: '🧍 Standing Session', hint: 'Both standing upright · zero chair or stool' }
+          { id: 'chair', label: '💈 Classic Chair', hint: () => (STATION_HINTS[salonRole] || STATION_HINTS.client).chair },
+          { id: 'stool', label: '🪑 Stool Close-Up', hint: () => (STATION_HINTS[salonRole] || STATION_HINTS.client).stool },
+          { id: 'standing', label: '🧍 Standing Session', hint: () => (STATION_HINTS[salonRole] || STATION_HINTS.client).standing }
         ]
       },
       clientNote: {
@@ -2052,11 +2096,11 @@
       { id: 'noText', label: 'No text, logo or watermark', detail: 'Keep the photo clean of graphic overlays.', checked: true },
       { id: 'candid', label: 'Candid documentary realism', detail: 'Natural posture, unforced expression and authentic timing.', checked: true }
     ],
-    rerenderFieldIds: new Set(['salonVenueCategory', 'salonHairCategory', 'salonHaircut', 'outfitCategory', 'topCategory', 'bottomCategory', 'salonStage']),
+    rerenderFieldIds: new Set(['salonVenueCategory', 'salonHairCategory', 'salonStageCategory', 'salonHaircut', 'outfitCategory', 'topCategory', 'bottomCategory', 'salonStage']),
 
     sections: [
       { id: 'salonVenueSec', name: 'Salon & Vibe', short: 'VENUE', icon: '💈', desc: 'Reference workflow, authentic salon venue, and neighborhood bustle.', fields: ['mode', 'salonVenue', 'salonTime', 'salonBarberStaff'], fineTuneFields: ['salonVenueCategory', 'salonDesign', 'salonBustle', 'salonStationProps'] },
-      { id: 'salonStageSec', name: 'Haircut & Barber', short: 'STAGE', icon: '✂', desc: 'Pick the in-progress cutting moment and barber presence in frame.', fields: ['salonStage', 'salonStylist', 'salonChairPose', 'salonBarberPose', 'salonStoolType', 'salonBarberProximity', 'salonBarberStoolProximity', 'salonStoolModelPosture', 'salonStandingPose'], fineTuneFields: ['salonExpression', 'salonLotion'] },
+      { id: 'salonStageSec', name: 'Haircut & Barber', short: 'STAGE', icon: '✂', desc: 'Pick the in-progress cutting moment and barber presence in frame.', fields: ['salonStageCategory', 'salonStage', 'salonStylist', 'salonChairPose', 'salonBarberPose', 'salonStoolType', 'salonBarberProximity', 'salonBarberStoolProximity', 'salonStoolModelPosture', 'salonStandingPose'], fineTuneFields: ['salonExpression', 'salonLotion'] },
       { id: 'salonHairSec', name: 'Haircut Style', short: 'HAIR', icon: '💇‍♀️', desc: 'Specify the haircut being cut, face-behind-hair veil %, and authentic hair texture.', fields: ['salonHaircut', 'salonFaceHairCoverage', 'salonHairTexture', 'salonClipperGuard'], fineTuneFields: ['salonHairCategory', 'salonFaceObfuscMode'] },
       { id: 'wardrobe', name: 'Wardrobe & Styling', short: 'WARDROBE', icon: '👗', desc: 'Choose full-look ensembles or two-piece separates (tops & bottoms) for our model.', fields: ['outfit', 'topPiece', 'bottomPiece', 'makeup', 'accessories'], fineTuneFields: ['outfitCategory', 'topCategory', 'bottomCategory', 'midriffStyling', 'outfitFit'] },
       { id: 'salonCameraSec', name: 'Cape & Camera', short: 'CAMERA', icon: '📸', desc: 'Set the draped cutting cape, mirror perspective POV, and salon lighting.', fields: ['salonCape', 'salonCamera', 'salonLighting', 'aspect'], fineTuneFields: ['salonQuality'] },
@@ -2085,8 +2129,12 @@
         card.querySelector('#preserveTextureToggleBtn')?.addEventListener('click', () => {
           preserveHairTexture = !preserveHairTexture;
           ctx.checkState.hairTexturePreserve = preserveHairTexture;
-          if (preserveHairTexture && ctx.fields.salonHairTexture) {
-            ctx.values.salonHairTexture = ctx.fields.salonHairTexture.opts[0];
+          if (ctx.fields.salonHairTexture) {
+            if (preserveHairTexture) {
+              ctx.values.salonHairTexture = ctx.fields.salonHairTexture.opts[0];
+            } else if (/preserve original/i.test(ctx.values.salonHairTexture?.label || '')) {
+              ctx.values.salonHairTexture = ctx.fields.salonHairTexture.opts.find(o => o.text && !/preserve original/i.test(o.label || '')) || ctx.fields.salonHairTexture.opts[1] || ctx.fields.salonHairTexture.opts[0];
+            }
           }
           ctx.renderFields();
           ctx.buildPrompt();
@@ -2105,13 +2153,13 @@
           slot.appendChild(notice);
         }
       } else if (secId === 'salonCameraSec') {
+        const layoutName = salonCollageGridLayout === '2x3' ? '2×3 Contact Sheet' : (salonCollageGridLayout === 'triptych' ? '1×3 Triptych' : (salonCollageGridLayout === 'set' ? '4-Image Set' : '2×2 Storyboard Collage'));
         const banner = document.createElement('div');
         banner.className = 'collage-redirect-hint';
-        banner.innerHTML = `<span>🎬 <strong>Directing a 2×2 Storyboard Collage?</strong> The 4-panel Scene Director is located in the <strong>Finish</strong> step.</span><button type="button" class="btn-director-sync" id="btnGoToCollageDirector">Open 2×2 Director ➔</button>`;
+        banner.innerHTML = `<span>🎬 <strong>Directing a ${layoutName}?</strong> The Collage Scene Director is located in the <strong>Finish</strong> step.</span><button type="button" class="btn-director-sync" id="btnGoToCollageDirector">Open Collage Director ➔</button>`;
         banner.querySelector('#btnGoToCollageDirector')?.addEventListener('click', () => {
           ctx.setOutputType('collage');
           ctx.goSection('finish');
-          ctx.buildPrompt();
         });
         slot.appendChild(banner);
 
@@ -2191,6 +2239,15 @@
           ctx.buildPrompt();
         }));
       }
+      const existingFWrap = document.getElementById('freeSeriesCountWrap');
+      if (existingFWrap) {
+        existingFWrap.style.display = (ctx.getOutputType() === 'free_series') ? 'flex' : 'none';
+        existingFWrap.querySelectorAll('.free-series-cnt-btn').forEach(b => {
+          const act = Number(b.dataset.count) === freeSeriesCount;
+          b.classList.toggle('btn-primary', act);
+          b.classList.toggle('btn-secondary', !act);
+        });
+      }
       const dirWrap = document.getElementById('finishCollageDirectorWrap');
       if (dirWrap) renderSalonCollageDirector(dirWrap, ctx);
     },
@@ -2198,7 +2255,7 @@
     onOutputTypeChange(o, ctx) {
       if (['set', 'triptych', 'contact'].includes(o)) {
         salonCollageGridLayout = (o === 'contact' ? '2x3' : o);
-        ctx.setOutputType('collage');
+        if (ctx.getOutputType() !== 'collage') ctx.setOutputType('collage');
       }
       const fWrap = document.getElementById('freeSeriesCountWrap');
       if (fWrap) fWrap.style.display = (ctx.getOutputType() === 'free_series') ? 'flex' : 'none';
@@ -2206,7 +2263,16 @@
       if (dirWrap) renderSalonCollageDirector(dirWrap, ctx);
     },
 
+    onFieldChange(id, o, ctx) {
+      if (id === 'salonHairTexture') {
+        const isPreserve = /preserve original/i.test(o?.label || '');
+        preserveHairTexture = isPreserve;
+        ctx.checkState.hairTexturePreserve = isPreserve;
+      }
+    },
+
     onApplyPreset(p, ctx) {
+      salonRole = 'client';
       Object.entries(p.set || p.values || {}).forEach(([id, o]) => {
         if (ctx.lockedFields.has(id) || !ctx.fields[id]) return;
         const opt = (typeof o === 'object' && o !== null && ctx.fields[id].opts.includes(o)) ? o : ctx.findOptFuzzy(id, typeof o === 'object' ? o?.label : o);
@@ -2222,14 +2288,15 @@
       }
       if ((ctx.values.salonStage?.label || '').includes('Female model (barber)')) {
         salonRole = 'barber';
-        syncRoleSubToggleUI();
       }
+      syncRoleSubToggleUI();
+      syncSalonStageWithSeatingMode(ctx);
     },
 
     onRandomize(ctx) {
+      const skipIds = new Set(['salonHairCategory', 'salonVenueCategory', 'salonStageCategory', 'mode', 'aspect', 'salonFaceObfuscMode', 'salonCollageFlow', 'salonCollageFrame1', 'salonCollageFrame2', 'salonCollageFrame3', 'salonCollageFrame4', 'salonCollageFrame5', 'salonCollageFrame6']);
       Object.entries(ctx.fields).forEach(([id, f]) => {
-        if (ctx.lockedFields.has(id) || !Array.isArray(f.opts) || !f.opts.length) return;
-        if (id === 'salonHairCategory' || id === 'salonVenueCategory') return;
+        if (ctx.lockedFields.has(id) || skipIds.has(id) || !Array.isArray(f.opts) || !f.opts.length) return;
         if (ctx.isFieldVisible && !ctx.isFieldVisible(id)) return;
         const pool = ctx.getVisibleOpts ? ctx.getVisibleOpts(id) : f.opts;
         if (!pool.length) return;
@@ -2246,8 +2313,17 @@
       syncSalonStageWithSeatingMode(ctx);
     },
 
-    onCheckChange(id, checked) {
-      if (id === 'hairTexturePreserve') preserveHairTexture = !!checked;
+    onCheckChange(id, checked, ctx) {
+      if (id === 'hairTexturePreserve') {
+        preserveHairTexture = !!checked;
+        if (ctx.fields.salonHairTexture) {
+          if (preserveHairTexture) {
+            ctx.values.salonHairTexture = ctx.fields.salonHairTexture.opts[0];
+          } else if (/preserve original/i.test(ctx.values.salonHairTexture?.label || '')) {
+            ctx.values.salonHairTexture = ctx.fields.salonHairTexture.opts.find(o => o.text && !/preserve original/i.test(o.label || '')) || ctx.fields.salonHairTexture.opts[1] || ctx.fields.salonHairTexture.opts[0];
+          }
+        }
+      }
     },
 
     onReset() {
@@ -2266,9 +2342,14 @@
       salonCollageHairKey = 'butterfly';
       salonCollageOutfitKey = 'charcoal_zip';
       salonCollageGlassesKey = 'clear_frames';
-      window._salonPresetCat = 'classic';
-      window._salonPresetSearch = '';
+      salonPresetCat = 'classic';
+      salonPresetSearch = '';
       Object.assign(transferToggles, { hair: true, outfit: true, background: true, pose: false });
+      document.querySelectorAll('#freeSeriesCountWrap .free-series-cnt-btn').forEach(b => {
+        const act = Number(b.dataset.count) === freeSeriesCount;
+        b.classList.toggle('btn-primary', act);
+        b.classList.toggle('btn-secondary', !act);
+      });
     },
 
     serializeState: (ctx) => ({
@@ -2303,7 +2384,10 @@
       } else if (raw.ssm) {
         salonStation = raw.ssm === 'stool' ? 'stool' : 'chair';
       }
-      if (raw.pt !== undefined) preserveHairTexture = !!raw.pt;
+      if (raw.pt !== undefined) {
+        preserveHairTexture = !!raw.pt;
+        if (ctx.checkState) ctx.checkState.hairTexturePreserve = preserveHairTexture;
+      }
       if (raw.tt) Object.assign(transferToggles, raw.tt);
       if (raw.fsc >= 2 && raw.fsc <= 6) freeSeriesCount = Number(raw.fsc);
       if (raw.sch !== undefined) salonCollageHideBust = !!raw.sch;
@@ -2316,6 +2400,7 @@
       if (raw.scok) salonCollageOutfitKey = raw.scok;
       if (raw.scgk) salonCollageGlassesKey = raw.scgk;
       if (raw.scgl) salonCollageGridLayout = raw.scgl;
+      syncSalonStageWithSeatingMode(ctx);
     },
 
     buildPrompt(ctx) {
@@ -2337,7 +2422,7 @@
       const sanitizeStool = (text) => {
         if (!isStool || !text) return text;
         return text
-          .replace(/(?:vintage |classic chrome )?hydraulic Belmont chair|hydraulic barber chair|black leather (?:hydraulic |salon )?styling chair|Belmont chair|tall styling chair/gi, 'low backless salon cutting stool')
+          .replace(/(?:vintage |classic chrome |antique )?(?:Belmont\s+)?hydraulic(?:\s+Belmont|\s+barber)?\s+chair|black leather (?:hydraulic |salon )?styling chair|Belmont chair|tall styling chair/gi, 'low backless salon cutting stool')
           .replace(/hydraulic chair|styling chair|barber chair/gi, 'low backless stool')
           .replace(/hydraulic\s+pump\s+lever/gi, 'low stool frame')
           .replace(/chair\s+back|back\s+of\s+the\s+chair/gi, 'open stool perimeter')
@@ -2348,11 +2433,13 @@
       const sanitizeStanding = (text) => {
         if (!isStanding || !text) return text;
         return text
-          .replace(/(?:vintage |classic chrome |antique )?hydraulic Belmont chair|(?:vintage |classic chrome )?hydraulic barber chair|black leather (?:hydraulic |salon )?styling chair|Belmont chair|tall styling chair|low backless (?:salon )?cutting stool|low backless stool|cutting stool|barber chair|styling chair|hydraulic chair/gi, 'open standing floor space beside the station on a rubber anti-fatigue barber mat')
+          .replace(/(?:vintage |classic chrome |antique )?(?:Belmont\s+)?hydraulic(?:\s+Belmont|\s+barber)?\s+chair|black leather (?:hydraulic |salon )?styling chair|Belmont chair|tall styling chair|low backless (?:salon )?cutting stool|low backless stool|cutting stool|barber chair|styling chair|hydraulic chair/gi, 'open standing floor space beside the station on a rubber anti-fatigue barber mat')
           .replace(/hydraulic\s+pump\s+lever|stool\s+frame|stool\s+rim/gi, 'open standing floor space')
           .replace(/chair\s+back|back\s+of\s+the\s+chair|open\s+stool\s+perimeter/gi, 'open standing perimeter')
           .replace(/tufted Belmont leather headrest|padded leather headrest|crescent headrest|headrest/gi, 'open air behind the neck')
           .replace(/chrome leather armrests|chrome armrests|chair armrest|leather armrest|armrests?/gi, 'the open standing space')
+          .replace(/as he reclines(?:\s+calmly|\s+comfortably)?/gi, 'as he stands calmly')
+          .replace(/\breclines(?:\s+calmly|\s+comfortably)?/gi, 'stands calmly')
           .replace(/seated male client/gi, 'standing male client')
           .replace(/seated female client/gi, 'standing female client')
           .replace(/\b(?:seated|sitting|perched)\s+(?:calmly\s+|comfortably\s+|upright\s+|squarely\s+)?(?:in|on)\s+(?:the\s+|a\s+)?(?:low\s+backless\s+(?:salon\s+)?(?:cutting\s+)?stool|rubber\s+anti-fatigue\s+barber\s+mat|open\s+standing\s+floor\s+space[^,.;]*|barber\s+chair|hydraulic\s+chair|styling\s+chair|chair|stool)/gi, 'standing upright beside the station')
@@ -2383,6 +2470,8 @@
           .replace(/the female client(?:'s)?/gi, m => (m.endsWith('s') || m.endsWith('S')) ? `the ${maleClientNoun}'s` : `the ${maleClientNoun}`)
           .replace(/female client/gi, 'male client')
           .replace(/female customer/gi, 'male customer')
+          .replace(/two male barbers present in the shop:\s*one lead (?:female model \(barber\)|male barber)/gi, 'one lead female model (barber) and one male assistant barber working in the shop')
+          .replace(/two male barbers present:\s*an experienced lead (?:female model \(barber\)|male barber)/gi, 'an experienced lead female model (barber) with a junior male apprentice')
           .replace(/two male barbers present and actively working/gi, 'the female model (barber) and one male assistant barber working side by side')
           .replace(/three male barbers working/gi, 'the female model (barber) and two male assistant barbers working')
           .replace(/second male barber/gi, 'male assistant barber')
@@ -2467,22 +2556,35 @@
       const cleanUiLabel = (lbl) => String(lbl || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
       const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
       if (salonCollageGridLayout === '2x3') activeSalonFrames.push(values.salonCollageFrame5?.text, values.salonCollageFrame6?.text);
-      const stageCheckBlob = (stageLabelVal + ' ' + stageText + (outputType === 'collage' ? ' ' + activeSalonFrames.join(' ') : '')).toLowerCase();
+      const stageCheckBlob = (stageLabelVal + ' ' + stageText + (outputType === 'collage' ? ' ' + activeSalonFrames.join(' ').replace(/_/g, ' ') : '')).toLowerCase();
       const hairCheckBlob = (salonHairLower + ' ' + haircutText).toLowerCase();
       const isExplicitWetStage = /spray bottle|water mist|mist soak|spray-soak|water-mist soak|towel blotting damp|towel-squeezing|towel-scrubbing|shampoo basin|shampoo bowl|conditioning mask|comb-down veil/i.test(stageCheckBlob);
       const isExplicitDryStage = /blowout|blow-dry|hairdryer|flat-iron|c-curve beveling|round-brush|round brush|curling wand|curling iron|hot iron|thermal styling|brushing dry|comb-out dry|dry visual carving|dry freehand|dry sculpting|curl-by-curl dry|loose hair blast/i.test(stageCheckBlob);
       const isExplicitWetCut = /\bwet\b|\bdamp\b|hydro|ocean-soaked|drenched|post-swim/i.test(hairCheckBlob);
 
       const detectActiveTool = (blob) => {
+        if (/alum\s*block|potassium\s*alum/i.test(blob)) return 'alum_block';
+        if (/champi|head\s*massage|scalp\s*massage|oil\s*pour|thapki/i.test(blob) && !/shears|scissors|clipper|trimmer|razor/i.test(blob)) return 'champi_hands';
+        if (/shampoo\s*basin|shampoo\s*bowl|rinse\s*hose|lather.*shampoo|washing.*hair/i.test(blob) && !/shears|scissors|clipper|trimmer|razor/i.test(blob)) return 'shampoo_hands';
+        if (/hand[- ]styling|no\s*scissors/i.test(blob)) return 'comb';
+        if (/lip[- ]tint|lip\s*brush/i.test(blob)) return 'lip_brush';
+        if (/flame\s*wand|singe|fire\s*thread/i.test(blob)) return 'flame_wand';
+        if (/eyebrow\s*(?:arch\s*)?shav|brow\s*shav/i.test(blob)) return 'eyebrow_shavette';
+        if (/safety[- ]razor|underarm.*shav|armpit.*shav|body.*shav|chest.*shav/i.test(blob)) return 'safety_razor_body';
+        if (/hot\s*(?:eucalyptus\s*)?(?:barber\s*)?towel|steam\s*towel|nape\s*steam/i.test(blob) && !/shears|scissors|clipper|trimmer|razor/i.test(blob)) return 'steam_towel_nape';
+        if (/tint\s*brush|balayage|root\s*touch[- ]?up|foil\s*highlight|gloss\s*toning/i.test(blob)) return 'color_brush';
+        if (/dual[- ]mirror|handheld\s*mirror\s*reveal|rear\s*mirror\s*check/i.test(blob) && !/shears|scissors|clipper|trimmer|razor/i.test(blob)) return 'mirror_reveal';
+        if (/section(?:ing)?\s*clips?|duckbill\s*clip|butterfly\s*clip/i.test(blob) && !/shears|scissors|clipper|trimmer|razor/i.test(blob)) return 'section_clips';
         if (/foil\s*shaver|dual[- ]foil|rotary\s*shaver|titanium\s*foil|shaver\s*cylinders|electric\s*shaver/i.test(blob)) return 'shaver';
         if (/straight\s*razor|shavette|feather\s*razor|feathering\s*razor|lather.*razor|razor\s*pass|razor[- ]freehand|razor\s*cleanup|razor\s*sculpting|razor\s*detailing|dermaplaning/i.test(blob)) return 'razor';
         if (/t[- ]blade|zero[- ]gap|edger|detail\s*trimmer|\btrimmers?\b/i.test(blob)) return 'trimmer';
         if (/clipper\s*pass|#\d+\s*guard|guard\s*clipper|fade\s*clipper|cordless\s*clipper|undercut\s*buzz|clipper\s*cut/i.test(blob)) return 'clipper';
         if (/wide[- ]tooth|carbon[- ]comb\s*detang|normal\s*combing|zero\s*cutting\s*tools|pintail\s*comb|tail\s*comb.*zero|comb[- ]through/i.test(blob) && !/shears|scissors|clipper|trimmer|razor|dryer|flat[- ]iron/i.test(blob)) return 'comb';
-        if (/hairdryer|blowout|blow[- ]dry|diffuser|round[- ]brush|flat[- ]iron|curling/i.test(blob)) return 'dryer';
+        if (/hairdryer|blowout|blow[- ]dry|diffuser|round[- ]brush|flat[- ]iron|curling|steamer\s*hood/i.test(blob)) return 'dryer';
         if (/spray\s*bottle|water\s*mist(?:ing)?/i.test(blob) && !/shears|scissors|clipper|trimmer|razor/i.test(blob)) return 'spray';
         if (/neck\s*duster|horsehair.*brush|paddle\s*brush|talcum\s*powder.*duster/i.test(blob) && !/shears|scissors|clipper|trimmer|razor/i.test(blob)) return 'duster';
-        return 'shears';
+        if (/shears|scissors|point[- ]cut|slide[- ]cut|club[- ]cut|blunt\s*cut|layer|trim|bob|chop|bangs/i.test(blob)) return 'shears';
+        return 'comb';
       };
       const activeTool = detectActiveTool(stageCheckBlob);
       const isClipperOverComb = /(?:clipper|trimmer)[- ]over[- ]comb|flat-?top\s+comb.*(?:clipper|trimmer)|barber\s+comb.*cordless\s+(?:clipper|trimmer)/i.test(stageCheckBlob);
@@ -2490,28 +2592,36 @@
       const isOverComb = isClipperOverComb || isScissorOverComb;
       const overCombToolName = isClipperOverComb ? (activeTool === 'trimmer' ? 'gleaming brushed-silver cordless detail trimmer' : 'gleaming brushed-silver cordless hair clipper') : 'open gleaming brushed-silver stainless steel barber scissors';
       const detectToolsInBlob = (blob) => {
+        const normBlob = String(blob || '').replace(/_/g, ' ');
         const tSet = new Set();
-        const sOver = /scissor[- ]over[- ]comb|barber\s+comb.*(?:shears|scissors)|pocket\s+comb.*(?:shears|scissors)|comb-over\s+shear|(?:shears|scissors).*outer\s+(?:white\s+)?comb/i.test(blob);
-        const cOver = /(?:clipper|trimmer)[- ]over[- ]comb|flat-?top\s+comb.*(?:clipper|trimmer)|barber\s+comb.*cordless\s+(?:clipper|trimmer)/i.test(blob);
+        const sOver = /scissor[- ]over[- ]comb|barber\s+comb.*(?:shears|scissors)|pocket\s+comb.*(?:shears|scissors)|comb-over\s+shear|(?:shears|scissors).*outer\s+(?:white\s+)?comb/i.test(normBlob);
+        const cOver = /(?:clipper|trimmer)[- ]over[- ]comb|flat-?top\s+comb.*(?:clipper|trimmer)|barber\s+comb.*cordless\s+(?:clipper|trimmer)/i.test(normBlob);
         if (sOver) tSet.add('over_comb_scissor');
         if (cOver) tSet.add('over_comb_clipper');
-        if (/foil\s*shaver|dual[- ]foil|rotary\s*shaver|titanium\s*foil|shaver\s*cylinders|electric\s*shaver/i.test(blob)) tSet.add('shaver');
-        if (/straight\s*razor|shavette|feather\s*razor|feathering\s*razor|lather.*razor|razor\s*pass|razor[- ]freehand|razor\s*cleanup|razor\s*sculpting|razor\s*detailing|dermaplaning/i.test(blob)) tSet.add('razor');
-        if (/t[- ]blade|zero[- ]gap|edger|detail\s*trimmer|\btrimmers?\b/i.test(blob) && !cOver) tSet.add('trimmer');
-        if (/clipper\s*pass|#\d+\s*guard|guard\s*clipper|fade\s*clipper|cordless\s*clipper|undercut\s*buzz|clipper\s*cut/i.test(blob) && !cOver) tSet.add('clipper');
-        if ((/\bshears?\b|\bscissors?\b|point[- ]cut|slide[- ]cut|club[- ]cut|thinning\s*shear|channel\s*carving/i.test(blob)) && !sOver) tSet.add('shears');
-        if (/hairdryer|blowout|blow[- ]dry|diffuser|round[- ]brush|round\s*brush|flat[- ]iron|straightener/i.test(blob)) tSet.add('dryer');
-        if (/spray\s*bottle|mist(?:ing)?\s+hair/i.test(blob)) tSet.add('spray');
-        if (/neck\s*duster|horsehair.*brush|paddle\s*brush/i.test(blob)) tSet.add('duster');
-        if (/wide[- ]tooth|carbon[- ]comb|pintail\s*comb|tail\s*comb|neem\s*wood\s*comb|comb[- ]through/i.test(blob) && !tSet.size) tSet.add('comb');
+        if (/alum\s*block/i.test(normBlob)) tSet.add('alum_block');
+        if (/champi|scalp\s*massage/i.test(normBlob)) tSet.add('champi_hands');
+        if (/shampoo\s*basin|shampoo\s*bowl/i.test(normBlob)) tSet.add('shampoo_hands');
+        if (/tint\s*brush|balayage|foil\s*highlight/i.test(normBlob)) tSet.add('color_brush');
+        if (/hot\s*towel|steam\s*towel|nape\s*steam/i.test(normBlob)) tSet.add('steam_towel_nape');
+        if (/safety[- ]razor|armpit\s*shave|chest.*shave|body.*shave/i.test(normBlob)) tSet.add('safety_razor_body');
+        if (/foil\s*shaver|foil\s*nape|dual[- ]foil|rotary\s*shaver|titanium\s*foil|shaver\s*cylinders|electric\s*shaver/i.test(normBlob)) tSet.add('shaver');
+        if (/straight\s*razor|shavette|feather\s*razor|feathering\s*razor|lather.*razor|razor\s*pass|razor[- ]freehand|razor\s*cleanup|razor\s*sculpting|razor\s*detailing|razor\s*perimeter|dermaplaning/i.test(normBlob)) tSet.add('razor');
+        if (/t[- ]blade|zero[- ]gap|edger|detail\s*trimmer|\btrimmers?\b/i.test(normBlob) && !cOver) tSet.add('trimmer');
+        if (/clipper\s*pass|#\d+\s*guard|guard\s*clipper|fade\s*clipper|cordless\s*clipper|undercut\s*buzz|clipper\s*cut/i.test(normBlob) && !cOver) tSet.add('clipper');
+        if ((/\bshears?\b|\bscissors?\b|point[- ]cut|slide[- ]cut|club[- ]cut|thinning\s*shear|channel\s*carving/i.test(normBlob)) && !sOver) tSet.add('shears');
+        if (/hairdryer|blowout|blow[- ]dry|diffuser|round[- ]brush|round\s*brush|flat[- ]iron|straightener/i.test(normBlob)) tSet.add('dryer');
+        if (/spray\s*bottle|spray\s*mist|mist(?:ing)?\s+hair/i.test(normBlob)) tSet.add('spray');
+        if (/neck\s*duster|horsehair.*brush|paddle\s*brush|talcum\s*neck\s*duster/i.test(normBlob)) tSet.add('duster');
+        if (/wide[- ]tooth|carbon[- ]comb|pintail\s*comb|tail\s*comb|neem\s*wood\s*comb|comb[- ]through/i.test(normBlob) && !tSet.size) tSet.add('comb');
         if (!tSet.size) tSet.add(activeTool);
         return Array.from(tSet);
       };
       const stageOnlyBlob = (stageLabelVal + ' ' + stageText).toLowerCase();
+      const isNoHeavyLather = /no heavy lather|zero heavy foam|no foam|damp skin/i.test(stageOnlyBlob);
       const activeToolList = (outputType === 'collage') ? detectToolsInBlob(stageCheckBlob) : (isOverComb ? [isClipperOverComb ? 'over_comb_clipper' : 'over_comb_scissor'] : [activeTool]);
-      const isBladeShaveOnly = (outputType !== 'collage')
+      const isBladeShaveOnly = !isNoHeavyLather && ((outputType !== 'collage')
         ? (/straight[- ]razor|shavette|beard.*shave|armpit.*shave|chest.*shave|body.*shave|nape.*shave|foil\s*shaver|underarm.*shav|warm\s*lather.*razor/i.test(stageOnlyBlob) && !/scissor|shears|blunt\s*cut|big[- ]chop|crown\s*layer|buzz\s*cut|hair\s*clippings/i.test(stageOnlyBlob))
-        : (activeToolList.every(t => ['razor', 'shaver', 'duster'].includes(t)) && !/scissor|shears|clipper|trimmer/i.test(stageCheckBlob));
+        : (activeToolList.every(t => ['razor', 'shaver', 'duster'].includes(t)) && !/scissor|shears|clipper|trimmer/i.test(stageCheckBlob)));
       const salonSurfaceMode = isBladeShaveOnly ? 'lather_shave' : (salonHairMoisture === 'dry' ? 'dry_haircut' : '');
 
       const moistureDescriptions = {
@@ -2617,7 +2727,7 @@
       const stylistLabel = S(cleanUiLabel(rawStylistLabel)) || 'Male barber';
       const curSalonFlow = values.salonCollageFlow?.text || '';
       const isActive2pPreset = SALON_PRESET_GROUPS.some(g => (g.id === 'active_2p' || g.id === 'sexy_2p' || g.id === 'shaving_barber') && g.items.some(([v]) => v === curSalonFlow));
-      const twoPersonRe = /^(flirt_|active_flirt_|stool_|barber_satisfied_finish|spray_misting|carbon_comb_parting|sectioning_clips|scissor_|thinning_shears_bulk|razor_|feathering_razor_ends|blowout_|diffuser_volume|talcum_|cape_|shampoo_basin|scalp_massage_rinse|handheld_mirror_reveal|foil_nape_shave|armpit_shave|chest_hair_shave|body_hair_shave|post_shave_balm)/;
+      const twoPersonRe = /^(flirt_|active_flirt_|stool_|barber_satisfied_finish|spray_misting|carbon_comb_parting|sectioning_clips|scissor_|thinning_shears_bulk|razor_|feathering_razor_ends|blowout_|diffuser_volume|talcum_|cape_|shampoo_basin|scalp_massage_rinse|handheld_mirror_reveal|foil_nape_shave|armpit_shave|chest_hair_shave|body_hair_shave|post_shave_balm|comb_through_dry|chair_hydraulic|paddle_cape_sweep|macro_hands_tools|over_shoulder_mirror|wide_shop_bustle|nape_triangle_carve|nape_hot_towel_press|barber_nape_)/;
       const hasTwoPersonFrame = (outputType === 'collage') && (isActive2pPreset || activeSalonFrames.some(f => twoPersonRe.test(f || '')));
       const isSoloClient = !isFemaleModelBarber && !hasTwoPersonFrame && rawStylistLabel.toLowerCase().includes('solo client');
 
@@ -2698,6 +2808,7 @@
       const cleanSalonExpr = sanitizeHiddenFaceText(isAiFace ? sanitizeForAiFace(rawExpr) : rawExpr, hideEyes, salonVeilTier, salonObfuscMode);
 
       const toMalePronouns = (txt) => String(txt || '')
+        .replace(/\bfeminine confidence\b/gi, 'composed masculine confidence')
         .replace(/\bherself\b/gi, 'himself')
         .replace(/\bhers\b/gi, 'his')
         .replace(/\b(with|to|for|at|behind|beside|facing|near|around|over|into|from|on|by|toward|towards|past|against|above|beneath|under|alongside)\s+her\b/gi, '$1 him')
@@ -2729,7 +2840,7 @@
         lines.push(isSoloClient ? 'Active hair work: the female client stands calmly as a solo subject.' : `Active hair work: ${stageText}.`);
         const stPose = root.AfterglowRefPicker?.isFeatureInherited('pose') ? root.AfterglowRefPicker.getInheritedFieldText('pose') : (standingPoseVal || 'standing upright on the rubber anti-fatigue barber mat facing the mirror');
         lines.push(`Standing client pose & posture: ${stPose}.`);
-        if (cleanSalonExpr) lines.push(`Client expression & reaction: ${cleanSalonExpr}.`);
+        if (cleanSalonExpr && !(isFaceHidden || salonVeilTier === '95_100' || salonVeilTier === '80_85')) lines.push(`Client expression & reaction: ${cleanSalonExpr}.`);
         lines.push('');
         lines.push(isSoloClient ? 'SOLO CLIENT PRESENCE' : 'BARBER / STYLIST PRESENCE');
         lines.push(isSoloClient ? 'Stylist presence: Zero barbers or stylists present in frame.' : `Stylist presence: ${sanitizeStation(stylistText)}.`, '');
@@ -2738,13 +2849,13 @@
         lines.push(`Seating setup: The female client is perched on a ${stoolTypeVal.replace(/^(?:a|an|the)\s+/i, '')}, backless with zero headrest or armrests.`);
         if (!isSoloClient) lines.push(`Barber proximity & body contact: The male barber stands directly behind her, ${stoolProxVal}.`);
         lines.push(isSoloClient ? 'Active hair work: the female client sits calmly as a solo subject.' : `Active hair work: ${stageText}.`);
-        lines.push(`Client posture & expression: ${stoolPostVal}.${cleanSalonExpr ? ' Client facial reaction: ' + cleanSalonExpr + '.' : ''}`, '');
+        lines.push(`Client posture & expression: ${stoolPostVal}.${(cleanSalonExpr && !(isFaceHidden || salonVeilTier === '95_100' || salonVeilTier === '80_85')) ? ' Client facial reaction: ' + cleanSalonExpr + '.' : ''}`, '');
       } else {
         lines.push('HAIRCUT STAGE & ACTIVE ACTION');
         lines.push(isSoloClient ? 'Haircut progress: the female client sits calmly as a solo subject.' : `Haircut progress: ${stageText}.`);
         const cPose = root.AfterglowRefPicker?.isFeatureInherited('pose') ? root.AfterglowRefPicker.getInheritedFieldText('pose') : sanitizeHiddenFaceText(S(val('salonChairPose')), hideEyes, salonVeilTier, salonObfuscMode);
         if (cPose) lines.push(`Client chair pose & body posture: ${cPose}.`);
-        if (cleanSalonExpr) lines.push(`Client expression & reaction: ${cleanSalonExpr}.`);
+        if (cleanSalonExpr && !(isFaceHidden || salonVeilTier === '95_100' || salonVeilTier === '80_85')) lines.push(`Client expression & reaction: ${cleanSalonExpr}.`);
         lines.push('');
         lines.push(isSoloClient ? 'SOLO CLIENT PRESENCE' : 'BARBER / STYLIST PRESENCE');
         lines.push(isSoloClient ? 'Stylist presence: Zero barbers or stylists present in frame.' : `Stylist presence: ${stylistText}.`, '');
@@ -2758,8 +2869,7 @@
       const effTexText = root.AfterglowRefPicker?.isFeatureInherited('hairTexture') ? root.AfterglowRefPicker.getInheritedFieldText('hairTexture') : hairTextureText;
 
       if (isFemaleModelBarber) {
-        lines.push('GROOMING SERVICE & MODEL STYLING');
-        lines.push(`Grooming service on male client: ${stageText}.`);
+        lines.push('MODEL BARBER PERSONAL STYLING');
         lines.push(`Female model's personal hair: Her hair is freshly cut and styled into ${effCutText}. Hair texture: ${effTexText}. Moisture state: ${moistureDescriptions[salonHairMoisture]}.`);
       } else {
         lines.push('HAIRSTYLE BEING CUT');
@@ -2778,13 +2888,17 @@
 
       const rawCapeVal = val('salonCape') || '';
       const isNoCapeOrStandingSpecial = /no barber cape|no-cape|shoulder towel|unsnapped open-collar|barber smock|half-length standing stylist apron/i.test(rawCapeVal + ' ' + (values.salonCape?.label || ''));
-      let capeText = sanitizeCapeText(sanitizeStation(S(rawCapeVal)), isFemaleModelBarber);
+      let capeText = sanitizeStation(sanitizeCapeText(S(rawCapeVal), isFemaleModelBarber, salonStation));
+      const isNonClippingStage = isBladeShaveOnly || ['wash', 'prep', 'champi', 'steam', 'coloring'].includes(values.salonStage?.cat || '');
+      if (isNonClippingStage) {
+        capeText = capeText.replace(/,?\s*(?:contrasting sharply with|sprinkled with|dusted with|covered with)[^.;,]*clippings[^.;,]*/gi, '').trim();
+      }
       if (isStanding && !isNoCapeOrStandingSpecial && !/while standing|hanging straight down/i.test(capeText)) {
         capeText = `${capeText.replace(/\.?\s*$/, '')}, draped cleanly hanging straight down past the waist/knees while standing`;
       }
       lines.push('CUTTING CAPE & SALON DETAILS');
       lines.push(isFemaleModelBarber
-        ? `Draped cape on male client: ${capeText}${isStanding ? ' (on the standing male client).' : (isStool ? ' (on the male client perched on the low backless stool).' : ' draped securely around the seated male client.')}`
+        ? `Draped cape on male client: ${capeText}.`
         : `Draped cape: ${capeText}.`, '');
 
       lines.push(checkState.noMirror ? 'CAMERA PERSPECTIVE & LIGHTING' : 'CAMERA, MIRROR PERSPECTIVE & LIGHTING');
@@ -2804,7 +2918,18 @@
         lines.push(sLayoutTitle);
         const fIds = [values.salonCollageFrame1?.text || 'consultation_chair', values.salonCollageFrame2?.text || 'scissor_blunt_perimeter', values.salonCollageFrame3?.text || 'side_profile_check', values.salonCollageFrame4?.text || 'front_mirror_admire', values.salonCollageFrame5?.text || 'side_profile_check', values.salonCollageFrame6?.text || 'front_mirror_admire'];
         const fLbls = [values.salonCollageFrame1?.label, values.salonCollageFrame2?.label, values.salonCollageFrame3?.label, values.salonCollageFrame4?.label, values.salonCollageFrame5?.label, values.salonCollageFrame6?.label];
-        const cCtx = { venueText, designText, staffText, bustleText, bustleLabel, stylistText, stylistLabel, haircutText, moistureText: moistureDescriptions[salonHairMoisture], hairMoisture: salonHairMoisture, capeText, cameraText, lightingText, stationProps: rawProps, noMirror: !!checkState.noMirror, isSoloClient, veilTier: salonVeilTier, veilLabel: salonFaceCovLabel };
+        const cCtx = {
+        venueText: detailLevel === 'full' ? venueText : 'same salon interior',
+        designText: detailLevel === 'full' ? designText : '',
+        staffText, bustleText, bustleLabel, stylistText, stylistLabel,
+        haircutText: detailLevel === 'full' ? haircutText : (values.salonHaircut?.label || 'selected cut'),
+        moistureText: detailLevel === 'full' ? moistureDescriptions[salonHairMoisture] : salonHairMoisture,
+        hairMoisture: salonHairMoisture,
+        capeText: detailLevel === 'full' ? capeText : 'matching cape',
+        cameraText,
+        lightingText: detailLevel === 'full' ? lightingText : 'matching lighting',
+        stationProps: rawProps, noMirror: !!checkState.noMirror, isSoloClient, veilTier: salonVeilTier, veilLabel: salonFaceCovLabel
+      };
         const cleanDir = (fid) => {
           let r = getCollageSceneDirective(fid, cCtx);
           if (isFemaleModelBarber) r = sanitizeGrooming(r);
@@ -2831,7 +2956,8 @@
       const practitionerLabelDesc = isFemaleModelBarber ? 'adult female model (barber)' : `male barber (${stylistLabel})`;
       const salonFrameCnt = (outputType === 'free_series') ? freeSeriesCount : (outputType === 'collage' ? (salonCollageGridLayout === '2x3' ? 6 : (salonCollageGridLayout === 'triptych' ? 3 : 4)) : 4);
 
-      if (outputType !== 'single' && root.AfterglowRealism?.getMultiFrameRealismBullet) {
+      const isMultiFrame = (outputType === 'collage' || outputType === 'free_series');
+      if (isMultiFrame && root.AfterglowRealism?.getMultiFrameRealismBullet) {
         lines.push('MULTI-FRAME OPTICAL & PER-PANEL DISCIPLINE');
         lines.push(root.AfterglowRealism.getMultiFrameRealismBullet({ frameCount: salonFrameCnt, isSalon: true, sameToolLock: outputType === 'free_series', toolLabel: freeSeriesToolLabel, surfaceMode: salonSurfaceMode }), '');
       }
@@ -2849,25 +2975,27 @@
 
       const checks = [];
       if (isAiFace) checks.push('• AI-Generated Facial Synthesis: Synthesize a fresh, photorealistic face autonomously with natural skin texture and visible pores.');
-      else if (checkState.identity) checks.push('• Facial Identity Preservation: Faithfully preserve the recognizable facial structure, natural eye shape, jawline, and adult features of the reference woman.');
+      else if (checkState.identity) checks.push(salonVeilTier === '95_100'
+        ? '• Identity & Silhouette Preservation: Maintain her recognizable build, natural skin tone, and hair fiber while keeping 95–100% of her face veiled behind her hair.'
+        : '• Facial Identity Preservation: Faithfully preserve the recognizable facial structure, natural eye shape, jawline, and adult features of the reference woman.');
       if (hasSalonObfusc) {
         const cleanSalonObfLbl = (values.salonFaceObfuscMode?.label || salonObfuscMode).replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
         checks.push('• Face Privacy & Concealment: Apply strict face privacy (' + cleanSalonObfLbl + ').');
       }
       if (checkState.skin) checks.push('• Authentic Skin Texture: Visible micro-pores, natural skin luster, authentic facial asymmetry.');
-      if (checkState.body) checks.push(isFemaleModelBarber ? `• Female Barber Haircut Execution: Render the female model with her selected haircut (${effCutText}).` : '• Natural Seated Posture: Realistic posture and believable body proportions.');
-      if (checkState.skinTone) checks.push(isAiFace ? '• Believable Skin Tone: Natural skin undertones with authentic warmth and realistic texture under venue lighting (rendered on this newly synthesized model).' : '• Consistent Skin Tone: Authentic skin undertones under venue ambient lighting.');
-      if (checkState.hairStrands) checks.push(salonHairMoisture === 'wet' && !isExplicitDryStage ? '• Soaked Hair Strand Physics: Heavy saturated wet strand separation and water-clumped ribbons.' : '• Fine Hair Strand Physics: Distinct individual hair strands emerging organically from the scalp parting.');
-      if (checkState.hairTexturePreserve || preserveHairTexture) checks.push(isAiFace ? "• Hair Texture Integrity: Maintain the subject's authentic natural hair fiber, density, and organic behavior." : "• Hair Texture Integrity: Maintain the subject's authentic natural Indian hair fiber, density, and organic behavior.");
-      if (checkState.fabric) checks.push('• Realistic Cape & Fabric Behavior: Authentic draping folds of the cutting cape and crisp crêpe paper neck strip.');
+      if (checkState.body) checks.push(isFemaleModelBarber ? `• Female Barber Haircut Execution: Render the female model with her selected haircut (${effCutText}).` : (isStanding ? '• Natural Standing Posture: Upright grounded stance and believable body proportions.' : '• Natural Seated Posture: Realistic posture and believable body proportions.'));
+      if (checkState.skinTone && detailLevel === 'full') checks.push(isAiFace ? '• Believable Skin Tone: Natural skin undertones with authentic warmth and realistic texture under venue lighting (rendered on this newly synthesized model).' : '• Consistent Skin Tone: Authentic skin undertones under venue ambient lighting.');
+      if (checkState.hairStrands && detailLevel !== 'compact') checks.push(salonHairMoisture === 'wet' && !isExplicitDryStage ? '• Soaked Hair Strand Physics: Heavy saturated wet strand separation and water-clumped ribbons.' : '• Fine Hair Strand Physics: Distinct individual hair strands emerging organically from the scalp parting.');
+      if (checkState.hairTexturePreserve || preserveHairTexture) checks.push("• Hair Texture Integrity: Maintain the subject's authentic natural hair fiber, density, and organic behavior.");
+      if (checkState.fabric && detailLevel === 'full') checks.push('• Realistic Cape & Fabric Behavior: Authentic draping folds of the cutting cape and crisp crêpe paper neck strip.');
       if (checkState.hands) checks.push(isSoloClient ? '• Solo Client Anatomy: Relaxed hand posture with zero third-party hands.' : `• ${isFemaleModelBarber ? 'Female' : 'Professional'} Barber Tool Ergonomics & Anatomy: Hands connect cleanly to visible wrists and forearms.`);
-      if (checkState.lightingReal) checks.push('• Believable Salon Lighting Physics: Coherent illumination and soft shadow falloff.');
+      if (checkState.lightingReal && detailLevel === 'full') checks.push('• Believable Salon Lighting Physics: Coherent illumination and soft shadow falloff.');
       if (checkState.waterReal && salonHairMoisture !== 'dry') checks.push('• Aquatic & Wet Physics: Authentic water droplets, saturated wet hair clumping, and damp cape weight.');
-      if (checkState.retouch) checks.push('• Unretouched Skin Fidelity: Zero beauty filters, airbrushing, or plastic waxy smoothing.');
-      if (checkState.accessoryKeep) checks.push('• Accessory Continuity: Preserve visible signature accessories, nose rings, glasses, or jewelry cleanly.');
-      if (checkState.backgroundReal) checks.push('• Authentic Lived-in Salon Atmosphere: Barbicide jars and authentic background depth.');
+      if (checkState.retouch && detailLevel === 'full') checks.push('• Unretouched Skin Fidelity: Zero beauty filters, airbrushing, or plastic waxy smoothing.');
+      if (checkState.accessoryKeep && detailLevel === 'full') checks.push('• Accessory Continuity: Preserve visible signature accessories, nose rings, glasses, or jewelry cleanly.');
+      if (checkState.backgroundReal && detailLevel === 'full') checks.push('• Authentic Lived-in Salon Atmosphere: Barbicide jars and authentic background depth.');
       if (checkState.noMirror) checks.push('• Direct Styling Perspective: Zero secondary glass surfaces.');
-      if (checkState.candid) checks.push('• Candid Documentary Realism: Natural unforced expression and authentic posture.');
+      if (checkState.candid && detailLevel === 'full') checks.push('• Candid Documentary Realism: Natural unforced expression and authentic posture.');
 
       lines.push('REALISM, IDENTITY & PHYSICAL SAFEGUARDS');
       lines.push(detailLevel === 'compact' ? '• Maintain natural salon realism, consistent identity, and believable physical haircut behavior.' : checks.join('\n'), '');
@@ -2881,7 +3009,7 @@
         primaryExclusion,
         'cartoon, anime, 3d render, CGI plastic skin, doll-like hair',
         'floating hands, disembodied hands, hands detached from arms, extra fingers, missing fingers',
-        'warped mirrors, distorted mirror reflections, over-airbrushed skin, waxy plastic sheen'
+        ...(checkState.noMirror ? ['over-airbrushed skin, waxy plastic sheen'] : ['warped mirrors, distorted mirror reflections, over-airbrushed skin, waxy plastic sheen'])
       ];
       if (isStanding) {
         salonNegatives.push('barber chair, hydraulic chair, styling chair, cutting stool, bar stool, seated client, sitting down, backrest, armrests, headrest');
@@ -2889,7 +3017,7 @@
         salonNegatives.push('hydraulic Belmont chair, tall chair backrest, padded headrest, chair armrests');
       }
       if (root.AfterglowRealism?.getToolNegatives) salonNegatives.push(...root.AfterglowRealism.getToolNegatives(activeToolList));
-      if (outputType !== 'single' && root.AfterglowRealism?.getMultiFrameNegatives) {
+      if (isMultiFrame && root.AfterglowRealism?.getMultiFrameNegatives) {
         salonNegatives.push(...root.AfterglowRealism.getMultiFrameNegatives({ isSalon: true, sameToolLock: outputType === 'free_series', surfaceMode: salonSurfaceMode }));
       }
       if (isOverComb) salonNegatives.push('clipper fused with comb, scissors fused with comb, two tools in one hand, melted comb teeth');
@@ -2961,6 +3089,7 @@
       }
       if (salonHairMoisture === 'wet') mark('salonHaircut', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
       else if (salonHairMoisture === 'damp') mark('salonHaircut', 'rewritten', 'Damp misted texture applied', 'moisture');
+      else mark('salonHaircut', 'rewritten', 'Dry blown-out finish applied', 'moisture');
       if (root.AfterglowRefPicker?.isFieldLocked) {
         Object.keys(ctx.fields).forEach(id => {
           if (root.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');
@@ -2980,13 +3109,15 @@
         qb.type = 'button';
         qb.className = 'btn btn-secondary btn-small';
         qb.id = 'btnQuickGrooming';
-        qb.textContent = '✂️ Model Grooming Men';
+        qb.textContent = salonRole === 'barber' ? '💇 Switch to Client' : '✂️ Model Grooming Men';
         qb.addEventListener('click', () => {
-          salonRole = 'barber';
+          salonRole = (salonRole === 'barber') ? 'client' : 'barber';
+          qb.textContent = salonRole === 'barber' ? '💇 Switch to Client' : '✂️ Model Grooming Men';
+          syncRoleSubToggleUI();
           syncSalonStageWithSeatingMode(ctx);
           api.goSection('salonStageSec');
           api.buildPrompt();
-          api.toast('Switched to Female Model (Barber) Grooming Male Client.');
+          api.toast(salonRole === 'barber' ? 'Switched to Female Model (Barber) Grooming Male Client.' : 'Switched back to Model as Salon Client.');
         });
         quickBar.appendChild(qb);
         stepCard.parentElement.insertBefore(quickBar, stepCard);

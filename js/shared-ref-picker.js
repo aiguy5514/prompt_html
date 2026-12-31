@@ -196,7 +196,7 @@
     ],
     pose: [
       'pose', 'poseCategory', 'tattooPose', 'gesture',
-      'salonChairPose', 'salonBarberPose', 'salonStoolModelPosture',
+      'salonChairPose', 'salonBarberPose', 'salonStoolModelPosture', 'salonStandingPose',
       'prepPose', 'vidFacialMicroMotion',
       'gymMovement', 'gymPhase', 'tfRevealPose'
     ],

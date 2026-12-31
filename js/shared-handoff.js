@@ -105,6 +105,7 @@
 
     const visible = readVisibleFields();
     const coreVals = readStudioCoreValues();
+    const moisture = (typeof activeApi?.ctx?.getMoisture === 'function' ? activeApi.ctx.getMoisture() : '') || '';
 
     const payload = {
       version: 1,
@@ -112,6 +113,7 @@
       sourceFile: page,
       sourceLabel: getStudioLabel(page),
       aspectRatio: activeRatio,
+      moisture,
       customDirection: customDir,
       negative,
       visibleFields: visible,
@@ -274,10 +276,16 @@
         appliedCount++;
       }
     }
+    if (payload.moisture && typeof activeApi?.ctx?.setMoisture === 'function') {
+      try {
+        activeApi.ctx.setMoisture(payload.moisture);
+        appliedCount++;
+      } catch (e) {}
+    }
 
     // 2. Match visible fields by label similarity (or via AfterglowEngine active studio fields across tabs)
     const sourceEntries = { ...(payload.coreValues || {}), ...(payload.visibleFields || {}) };
-    const portableKeys = ['haircut', 'hairstyle', 'hair color', 'color', 'lighting', 'makeup', 'mood', 'accessories'];
+    const portableKeys = ['haircut', 'hairstyle', 'hair color', 'hair texture', 'hair length', 'fringe', 'parting', 'color', 'lighting', 'makeup', 'mood', 'accessories', 'outfit', 'moisture', 'veil', 'expression'];
     const fieldEls = Array.from(document.querySelectorAll('#fields .field, #fineTuneArea .field, .step-card .field'));
     const unmappedSummary = [];
     const engineFields = activeApi && typeof activeApi.getFields === 'function' ? activeApi.getFields() : null;
@@ -303,6 +311,18 @@
       ? Object.keys(engineFields).filter(fid => !isCategoryFilterField(fid) && Array.isArray(engineFields[fid]?.opts) && engineFields[fid].opts.length > 0)
       : [];
     const HAIR_FIELD_IDS = ['hair', 'haircut', 'salonHaircut', 'tattooHair', 'prepHair', 'vidHair', 'sbHair', 'gymHair', 'beachHair', 'tfAfterHair', 'romanceHair'];
+    const CROSS_STUDIO_GROUPS = [
+      HAIR_FIELD_IDS,
+      ['hairColor', 'salonHairColor', 'tfAfterHairColor'],
+      ['hairTexture', 'salonHairTexture'],
+      ['hairLength', 'salonHairLength'],
+      ['lighting', 'salonLighting', 'gymLighting', 'beachLighting', 'prepLighting', 'tattooLighting'],
+      ['makeup', 'salonMakeup', 'tfAfterMakeup', 'romanceMakeup'],
+      ['accessories', 'salonAccessories', 'tfAfterAccessories'],
+      ['outfit', 'salonOutfit', 'tfAfterOutfit'],
+      ['expression', 'salonExpression', 'prepExpression', 'romanceExpression'],
+      ['hairFaceCoverage', 'salonFaceHairCoverage', 'prepFaceHairCoverage', 'gymFaceHairCoverage', 'beachFaceHairCoverage', 'romanceFaceHairCoverage', 'tattooFaceHairCoverage']
+    ];
     const findEngineFieldMatch = (kLow) => {
       if (!engineCandidateFids.length) return null;
       const exact = engineCandidateFids.find(fid => {
@@ -313,6 +333,12 @@
       if (kLow === 'hair' || kLow === 'haircut' || kLow === 'hairstyle') {
         const hairMatch = HAIR_FIELD_IDS.find(hf => engineCandidateFids.includes(hf));
         if (hairMatch) return hairMatch;
+      }
+      for (const grp of CROSS_STUDIO_GROUPS) {
+        if (grp.some(g => g.toLowerCase() === kLow)) {
+          const hit = grp.find(g => engineCandidateFids.includes(g));
+          if (hit) return hit;
+        }
       }
       if (kLow.length < 3) return null;
       const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

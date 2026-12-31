@@ -320,7 +320,7 @@ ok('salon_male_free_series_realism_and_lock', maleFsPos.includes('MULTI-FRAME OP
 
 api.setOutputType('collage');
 const maleCollage = api.buildSalonPrompt();
-ok('salon_male_collage_keeps_ergonomics', maleCollage.includes('HAIRCUT TOOL & ACTION ERGONOMICS') && maleCollage.includes('MULTI-FRAME OPTICAL & PER-PANEL DISCIPLINE') && maleCollage.includes('without mixing tools across frames'));
+ok('salon_male_collage_keeps_ergonomics', maleCollage.includes('HAIRCUT TOOL & ACTION ERGONOMICS') && maleCollage.includes('MULTI-FRAME OPTICAL & PER-PANEL DISCIPLINE') && maleCollage.includes('without mixing conflicting tools inside the same panel'));
 
 api.setSeatingMode('grooming_men');
 const razorBeardStage = api.getFields().salonStage.opts.find(o => o.label.includes("straight-razor shaving male client's beard"));
