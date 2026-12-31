@@ -723,6 +723,125 @@
     ['6_bob_lob_angles', '6 Bob & Lob Showcase Angles', ['Sharp frontal jaw frame', 'Left chin-line profile', 'Right sleek edge profile', 'Subtle head-tilt swing', 'Rear blunt perimeter line', 'Tucking one side behind ear']]
   ].forEach(([s, t, arr]) => addPosePack('pose_sheets', `psps_${s}`, `🎞️ 6-Panel ${t} (2×3)`, makePose6(arr), s.includes('duo') ? { twoPerson: true } : {}));
 
+  // --- Restored Non-Location Packs from 7da2ddf: Haircut×Light (96), Fashion/Decades (90), Fine-Art/Lighting (90) ---
+  const PS_AVANT_GARDE = [
+    ['glass_prism', 'Glass Prism Rainbow Refraction', 'dark minimalist cyclorama', 'split rainbow prism light beams'],
+    ['liquid_chrome', 'Liquid Chrome Silver Reflection', 'futuristic mirror-steel studio', 'cool sculpted specular rim light'],
+    ['underwater_silk', 'Floating Silk Underwater Illusion', 'deep teal backlit studio set', 'rippling aquatic caustic glow'],
+    ['smoke_silhouette', 'Soft Haze & Backlit Silhouette', 'velvet-black atmospheric stage', 'piercing warm backlight beam'],
+    ['projected_gobo', 'Projected Floral Shadow Gobos', 'raw white lime-plaster wall', 'graphic botanical light patterns'],
+    ['color_block', 'Color-Block Paper Cyclorama', 'bold terracotta & cobalt backdrop', 'crisp graphic softbox light'],
+    ['shadow_grid', 'Architectural Shadow Grid', 'minimalist concrete light box', 'razor-sharp diagonal stripes'],
+    ['gold_leaf', 'Gold-Leaf Beauty Macro', 'warm bronze draped studio', 'luminous golden beauty dish'],
+    ['rain_box', 'Backlit Studio Rain Curtain', 'dark slate indoor rain set', 'high-speed backlit water drops'],
+    ['wind_tunnel', 'Couture Wind-Tunnel Motion', 'expansive neutral gray cyc', 'punchy strobe motion-freeze'],
+    ['porcelain_light', 'Porcelain High-Key Beauty', 'translucent ivory diffused tent', 'creamy shadowless beauty glow'],
+    ['infrared_garden', 'Dreamy Infrared Botanical', 'soft sunlit foliage tone', 'surreal rosy-silver sunlight'],
+    ['neon_halo', 'Neon Ring Halo Portrait', 'matte charcoal studio backdrop', 'soft cyan-coral halo rim'],
+    ['velvet_curtain', 'Heavy Velvet Theater Drape', 'deep burgundy stage curtains', 'single theatrical spotlight'],
+    ['crystal_bokeh', 'Crystal Chandelier Foreground', 'opulent warm glass bokeh', 'sparkling foreground light orbs'],
+    ['mirror_infinity', 'Infinity Panel Reflections', 'clean architectural light panels', 'layered glowing rim strips'],
+    ['silver_foil', 'Crinkled Silver Foil Bounce', 'raw editorial studio setup', 'sparkling metallic key wrap'],
+    ['strobe_blur', 'Rear-Curtain Flash Motion', 'moody low-key backdrop', 'crisp flash + silky light trails'],
+    ['double_exp', 'Dreamy Dual-Tone Exposure', 'minimal dark neutral studio', 'amber & indigo overlapping light'],
+    ['chalk_mono', 'Matte Chalk Monochrome', 'pale limestone studio tone', 'velvety low-contrast B&W'],
+    ['petal_fall', 'Drifting Rose Petal Studio', 'soft warm cream cyclorama', 'airy backlit romantic haze'],
+    ['frosted_glass', 'Frosted Glass Silhouette', 'translucent glass partition set', 'soft luminous diffused edge'],
+    ['paper_lantern', 'Floating Paper Lantern Glow', 'warm dusk ambient haze', 'warm clustered amber orbs'],
+    ['disco_ball', 'Mirrorball Fragment Sparkle', 'midnight dark velvet studio', 'scattered silver-gold speckles'],
+    ['sunset_mirror', 'Amber Horizon Specular Glow', 'warm terracotta reflection tone', 'radiant sunset reflection'],
+    ['ice_frost', 'Icy Blue Editorial Frost', 'pale glacial studio backdrop', 'crisp cool blue rim glow'],
+    ['amber_smoke', 'Amber Incense & Chiaroscuro', 'deep shadowed warm interior', 'golden sunbeam cutting through haze'],
+    ['laser_line', 'Single Crimson Horizon Line', 'pitch-black studio stage', 'minimal geometric laser glow'],
+    ['silk_drape', 'Billowing Ivory Silk Canopy', 'airy sunlit white fabric', 'translucent warm diffused fill'],
+    ['water_ripple', 'Overhead Shallow Water Ripple', 'minimalist dark water surface', 'clean sunlit ripple caustics']
+  ];
+  const PS_STYLE_DECADES = [
+    ['anarkali', 'Flowing Anarkali Heritage', 'golden afternoon backlight'],
+    ['kurta_chic', 'Modern Minimalist Kurta', 'soft natural window light'],
+    ['kimono_drape', 'Silk Kimono-Inspired Wrap', 'diffused soft daylight'],
+    ['street_oversized', 'Oversized Streetwear Silhouette', 'punchy late-day directional sun'],
+    ['balletcore', 'Soft Balletcore Tulle & Ribbon', 'airy pastel morning light'],
+    ['cottagecore', 'Cottagecore Linen Drape', 'creamy golden-hour haze'],
+    ['dark_academia', 'Dark Academia Wool & Tweed', 'warm brass lamp daylight'],
+    ['resort_kaftan', 'Silk Kaftan Ease', 'bright ocean-bounce gold'],
+    ['velvet_opera', 'Evening Velvet Opera Gown', 'warm chandelier glow'],
+    ['denim_on_denim', 'Vintage Denim-on-Denim', 'crisp afternoon sun'],
+    ['bridal_couture', 'Modern Bridal Ivory Couture', 'luminous airy softbox'],
+    ['festival_boho', 'Festival Fringe & Layers', 'amber golden backlight'],
+    ['mod_60s', '1960s Graphic Mod Mini', 'punchy clean studio flash'],
+    ['disco_70s', '1970s Metallic Disco Glam', 'amber sparkle bokeh'],
+    ['power_80s', '1980s Power-Shoulder Suit', 'sharp architectural key light'],
+    ['grunge_90s', '1990s Raw Grunge Attitude', 'grainy direct 35mm flash'],
+    ['cyber_tech', 'Futuristic Techwear Chic', 'cool cyan-amber neon'],
+    ['regency_silk', 'Regency Empire-Waist Silk', 'soft painterly window light'],
+    ['tennis_prep', 'Classic Sport-Club Preppy', 'bright sunny afternoon'],
+    ['noir_trench', 'Classic Noir Belted Trench', 'high-contrast B&W rim'],
+    ['cocktail_satin', 'Cocktail Satin Mini', 'warm amber bokeh'],
+    ['atelier_work', 'Minimalist Workwear Tailoring', 'clean north window light'],
+    ['pastel_suit', 'Pastel Monochrome Suit', 'soft diffused daylight'],
+    ['gold_brocade', 'Regal Gold Brocade Cape', 'warm liquid sunset glow'],
+    ['leather_trench', 'Glossy Black Leather Trench', 'cool neon wet reflections'],
+    ['boho_suede', 'Warm Suede & Fringe Edit', 'golden afternoon sun'],
+    ['minimal_slip', 'Minimalist Bias-Cut Slip', 'sculpted softbox sheen'],
+    ['pearl_tweed', 'Classic Pearl & Tweed', 'creamy overcast daylight'],
+    ['mesh_layer', 'Editorial Sheer Mesh Layer', 'linear rim backlight'],
+    ['emerald_silk', 'Emerald Silk Evening Drape', 'warm brass lamp key']
+  ];
+  const PS_HAIR_LIGHT_MATRIX = [
+    ['french_bob', 'French Bob'], ['butterfly', 'Butterfly Layers'], ['wolf_cut', 'Wolf Cut'],
+    ['glass_bob', 'Sleek Glass Bob'], ['high_pony', 'High Ponytail'], ['curtain_bangs', 'Curtain Bangs'],
+    ['wet_hydro', 'Wet-Look Hydro'], ['blowout_90s', '90s Blowout'], ['natural_curls', 'Defined Curls'],
+    ['gamine_pixie', 'Gamine Pixie'], ['hime_cut', 'Hime Geometry'], ['shag_fringe', 'Shaggy Fringe'],
+    ['side_sweep', 'Side-Swept Drape'], ['low_chignon', 'Low Chignon'], ['claw_updo', 'Claw-Clip Release'],
+    ['blunt_lob', 'Blunt Lob']
+  ];
+  const PS_LIGHT_MOODS = [
+    ['golden', 'Golden Hour', 'warm honey backlight'],
+    ['flash', 'Direct Flash', 'crisp 35mm on-camera flash'],
+    ['mono', 'Monochrome B&W', 'silver-gelatin contrast'],
+    ['window', 'Soft Window', 'diffused north daylight'],
+    ['neon', 'Night Neon', 'amber-cyan evening glow'],
+    ['lowkey', 'Low-Key Moody', 'sculpted chiaroscuro shadow']
+  ];
+
+  PS_AVANT_GARDE.forEach(([slug, name, setting, light]) => {
+    addPosePack('avant_garde', `psag_${slug}_2x2`, `🎨 ${name} (2×2)`, PS_ARC_TEMPLATES['2x2'](setting, light));
+    addPosePack('pose_triptychs', `psagt_${slug}_1x3`, `🎬 1×3 Fine-Art: ${name}`, PS_ARC_TEMPLATES.triptych(setting, light));
+    addPosePack('pose_sheets', `psags_${slug}_2x3`, `🎞️ 6-Panel ${name} Proof (2×3)`, PS_ARC_TEMPLATES['2x3'](setting, light));
+  });
+  PS_STYLE_DECADES.forEach(([slug, name, light]) => {
+    addPosePack('style_decades', `pssd_${slug}_2x2`, `👗 ${name} (2×2)`, makePose4(
+      `Full styling showcase highlighting ${name} silhouette under ${light}`,
+      `Angled 3/4 movement catching fabric drape, tailoring & ${light}`,
+      `Relaxed seated/leaning pause emphasizing texture and accessories`,
+      `Tight editorial close-up tying hair, expression & ${name} mood together`
+    ));
+    addPosePack('pose_triptychs', `pssdt_${slug}_1x3`, `🎬 1×3 Style: ${name}`, makePose3(
+      `Clean establishing pose featuring ${name} under ${light}`,
+      `Dynamic mid-turn sweeping garment and hair in motion`,
+      `Tight beauty portrait anchored by ${name} palette & light`
+    ));
+    addPosePack('pose_sheets', `pssds_${slug}_2x3`, `🎞️ 6-Panel ${name} Lookbook (2×3)`, makePose6([
+      `Frontal silhouette anchoring ${name} proportions`,
+      `Pure side-profile highlighting tailoring & hair edge`,
+      `3/4 dynamic lean under ${light}`,
+      `Kinetic mid-turn movement showing drape`,
+      `Close-up macro on fabric texture & styling detail`,
+      `Relaxed candid closing half-smile`
+    ]));
+  });
+  PS_HAIR_LIGHT_MATRIX.forEach(([hSlug, hName]) => {
+    PS_LIGHT_MOODS.forEach(([lSlug, lName, lDesc]) => {
+      addPosePack('hair_light_matrix', `pshl_${hSlug}_${lSlug}_2x2`, `💇‍♀️ ${hName} · ${lName} (2×2)`, makePose4(
+        `Frontal portrait showcasing ${hName} shape & parting under ${lDesc}`,
+        `Crisp side-profile framing jawline and silhouette edge with ${lDesc}`,
+        `Subtle kinetic hair turn catching airborne flyaways and texture`,
+        `Tight close-up focusing on individual strands, skin pores, and ${lDesc}`
+      ));
+    });
+  });
+
   const PACK_PANEL_PAIR_HINTS = {
     casual_seductive: [['Leaning slightly forward', 'Sultry parted-lip'], ['Arm raised behind head', 'Chin-tilted alluring'], ['Turned 3/4 sideways', 'Coy downward smile'], ['One shoulder nudged forward', 'Playful wink']],
     bedroom_candid: [['Chin resting lightly on knuckles', 'Warm candid smile'], ['Arm raised behind head', 'Chin-tilted alluring'], ['Seated relaxed leaning forward', 'Coy downward smile'], ['Tucking front hair', 'Shy amused smile']],
@@ -1298,7 +1417,10 @@
       { id: 'pose_postures', label: '🪑 Postures, Seated, Floor & Gestures (2×2)', keys: PS_MATRIX_KEY_MAP.pose_postures || [] },
       { id: 'pose_duo_types', label: '💕 Couple Interaction Archetypes (2×2)', keys: PS_MATRIX_KEY_MAP.pose_duo_types || [] },
       { id: 'pose_triptychs', label: '🎬 1×3 Pose-Transition Triptychs (3 Panels)', keys: PS_MATRIX_KEY_MAP.pose_triptychs || [] },
-      { id: 'pose_sheets', label: '🎞️ 2×3 Expression & Angle Sheets (6 Panels)', keys: PS_MATRIX_KEY_MAP.pose_sheets || [] }
+      { id: 'pose_sheets', label: '🎞️ 2×3 Expression & Angle Sheets (6 Panels)', keys: PS_MATRIX_KEY_MAP.pose_sheets || [] },
+      { id: 'hair_light_matrix', label: '💇‍♀️ Haircut × Lighting Matrix (2×2)', keys: PS_MATRIX_KEY_MAP.hair_light_matrix || [] },
+      { id: 'style_decades', label: '👗 Fashion & Decade Styling (2×2)', keys: PS_MATRIX_KEY_MAP.style_decades || [] },
+      { id: 'avant_garde', label: '🎨 Fine-Art & Lighting Concepts (2×2)', keys: PS_MATRIX_KEY_MAP.avant_garde || [] }
     ];
     const curCatId = psCollageCat || 'all';
 
@@ -1500,8 +1622,8 @@
     card.querySelectorAll('.ps-grid-layout-btn').forEach(btn => btn.addEventListener('click', () => {
       psCollageGridLayout = btn.dataset.grid;
       psForgedPanels = null;
-      const isSixPack = /^(?:six_panel_|ps_six_|pss_|psps_|ps_duo_six_|balcony_breeze_six)/.test(psCollagePack);
-      const isTripPack = /^(?:ps_trip_|pst_|pspt_)/.test(psCollagePack);
+      const isSixPack = /^(?:six_panel_|ps_six_|pss_|psps_|psags_|pssds_|ps_duo_six_|balcony_breeze_six)/.test(psCollagePack);
+      const isTripPack = /^(?:ps_trip_|pst_|pspt_|psagt_|pssdt_)/.test(psCollagePack);
       if (psCollageGridLayout === '2x3' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isSixPack) {
         psCollagePack = 'six_panel_flirty_mix'; syncPsCustomPanelsFromPack(psCollagePack);
       } else if (psCollageGridLayout === 'triptych' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isTripPack) {
