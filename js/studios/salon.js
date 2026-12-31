@@ -2070,7 +2070,7 @@
   let salonCollageGlassesKey = 'clear_frames';
   let salonCollageGridLayout = '2x2';
   let salonPresetCat = 'all';
-  let salonPresetSearch = '';
+  let salonQuickSlice = 'all';
   let salonStylistGender = 'all_male'; // 'all_male' | 'unisex'
   let salonCustomVibe = '';
   let salonForgedPanels = null;
@@ -2308,19 +2308,31 @@
 
     const curPreset = ctx.values.salonCollageFlow?.text || 'journey';
     const curCatId = salonPresetCat || 'all';
-    const q = (salonPresetSearch || '').trim().toLowerCase();
+    const cleanSlCat = (lbl) => String(lbl || '').replace(/\s*\(\d+\s*Arcs?\)\s*$/i, '').replace(/\s*\((?:2×2|2×3|1×3)\)\s*$/i, '').trim();
+    const matchesSlSlice = (k) => {
+      if (salonQuickSlice === 'all') return true;
+      const p = COLLAGE_PRESETS[k];
+      if (!p) return k === 'custom';
+      if (salonQuickSlice === 'triptych') return p.length === 3;
+      if (salonQuickSlice === '2x3') return p.length === 6;
+      if (salonQuickSlice === '2x2') return p.length === 4;
+      if (salonQuickSlice === 'barber') return /barber|sfb_|female_barber/.test(k);
+      if (salonQuickSlice === 'color_spa') return /color|spa|balayage|gloss|keratin|steamer|champi|sc_|sc_six/.test(k);
+      if (salonQuickSlice === 'razor') return /razor|shave|srz_|lather|alum|towel/.test(k);
+      return true;
+    };
     const buildPresetSelHtml = (catId) => {
-      if (q) {
-        const matched = SALON_PRESET_GROUPS.map(g => ({ label: g.label, items: g.items.filter(([v, l]) => l.toLowerCase().includes(q) || v.toLowerCase().includes(q)) })).filter(g => g.items.length);
-        if (!matched.length) return `<option value="" disabled>No presets matching "${ctx.escapeHtml(q)}"</option>`;
-        return matched.map(g => `<optgroup label="${ctx.escapeHtml(g.label)}">${g.items.map(([v, l]) => `<option value="${v}" ${curPreset === v ? 'selected' : ''}>${ctx.escapeHtml(l)}</option>`).join('')}</optgroup>`).join('');
-      }
       if (catId === 'all') {
-        return SALON_PRESET_GROUPS.map(g => `<optgroup label="${ctx.escapeHtml(g.label)}">${g.items.map(([v, l]) => `<option value="${v}" ${curPreset === v ? 'selected' : ''}>${ctx.escapeHtml(l)}</option>`).join('')}</optgroup>`).join('');
+        return SALON_PRESET_GROUPS.map(g => {
+          const items = g.items.filter(([v]) => matchesSlSlice(v));
+          if (!items.length) return '';
+          return `<optgroup label="${ctx.escapeHtml(cleanSlCat(g.label))}">${items.map(([v, l]) => `<option value="${v}" ${curPreset === v ? 'selected' : ''}>${ctx.escapeHtml(l)}</option>`).join('')}</optgroup>`;
+        }).filter(Boolean).join('');
       }
       const grp = SALON_PRESET_GROUPS.find(g => g.id === catId) || SALON_PRESET_GROUPS[0];
-      return grp.items.map(([v, l]) => `<option value="${v}" ${curPreset === v ? 'selected' : ''}>${ctx.escapeHtml(l)}</option>`).join('');
+      return grp.items.filter(([v]) => matchesSlSlice(v)).map(([v, l]) => `<option value="${v}" ${curPreset === v ? 'selected' : ''}>${ctx.escapeHtml(l)}</option>`).join('');
     };
+    const slMatchCount = SALON_PRESET_GROUPS.reduce((a, g) => a + g.items.filter(([v]) => matchesSlSlice(v)).length, 0);
 
     const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
     const panelPositions = panelCnt === 3
@@ -2352,8 +2364,8 @@
           <p class="collage-director-subtitle">Choose from ${salonCollageScenes.length} authentic salon moments or quick-load curated storyboards.</p>
           <div id="collageDirectorHints" class="collage-director-hints" style="font-size:11px;color:var(--muted);margin-top:4px;">Tip: ${salonRole === 'barber' ? 'Barber mode active — frames swap to female model cutting/shaving male client.' : 'Use Search or Preset Filter to browse curated multi-panel flows.'} ${salonCollageGridLayout === '2x3' ? 'Showing all 6 panels.' : (salonCollageGridLayout === 'triptych' ? 'Showing 3 panels.' : 'Showing 4 panels.')}</div>
         </div>
-        <div class="collage-director-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
-          <select id="salonSmartArcFocus" aria-label="Smart Arc Focus" style="font-size:11.5px;padding:4px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
+        <div class="collage-director-actions ag-director-toolbar">
+          <select id="salonSmartArcFocus" aria-label="Smart Arc Focus">
             <option value="any">Any Service</option>
             <option value="cut">Cut &amp; Shears</option>
             <option value="razor">Razor &amp; Shave</option>
@@ -2363,41 +2375,45 @@
             <option value="barber">Female Barber</option>
             <option value="mood">Era / Monsoon / Mood</option>
           </select>
-          <button type="button" class="btn-director-sync" id="btnSalonSmartArc">⚡ Build Smart Arc</button>
-          <button type="button" class="btn-director-sync" id="btnSyncStageToCollage">↺ Sync Panel 2</button>
+          <button type="button" class="btn-director-sync" id="btnSalonSmartArc">⚡ Smart Arc</button>
+          <button type="button" class="btn-director-sync" id="btnSyncStageToCollage">↺ Sync P2</button>
           ${root.AfterglowHandoff ? `<button type="button" class="btn-director-sync" id="btnSalonSendPhotoshoot" title="Send haircut & style to Makeover Photoshoot">↗ Photoshoot</button><button type="button" class="btn-director-sync" id="btnSalonSendTransform" title="Send look to Before / After Studio">↗ Before/After</button>` : ''}
         </div>
       </div>
-      <div class="collage-preset-bar" style="margin-bottom:8px;">
-        <label for="collagePresetCatSelect">Preset Filter:</label>
-        <div class="select-wrap">
-          <select id="collagePresetCatSelect" class="director-preset-select">
-            <option value="all" ${curCatId === 'all' ? 'selected' : ''}>📋 Show All (${totalCnt})</option>
-            ${SALON_PRESET_GROUPS.map(g => `<option value="${g.id}" ${curCatId === g.id ? 'selected' : ''}>${ctx.escapeHtml(g.label)} (${g.items.length})</option>`).join('')}
+      <div class="ag-collage-forge">
+        <div class="ag-collage-forge-label"><span>∞ Custom Technique / Vibe Sequence</span><span>Generates ${panelCnt} ordered panels</span></div>
+        <div class="ag-collage-forge-row">
+          <input type="text" class="ag-collage-forge-input" id="salonForgeVibeInput" placeholder="Describe ANY cut, tool, angle, reaction, or grooming sequence…" value="${ctx.escapeHtml(salonCustomVibe)}">
+          <select class="ag-collage-forge-select" id="salonForgeVibeArc" aria-label="Salon Custom Arc Style">
+            <option value="journey">Prep → Cut → Reveal</option>
+            <option value="craft">Macro Tool Craft</option>
+            <option value="angles">Angle Ladder</option>
+            <option value="reactions">Client Reactions</option>
+            <option value="shave">Lather → Razor → Balm</option>
+            <option value="barber">Female Barber Flow</option>
           </select>
+          <button type="button" class="btn btn-primary btn-small" id="btnSalonForgeVibe">✨ Forge</button>
+          ${salonForgedPanels ? `<button type="button" class="btn btn-quiet btn-small" id="btnSalonClearVibeForge" title="Clear custom sequence">✕</button>` : ''}
         </div>
       </div>
-      <div class="collage-preset-bar" style="margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <span style="font-size:11.5px;font-weight:700;">∞ Custom Technique / Vibe:</span>
-        <input type="text" id="salonForgeVibeInput" placeholder="Describe ANY cut, tool, angle, reaction, or grooming sequence (e.g. shy-to-bold pixie chop, slow nape razor macro)…" value="${ctx.escapeHtml(salonCustomVibe)}" style="flex:1 1 240px;font-size:12px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
-        <select id="salonForgeVibeArc" aria-label="Salon Custom Arc Style" style="font-size:11.5px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
-          <option value="journey">Prep → Cut → Reveal</option>
-          <option value="craft">Macro Tool Craft</option>
-          <option value="angles">Angle Ladder</option>
-          <option value="reactions">Client Reactions</option>
-          <option value="shave">Lather → Razor → Balm</option>
-          <option value="barber">Female Barber Flow</option>
-        </select>
-        <button type="button" class="btn btn-primary btn-small" id="btnSalonForgeVibe">✨ Forge Sequence</button>
-        ${salonForgedPanels ? `<button type="button" class="btn btn-quiet btn-small" id="btnSalonClearVibeForge">✕ Clear</button>` : ''}
+      <div class="ag-collage-chips" role="group" aria-label="Quick preset filters">
+        ${[{ id: 'all', lbl: `All (${totalCnt})` }, { id: '2x2', lbl: '2×2 Grids' }, { id: 'triptych', lbl: '1×3 Triptychs' }, { id: '2x3', lbl: '2×3 Sheets' }, { id: 'barber', lbl: 'Female Barber' }, { id: 'color_spa', lbl: 'Color & Spa' }, { id: 'razor', lbl: 'Razor & Shave' }]
+          .map(c => `<button type="button" class="ag-collage-chip sl-slice-chip ${salonQuickSlice === c.id ? 'active' : ''}" data-slice="${c.id}">${c.lbl}</button>`).join('')}
       </div>
-      <div class="collage-preset-bar" style="margin-bottom:8px;">
-        <label for="collagePresetSearch">Search Presets:</label>
-        <div style="flex:1 1 240px;"><input type="search" id="collagePresetSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search presets (clipper, mist, seductive, blowdry…)" value="${ctx.escapeHtml(salonPresetSearch || '')}"></div>
-      </div>
-      <div class="collage-preset-bar">
-        <label for="collagePresetSelect">Quick Storyboard Preset:</label>
-        <div class="select-wrap"><select id="collagePresetSelect" class="director-preset-select">${buildPresetSelHtml(curCatId)}</select></div>
+      <div class="ag-collage-controls">
+        <div class="ag-collage-field">
+          <label for="collagePresetCatSelect">Category Filter</label>
+          <div class="select-wrap">
+            <select id="collagePresetCatSelect" class="director-preset-select">
+              <option value="all" ${curCatId === 'all' ? 'selected' : ''}>Show All (${totalCnt})</option>
+              ${SALON_PRESET_GROUPS.map(g => `<option value="${g.id}" ${curCatId === g.id ? 'selected' : ''}>${ctx.escapeHtml(cleanSlCat(g.label))} (${g.items.length})</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="ag-collage-field">
+          <label for="collagePresetSelect"><span>Storyboard Preset</span><span>${slMatchCount} matching · searchable</span></label>
+          <div class="select-wrap"><select id="collagePresetSelect" class="director-preset-select">${buildPresetSelHtml(curCatId)}</select></div>
+        </div>
       </div>
       <div class="collage-quadrants-grid">
         ${panelPositions.map((pos, idx) => `
@@ -2526,11 +2542,11 @@
       if (firstVal && firstVal !== 'custom' && !grp.items.some(([v]) => v === curPreset)) applyPresetKey(firstVal);
       else renderSalonCollageDirector(wrap, ctx);
     });
-    card.querySelector('#collagePresetSearch')?.addEventListener('input', e => {
-      salonPresetSearch = e.target.value || '';
-      const sel = card.querySelector('#collagePresetSelect');
-      if (sel) sel.innerHTML = buildPresetSelHtml(salonPresetCat || 'all');
-    });
+    card.querySelectorAll('.sl-slice-chip').forEach(btn => btn.addEventListener('click', () => {
+      salonQuickSlice = btn.dataset.slice || 'all';
+      salonPresetCat = 'all';
+      renderSalonCollageDirector(wrap, ctx);
+    }));
     card.querySelector('#collagePresetSelect')?.addEventListener('change', e => {
       const val = e.target.value;
       if (val && val !== 'custom') applyPresetKey(val);
@@ -2924,7 +2940,7 @@
       salonCollageOutfitKey = 'charcoal_zip';
       salonCollageGlassesKey = 'clear_frames';
       salonPresetCat = 'all';
-      salonPresetSearch = '';
+      salonQuickSlice = 'all';
       salonStylistGender = 'all_male';
       salonCustomVibe = '';
       salonForgedPanels = null;

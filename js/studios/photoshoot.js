@@ -933,7 +933,7 @@
   let psCollagePresetOutfitKey = 'charcoal_zip';
   let psCollagePresetGlassesKey = 'clear_frames';
   let psCollageCat = 'all';
-  let psCollagePackSearch = '';
+  let psQuickSlice = 'all';
   let psCustomStyleNote = '';
   let psForgedPanels = null;
   let lastShotTabsSig = '';
@@ -1445,31 +1445,36 @@
       return 2;
     }, selIdx);
 
+    const cleanCatLabel = (lbl) => String(lbl || '').replace(/\s*\(\d+\s*(?:Arcs?|Panels?)\)\s*$/i, '').replace(/\s*\((?:2×2|2×3|1×3|3 Panels|4 Panels|6 Panels)\)\s*$/i, '').trim();
+    const matchesSlice = (k) => {
+      if (psQuickSlice === 'all') return true;
+      const p = COLLAGE_POSE_PACKS[k];
+      if (!p) return false;
+      const n = p.panels?.length || 0;
+      if (psQuickSlice === 'triptych') return n === 3 || /^(?:ps_trip_|pst_|pspt_|psagt_|pssdt_)/.test(k);
+      if (psQuickSlice === '2x3') return n === 6 || /^(?:six_panel_|ps_six_|pss_|psps_|psags_|pssds_|ps_duo_six_|balcony_breeze_six)/.test(k);
+      if (psQuickSlice === '2x2') return n === 4 && !/^(?:six_panel_|ps_six_|pss_|psps_|psags_|pssds_|ps_duo_six_|balcony_breeze_six)/.test(k);
+      if (psQuickSlice === 'duo') return !!p.twoPerson;
+      if (psQuickSlice === 'solo') return !p.twoPerson && k !== 'auto' && k !== 'custom';
+      return true;
+    };
     const buildPackSelectOpts = () => {
-      const q = (psCollagePackSearch || '').trim().toLowerCase();
-      if (q) {
-        const matched = packGroups.map(g => ({
-          label: g.label,
-          keys: g.keys.filter(k => COLLAGE_POSE_PACKS[k] && (k.toLowerCase().includes(q) || COLLAGE_POSE_PACKS[k].label.toLowerCase().includes(q)))
-        })).filter(g => g.keys.length);
-        if (!matched.length) return `<option value="" disabled>No packs matching "${ctx.escapeHtml(q)}"</option>`;
-        return matched.map(g => `<optgroup label="${ctx.escapeHtml(g.label)}">${g.keys.map(k => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`).join('')}</optgroup>`).join('');
-      }
       if (curCatId === 'all') {
         const used = new Set();
         const html = packGroups.map(g => {
-          const opts = g.keys.filter(k => COLLAGE_POSE_PACKS[k]).map(k => {
+          const opts = g.keys.filter(k => COLLAGE_POSE_PACKS[k] && matchesSlice(k)).map(k => {
             used.add(k);
             return `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`;
           }).join('');
-          return opts ? `<optgroup label="${ctx.escapeHtml(g.label)}">${opts}</optgroup>` : '';
+          return opts ? `<optgroup label="${ctx.escapeHtml(cleanCatLabel(g.label))}">${opts}</optgroup>` : '';
         }).join('');
-        const rest = Object.keys(COLLAGE_POSE_PACKS).filter(k => !used.has(k));
+        const rest = Object.keys(COLLAGE_POSE_PACKS).filter(k => !used.has(k) && matchesSlice(k));
         return html + (rest.length ? `<optgroup label="More Packs">${rest.map(k => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label)}</option>`).join('')}</optgroup>` : '');
       }
       const grp = packGroups.find(g => g.id === curCatId) || packGroups[0];
-      return grp.keys.filter(k => COLLAGE_POSE_PACKS[k]).map(k => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`).join('');
+      return grp.keys.filter(k => COLLAGE_POSE_PACKS[k] && matchesSlice(k)).map(k => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`).join('');
     };
+    const sliceCount = Object.keys(COLLAGE_POSE_PACKS).filter(matchesSlice).length;
 
     const readMixes = () => {
       if (root.AfterglowVault?.getPoseMixes) return root.AfterglowVault.getPoseMixes();
@@ -1495,8 +1500,8 @@
           <h4 class="collage-director-title">Mix &amp; Match Per-Panel Poses and Expressions</h4>
           <p class="collage-director-subtitle">Start from a curated pose pack or customize each panel's pose &amp; expression individually.</p>
         </div>
-        <div class="collage-director-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
-          <select id="psSmartArcMood" aria-label="Smart Arc Mood" style="font-size:11.5px;padding:4px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
+        <div class="collage-director-actions ag-director-toolbar">
+          <select id="psSmartArcMood" aria-label="Smart Arc Mood">
             <option value="any">Any Mood</option>
             <option value="seductive">Seductive / Flirty</option>
             <option value="editorial">Editorial / Poised</option>
@@ -1504,46 +1509,50 @@
             <option value="hair">Hair / Framing</option>
             <option value="seated">Seated / Lounge</option>
           </select>
-          <button type="button" class="btn-director-sync" id="btnPsSmartArc">⚡ Build Smart Arc</button>
+          <button type="button" class="btn-director-sync" id="btnPsSmartArc">⚡ Smart Arc</button>
           <button type="button" class="btn-director-sync" id="btnShufflePsPanels">🎲 Shuffle</button>
           <button type="button" class="btn-director-sync" id="btnSavePoseMix">💾 Save Mix</button>
         </div>
       </div>
       ${savedMixesHtml}
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-        ${[{ id: '2x2', label: '2×2 Grid (4 Panels)' }, { id: '2x3', label: '2×3 Sheet (6 Panels)' }, { id: 'triptych', label: '1×3 Triptych (3 Panels)' }, { id: 'set', label: '4 Separate Shots' }]
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+        ${[{ id: '2x2', label: '2×2 Grid (4)' }, { id: '2x3', label: '2×3 Sheet (6)' }, { id: 'triptych', label: '1×3 Triptych (3)' }, { id: 'set', label: '4 Separate' }]
           .map(g => `<button type="button" class="btn btn-small ${psCollageGridLayout === g.id ? 'btn-primary' : 'btn-secondary'} ps-grid-layout-btn" data-grid="${g.id}">${g.label}</button>`).join('')}
       </div>
-      <div class="collage-preset-bar" style="margin-bottom:8px;">
-        <label for="psCollageCatSelect">Pack Filter:</label>
-        <div class="select-wrap">
-          <select id="psCollageCatSelect" class="director-preset-select" aria-label="Collage Pack Filter">
-            <option value="all" ${curCatId === 'all' ? 'selected' : ''}>📋 Show All (${Object.keys(COLLAGE_POSE_PACKS).length})</option>
-            ${packGroups.map(g => `<option value="${g.id}" ${curCatId === g.id ? 'selected' : ''}>${ctx.escapeHtml(g.label)} (${g.keys.filter(k => COLLAGE_POSE_PACKS[k]).length})</option>`).join('')}
+      <div class="ag-collage-forge">
+        <div class="ag-collage-forge-label"><span>∞ Custom Pose / Vibe Sequence</span><span>Generates ${panelCount} ordered panels</span></div>
+        <div class="ag-collage-forge-row">
+          <input type="text" class="ag-collage-forge-input" id="psForgePoseInput" placeholder="Describe ANY pose, vibe, expression, or angle (e.g. shy-to-bold hair flip, low-angle wink)…" value="${ctx.escapeHtml(psCustomStyleNote)}">
+          <select class="ag-collage-forge-select" id="psForgePoseArc" aria-label="Custom Pose Arc">
+            <option value="progression">Subtle → Bold</option>
+            <option value="angles">Angle Ladder</option>
+            <option value="expressions">Expression Shifts</option>
+            <option value="hair_motion">Hair-Play &amp; Motion</option>
+            <option value="intimate">Flirty / Teasing</option>
+            <option value="duo">2-Person Duo</option>
           </select>
+          <button type="button" class="btn btn-primary btn-small" id="btnPsForgePose">✨ Forge</button>
+          ${psForgedPanels ? `<button type="button" class="btn btn-quiet btn-small" id="btnPsClearPoseForge" title="Clear custom sequence">✕</button>` : ''}
         </div>
       </div>
-      <div class="collage-preset-bar" style="margin-bottom:8px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-        <span style="font-size:11.5px;font-weight:700;">∞ Custom Pose / Vibe:</span>
-        <input type="text" id="psForgePoseInput" placeholder="Describe ANY pose style, vibe, expression, or angle (e.g. shy-to-bold hair flip, cheeky wink seated sideways, fierce low-angle)…" value="${ctx.escapeHtml(psCustomStyleNote)}" style="flex:1 1 240px;font-size:12px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
-        <select id="psForgePoseArc" aria-label="Custom Pose Arc" style="font-size:11.5px;padding:6px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
-          <option value="progression">Progression (Subtle → Bold)</option>
-          <option value="angles">Angle Ladder (Wide → Macro)</option>
-          <option value="expressions">Expression Shifts</option>
-          <option value="hair_motion">Hair-Play &amp; Motion</option>
-          <option value="intimate">Flirty / Teasing</option>
-          <option value="duo">2-Person Interaction</option>
-        </select>
-        <button type="button" class="btn btn-primary btn-small" id="btnPsForgePose">✨ Forge Sequence</button>
-        ${psForgedPanels ? `<button type="button" class="btn btn-quiet btn-small" id="btnPsClearPoseForge">✕ Clear</button>` : ''}
+      <div class="ag-collage-chips" role="group" aria-label="Quick pack filters">
+        ${[{ id: 'all', lbl: `All (${Object.keys(COLLAGE_POSE_PACKS).length})` }, { id: '2x2', lbl: '2×2 Grids' }, { id: 'triptych', lbl: '1×3 Triptychs' }, { id: '2x3', lbl: '2×3 Sheets' }, { id: 'solo', lbl: 'Solo' }, { id: 'duo', lbl: '2-Person' }]
+          .map(c => `<button type="button" class="ag-collage-chip ps-slice-chip ${psQuickSlice === c.id ? 'active' : ''}" data-slice="${c.id}">${c.lbl}</button>`).join('')}
       </div>
-      <div class="collage-preset-bar" style="margin-bottom:8px;">
-        <label for="psCollagePackSearch">Search Packs:</label>
-        <div style="flex:1 1 240px;"><input type="search" id="psCollagePackSearch" class="director-preset-select" style="background:var(--surface-2);color:var(--ink);border:1px solid var(--border-strong);border-radius:var(--radius-sm);padding:7px 10px;min-height:36px;font-size:12px;width:100%;" placeholder="🔍 Search ${Object.keys(COLLAGE_POSE_PACKS).length} collage packs (saree, flash, monochrome, pilates, duo…)" value="${ctx.escapeHtml(psCollagePackSearch || '')}"></div>
-      </div>
-      <div class="collage-preset-bar">
-        <label for="psCollagePackSelect">Pose Pack:</label>
-        <div class="select-wrap"><select id="psCollagePackSelect" class="director-preset-select" aria-label="Collage Pose Pack">${buildPackSelectOpts()}</select></div>
+      <div class="ag-collage-controls">
+        <div class="ag-collage-field">
+          <label for="psCollageCatSelect">Category Filter</label>
+          <div class="select-wrap">
+            <select id="psCollageCatSelect" class="director-preset-select" aria-label="Collage Pack Filter">
+              <option value="all" ${curCatId === 'all' ? 'selected' : ''}>Show All (${Object.keys(COLLAGE_POSE_PACKS).length})</option>
+              ${packGroups.map(g => `<option value="${g.id}" ${curCatId === g.id ? 'selected' : ''}>${ctx.escapeHtml(cleanCatLabel(g.label))} (${g.keys.filter(k => COLLAGE_POSE_PACKS[k]).length})</option>`).join('')}
+            </select>
+          </div>
+        </div>
+        <div class="ag-collage-field">
+          <label for="psCollagePackSelect"><span>Pose Pack</span><span>${sliceCount} matching · searchable</span></label>
+          <div class="select-wrap"><select id="psCollagePackSelect" class="director-preset-select" aria-label="Collage Pose Pack">${buildPackSelectOpts()}</select></div>
+        </div>
       </div>
       <div class="collage-lock-toggles" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;">
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageLockHairChk" ${psCollageLockHair ? 'checked' : ''}><span>💇‍♀️ Same Haircut Across All Panels</span></label>
@@ -1607,11 +1616,11 @@
       renderPsCollageDirector(wrap, ctx);
       ctx.buildPrompt();
     });
-    card.querySelector('#psCollagePackSearch')?.addEventListener('input', e => {
-      psCollagePackSearch = e.target.value || '';
-      const sel = card.querySelector('#psCollagePackSelect');
-      if (sel) sel.innerHTML = buildPackSelectOpts();
-    });
+    card.querySelectorAll('.ps-slice-chip').forEach(btn => btn.addEventListener('click', () => {
+      psQuickSlice = btn.dataset.slice || 'all';
+      psCollageCat = 'all';
+      renderPsCollageDirector(wrap, ctx);
+    }));
     card.querySelector('#psCollagePackSelect')?.addEventListener('change', e => {
       psCollagePack = e.target.value;
       psForgedPanels = null;
@@ -2234,7 +2243,7 @@
       psCollagePresetOutfitKey = 'charcoal_zip';
       psCollagePresetGlassesKey = 'clear_frames';
       psCollageCat = 'all';
-      psCollagePackSearch = '';
+      psQuickSlice = 'all';
       psCustomStyleNote = '';
       psForgedPanels = null;
       lastShotTabsSig = '';
