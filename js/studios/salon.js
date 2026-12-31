@@ -1083,7 +1083,37 @@
     ['Mood · Mirrorless Studio Minimalist Haircut', 'mood_mirrorless_studio', 'Atmosphere & Editorial Mood', 'clean architectural mirrorless styling studio focusing directly on crisp cut silhouette against raw lime-plaster wall'],
     ['Bridal · Festive Blowout Pin-Set & Jewelry Check', 'bridal_festive_pinset', 'Hair Coloring & Treatments', 'poised seated portrait with soft sculpted waves clipped with pearl pins and warm golden light glinting off delicate earrings'],
     ['Barber · Female Model Brushing Beard/Root Tint on Male Client', 'barber_beard_tint_brush', 'Intimate Stool & Close Barber Work', 'our adult female model (barber) leaning beside her seated male client brushing subtle dark beard/root tint with a fine salon tint brush'],
-    ['Barber · Female Model Pressing Cold Alum Block & Towel on Male Client', 'barber_alum_towel_finish', 'Intimate Stool & Close Barber Work', 'our adult female model (barber) gently gliding a translucent damp alum block followed by a cool fresh cotton towel along her male client\'s freshly shaved jawline']
+    ['Barber · Female Model Pressing Cold Alum Block & Towel on Male Client', 'barber_alum_towel_finish', 'Intimate Stool & Close Barber Work', 'our adult female model (barber) gently gliding a translucent damp alum block followed by a cool fresh cotton towel along her male client\'s freshly shaved jawline'],
+    ['Barber Classic · Leather Strop Straight-Razor Honing', 'tool_leather_strop', 'Prep, Consultation & Sectioning', 'master barber drawing an open folding straight razor smoothly along a worn leather hanging strop before shaving'],
+    ['Barber Classic · Warm Ceramic Scuttle Lather Whipping', 'tool_scuttle_lather', 'Prep, Consultation & Sectioning', 'badger shaving brush swirling rich thick white cream foam inside a vintage ceramic barber scuttle bowl'],
+    ['Barber Classic · Crisp Cape Snap & Collar Tissue Tuck', 'tool_cape_snap', 'Prep, Consultation & Sectioning', 'crisp black barber cape snapped open in mid-air before fastening cleanly over a white crêpe sanitary neck strip'],
+    ['Barber Classic · Hydraulic Chair Spin Toward Mirror', 'tool_chair_spin_reveal', 'Mirror Reveal & Inspection', 'barber smoothly rotating the classic hydraulic chair around toward the illuminated mirror for the first haircut reveal'],
+    ['Barber Classic · Zero-Gap Fade Blend Sighting Check', 'cut_fade_blend_sight', 'Precision Cutting & Tools', 'barber stepping back slightly at eye level squinting carefully to verify a seamless temple-to-crown taper fade gradient'],
+    ['Barber Classic · Eyebrow Arch Micro-Shavette Cleanup', 'groom_brow_shavette', 'Intimate Stool & Close Barber Work', 'steady fingers pulling temple skin taut while gliding a slim micro-shavette cleanly around the eyebrow arch'],
+    ['Cut Focus · French Bob Sharp Chin-Line Blunt Pass', 'cut_french_bob_chin', 'Precision Cutting & Tools', 'silver Japanese shears snipping a crisp razor-straight chin-length French bob line while damp ends hug the jawline'],
+    ['Cut Focus · Pixie Crown Texturizing Point-Cut', 'cut_pixie_crown', 'Precision Cutting & Tools', 'lifting short airy crown tufts between index and middle fingers to point-cut feathered gamine pixie texture'],
+    ['Cut Focus · Wolf-Cut Face-Frame Feathering', 'cut_wolf_faceframe', 'Precision Cutting & Tools', 'guarded feather razor carving choppy shattered wolf-cut layers curving dynamically around cheekbones'],
+    ['Cut Focus · Butterfly Wing Curtain Bangs Sculpt', 'cut_butterfly_wings', 'Precision Cutting & Tools', 'elevating arched cheekbone layers with carbon tail comb to carve bouncy airy butterfly wings framing the eyes'],
+    ['Cut Focus · Hime Straight Cheek-Slice Precision', 'cut_hime_slice', 'Precision Cutting & Tools', 'ultra-straight blunt cheek-grazing hime side blocks sliced cleanly parallel to the jawline against sleek lengths'],
+    ['Cut Focus · Italian Bob Bouncy Rounded Curve', 'cut_italian_bob_curve', 'Blowout & Styling', 'thick rounded mid-neck Italian bob rolled under lushly with large boar-bristle round brush and directed warm airflow'],
+    ['Cut Focus · Micro-Bangs Geometric Forehead Line', 'cut_micro_bangs', 'Precision Cutting & Tools', 'ultra-precise scissors trimming short bold straight-across micro-bangs high above eyebrows with crisp symmetry'],
+    ['Cut Focus · Birkin Bangs Wispy Brow Sweep', 'cut_birkin_bangs', 'Precision Cutting & Tools', 'soft airy eyebrow-grazing Birkin bangs notched vertically for light separated movement across the forehead'],
+    ['Cut Focus · U-Cut Long Back Layer Elevation', 'cut_ucut_back', 'Precision Cutting & Tools', 'elevating glossy long lengths straight backward to carve a flowing rounded U-shape perimeter across the shoulder blades'],
+    ['Cut Focus · V-Cut Feathered Back Cascade', 'cut_vcut_back', 'Precision Cutting & Tools', 'angled downward point-cutting pass creating a crisp sweeping feathered V-shaped silhouette down the back'],
+    ['Cut Focus · Curly Dry-Set Diffuser Crunch', 'cut_curl_diffuser', 'Blowout & Styling', 'silicone bowl diffuser cupping springy spiral curls gently upward near scalp for bouncy defined frizz-free volume'],
+    ['Cut Focus · Silk Press Glass-Straight Glide', 'cut_silk_press', 'Blowout & Styling', 'chase-comb leading titanium flat-iron smoothly down dark hair ribbons releasing luminous mirror-gloss straight shine'],
+    ['Cut Focus · Bixie Soft Tapered Nape Blend', 'cut_bixie_nape', 'Precision Cutting & Tools', 'delicate scissor-over-comb taper sculpting a soft feminine bixie silhouette seamlessly down the bare nape'],
+    ['Cut Focus · Low Braids & Festive Hairpin Finish', 'cut_festive_braid', 'Blowout & Styling', 'weaved polished crown braid pinned cleanly with subtle gold U-pins catching warm festive pendant light'],
+    ['Spa · Olaplex Bond-Building Mask Combing', 'spa_bond_mask', 'Hair Coloring & Treatments', 'wide-tooth ivory comb gliding nourishing glossy bond-repair mask evenly through saturated damp mid-lengths'],
+    ['Spa · Cold-Water Glass Shine Final Rinse', 'spa_cold_rinse', 'Wash & Basin', 'refreshing cool crystal water arc rinsing cleanly over sleek glossy strands at the ceramic washbasin'],
+    ['Spa · Wooden Paddle Scalp Stimulation Brush', 'spa_paddle_brush', 'Hair Coloring & Treatments', 'calm rhythmic wooden paddle brush strokes stimulating roots and distributing natural healthy luster'],
+    ['Spa · Gloss Shine Reflector Lamp Inspection', 'color_gloss_inspect', 'Mirror Reveal & Inspection', 'tilting head softly under warm overhead pendant to admire luminous even multi-dimensional color gloss'],
+    ['Spa · Twisted Microfiber Towel Turban Wrap', 'spa_towel_turban', 'Prep, Consultation & Sectioning', 'freshly washed damp hair wrapped neatly into a plush ivory microfiber towel turban revealing glowing bare neck'],
+    ['Spa · Botanical Steam Hair-Infusion Comb', 'spa_steam_infusion', 'Hair Coloring & Treatments', 'warm fine steam rising delicately from a salon mist wand while detangling hydrated silky hair sections'],
+    ['Era · 1950s Heritage Chrome & Tile Salon Frame', 'era_1950s_chrome', 'Atmosphere & Editorial Mood', 'nostalgic cream enamel hydraulic chair, checkered black-white floor tiles, and warm amber pendant glow'],
+    ['Era · 1970s Warm Teak Irani Barbershop Angle', 'era_1970s_teak', 'Atmosphere & Editorial Mood', 'patinated teak mirrors, vintage apothecary glass jars, brass mist bottles, and soft documentary film grain'],
+    ['Era · Parisian Haussmann Molded Salon Light', 'era_parisian_molding', 'Atmosphere & Editorial Mood', 'tall white molded boiserie walls, chevron oak flooring, and airy diffused afternoon daylight framing the chair'],
+    ['Era · Tokyo Minimalist Concrete Chair Study', 'era_tokyo_minimal', 'Atmosphere & Editorial Mood', 'serene architectural pale concrete salon with single frameless light column and ultra-clean Zen stillness']
   ]);
 
   const SALON_PRESET_GROUPS = [
@@ -1476,6 +1506,172 @@
     female_barber_alum_balm_2p: ['active_flirt_razor_collarbone', 'barber_alum_towel_finish', 'post_shave_balm', 'barber_satisfied_finish'],
     female_barber_six_master: ['consultation_chair', 'nape_hot_towel_press', 'active_flirt_clipper_nape', 'scissor_over_comb', 'barber_alum_towel_finish', 'barber_satisfied_finish']
   };
+
+  // --- Limitless Matrix Presets (+164 curated arcs across triptychs, cut-specific, eras/weather, master barber, color/spa & 6-panel sheets) ---
+  const SL_MATRIX_GROUPS = [
+    { id: 'salon_triptychs', label: '🎬 1×3 Salon Triptych Series (40 Arcs)', items: [
+      ['trip_prep_cut_reveal', '1×3 Prep → Cut → Mirror Reveal', ['consultation_chair', 'scissor_blunt_perimeter', 'front_mirror_admire']],
+      ['trip_wash_cut_blow', '1×3 Basin Wash → Cut → Blowout', ['shampoo_basin', 'scissor_crown_layers', 'blowout_round_brush']],
+      ['trip_mist_bob_profile', '1×3 Mist → French Bob → Profile', ['spray_misting', 'cut_french_bob_chin', 'side_profile_check']],
+      ['trip_lather_razor_balm', '1×3 Lather → Straight Razor → Balm', ['barber_nape_lather_brush', 'barber_nape_razor_glide', 'barber_nape_shave_balm']],
+      ['trip_strop_shave_alum', '1×3 Leather Strop → Shave → Alum', ['tool_leather_strop', 'barber_nape_razor_glide', 'barber_alum_towel_finish']],
+      ['trip_foil_check_gloss', '1×3 Foil Paint → Check → Gloss Shine', ['color_foil_balayage', 'color_foil_check', 'color_gloss_inspect']],
+      ['trip_root_gloss_blow', '1×3 Root Brush → Gloss → Blowout', ['color_root_touchup', 'color_basin_gloss', 'blowout_curved_ends']],
+      ['trip_detox_oil_steam', '1×3 Detox → Oil Pour → Steamer', ['spa_scalp_detox', 'spa_champi_oil', 'color_steamer_hood']],
+      ['trip_pixie_taper_spin', '1×3 Pixie Cut → Taper → Chair Spin', ['cut_pixie_crown', 'active_flirt_trimmer_ear', 'tool_chair_spin_reveal']],
+      ['trip_wolf_diff_mirror', '1×3 Wolf Razor → Diffuser → Reveal', ['cut_wolf_faceframe', 'cut_curl_diffuser', 'front_mirror_admire']],
+      ['trip_butterfly_blow_wink', '1×3 Butterfly Wings → Blowout → Wink', ['cut_butterfly_wings', 'blowout_round_brush', 'postcut_playful_wink']],
+      ['trip_hime_press_check', '1×3 Hime Slice → Silk Press → Profile', ['cut_hime_slice', 'cut_silk_press', 'side_profile_check']],
+      ['trip_micro_bangs_smirk', '1×3 Micro-Bangs → Comb → Mirror', ['cut_micro_bangs', 'side_profile_check', 'postcut_mirror_lipbite']],
+      ['trip_birkin_tuck_smile', '1×3 Birkin Bangs → Ear Tuck → Reveal', ['cut_birkin_bangs', 'flirt_ear_tuck', 'front_mirror_admire']],
+      ['trip_italian_bob_gloss', '1×3 Italian Bob → Gloss → Admire', ['cut_italian_bob_curve', 'color_gloss_inspect', 'front_mirror_admire']],
+      ['trip_ucut_duster_back', '1×3 U-Cut Layers → Duster → Rear View', ['cut_ucut_back', 'talcum_neck_duster', 'nape_double_mirror_reveal']],
+      ['trip_vcut_razor_check', '1×3 V-Cut → Feather Ends → Rear', ['cut_vcut_back', 'feathering_razor_ends', 'nape_double_mirror_reveal']],
+      ['trip_undercut_foil_trace', '1×3 Triangle Buzz → Foil → Trace', ['nape_triangle_carve', 'active_flirt_foil_jaw', 'nape_finger_velvet_trace']],
+      ['trip_towel_turb_dry', '1×3 Turban Wrap → Blowout → Bounce', ['spa_towel_turban', 'blowout_round_brush', 'postcut_collarbone_sweep']],
+      ['trip_keratin_seal_shine', '1×3 Wash → Keratin Seal → Shine', ['spa_bond_mask', 'color_keratin_seal', 'color_gloss_inspect']],
+      ['trip_champi_rinse_chai', '1×3 Champi Oil → Cold Rinse → Chai', ['spa_champi_oil', 'spa_cold_rinse', 'mood_monsoon_chai']],
+      ['trip_monsoon_trim_chai', '1×3 Mist → Trim → Rainy Chai', ['spray_misting', 'scissor_blunt_perimeter', 'mood_monsoon_chai']],
+      ['trip_neon_fade_line', '1×3 Neon Shop → Fade → Razor Line', ['mood_neon_afterhours', 'cut_fade_blend_sight', 'razor_perimeter_nape']],
+      ['trip_courtyard_cut_sun', '1×3 Courtyard → Cut → Golden Profile', ['mood_courtyard_golden', 'scissor_point_cutting', 'side_profile_check']],
+      ['trip_bw_tools_cut', '1×3 B&W Shop → Shears → Profile', ['mood_bw_barbershop', 'scissor_over_comb', 'side_profile_check']],
+      ['trip_1950s_snap_cut', '1×3 1950s Chair → Cape Snap → Cut', ['era_1950s_chrome', 'tool_cape_snap', 'scissor_blunt_perimeter']],
+      ['trip_1970s_lather_shave', '1×3 1970s Teak → Scuttle → Shave', ['era_1970s_teak', 'tool_scuttle_lather', 'barber_nape_razor_glide']],
+      ['trip_paris_cut_reveal', '1×3 Parisian Salon → Bob → Mirror', ['era_parisian_molding', 'cut_french_bob_chin', 'front_mirror_admire']],
+      ['trip_tokyo_bixie_clean', '1×3 Tokyo Concrete → Bixie → Profile', ['era_tokyo_minimal', 'cut_bixie_nape', 'side_profile_check']],
+      ['trip_backstage_pin_go', '1×3 Backstage → Pin-Set → Reveal', ['mood_backstage_prep', 'bridal_festive_pinset', 'front_mirror_admire']],
+      ['trip_solo_cape_spin', '1×3 Solo Cape → Hair Toss → Wink', ['consultation_chair', 'tool_chair_spin_reveal', 'postcut_playful_wink']],
+      ['trip_flirt_cape_whisp', '1×3 Cape Snap → Whisper → Mirror', ['tool_cape_snap', 'flirt_chair_whisper', 'flirt_mirror_fingers']],
+      ['trip_brow_trim_smile', '1×3 Brow Shavette → Duster → Smile', ['groom_brow_shavette', 'talcum_neck_duster', 'front_mirror_admire']],
+      ['trip_fb_fade_blend', '1×3 Female Barber: Fade → Blend → Done', ['active_flirt_clipper_nape', 'cut_fade_blend_sight', 'barber_satisfied_finish']],
+      ['trip_fb_tint_line', '1×3 Female Barber: Tint → Trim → Done', ['barber_beard_tint_brush', 'active_flirt_trimmer_ear', 'barber_satisfied_finish']],
+      ['trip_fb_strop_razor', '1×3 Female Barber: Strop → Shave → Alum', ['tool_leather_strop', 'active_flirt_razor_collarbone', 'barber_alum_towel_finish']],
+      ['trip_fb_towel_comb', '1×3 Female Barber: Towel → Over-Comb → Done', ['nape_hot_towel_press', 'scissor_over_comb', 'barber_satisfied_finish']],
+      ['trip_curl_detang_diff', '1×3 Paddle Brush → Bond Mask → Diffuser', ['spa_paddle_brush', 'spa_bond_mask', 'cut_curl_diffuser']],
+      ['trip_steam_press_gloss', '1×3 Steam Comb → Silk Press → Shine', ['spa_steam_infusion', 'cut_silk_press', 'color_gloss_inspect']],
+      ['trip_festive_braid_pin', '1×3 Wash → Festive Braid → Pin-Set', ['shampoo_basin', 'cut_festive_braid', 'bridal_festive_pinset']]
+    ] },
+    { id: 'cut_specific', label: '💇‍♀️ Cut-Specific Transformations (28 Arcs)', items: [
+      ['cut_french_bob_2x2', 'French Bob Precision Arc 2×2', ['spray_misting', 'cut_french_bob_chin', 'side_profile_check', 'front_mirror_admire']],
+      ['cut_pixie_transform_2x2', 'Gamine Pixie Big-Chop 2×2', ['consultation_chair', 'cut_pixie_crown', 'active_flirt_trimmer_ear', 'front_mirror_admire']],
+      ['cut_wolf_sculpt_2x2', 'Textured Wolf-Cut Sculpt 2×2', ['sectioning_clips', 'cut_wolf_faceframe', 'diffuser_volume', 'front_mirror_admire']],
+      ['cut_butterfly_2x2', 'Butterfly Layers Signature 2×2', ['spray_misting', 'cut_butterfly_wings', 'blowout_round_brush', 'front_mirror_admire']],
+      ['cut_hime_editorial_2x2', 'Hime Blunt Geometry 2×2', ['carbon_comb_parting', 'cut_hime_slice', 'cut_silk_press', 'side_profile_check']],
+      ['cut_italian_bob_2x2', 'Italian Bob Lush Curve 2×2', ['shampoo_basin', 'cut_italian_bob_curve', 'color_gloss_inspect', 'front_mirror_admire']],
+      ['cut_micro_bangs_2x2', 'Bold Micro-Bangs Study 2×2', ['spray_misting', 'cut_micro_bangs', 'side_profile_check', 'front_mirror_admire']],
+      ['cut_birkin_bangs_2x2', 'Airy Birkin Bangs Refresh 2×2', ['consultation_chair', 'cut_birkin_bangs', 'blowout_curved_ends', 'front_mirror_admire']],
+      ['cut_ucut_long_2x2', 'U-Cut Long Layers Flow 2×2', ['carbon_comb_parting', 'cut_ucut_back', 'blowout_round_brush', 'nape_double_mirror_reveal']],
+      ['cut_vcut_feather_2x2', 'V-Cut Feathered Cascade 2×2', ['spray_misting', 'cut_vcut_back', 'feathering_razor_ends', 'nape_double_mirror_reveal']],
+      ['cut_bixie_taper_2x2', 'Soft Bixie Taper Arc 2×2', ['cut_bixie_nape', 'scissor_over_comb', 'talcum_neck_duster', 'side_profile_check']],
+      ['cut_curly_diff_2x2', 'Curly Dry-Cut & Diffuser 2×2', ['dry_curl_carving', 'spa_bond_mask', 'cut_curl_diffuser', 'front_mirror_admire']],
+      ['cut_silk_press_2x2', 'Silk Press Glass Finish 2×2', ['shampoo_basin', 'blowout_round_brush', 'cut_silk_press', 'color_gloss_inspect']],
+      ['cut_festive_braid_2x2', 'Festive Braid & Pin-Set 2×2', ['spa_paddle_brush', 'cut_festive_braid', 'bridal_festive_pinset', 'front_mirror_admire']],
+      ['cut_blunt_lob_2x2', 'Sharp Collarbone Lob 2×2', ['tool_cape_snap', 'scissor_blunt_perimeter', 'flat_iron_c_bevel', 'front_mirror_admire']],
+      ['cut_hidden_nape_2x2', 'Hidden Nape Undercut 2×2', ['flirt_cape_clip_adjust', 'nape_triangle_carve', 'cut_fade_blend_sight', 'nape_double_mirror_reveal']],
+      ['cut_temple_fade_2x2', 'Crisp Temple Fade Arc 2×2', ['active_flirt_clipper_guard', 'cut_fade_blend_sight', 'active_flirt_trimmer_ear', 'barber_satisfied_finish']],
+      ['cut_shag_razor_2x2', '70s Shag Razor Shatter 2×2', ['sectioning_clips', 'feathering_razor_ends', 'cut_birkin_bangs', 'front_mirror_admire']],
+      ['cut_curtain_frame_2x2', 'Curtain Bangs Face-Frame 2×2', ['spray_misting', 'scissor_curtain_bangs', 'blowout_curved_ends', 'front_mirror_admire']],
+      ['cut_gloss_bob_2x2', 'Wet-to-Gloss Bob Reset 2×2', ['shampoo_basin', 'cut_french_bob_chin', 'color_basin_gloss', 'color_gloss_inspect']],
+      ['cut_french_bob_2x3', '6-Panel French Bob Story 2×3', ['consultation_chair', 'spray_misting', 'cut_french_bob_chin', 'blowout_curved_ends', 'side_profile_check', 'front_mirror_admire']],
+      ['cut_butterfly_2x3', '6-Panel Butterfly Transformation 2×3', ['consultation_chair', 'shampoo_basin', 'cut_butterfly_wings', 'blowout_round_brush', 'side_profile_check', 'front_mirror_admire']],
+      ['cut_pixie_2x3', '6-Panel Pixie Big-Chop Proof 2×3', ['consultation_chair', 'tool_cape_snap', 'cut_pixie_crown', 'cut_bixie_nape', 'talcum_neck_duster', 'tool_chair_spin_reveal']],
+      ['cut_wolf_2x3', '6-Panel Wolf-Cut Razor Proof 2×3', ['sectioning_clips', 'cut_wolf_faceframe', 'feathering_razor_ends', 'cut_curl_diffuser', 'side_profile_check', 'front_mirror_admire']],
+      ['cut_hime_2x3', '6-Panel Hime Glass Proof 2×3', ['consultation_chair', 'carbon_comb_parting', 'cut_hime_slice', 'cut_silk_press', 'color_gloss_inspect', 'side_profile_check']],
+      ['cut_curls_2x3', '6-Panel Curly Reset & Sculpt 2×3', ['spa_paddle_brush', 'dry_curl_carving', 'spa_bond_mask', 'spa_cold_rinse', 'cut_curl_diffuser', 'front_mirror_admire']],
+      ['cut_vcut_2x3', '6-Panel Feathered V-Cut Sheet 2×3', ['consultation_chair', 'spray_misting', 'cut_vcut_back', 'blowout_round_brush', 'nape_double_mirror_reveal', 'front_mirror_admire']],
+      ['cut_bixie_2x3', '6-Panel Bixie Taper Sheet 2×3', ['consultation_chair', 'cut_pixie_crown', 'cut_bixie_nape', 'scissor_over_comb', 'talcum_neck_duster', 'front_mirror_admire']]
+    ] },
+    { id: 'weather_era_mood', label: '🌍 Eras, Weather & Shop Vibes (24 Arcs)', items: [
+      ['era_1950s_classic_2x2', '1950s Chrome Barbershop Classic 2×2', ['era_1950s_chrome', 'tool_cape_snap', 'scissor_over_comb', 'tool_chair_spin_reveal']],
+      ['era_1970s_irani_2x2', '1970s Teak Irani Barbershop 2×2', ['era_1970s_teak', 'tool_scuttle_lather', 'scissor_blunt_perimeter', 'mood_monsoon_chai']],
+      ['era_paris_boiserie_2x2', 'Parisian Haussmann Atelier 2×2', ['era_parisian_molding', 'cut_french_bob_chin', 'blowout_curved_ends', 'front_mirror_admire']],
+      ['era_tokyo_zen_2x2', 'Tokyo Concrete Zen Salon 2×2', ['era_tokyo_minimal', 'cut_hime_slice', 'cut_silk_press', 'side_profile_check']],
+      ['mood_rainy_morning_2x2', 'Rainy Morning Glass Cut 2×2', ['mood_monsoon_chai', 'spray_misting', 'scissor_blunt_perimeter', 'front_mirror_admire']],
+      ['mood_neon_midnight_2x2', 'Midnight Neon Barbershop 2×2', ['mood_neon_afterhours', 'active_flirt_clipper_nape', 'cut_fade_blend_sight', 'front_mirror_admire']],
+      ['mood_golden_arch_2x2', 'Golden Courtyard Heritage 2×2', ['mood_courtyard_golden', 'tool_cape_snap', 'cut_butterfly_wings', 'side_profile_check']],
+      ['mood_mono_doc_2x2', 'Monochrome Silver-Gelatin Doc 2×2', ['mood_bw_barbershop', 'macro_hands_tools', 'tool_leather_strop', 'side_profile_check']],
+      ['mood_penthouse_glam_2x2', 'Penthouse Twilight Blowout 2×2', ['mood_penthouse_blowout', 'blowout_round_brush', 'color_gloss_inspect', 'front_mirror_admire']],
+      ['mood_backstage_rush_2x2', 'Backstage Runway Prep 2×2', ['mood_backstage_prep', 'sectioning_clips', 'bridal_festive_pinset', 'front_mirror_admire']],
+      ['mood_mirrorless_art_2x2', 'Mirrorless Plaster Study 2×2', ['mood_mirrorless_studio', 'cut_micro_bangs', 'side_profile_check', 'front_mirror_admire']],
+      ['mood_sunday_quiet_2x2', 'Quiet Sunday Opening Trim 2×2', ['consultation_chair', 'spa_paddle_brush', 'dry_curl_carving', 'mood_monsoon_chai']],
+      ['era_1950s_shave_2x2', '1950s Hot-Towel Shave Ritual 2×2', ['era_1950s_chrome', 'tool_scuttle_lather', 'barber_nape_razor_glide', 'barber_alum_towel_finish']],
+      ['era_1970s_champi_2x2', '1970s Heritage Champi Hour 2×2', ['era_1970s_teak', 'spa_champi_oil', 'scalp_massage_rinse', 'mood_monsoon_chai']],
+      ['era_paris_gloss_2x2', 'Parisian Gloss & Blowout 2×2', ['era_parisian_molding', 'color_basin_gloss', 'cut_italian_bob_curve', 'color_gloss_inspect']],
+      ['era_tokyo_detox_2x2', 'Tokyo Head-Spa Detox 2×2', ['era_tokyo_minimal', 'spa_scalp_detox', 'spa_steam_infusion', 'front_mirror_admire']],
+      ['mood_monsoon_spa_2x2', 'Monsoon Steam & Chai Spa 2×2', ['mood_monsoon_chai', 'spa_champi_oil', 'color_steamer_hood', 'spa_cold_rinse']],
+      ['mood_neon_razor_2x2', 'After-Hours Neon Razor Line 2×2', ['mood_neon_afterhours', 'tool_leather_strop', 'razor_perimeter_nape', 'barber_satisfied_finish']],
+      ['mood_golden_braid_2x2', 'Golden Courtyard Festive Braid 2×2', ['mood_courtyard_golden', 'spa_paddle_brush', 'cut_festive_braid', 'bridal_festive_pinset']],
+      ['mood_bw_fade_2x2', 'Monochrome Taper Study 2×2', ['mood_bw_barbershop', 'active_flirt_clipper_nape', 'cut_fade_blend_sight', 'nape_double_mirror_reveal']],
+      ['era_1950s_2x3', '6-Panel 1950s Shop Roll 2×3', ['era_1950s_chrome', 'tool_cape_snap', 'tool_scuttle_lather', 'scissor_over_comb', 'tool_chair_spin_reveal', 'barber_satisfied_finish']],
+      ['era_1970s_2x3', '6-Panel 1970s Teak Roll 2×3', ['era_1970s_teak', 'spa_champi_oil', 'scissor_blunt_perimeter', 'talcum_neck_duster', 'mood_monsoon_chai', 'front_mirror_admire']],
+      ['era_paris_2x3', '6-Panel Parisian Atelier Roll 2×3', ['era_parisian_molding', 'spray_misting', 'cut_french_bob_chin', 'blowout_curved_ends', 'color_gloss_inspect', 'front_mirror_admire']],
+      ['era_tokyo_2x3', '6-Panel Tokyo Zen Roll 2×3', ['era_tokyo_minimal', 'spa_scalp_detox', 'cut_hime_slice', 'cut_silk_press', 'side_profile_check', 'front_mirror_admire']]
+    ] },
+    { id: 'barber_master', label: '🪒 Master Barber & Shave Library (24 Arcs)', items: [
+      ['bm_strop_scuttle_2x2', 'Strop & Ceramic Scuttle Prep 2×2', ['tool_leather_strop', 'tool_scuttle_lather', 'barber_nape_lather_brush', 'barber_nape_razor_glide']],
+      ['bm_classic_nape_2x2', 'Classic Straight-Razor Nape 2×2', ['tool_cape_snap', 'barber_nape_lather_brush', 'barber_nape_razor_glide', 'barber_alum_towel_finish']],
+      ['bm_fade_sight_2x2', 'Precision Fade & Sighting 2×2', ['active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'cut_fade_blend_sight', 'active_flirt_foil_jaw']],
+      ['bm_brow_detail_2x2', 'Micro-Shavette Brow & Edge 2×2', ['groom_brow_shavette', 'active_flirt_trimmer_ear', 'talcum_neck_duster', 'tool_chair_spin_reveal']],
+      ['bm_cape_snap_spin_2x2', 'Cape Snap to Chair Spin 2×2', ['tool_cape_snap', 'scissor_over_comb', 'talcum_neck_duster', 'tool_chair_spin_reveal']],
+      ['bm_hot_cold_towel_2x2', 'Hot-to-Cold Towel Ritual 2×2', ['nape_hot_towel_press', 'barber_nape_razor_glide', 'barber_alum_towel_finish', 'post_shave_balm']],
+      ['bm_behind_ear_2x2', 'Behind-Ear Sculpt Detail 2×2', ['flirt_cape_clip_adjust', 'barber_nape_behind_ear_razor', 'cut_fade_blend_sight', 'barber_satisfied_finish']],
+      ['bm_triangle_fade_2x2', 'Geometric Triangle Taper 2×2', ['nape_triangle_carve', 'cut_fade_blend_sight', 'nape_hot_towel_press', 'nape_double_mirror_reveal']],
+      ['bm_alum_balm_2x2', 'Alum Fitkari & Balm Finish 2×2', ['barber_nape_razor_glide', 'barber_alum_towel_finish', 'post_shave_balm', 'barber_satisfied_finish']],
+      ['bm_scissor_comb_2x2', 'Artisan Scissor-Over-Comb 2×2', ['tool_cape_snap', 'scissor_over_comb', 'cut_fade_blend_sight', 'talcum_neck_duster']],
+      ['bm_clipper_comb_2x2', 'Classic Clipper-Over-Comb 2×2', ['active_flirt_clipper_guard', 'active_flirt_clipper_comb', 'active_flirt_trimmer_ear', 'tool_chair_spin_reveal']],
+      ['bm_foil_smooth_2x2', 'Dual-Foil Smooth Finish 2×2', ['active_flirt_undercut_buzz', 'active_flirt_foil_jaw', 'barber_alum_towel_finish', 'nape_double_mirror_reveal']],
+      ['bm_fb_strop_2x2', 'Female Barber: Strop & Razor 2×2', ['tool_leather_strop', 'tool_scuttle_lather', 'active_flirt_razor_collarbone', 'barber_alum_towel_finish']],
+      ['bm_fb_fade_sight_2x2', 'Female Barber: Fade Sight Check 2×2', ['active_flirt_clipper_guard', 'cut_fade_blend_sight', 'active_flirt_trimmer_ear', 'tool_chair_spin_reveal']],
+      ['bm_fb_brow_2x2', 'Female Barber: Brow & Edge-Up 2×2', ['groom_brow_shavette', 'active_flirt_trimmer_ear', 'barber_beard_tint_brush', 'barber_satisfied_finish']],
+      ['bm_fb_cape_spin_2x2', 'Female Barber: Cape to Spin 2×2', ['tool_cape_snap', 'scissor_over_comb', 'talcum_neck_duster', 'tool_chair_spin_reveal']],
+      ['bm_fb_hot_cold_2x2', 'Female Barber: Hot/Cold Towel 2×2', ['nape_hot_towel_press', 'active_flirt_razor_collarbone', 'barber_alum_towel_finish', 'post_shave_balm']],
+      ['bm_fb_tint_balm_2x2', 'Female Barber: Beard Tint & Balm 2×2', ['barber_beard_tint_brush', 'groom_brow_shavette', 'barber_alum_towel_finish', 'barber_satisfied_finish']],
+      ['bm_six_royal_shave', '6-Panel Royal Straight-Razor Shave 2×3', ['tool_cape_snap', 'tool_leather_strop', 'tool_scuttle_lather', 'nape_hot_towel_press', 'barber_nape_razor_glide', 'barber_alum_towel_finish']],
+      ['bm_six_master_fade', '6-Panel Master Skin-Fade Sheet 2×3', ['tool_cape_snap', 'active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'cut_fade_blend_sight', 'active_flirt_foil_jaw', 'tool_chair_spin_reveal']],
+      ['bm_six_classic_gent', '6-Panel Classic Scissor & Comb 2×3', ['consultation_chair', 'tool_cape_snap', 'spray_misting', 'scissor_over_comb', 'talcum_neck_duster', 'tool_chair_spin_reveal']],
+      ['bm_six_nape_sculpt', '6-Panel Complete Nape Sculpt 2×3', ['flirt_cape_clip_adjust', 'nape_triangle_carve', 'barber_nape_lather_brush', 'barber_nape_razor_glide', 'barber_alum_towel_finish', 'nape_double_mirror_reveal']],
+      ['bm_six_fb_royal', '6-Panel Female Barber Royal Session 2×3', ['tool_cape_snap', 'tool_leather_strop', 'barber_beard_tint_brush', 'active_flirt_razor_collarbone', 'barber_alum_towel_finish', 'tool_chair_spin_reveal']],
+      ['bm_six_fb_fade', '6-Panel Female Barber Fade Master 2×3', ['consultation_chair', 'active_flirt_clipper_guard', 'active_flirt_clipper_nape', 'cut_fade_blend_sight', 'active_flirt_trimmer_ear', 'barber_satisfied_finish']]
+    ] },
+    { id: 'spa_color_expanded', label: '🎨 Color, Gloss & Spa Library (24 Arcs)', items: [
+      ['sc_bond_steam_2x2', 'Bond-Repair Mask & Steam 2×2', ['spa_bond_mask', 'spa_steam_infusion', 'spa_cold_rinse', 'color_gloss_inspect']],
+      ['sc_turban_blow_2x2', 'Turban Wrap to Gloss Blowout 2×2', ['shampoo_basin', 'spa_towel_turban', 'blowout_round_brush', 'color_gloss_inspect']],
+      ['sc_paddle_oil_2x2', 'Paddle Brush & Champi Oil 2×2', ['spa_paddle_brush', 'spa_champi_oil', 'scalp_massage_rinse', 'spa_towel_turban']],
+      ['sc_detox_cold_2x2', 'Scalp Detox & Cold Rinse 2×2', ['spa_scalp_detox', 'spa_steam_infusion', 'spa_cold_rinse', 'front_mirror_admire']],
+      ['sc_balayage_gloss_2x2', 'Balayage & Glass Gloss 2×2', ['color_foil_balayage', 'color_foil_check', 'color_basin_gloss', 'color_gloss_inspect']],
+      ['sc_root_silk_2x2', 'Root Touch-Up & Silk Press 2×2', ['color_root_touchup', 'color_basin_gloss', 'cut_silk_press', 'color_gloss_inspect']],
+      ['sc_keratin_gloss_2x2', 'Keratin Mirror-Gloss Reset 2×2', ['spa_bond_mask', 'color_keratin_seal', 'color_gloss_inspect', 'side_profile_check']],
+      ['sc_steam_curl_2x2', 'Steam Infusion Curl Reset 2×2', ['spa_steam_infusion', 'spa_bond_mask', 'cut_curl_diffuser', 'front_mirror_admire']],
+      ['sc_festive_gloss_2x2', 'Festive Gloss & Braid 2×2', ['color_basin_gloss', 'color_gloss_inspect', 'cut_festive_braid', 'bridal_festive_pinset']],
+      ['sc_detox_turban_2x2', 'Head-Spa Detox & Turban 2×2', ['spa_scalp_detox', 'spa_champi_oil', 'spa_cold_rinse', 'spa_towel_turban']],
+      ['sc_mask_press_2x2', 'Bond Mask to Silk Press 2×2', ['spa_bond_mask', 'blowout_round_brush', 'cut_silk_press', 'color_gloss_inspect']],
+      ['sc_foil_pinset_2x2', 'Foil Highlights & Pin-Set 2×2', ['color_foil_balayage', 'color_foil_check', 'blowout_curved_ends', 'bridal_festive_pinset']],
+      ['sc_six_headspa', '6-Panel Luxury Head-Spa Ritual 2×3', ['spa_paddle_brush', 'spa_scalp_detox', 'spa_champi_oil', 'spa_steam_infusion', 'spa_cold_rinse', 'spa_towel_turban']],
+      ['sc_six_balayage', '6-Panel Full Balayage Arc 2×3', ['consultation_chair', 'color_foil_balayage', 'color_foil_check', 'color_basin_gloss', 'blowout_round_brush', 'color_gloss_inspect']],
+      ['sc_six_silkpress', '6-Panel Bond & Silk Press 2×3', ['shampoo_basin', 'spa_bond_mask', 'spa_towel_turban', 'blowout_round_brush', 'cut_silk_press', 'color_gloss_inspect']],
+      ['sc_six_keratin', '6-Panel Keratin Smoothing Sheet 2×3', ['consultation_chair', 'shampoo_basin', 'spa_bond_mask', 'color_keratin_seal', 'color_gloss_inspect', 'front_mirror_admire']],
+      ['sc_six_bridal', '6-Panel Bridal Color & Pin-Set 2×3', ['color_basin_gloss', 'color_steamer_hood', 'blowout_round_brush', 'cut_festive_braid', 'bridal_festive_pinset', 'front_mirror_admire']],
+      ['sc_six_champi_chai', '6-Panel Ayurvedic Champi & Chai 2×3', ['era_1970s_teak', 'spa_paddle_brush', 'spa_champi_oil', 'scalp_massage_rinse', 'spa_towel_turban', 'mood_monsoon_chai']],
+      ['sc_six_gloss_bob', '6-Panel Gloss Bob Makeover 2×3', ['consultation_chair', 'color_root_touchup', 'color_basin_gloss', 'cut_french_bob_chin', 'blowout_curved_ends', 'color_gloss_inspect']],
+      ['sc_six_curl_spa', '6-Panel Curly Spa & Diffuse 2×3', ['spa_scalp_detox', 'spa_bond_mask', 'spa_steam_infusion', 'spa_cold_rinse', 'cut_curl_diffuser', 'front_mirror_admire']],
+      ['sc_foil_blow_2x2', 'Highlights to Round Brush 2×2', ['color_foil_balayage', 'color_basin_gloss', 'blowout_round_brush', 'front_mirror_admire']],
+      ['sc_root_steamer_2x2', 'Root Color & Steamer Hood 2×2', ['color_root_touchup', 'color_steamer_hood', 'spa_cold_rinse', 'front_mirror_admire']],
+      ['sc_cold_gloss_2x2', 'Cold Rinse to Gloss Glow 2×2', ['shampoo_basin', 'spa_cold_rinse', 'blowout_curved_ends', 'color_gloss_inspect']],
+      ['sc_steam_turb_2x2', 'Steam Wand & Microfiber Wrap 2×2', ['spa_steam_infusion', 'spa_paddle_brush', 'spa_towel_turban', 'front_mirror_admire']]
+    ] }
+  ];
+
+  SL_MATRIX_GROUPS.forEach(grp => {
+    SALON_PRESET_GROUPS.splice(SALON_PRESET_GROUPS.length - 1, 0, {
+      id: grp.id,
+      label: grp.label,
+      items: grp.items.map(([k, l]) => [k, l])
+    });
+    grp.items.forEach(([k, l, scenes]) => {
+      COLLAGE_PRESETS[k] = scenes;
+      salonCollageFlow.push(O(l, k, grp.id));
+    });
+  });
 
   function getStageMatchingSceneId(stageLabel, stageText) {
     const text = ((stageLabel || '') + ' ' + (stageText || '')).toLowerCase();
@@ -1963,7 +2159,18 @@
           <div id="collageDirectorHints" class="collage-director-hints" style="font-size:11px;color:var(--muted);margin-top:4px;">Tip: ${salonRole === 'barber' ? 'Barber mode active — frames swap to female model cutting/shaving male client.' : 'Use Search or Preset Filter to browse curated multi-panel flows.'} ${salonCollageGridLayout === '2x3' ? 'Showing all 6 panels.' : (salonCollageGridLayout === 'triptych' ? 'Showing 3 panels.' : 'Showing 4 panels.')}</div>
         </div>
         <div class="collage-director-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn-director-sync" id="btnSyncStageToCollage">↺ Sync Panel 2 with Haircut Stage</button>
+          <select id="salonSmartArcFocus" aria-label="Smart Arc Focus" style="font-size:11.5px;padding:4px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
+            <option value="any">Any Service</option>
+            <option value="cut">Cut &amp; Shears</option>
+            <option value="razor">Razor &amp; Shave</option>
+            <option value="clipper">Clipper &amp; Fade</option>
+            <option value="color_spa">Color, Gloss &amp; Spa</option>
+            <option value="flirt">Flirty / Intimate</option>
+            <option value="barber">Female Barber</option>
+            <option value="mood">Era / Monsoon / Mood</option>
+          </select>
+          <button type="button" class="btn-director-sync" id="btnSalonSmartArc">⚡ Build Smart Arc</button>
+          <button type="button" class="btn-director-sync" id="btnSyncStageToCollage">↺ Sync Panel 2</button>
           ${root.AfterglowHandoff ? `<button type="button" class="btn-director-sync" id="btnSalonSendPhotoshoot" title="Send haircut & style to Makeover Photoshoot">↗ Photoshoot</button><button type="button" class="btn-director-sync" id="btnSalonSendTransform" title="Send look to Before / After Studio">↗ Before/After</button>` : ''}
         </div>
       </div>
@@ -2037,6 +2244,43 @@
       ctx.buildPrompt();
     };
 
+    card.querySelector('#btnSalonSmartArc')?.addEventListener('click', () => {
+      const focus = card.querySelector('#salonSmartArcFocus')?.value || 'any';
+      const byPhase = (re) => salonCollageScenes.filter(s => re.test((s.label + ' ' + s.text + ' ' + (s.cat || '')).toLowerCase()));
+      const focusRe = {
+        cut: /scissor|cut_|bob|pixie|wolf|butterfly|hime|bangs|layer|ucut|vcut|bixie/,
+        razor: /razor|strop|scuttle|lather|shave|alum|towel|balm/,
+        clipper: /clipper|fade|undercut|trimmer|foil|nape|taper/,
+        color_spa: /color_|spa_|balayage|gloss|steamer|keratin|champi|mask|detox|rinse|turban/,
+        flirt: /flirt_|postcut_|stool_|whisper|wink|lipbite|ear_tuck/,
+        barber: /barber_|active_flirt_|razor|clipper|fade|alum|scuttle|strop/,
+        mood: /mood_|era_|courtyard|monsoon|neon|bw_|penthouse|backstage|mirrorless/
+      }[focus];
+      const prepPool = salonCollageScenes.filter(s => /consult|prep|cape_snap|strop|scuttle|mist|section|detox|paddle|shampoo|turban|era_|mood_/.test(s.text));
+      const revealPool = salonCollageScenes.filter(s => /mirror|reveal|spin|finish|wink|balm|gloss_inspect|chai|alum|duster|pinset/.test(s.text));
+      const midPool = focusRe ? byPhase(focusRe) : salonCollageScenes;
+      const pick = (pool, used) => {
+        const clean = pool.filter(s => !used.has(s.text));
+        const fallback = salonCollageScenes.filter(s => !used.has(s.text));
+        const src = clean.length ? clean : (fallback.length ? fallback : salonCollageScenes);
+        const chosen = src[Math.floor(Math.random() * src.length)];
+        used.add(chosen.text);
+        return chosen;
+      };
+      const used = new Set();
+      const fks = ['salonCollageFrame1', 'salonCollageFrame2', 'salonCollageFrame3', 'salonCollageFrame4', 'salonCollageFrame5', 'salonCollageFrame6'];
+      for (let i = 0; i < panelCnt; i++) {
+        const pool = (i === 0 && focus !== 'barber') ? (prepPool.filter(s => !focusRe || focusRe.test(s.text + ' ' + s.label)).length ? prepPool.filter(s => !focusRe || focusRe.test(s.text + ' ' + s.label)) : prepPool)
+          : (i === panelCnt - 1 ? (revealPool.filter(s => !focusRe || focusRe.test(s.text + ' ' + s.label)).length ? revealPool.filter(s => !focusRe || focusRe.test(s.text + ' ' + s.label)) : revealPool)
+          : midPool);
+        ctx.values[fks[i]] = pick(pool, used);
+      }
+      const co = salonCollageFlow.find(f => f.text === 'custom');
+      if (co) ctx.values.salonCollageFlow = co;
+      renderSalonCollageDirector(wrap, ctx);
+      ctx.buildPrompt();
+      ctx.toast(`⚡ Built fresh ${panelCnt}-panel ${focus === 'any' ? 'Smart' : focus.replace('_', ' ')} Arc!`);
+    });
     card.querySelector('#btnSalonSendPhotoshoot')?.addEventListener('click', () => root.AfterglowHandoff?.sendToStudio('photoshoot.html'));
     card.querySelector('#btnSalonSendTransform')?.addEventListener('click', () => root.AfterglowHandoff?.sendToStudio('transformation.html'));
     card.querySelector('#collagePresetCatSelect')?.addEventListener('change', e => {

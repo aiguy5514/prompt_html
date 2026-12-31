@@ -213,6 +213,271 @@
     custom: { label: '✦ Custom Per-Panel Mix & Match (Choose Each Panel Below)', panels: [] }
   };
 
+  // --- Limitless Matrix Packs (200+ curated editorial packs across seasons, eras, wardrobe, hair, locations, duo & triptychs) ---
+  const PS_MATRIX_GROUPS = [
+    { id: 'seasons_weather', label: '🌤️ Seasons, Weather & Light (2×2 & 2×3)', specs: [
+      ['coastal_summer', 'Coastal Summer Salt-Breeze', 'sun-bleached coastal terrace', 'bright sea-bounce daylight'],
+      ['monsoon_mist', 'Monsoon Mist & Rain Glass', 'rain-speckled wooden veranda', 'cool silver overcast light'],
+      ['autumn_amber', 'Autumn Knit & Amber Leaves', 'leaf-strewn stone courtyard', 'warm honey late-afternoon sun'],
+      ['winter_fog_trench', 'Winter Fog & Tailored Trench', 'misty urban avenue', 'soft diffused pale daylight'],
+      ['spring_blossom', 'Spring Blossom Soft Breeze', 'Sunlit garden pergola', 'pastel dappled morning sun'],
+      ['blue_hour_twilight', 'Blue-Hour City Twilight', 'high rooftop balustrade', 'deep indigo twilight with warm tungsten'],
+      ['high_noon_hard', 'High-Noon Architectural Sun', 'minimalist concrete courtyard', 'crisp graphic overhead sunlight'],
+      ['overcast_softbox', 'Overcast Sky Natural Softbox', 'quiet whitewashed balcony', 'even creamy overcast fill'],
+      ['desert_dusk', 'Desert Sandstone Dusk Glow', 'warm terracotta dunes/terrace', 'dusty apricot sunset rim light'],
+      ['post_storm_glow', 'Post-Storm Reflective Pavement', 'wet cobblestone lane', 'luminous cleared-sky amber glow'],
+      ['mountain_dawn', 'Misty Mountain Morning', 'timber chalet balcony', 'cool crisp alpine sunrise haze'],
+      ['tropical_greenhouse', 'Tropical Glasshouse Humidity', 'lush botanical conservatory', 'glowing humid green-filtered light'],
+      ['golden_balcony', 'Golden Balcony Breeze', 'wrought-iron city balcony', 'low liquid gold backlight'],
+      ['rain_awning_neon', 'Rain Awning & Neon Puddles', 'city café awning in drizzle', 'amber-cyan neon wet reflections'],
+      ['frosty_window_dawn', 'Quiet Frosty Window Dawn', 'minimal bedroom window bench', 'pale icy blue morning rim light'],
+      ['summer_pool_caustics', 'Summer Water-Caustic Shimmer', 'sunlit poolside stone deck', 'rippling cyan water reflections'],
+      ['midday_shade_cafe', 'Midday Open-Shade Bistro', 'shaded Parisian café table', 'soft luminous bounce light'],
+      ['sunset_silhouette', 'Crimson Sunset Rim Silhouette', 'open rooftop horizon edge', 'deep burnt-orange sunset backlight'],
+      ['midnight_streetlight', 'Midnight Sodium Streetlight', 'quiet urban sidewalk', 'warm grainy tungsten street lamp'],
+      ['breezy_courtyard', 'Afternoon Breezy Courtyard', 'tiled heritage courtyard', 'warm moving leaf shadows']
+    ] },
+    { id: 'eras_film', label: '🎞️ Eras, Film Stocks & Aesthetics (2×2)', specs: [
+      ['portra_400', 'Kodak Portra 400 Warmth', 'sunlit apartment loft', 'creamy golden analog warmth'],
+      ['cinestill_800t', 'Cinestill 800T Night Halation', 'late-night neon diner/lounge', 'cool cyan shadows with red halation'],
+      ['leica_mono', 'Leica M Monochrome Silver', 'raw lime-plaster studio', 'high-contrast silver-gelatin light'],
+      ['supermodel_90s', '90s Supermodel Editorial', 'neutral taupe seamless studio', 'sculpted beauty-dish studio light'],
+      ['analog_70s', '70s Warm Vintage Grain', 'wood-paneled retro lounge', 'amber tungsten film softness'],
+      ['y2k_flash', 'Y2K Disposable Direct Flash', 'whitewashed hallway party set', 'unapologetic on-camera flash'],
+      ['quiet_luxury', 'Old-Money Quiet Luxury', 'marble estate gallery', 'refined soft window daylight'],
+      ['new_wave_bw', 'Parisian New Wave B&W', 'cobblestone café corner', 'crisp natural overcast monochrome'],
+      ['polaroid_diary', 'Instant Polaroid Candid Diary', 'cozy bedroom & balcony', 'soft flash-bounce nostalgic tones'],
+      ['indie_raw_flash', 'Indie Magazine Raw Flash', 'industrial concrete loft', 'sharp editorial flash & hard shadows'],
+      ['highkey_white', 'High-Key Editorial White Cyc', 'seamless pure white cyclorama', 'bright wrap-around softbox glow'],
+      ['neo_noir', 'Neo-Noir Venetians & Smoke', 'dim vintage office/lounge', 'slatted blind chiaroscuro shadows'],
+      ['pastel_dream', 'Soft Pastel Editorial Haze', 'minimalist blush-plaster room', 'airy backlit diffusion'],
+      ['editorial_raw_35mm', 'Raw Unretouched 35mm Street', 'bustling afternoon avenue', 'authentic handheld sun-and-shadow'],
+      ['velvet_editorial', 'Deep Velvet Magazine Cover', 'dark espresso draped studio', 'painterly side key light'],
+      ['minimal_scandi', 'Minimalist Nordic Daylight', 'pale oak & linen interior', 'cool pure north-facing window'],
+      ['retro_bollywood', 'Classic 70s Retro Glamour', 'heritage teak veranda', 'warm dreamy golden halation'],
+      ['cyber_amber', 'Warm-Cool Neon Cross-Light', 'rooftop terrace at night', 'magenta-teal gelled rim contrast'],
+      ['fine_art_grain', 'Fine-Art Soft Grain Study', 'textured stone alcove', 'quiet directional museum light'],
+      ['backstage_polaroid', 'Backstage Fitting Room Proof', 'mirrored dressing corner', 'mixed warm vanity bulb glow']
+    ] },
+    { id: 'wardrobe_focus', label: '👗 Wardrobe & Styling Focus (2×2)', specs: [
+      ['liquid_satin', 'Liquid Satin Slip Showcase', 'warm taupe studio', 'soft directional sheen light'],
+      ['oversized_blazer', 'Oversized Tailored Blazer', 'architectural travertine stairs', 'crisp angled afternoon sun'],
+      ['crisp_poplin', 'Crisp White Poplin Shirt', 'sun-drenched linen bedroom', 'airy morning window light'],
+      ['black_evening', 'Little Black Evening Dress', 'moody velvet lounge booth', 'warm amber candle-soft glow'],
+      ['ribbed_knit', 'Ribbed Knit Co-Ord Study', 'neutral plaster loft corner', 'soft overcast sidelight'],
+      ['denim_leather', 'Vintage Denim & Moto Leather', 'urban concrete rooftop', 'punchy late-day directional sun'],
+      ['sheer_organza', 'Sheer Organza Layering', 'frosted backlit diffuser studio', 'luminous translucent rim light'],
+      ['off_shoulder', 'Off-Shoulder Drape Allure', 'warm Edison-lit dressing room', 'soft sculpted key light'],
+      ['athleisure_min', 'Minimalist Athleisure Set', 'sunlit concrete gym loft', 'bright natural daylight'],
+      ['silk_saree', 'Classic Draped Silk Saree', 'heritage sandstone veranda', 'golden low-angle sun'],
+      ['festive_lehenga', 'Festive Twirl & Embroidery', 'lantern-lit courtyard', 'warm celebratory amber glow'],
+      ['linen_resort', 'Airy Linen Resort Separates', 'coastal stone balcony', 'clean breezy ocean daylight'],
+      ['trench_stride', 'Classic Trench Coat Stride', 'tree-lined avenue pavement', 'crisp overcast autumn light'],
+      ['all_black_mono', 'Monochrome All-Black Tailoring', 'charcoal studio cyclorama', 'rim-separated low-key light'],
+      ['ivory_tonal', 'Ivory & Cream Tonal Study', 'pale travertine interior', 'high-key diffused window light'],
+      ['jewel_velvet', 'Jewel-Tone Velvet Drama', 'dark paneled lounge', 'warm directional key light'],
+      ['crochet_boho', 'Boho Crochet Golden Hour', 'bohemian rooftop terrace', 'honey sunset backlight'],
+      ['corset_tailored', 'Structured Corset & Trousers', 'editorial marble hallway', 'sculpted softbox side-light'],
+      ['oversized_knit', 'Cozy Oversized Sweater Mood', 'cushioned window reading nook', 'soft rainy-day light'],
+      ['sequin_afterdark', 'After-Dark Sequin Shimmer', 'rooftop city bokeh edge', 'sparkling direct flash + night glow']
+    ] },
+    { id: 'hair_showcase', label: '💇‍♀️ Haircut & Texture Showcase (2×2)', specs: [
+      ['french_bob', 'French Bob Jawline Frame', 'bright neutral studio', 'crisp edge-defining sidelight'],
+      ['butterfly_bounce', 'Butterfly Layers Bounce', 'sunlit boutique terrace', 'warm airy rim light'],
+      ['wolf_cut_motion', 'Wolf Cut Textured Movement', 'raw plaster loft', 'punchy editorial flash'],
+      ['glass_hair_flip', 'Sleek Glass Hair Flip', 'high-key white cyclorama', 'linear mirror-gloss highlight'],
+      ['high_pony_tension', 'High Ponytail Profile Tension', 'minimalist gray studio', 'sculpted directional key'],
+      ['curtain_symmetry', 'Curtain Bangs Symmetry Study', 'warm vanity-lit suite', 'even front-flattering daylight'],
+      ['wet_slick_macro', 'Wet-Look Slicked Strands', 'dark slate studio backdrop', 'specular rim highlight'],
+      ['bouncy_90s', 'Bouncy 90s Salon Blowout', 'luxury hotel suite', 'warm softbox glamour glow'],
+      ['defined_curls', 'Defined Natural Curls Macro', 'sunlit botanical corner', 'golden backlit curl halo'],
+      ['shaggy_fringe', 'Shaggy Fringe Peek Study', 'vintage apartment window', 'soft overcast daylight'],
+      ['pixie_crown', 'Gamine Pixie Crown Silhouette', 'raw concrete atrium', 'graphic sculptural side-light'],
+      ['side_sweep', 'Side-Swept Shoulder Drape', 'candlelit evening room', 'warm directional rim light'],
+      ['claw_clip_drop', 'Claw-Clip Release Motion', 'morning sunlit dressing table', 'soft luminous window light'],
+      ['low_chignon', 'Low Chignon Bare Nape Focus', 'minimalist limestone wall', 'gentle top-side daylight'],
+      ['root_volume', 'Airy Root Volume Lift', 'bright studio backdrop', 'diffused overhead key'],
+      ['collarbone_lob', 'Collarbone Blunt Lob Swing', 'parisian apartment doorway', 'clean afternoon sunlight'],
+      ['hime_faceframe', 'Hime Face-Framing Geometry', 'sleek minimalist studio', 'sharp clean frontal fill'],
+      ['feathered_v', 'Feathered V-Cut Back & Turn', 'outdoor sunlit colonnade', 'warm honey backlight'],
+      ['micro_bangs', 'Micro-Bangs Bold Editorial', 'graphic monochrome set', 'crisp directional beam'],
+      ['halfup_ribbon', 'Half-Up Ribbon Soft Romance', 'sunlit conservatory bench', 'dreamy golden daylight']
+    ] },
+    { id: 'locations_sets', label: '📍 Iconic Locations & Sets (2×2)', specs: [
+      ['rooftop_infinity', 'Rooftop Infinity Terrace', 'panoramic rooftop infinity deck', 'warm twilight rim light'],
+      ['marble_lobby', 'Grand Marble Hotel Lobby', 'opulent veined marble lobby', 'warm chandelier ambient glow'],
+      ['loft_conservatory', 'Sunlit Loft Conservatory', 'high-ceiling glass loft', 'crisp morning sunbeams'],
+      ['palace_courtyard', 'Heritage Palace Courtyard', 'carved sandstone arches', 'golden late-day rays'],
+      ['cobblestone_cafe', 'Cobblestone Café Corner', 'small bistro table outdoors', 'dappled leaf sunlight'],
+      ['neon_crosswalk', 'Neon City Crosswalk Night', 'wet metropolitan intersection', 'vibrant amber-cyan neon'],
+      ['concrete_atrium', 'Minimalist Concrete Atrium', 'raw brutalist geometry', 'clean architectural skylight'],
+      ['vinyl_lounge', 'Vintage Vinyl Listening Lounge', 'warm wood record shelves', 'soft tungsten lamp glow'],
+      ['coastal_cliff', 'Coastal Cliff Overlook', 'breezy cliffside railing', 'bright golden sea horizon'],
+      ['library_nook', 'Timber Library Reading Nook', 'floor-to-ceiling bookshelves', 'warm quiet skylight'],
+      ['glasshouse', 'Botanical Glasshouse Path', 'arched glass plant conservatory', 'filtered emerald sun'],
+      ['brass_elevator', 'Art-Deco Brass Elevator', 'vintage paneled elevator', 'warm overhead strip light'],
+      ['classic_car', 'Vintage Car Leather Cabin', 'parked classic coupe interior', 'sunset through side glass'],
+      ['art_studio', 'Painter\'s Skylight Art Studio', 'easels & linen drop cloths', 'pure north skylight'],
+      ['wooden_pier', 'Seaside Wooden Pier Dusk', 'weathered coastal timber pier', 'pastel horizon glow'],
+      ['penthouse_balc', 'Luxury Penthouse Balcony', 'glass-railed city penthouse', 'golden skyline bokeh'],
+      ['subway_tile', 'Tiled Metro Station Candid', 'glazed vintage station tiles', 'cinematic fluorescent + flash'],
+      ['antique_stair', 'Spiral Wrought-Iron Staircase', 'historic spiral stairwell', 'shaft of top window light'],
+      ['bakery_window', 'Morning Bakery Window', 'sunlit artisan bakery glass', 'warm inviting dawn glow'],
+      ['terracotta_wall', 'Mediterranean Terracotta Wall', 'warm textured plaster lane', 'crisp crisp afternoon sun']
+    ] }
+  ];
+
+  const PS_ARC_TEMPLATES = {
+    '2x2': (setting, light) => [
+      `PANEL 1 (Top-Left): Wide establishing 3/4 stance in ${setting}, calm confident eye contact bathed in ${light}.`,
+      `PANEL 2 (Top-Right): Medium waist-up turn sweeping hair subtly across shoulder, revealing outfit texture and silhouette.`,
+      `PANEL 3 (Bottom-Left): Seated or leaning candid pause with relaxed hand placement near collarbone or chin, soft half-smile.`,
+      `PANEL 4 (Bottom-Right): Tight editorial close-up portrait emphasizing authentic skin micro-pores, hair strands, and ${light}.`
+    ],
+    '2x3': (setting, light) => [
+      `PANEL 1 (Top-Left): Establishing entrance frame in ${setting} with natural posture and ${light}.`,
+      `PANEL 2 (Top-Center): Pure side-profile study highlighting haircut edge, jawline, and soft background depth.`,
+      `PANEL 3 (Top-Right): Medium 3/4 fashion pose catching natural fabric drape and confident shoulder angle.`,
+      `PANEL 4 (Bottom-Left): Kinetic mid-turn frame capturing hair inertia and natural flyaways in motion.`,
+      `PANEL 5 (Bottom-Center): Tight beauty/texture macro focusing on jewelry, lashes, and authentic pores.`,
+      `PANEL 6 (Bottom-Right): Candid closing outtake with relaxed warmth and genuine half-smile.`
+    ],
+    'triptych': (setting, light) => [
+      `PANEL 1 (Left Panel): Quiet profile establishing frame in ${setting} bathed in ${light}.`,
+      `PANEL 2 (Center Panel): Dynamic mid-motion turn lifting hair naturally with confident shoulder angle.`,
+      `PANEL 3 (Right Panel): Intimate close frontal portrait with calm direct gaze and tactile skin realism.`
+    ]
+  };
+
+  const PS_MATRIX_KEY_MAP = {};
+  PS_MATRIX_GROUPS.forEach(grp => {
+    PS_MATRIX_KEY_MAP[grp.id] = [];
+    grp.specs.forEach(([slug, title, setting, light]) => {
+      const k2 = `psm_${slug}_2x2`;
+      COLLAGE_POSE_PACKS[k2] = { label: `${title} (2×2)`, panels: PS_ARC_TEMPLATES['2x2'](setting, light) };
+      PS_MATRIX_KEY_MAP[grp.id].push(k2);
+    });
+  });
+
+  // 40 extra 1×3 Triptych Series covering moods, cuts, eras, seasons & duos
+  const PS_EXTRA_TRIPTYCHS = [
+    ['coastal_breeze', 'Coastal Sea-Breeze', 'coastal stone terrace', 'bright sea-bounce light'],
+    ['monsoon_glass', 'Monsoon Glass & Chai', 'rain-misted window pane', 'cool overcast daylight'],
+    ['autumn_gold', 'Autumn Amber Light', 'leaf-strewn courtyard', 'honey late-day sun'],
+    ['winter_fog', 'Winter Fog Trench', 'misty city boulevard', 'soft pale morning light'],
+    ['blue_hour', 'Blue-Hour Rooftop', 'city skyline railing', 'deep indigo twilight'],
+    ['desert_sunset', 'Desert Sunset Rim', 'warm sandstone terrace', 'burnt-amber backlight'],
+    ['portra_loft', 'Portra 400 Loft', 'sunlit minimalist loft', 'creamy golden warmth'],
+    ['cinestill_night', 'Cinestill Neon Night', 'wet evening awning', 'cyan-red neon glow'],
+    ['leica_bw', 'Leica Monochrome', 'raw plaster studio', 'silver-gelatin contrast'],
+    ['supermodel_90s', '90s Beauty Dish', 'taupe seamless backdrop', 'sculpted studio fill'],
+    ['y2k_flash', 'Y2K Direct Flash', 'whitewashed hallway', 'crisp on-camera flash'],
+    ['quiet_lux', 'Quiet Luxury Marble', 'veined marble gallery', 'refined window light'],
+    ['satin_slip', 'Liquid Satin Slip', 'espresso studio suite', 'soft specular sheen'],
+    ['blazer_power', 'Tailored Blazer Power', 'travertine staircase', 'sharp diagonal sunlight'],
+    ['white_poplin', 'White Poplin Morning', 'unbleached linen bed', 'airy sunrise window'],
+    ['black_dress', 'Little Black Dress', 'velvet lounge booth', 'warm candlelit glow'],
+    ['denim_moto', 'Denim & Moto Jacket', 'concrete rooftop edge', 'punchy golden sun'],
+    ['organza_rim', 'Sheer Organza Rim', 'backlit diffuser studio', 'translucent halo light'],
+    ['french_bob', 'French Bob Swing', 'bright neutral studio', 'edge-defining sidelight'],
+    ['butterfly_lift', 'Butterfly Layer Lift', 'boutique window light', 'warm airy rim light'],
+    ['wolf_motion', 'Wolf Cut Motion', 'industrial brick loft', 'editorial flash grain'],
+    ['glass_flip', 'Glass Hair Flip', 'pure white cyclorama', 'linear gloss reflection'],
+    ['wet_slick', 'Wet-Look Slick', 'dark slate backdrop', 'high-gloss rim light'],
+    ['curl_halo', 'Natural Curl Halo', 'sunlit plant corner', 'golden backlit glow'],
+    ['claw_drop', 'Claw-Clip Release', 'vanity mirror bench', 'soft morning daylight'],
+    ['marble_lobby', 'Marble Hotel Lobby', 'grand hotel atrium', 'warm chandelier glow'],
+    ['cafe_corner', 'Parisian Café Table', 'small marble bistro', 'dappled afternoon sun'],
+    ['neon_cross', 'Neon Crosswalk Rain', 'wet city street', 'amber-cyan reflections'],
+    ['library_quiet', 'Timber Library Quiet', 'warm wooden aisles', 'soft overhead skylight'],
+    ['glasshouse', 'Glasshouse Botanicals', 'arched conservatory', 'emerald filtered light'],
+    ['vintage_car', 'Vintage Car Sunset', 'leather coupe cabin', 'warm dashboard sun'],
+    ['art_studio', 'Skylight Art Studio', 'easel & linen room', 'pure north daylight'],
+    ['wooden_pier', 'Seaside Pier Dusk', 'weathered timber pier', 'pastel twilight glow'],
+    ['bakery_dawn', 'Bakery Morning Sun', 'sunlit pastry window', 'warm golden dawn'],
+    ['festive_diya', 'Festive Diya Glow', 'courtyard lamp dusk', 'flickering amber light'],
+    ['haveli_sun', 'Haveli Arch Golden', 'carved stone arch', 'liquid honey backlight'],
+    ['pilates_calm', 'Pilates Loft Calm', 'sunlit wooden loft', 'bright morning fill'],
+    ['robe_steam', 'Post-Shower Steam', 'frosted glass bath', 'soft diffused mist'],
+    ['velvet_lounge', 'Velvet Booth Allure', 'burgundy booth night', 'low-key tungsten'],
+    ['penthouse_dusk', 'Penthouse City Dusk', 'glass skyline deck', 'golden bokeh dusk']
+  ];
+  PS_MATRIX_KEY_MAP.triptych_expanded = [];
+  PS_EXTRA_TRIPTYCHS.forEach(([slug, title, setting, light]) => {
+    const k3 = `pst_${slug}_1x3`;
+    COLLAGE_POSE_PACKS[k3] = { label: `🎬 1×3 Triptych: ${title}`, panels: PS_ARC_TEMPLATES.triptych(setting, light) };
+    PS_MATRIX_KEY_MAP.triptych_expanded.push(k3);
+  });
+
+  // 24 extra 2×3 Six-Panel Contact Sheets
+  const PS_EXTRA_SIX = [
+    ['coastal_summer', 'Coastal Summer Roll', 'sunlit coastal terrace', 'sea-bounce daylight'],
+    ['monsoon_mist', 'Monsoon Window Roll', 'rain-misted veranda', 'silver overcast light'],
+    ['autumn_amber', 'Autumn Knit Roll', 'leaf-strewn courtyard', 'honey late-day sun'],
+    ['winter_trench', 'Winter Fog Roll', 'misty city boulevard', 'pale diffused light'],
+    ['blue_hour', 'Blue-Hour Rooftop Roll', 'skyline terrace', 'indigo twilight'],
+    ['portra_loft', 'Portra 400 Loft Roll', 'sunlit apartment loft', 'creamy film warmth'],
+    ['cinestill_night', 'Cinestill 800T Roll', 'neon evening street', 'cyan-red halation'],
+    ['leica_mono', 'Leica Mono Roll', 'lime-plaster studio', 'silver-gelatin beam'],
+    ['supermodel_90s', '90s Studio Proof', 'taupe seamless cyc', 'beauty-dish light'],
+    ['y2k_flash', 'Y2K Flash Proof', 'whitewashed hallway', 'on-camera flash'],
+    ['satin_evening', 'Liquid Satin Roll', 'dark velvet suite', 'amber rim sheen'],
+    ['blazer_power', 'Blazer Lookbook Roll', 'travertine stairs', 'diagonal sunlight'],
+    ['saree_editorial', 'Silk Saree Lookbook', 'heritage stone arch', 'golden sunset'],
+    ['denim_leather', 'Denim & Leather Roll', 'urban rooftop deck', 'punchy late sun'],
+    ['french_bob', 'French Bob Study Roll', 'neutral gray studio', 'crisp sidelight'],
+    ['butterfly_layers', 'Butterfly Cut Roll', 'boutique window', 'airy warm rim'],
+    ['wolf_shag', 'Wolf & Shag Proof', 'brick industrial loft', 'raw flash grain'],
+    ['wet_editorial', 'Wet-Look Hydro Proof', 'dark slate studio', 'specular rim light'],
+    ['curls_macro', 'Defined Curls Proof', 'botanical glasshouse', 'backlit gold'],
+    ['marble_hotel', 'Marble Hotel Story', 'luxury marble lobby', 'chandelier glow'],
+    ['cafe_diary', 'Café Afternoon Diary', 'marble bistro table', 'dappled sun'],
+    ['vintage_car', 'Roadtrip Car Proof', 'classic coupe cabin', 'golden side-glass'],
+    ['library_mood', 'Bookshop Quiet Proof', 'timber book aisles', 'soft skylight'],
+    ['penthouse_dusk', 'Penthouse Dusk Roll', 'glass balcony deck', 'twilight bokeh']
+  ];
+  PS_MATRIX_KEY_MAP.six_expanded = [];
+  PS_EXTRA_SIX.forEach(([slug, title, setting, light]) => {
+    const k6 = `pss_${slug}_2x3`;
+    COLLAGE_POSE_PACKS[k6] = { label: `🎞️ 6-Panel ${title} (2×3)`, panels: PS_ARC_TEMPLATES['2x3'](setting, light) };
+    PS_MATRIX_KEY_MAP.six_expanded.push(k6);
+  });
+
+  // 16 extra 2-Person Couple/Duo 2×2 packs
+  const PS_EXTRA_DUOS = [
+    ['beach_sunset', 'Coastal Sunset Walk', 'breezy sandy shoreline', 'amber sunset backlight'],
+    ['library_whisper', 'Library Aisle Whisper', 'timber bookshop corner', 'quiet skylight fill'],
+    ['vintage_convertible', 'Convertible Dusk Drive', 'open vintage car cabin', 'warm highway sunset'],
+    ['rooftop_slowdance', 'Rooftop Twilight Slow-Dance', 'strung-bulb rooftop', 'deep blue-hour bokeh'],
+    ['art_gallery_gaze', 'Gallery Quiet Glance', 'minimalist white gallery', 'soft museum daylight'],
+    ['hotel_hallway', 'Hotel Hallway Flash Laugh', 'plush carpeted corridor', 'crisp direct flash'],
+    ['monsoon_chai', 'Monsoon Awning Chai', 'rain-slicked café ledge', 'warm lamp vs cool rain'],
+    ['winter_scarf', 'Winter Mist Shared Scarf', 'foggy park path', 'pale diffused dawn'],
+    ['desert_dunes', 'Desert Horizon Embrace', 'warm sandstone ridge', 'crimson sunset rim'],
+    ['festive_lantern', 'Festive Lantern Evening', 'courtyard string lights', 'golden amber glow'],
+    ['vinyl_couch', 'Vinyl Lounge Sofa Lean', 'wood record-shelf lounge', 'warm tungsten lamp'],
+    ['morning_kitchen', 'Sunday Kitchen Pancakes', 'marble island counter', 'diagonal morning sun'],
+    ['boat_deck', 'Wooden Boat Deck Dusk', 'calm lake timber deck', 'pastel dusk sheen'],
+    ['bakery_coffee', 'Bakery Corner Coffee Date', 'round bistro glass', 'crisp dawn light'],
+    ['studio_mono', 'Monochrome Duo Profile', 'raw plaster studio', 'silver-gelatin contrast'],
+    ['elevator_glam', 'Elevator Night Out Duo', 'brass-framed elevator', 'warm overhead strip']
+  ];
+  PS_MATRIX_KEY_MAP.duo_expanded = [];
+  PS_EXTRA_DUOS.forEach(([slug, title, setting, light]) => {
+    const kd = `psd_${slug}_2x2`;
+    COLLAGE_POSE_PACKS[kd] = {
+      label: `👥 2-Person: ${title} (2×2)`,
+      twoPerson: true,
+      panels: [
+        `PANEL 1 (Top-Left): Candid establishing two-shot in ${setting} bathed in ${light}, relaxed natural distance.`,
+        `PANEL 2 (Top-Right): Stepping closer as his arm rests gently around her waist or shoulder while she glances softly toward him.`,
+        `PANEL 3 (Bottom-Left): Close profile pause as he leans near her cheek or ear, authentic candid warmth.`,
+        `PANEL 4 (Bottom-Right): Unscripted closing frame looking effortlessly into the lens together under ${light}.`
+      ]
+    };
+    PS_MATRIX_KEY_MAP.duo_expanded.push(kd);
+  });
+
   const PACK_PANEL_PAIR_HINTS = {
     casual_seductive: [['Leaning slightly forward', 'Sultry parted-lip'], ['Arm raised behind head', 'Chin-tilted alluring'], ['Turned 3/4 sideways', 'Coy downward smile'], ['One shoulder nudged forward', 'Playful wink']],
     bedroom_candid: [['Chin resting lightly on knuckles', 'Warm candid smile'], ['Arm raised behind head', 'Chin-tilted alluring'], ['Seated relaxed leaning forward', 'Coy downward smile'], ['Tucking front hair', 'Shy amused smile']],
@@ -771,7 +1036,14 @@
       { id: 'two_person', label: '👥 2-Person: Couple & Duo (2×2)', keys: ['ps_duo_couple_couch_2x2', 'ps_duo_balcony_sunset_2x2', 'ps_duo_cafe_date_2x2', 'ps_duo_mirror_glam_2x2', 'ps_duo_kitchen_morning_2x2', 'ps_duo_car_roadtrip_2x2', 'ps_duo_rain_umbrella_2x2', 'ps_duo_afterdark_lounge_2x2', 'ps_duo_staircase_editorial_2x2', 'ps_duo_studio_flash_2x2'] },
       { id: 'six_panel', label: '🎞️ 6-Panel Contact & Story (2×3)', keys: ['six_panel_candid', 'six_panel_flirty_mix', 'six_panel_bedroom_story', 'six_panel_hair_showcase', 'balcony_breeze_six', 'six_panel_sultry_glaze', 'six_panel_wink_and_tease', 'ps_six_golden_window', 'ps_six_mirror_glam', 'ps_six_cafe_afternoon', 'ps_six_evening_velvet', 'ps_six_car_roadtrip', 'ps_six_monochrome_mood', 'ps_six_morning_sheets', 'ps_six_glasses_editorial', 'ps_six_fashion_week_backstage', 'ps_six_heritage_palace', 'ps_six_monsoon_street', 'ps_six_direct_flash_night', 'ps_six_color_gel_proof', 'ps_six_minimal_cyc'] },
       { id: 'two_person_six', label: '💕 2-Person: 6-Panel Story (2×3)', keys: ['ps_duo_six_date_night', 'ps_duo_six_weekend_home', 'ps_duo_six_editorial_chemistry', 'ps_duo_six_golden_rooftop', 'ps_duo_six_studio_portrait', 'ps_duo_six_monsoon_walk'] },
-      { id: 'triptych', label: '🎬 1×3 Triptych Series (3 Panels)', keys: ['ps_trip_solo_glance', 'ps_trip_solo_hair_play', 'ps_trip_solo_evening', 'ps_trip_solo_cafelight', 'ps_trip_duo_embrace', 'ps_trip_duo_date', 'ps_trip_duo_golden', 'ps_trip_duo_studio', 'ps_trip_monochrome_shadow', 'ps_trip_saree_motion', 'ps_trip_flash_candid', 'ps_trip_rain_window', 'ps_trip_studio_wind', 'ps_trip_heritage_arch'] }
+      { id: 'triptych', label: '🎬 1×3 Triptych Series (3 Panels)', keys: ['ps_trip_solo_glance', 'ps_trip_solo_hair_play', 'ps_trip_solo_evening', 'ps_trip_solo_cafelight', 'ps_trip_duo_embrace', 'ps_trip_duo_date', 'ps_trip_duo_golden', 'ps_trip_duo_studio', 'ps_trip_monochrome_shadow', 'ps_trip_saree_motion', 'ps_trip_flash_candid', 'ps_trip_rain_window', 'ps_trip_studio_wind', 'ps_trip_heritage_arch', ...(PS_MATRIX_KEY_MAP.triptych_expanded || [])] },
+      { id: 'seasons_weather', label: '🌤️ Seasons, Weather & Light (2×2)', keys: PS_MATRIX_KEY_MAP.seasons_weather || [] },
+      { id: 'eras_film', label: '🎞️ Eras, Film Stocks & Aesthetics (2×2)', keys: PS_MATRIX_KEY_MAP.eras_film || [] },
+      { id: 'wardrobe_focus', label: '👗 Wardrobe & Styling Focus (2×2)', keys: PS_MATRIX_KEY_MAP.wardrobe_focus || [] },
+      { id: 'hair_showcase', label: '💇‍♀️ Haircut & Texture Showcase (2×2)', keys: PS_MATRIX_KEY_MAP.hair_showcase || [] },
+      { id: 'locations_sets', label: '📍 Iconic Locations & Sets (2×2)', keys: PS_MATRIX_KEY_MAP.locations_sets || [] },
+      { id: 'six_expanded', label: '🎞️ 6-Panel Theme Contact Rolls (2×3)', keys: PS_MATRIX_KEY_MAP.six_expanded || [] },
+      { id: 'duo_expanded', label: '💕 2-Person: Expanded Duo Stories (2×2)', keys: PS_MATRIX_KEY_MAP.duo_expanded || [] }
     ];
     const activeGroup = packGroups.find(g => g.keys.includes(psCollagePack)) || packGroups[0];
     if (!psCollageCat) psCollageCat = activeGroup.id;
@@ -852,8 +1124,17 @@
           <p class="collage-director-subtitle">Start from a curated pose pack or customize each panel's pose &amp; expression individually.</p>
         </div>
         <div class="collage-director-actions" style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn-director-sync" id="btnShufflePsPanels">🎲 Shuffle Panels</button>
-          <button type="button" class="btn-director-sync" id="btnSavePoseMix">💾 Save Pose Mix</button>
+          <select id="psSmartArcMood" aria-label="Smart Arc Mood" style="font-size:11.5px;padding:4px 8px;border:1px solid var(--border-strong);border-radius:var(--radius-sm);background:var(--surface-2);color:var(--ink);">
+            <option value="any">Any Mood</option>
+            <option value="seductive">Seductive / Flirty</option>
+            <option value="editorial">Editorial / Poised</option>
+            <option value="candid">Candid / Warm</option>
+            <option value="hair">Hair / Framing</option>
+            <option value="seated">Seated / Lounge</option>
+          </select>
+          <button type="button" class="btn-director-sync" id="btnPsSmartArc">⚡ Build Smart Arc</button>
+          <button type="button" class="btn-director-sync" id="btnShufflePsPanels">🎲 Shuffle</button>
+          <button type="button" class="btn-director-sync" id="btnSavePoseMix">💾 Save Mix</button>
         </div>
       </div>
       ${savedMixesHtml}
@@ -926,8 +1207,8 @@
     });
     card.querySelectorAll('.ps-grid-layout-btn').forEach(btn => btn.addEventListener('click', () => {
       psCollageGridLayout = btn.dataset.grid;
-      const isSixPack = /^(?:six_panel_|ps_six_|ps_duo_six_|balcony_breeze_six)/.test(psCollagePack);
-      const isTripPack = /^ps_trip_/.test(psCollagePack);
+      const isSixPack = /^(?:six_panel_|ps_six_|pss_|ps_duo_six_|balcony_breeze_six)/.test(psCollagePack);
+      const isTripPack = /^(?:ps_trip_|pst_)/.test(psCollagePack);
       if (psCollageGridLayout === '2x3' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isSixPack) {
         psCollagePack = 'six_panel_flirty_mix'; syncPsCustomPanelsFromPack(psCollagePack);
       } else if (psCollageGridLayout === 'triptych' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isTripPack) {
@@ -947,6 +1228,42 @@
     card.querySelector('#psCollageUploadedHairSelect')?.addEventListener('change', e => { psCollagePresetHairKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedOutfitSelect')?.addEventListener('change', e => { psCollagePresetOutfitKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedGlassesSelect')?.addEventListener('change', e => { psCollagePresetGlassesKey = e.target.value; ctx.buildPrompt(); });
+    card.querySelector('#btnPsSmartArc')?.addEventListener('click', () => {
+      const moodVal = card.querySelector('#psSmartArcMood')?.value || 'any';
+      const moodPoseRe = {
+        seductive: /collarbone|wink|arch|lean|strap|shoulder|lip|turn|3\/4/i,
+        editorial: /stand|stance|profile|strut|walk|stride|poise|chin|waist|pocket/i,
+        candid: /smile|laugh|window|cafe|cup|tuck|look|relax|candid|step/i,
+        hair: /hair|tuck|crown|ear|neck|collar|brush|sweep|wind|flip|bangs/i,
+        seated: /seat|sit|stool|chair|couch|sofa|bed|floor|table|kneel|lean/i
+      }[moodVal];
+      const moodExprRe = {
+        seductive: /wink|coy|sultry|alluring|lip-bite|flirty|pout|smirk|half-lidded/i,
+        editorial: /poise|calm|composed|direct|fierce|serious|neutral|enigmatic/i,
+        candid: /smile|laugh|grin|warm|shy amused|happy/i,
+        hair: /soft|dreamy|coy|confident|warm|serene/i,
+        seated: /dreamy|calm|warm|coy|relaxed|soft/i
+      }[moodVal];
+      const pickUnique = (arr, re, used) => {
+        const cands = [];
+        arr.forEach((o, i) => { if (!used.has(i) && (!re || re.test((o.label || '') + ' ' + (o.text || '')))) cands.push(i); });
+        const pool = cands.length ? cands : arr.map((_, i) => i).filter(i => !used.has(i));
+        const pick = pool.length ? pool[Math.floor(Math.random() * pool.length)] : Math.floor(Math.random() * arr.length);
+        used.add(pick);
+        return pick;
+      };
+      const usedP = new Set();
+      const usedE = new Set();
+      for (let i = 0; i < panelCount; i++) {
+        // Narrative progression: first panel more open/establishing, final panel expressive/reveal
+        const pRe = i === 0 ? (moodPoseRe || /stand|seat|walk|window|turn/i) : (i === panelCount - 1 ? (moodPoseRe || /shoulder|hair|chin|lean|close/i) : moodPoseRe);
+        psCustomPanels[i] = { poseIdx: pickUnique(pose, pRe, usedP), exprIdx: pickUnique(expression, moodExprRe, usedE) };
+      }
+      psCollagePack = 'custom';
+      renderPsCollageDirector(wrap, ctx);
+      ctx.buildPrompt();
+      ctx.toast(`⚡ Built fresh ${panelCount}-panel ${moodVal === 'any' ? 'Smart' : moodVal} Arc!`);
+    });
     card.querySelector('#btnShufflePsPanels')?.addEventListener('click', () => {
       for (let i = 0; i < panelCount; i++) psCustomPanels[i] = { poseIdx: Math.floor(Math.random() * pose.length), exprIdx: Math.floor(Math.random() * expression.length) };
       psCollagePack = 'custom';
