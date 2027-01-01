@@ -701,7 +701,10 @@
                   : '';
               })()}
               ${(() => {
-                return root.AfterglowCollages ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridStandingChk" ${sbStanding ? 'checked' : ''}><span>🪑 Standing (${!sbStanding ? 'Sitting' : 'Standing'})</span></label>` : '';
+                const sbResText = [ctx.val('sbVenue'), ctx.val('sbCapeWrap'), ...frames.slice(0, frameCount).map(fr => `${sbFrameActions[fr?.actIdx]?.label || ''} ${sbFrameActions[fr?.actIdx]?.text || ''} ${fr?.note || ''}`)].join(' ');
+                return root.AfterglowCollages?.isHairCuttingText?.(sbResText)
+                  ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridStandingChk" ${sbStanding ? 'checked' : ''}><span>🪑 Standing (${!sbStanding ? 'Sitting' : 'Standing'})</span></label>`
+                  : '';
               })()}
             </div>
             ${(sbOverlapHair || sbOverlapOutfit || sbOverlapGlasses) && root.AfterglowCollages ? `
