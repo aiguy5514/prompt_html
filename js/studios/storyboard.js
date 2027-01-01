@@ -956,6 +956,9 @@
         }
         if (root.AfterglowCollages?.getContinuityLockClause) sbGridClauses.push(root.AfterglowCollages.getContinuityLockClause(sbLockHair, sbLockOutfit));
         if (root.AfterglowCollages?.getBustFramingClause) sbGridClauses.push(root.AfterglowCollages.getBustFramingClause(sbHideBust));
+        if (root.AfterglowCollages?.getCuttingRealismRule && resolved.some(d => /\b(?:scissor|shears|clipper|razor|trim|cut|bangs|spray|mist|duster|blowout)\b/i.test(`${d.action.label} ${d.action.text}`))) {
+          sbGridClauses.push(root.AfterglowCollages.getCuttingRealismRule(isSbGridNoCape));
+        }
         const sbActingRule = root.AfterglowCollages?.getCollageActingRule?.(anyPanelConcealed);
         if (sbActingRule) sbGridClauses.push(sbActingRule);
         if (isSbGridNoCape && root.AfterglowCollages?.getCapeToggleClause) sbGridClauses.push(root.AfterglowCollages.getCapeToggleClause(true, rawEffSbWardrobe));
@@ -1001,10 +1004,11 @@
           const pLight = d.isConcealed ? sanitizeHiddenFaceText(d.lightText, true, d.veilTier, sbGlobalObfuscMode) : d.lightText;
           const pNote = d.note ? stripSbCape(isAiFace ? sanitizeForAiFace(d.note) : d.note) : '';
           const cleanPanelAct = (d.action.label.split(':')[0] || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(`${cleanPanelAct} ${pAct}`, { noCape: isSbGridNoCape, moisture: d.effMoist, isSolo: false, panelIdx: d.idx - 1, panelTotal: frameCount }) || '';
           const pActDir = (!d.isConcealed && root.AfterglowCollages?.getHairPanelDirection)
             ? root.AfterglowCollages.getHairPanelDirection(d.idx - 1, frameCount, { isConcealed: false, veilTier: d.veilTier, noMirror: false, sceneText: pAct })
             : '';
-          gLines.push(`• PANEL 0${d.idx} (${cleanPanelAct}): ${pCrop}, ${pAngle}, ${d.lensText}. ${pAct}. Moisture: ${d.moistStr}.${d.veilRuleObj?.strict ? ' VEIL LOCK: ' + d.veilRuleObj.strict : ''} Lighting: ${pLight}.${pActDir ? ' ' + pActDir : ''}${pNote ? ' Note: ' + pNote : ''}`);
+          gLines.push(`• PANEL 0${d.idx} (${cleanPanelAct}): ${pCrop}, ${pAngle}, ${d.lensText}. ${pAct}. Moisture: ${d.moistStr}.${d.veilRuleObj?.strict ? ' VEIL LOCK: ' + d.veilRuleObj.strict : ''} Lighting: ${pLight}.${cutMech ? ' ' + cutMech : ''}${pActDir ? ' ' + pActDir : ''}${pNote ? ' Note: ' + pNote : ''}`);
         });
         gLines.push('', 'CONTINUITY & REALISM SAFEGUARDS:', checks.map(c => '• ' + c).join('\n'));
         sbGridClauses.forEach(c => gLines.push('', c));

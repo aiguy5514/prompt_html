@@ -256,12 +256,16 @@
       lines.push('', `TRANSFORMATION COLLAGE PANELS (${col.gridLayout.toUpperCase()}):`);
       panels.forEach((pl, idx) => {
         const cleaned = (col.noCape && window.AfterglowCollages.stripCapeProse) ? window.AfterglowCollages.stripCapeProse(cleanAi(pl)) : cleanAi(pl);
+        const cutMech = window.AfterglowCollages.getCuttingMechanicsDetail?.(cleaned, { noCape: !!col.noCape, moisture: hairMoisture, isSolo: false, panelIdx: idx, panelTotal: panels.length }) || '';
         const pAct = window.AfterglowCollages.getHairPanelDirection?.(idx, panels.length, { isConcealed: isHidden, veilTier, noMirror: false, sceneText: cleaned }) || '';
-        lines.push('• ' + cleaned + (pAct ? ' ' + pAct : ''));
+        lines.push('• ' + [cleaned, cutMech, pAct].filter(Boolean).join(' '));
       });
       const ovC = window.AfterglowCollages.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
       if (ovC) lines.push(ovC);
       if (window.AfterglowCollages.getContinuityLockClause) lines.push(window.AfterglowCollages.getContinuityLockClause(col.lockHair, col.lockOutfit));
+      if (window.AfterglowCollages.getCuttingRealismRule && /\b(?:haircut|scissor|shears|clipper|razor|trim|bob|pixie|bangs|wolf|shag|layer|chop|taper|fade)\b/i.test(panels.join(' '))) {
+        lines.push(window.AfterglowCollages.getCuttingRealismRule(!!col.noCape));
+      }
       const tfActingRule = window.AfterglowCollages.getCollageActingRule?.(isHidden);
       if (tfActingRule) lines.push(tfActingRule);
       const capeC = window.AfterglowCollages.getCapeToggleClause?.(!!col.noCape, afterOutfitText);

@@ -3081,10 +3081,11 @@
         const stripPsCape = (s) => (psCollageNoCape && root.AfterglowCollages?.stripCapeProse) ? root.AfterglowCollages.stripCapeProse(s) : s;
         const isHairPsPack = /^psce_|haircut|salon|barber|blowout|bangs|bob|pixie|wolf|butterfly|shag/i.test(psCollagePack + ' ' + (pack?.label || ''));
         const addPsActing = (line, idx) => {
-          if (!isHairPsPack || hideEyes || !root.AfterglowCollages?.getHairPanelDirection) return line;
-          if (/\b(?:smirk|wink|half-smile|smile|laugh|lip-bite|gaze|eyes\b)/i.test(line)) return line;
-          const act = root.AfterglowCollages.getHairPanelDirection(idx, panelCount, { isConcealed: hideEyes, veilTier: psTier, noMirror: !!checkState.noMirror, sceneText: line });
-          return act ? `${line} ${act}` : line;
+          if (!isHairPsPack || !root.AfterglowCollages) return line;
+          const cutMech = root.AfterglowCollages.getCuttingMechanicsDetail?.(line, { noCape: psCollageNoCape, moisture: photoHairMoisture, isSolo: false, panelIdx: idx, panelTotal: panelCount }) || '';
+          const needsAct = !hideEyes && !/\b(?:smirk|wink|half-smile|smile|laugh|lip-bite|gaze|eyes\b)/i.test(line);
+          const act = needsAct ? (root.AfterglowCollages.getHairPanelDirection?.(idx, panelCount, { isConcealed: hideEyes, veilTier: psTier, noMirror: !!checkState.noMirror, sceneText: line }) || '') : '';
+          return [line, cutMech, act].filter(Boolean).join(' ');
         };
         if (psForgedPanels && psForgedPanels.length) {
           psForgedPanels.slice(0, panelCount).forEach((p, idx) => lines.push(addPsActing(stripPsCape(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)), idx)));

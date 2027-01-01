@@ -3888,18 +3888,23 @@
         };
         const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
         const suppressPanelActing = isFaceHidden || isSalon80_85 || isSalon95_100;
+        const appendSalonDetails = (rawText, idx, flblStr, sceneKey) => {
+          const sceneItem = sceneKey ? salonCollageScenes.find(s => s.text === sceneKey) : null;
+          const cutInput = sceneItem ? `${flblStr || ''} ${sceneItem.label || ''} ${sceneItem.desc || ''}` : `${flblStr || ''} ${rawText}`;
+          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(cutInput, { noCape: isCollageNoCape, moisture: salonHairMoisture, isSolo: isSoloClient, panelIdx: idx, panelTotal: panelCnt }) || '';
+          const pAct = root.AfterglowCollages?.getHairPanelDirection?.(idx, panelCnt, { isConcealed: suppressPanelActing, veilTier: salonVeilTier, noMirror: !!checkState.noMirror, sceneText: rawText }) || '';
+          return [rawText, cutMech, pAct].filter(Boolean).join(' ');
+        };
         if (salonForgedPanels && salonForgedPanels.length) {
           salonForgedPanels.slice(0, panelCnt).forEach((p, idx) => {
-            const pAct = root.AfterglowCollages?.getHairPanelDirection?.(idx, panelCnt, { isConcealed: suppressPanelActing, veilTier: salonVeilTier, noMirror: !!checkState.noMirror, sceneText: p }) || '';
-            lines.push(pAct ? `${p} ${pAct}` : p, '');
+            lines.push(appendSalonDetails(p, idx, '', null), '');
           });
         } else {
           for (let i = 0; i < panelCnt; i++) {
             const fid = fIds[i] || (i === 4 ? 'side_profile_check' : 'front_mirror_admire');
             const flbl = cleanUiLabel(fLbls[i] || (i === 4 ? 'Side Profile Check' : 'Mirror Reveal')).toUpperCase();
             const dirText = cleanDir(fid);
-            const pAct = root.AfterglowCollages?.getHairPanelDirection?.(i, panelCnt, { isConcealed: suppressPanelActing, veilTier: salonVeilTier, noMirror: !!checkState.noMirror, sceneText: dirText }) || '';
-            lines.push(`• FRAME ${i + 1} — ${flbl}:\n${dirText}${pAct ? ' ' + pAct : ''}`, '');
+            lines.push(`• FRAME ${i + 1} — ${flbl}:\n${appendSalonDetails(dirText, i, flbl, fid)}`, '');
           }
         }
         if (root.AfterglowCollages?.getOverlapLookClause) {
@@ -3907,6 +3912,7 @@
           if (ov) lines.push(ov);
         }
         if (root.AfterglowCollages?.getContinuityLockClause) lines.push(root.AfterglowCollages.getContinuityLockClause(salonCollageLockHair, salonCollageLockOutfit));
+        if (!isSoloClient && root.AfterglowCollages?.getCuttingRealismRule) lines.push(root.AfterglowCollages.getCuttingRealismRule(isCollageNoCape));
         const actingRule = root.AfterglowCollages?.getCollageActingRule?.(suppressPanelActing);
         if (actingRule) lines.push(actingRule);
         if (root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(salonCollageHideBust));
