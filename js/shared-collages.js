@@ -2029,10 +2029,10 @@
           <input type="checkbox" id="studioCollageCapeChk" ${!noCape ? 'checked' : ''}>
           <span>💈 Cutting Cape (${noCape ? 'OFF — Hair on Clothes' : 'ON'})</span>
         </label>
-        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="studioCollageStandingChk" ${standing ? 'checked' : ''}>
-          <span>${standing ? '🧍 Posture: Standing' : '🪑 Posture: Sitting'}</span>
-        </label>` : ''}
+        <span class="ag-collage-posture-seg" style="display:inline-flex;align-items:center;gap:4px;">
+          <button type="button" class="btn btn-small ${!standing ? 'btn-primary' : 'btn-secondary'}" id="studioCollageSitBtn" aria-pressed="${!standing}">🪑 Sitting</button>
+          <button type="button" class="btn btn-small ${standing ? 'btn-primary' : 'btn-secondary'}" id="studioCollageStandBtn" aria-pressed="${standing}">🧍 Standing</button>
+        </span>` : ''}
       </div>
       ${anyOverlap ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px;margin-top:8px;">
@@ -2204,7 +2204,8 @@
     card.querySelector('#studioCollageUploadedGlassesSel')?.addEventListener('change', e => emitChange({ glassesKey: e.target.value }));
     card.querySelector('#studioCollageHideBustChk')?.addEventListener('change', e => emitChange({ hideBust: !!e.target.checked }));
     card.querySelector('#studioCollageCapeChk')?.addEventListener('change', e => emitChange({ noCape: !e.target.checked }));
-    card.querySelector('#studioCollageStandingChk')?.addEventListener('change', e => emitChange({ standing: !!e.target.checked }));
+    card.querySelector('#studioCollageSitBtn')?.addEventListener('click', () => emitChange({ standing: false }));
+    card.querySelector('#studioCollageStandBtn')?.addEventListener('click', () => emitChange({ standing: true }));
     return card;
   }
 

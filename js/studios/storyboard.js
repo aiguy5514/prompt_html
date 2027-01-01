@@ -698,7 +698,7 @@
                 const sbResText = [ctx.val('sbVenue'), ctx.val('sbCapeWrap'), ...frames.slice(0, frameCount).map(fr => `${sbFrameActions[fr?.actIdx]?.label || ''} ${sbFrameActions[fr?.actIdx]?.text || ''} ${fr?.note || ''}`)].join(' ');
                 return root.AfterglowCollages?.isHairCuttingText?.(sbResText)
                   ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridCapeChk" ${!sbNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${sbNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>
-                     <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridStandingChk" ${sbStanding ? 'checked' : ''}><span>${sbStanding ? '🧍 Posture: Standing' : '🪑 Posture: Sitting'}</span></label>`
+                     <span class="ag-collage-posture-seg" style="display:inline-flex;align-items:center;gap:4px;"><button type="button" class="btn btn-small ${!sbStanding ? 'btn-primary' : 'btn-secondary'}" id="sbGridSitBtn" aria-pressed="${!sbStanding}">🪑 Sitting</button><button type="button" class="btn btn-small ${sbStanding ? 'btn-primary' : 'btn-secondary'}" id="sbGridStandBtn" aria-pressed="${sbStanding}">🧍 Standing</button></span>`
                   : '';
               })()}
             </div>
@@ -725,7 +725,8 @@
         gridCard.querySelector('#sbGridUploadedGlassesSel')?.addEventListener('change', e => { sbGlassesKey = e.target.value; ctx.buildPrompt(); });
         gridCard.querySelector('#sbGridHideBustChk')?.addEventListener('change', e => { sbHideBust = !!e.target.checked; ctx.buildPrompt(); });
         gridCard.querySelector('#sbGridCapeChk')?.addEventListener('change', e => { sbNoCape = !e.target.checked; ctx.renderFields(); ctx.buildPrompt(); });
-        gridCard.querySelector('#sbGridStandingChk')?.addEventListener('change', e => { sbStanding = !!e.target.checked; ctx.setPostureMode?.(sbStanding ? 'standing' : 'sitting'); ctx.renderFields(); ctx.buildPrompt(); });
+        gridCard.querySelector('#sbGridSitBtn')?.addEventListener('click', () => { sbStanding = false; ctx.setPostureMode?.('sitting'); ctx.renderFields(); ctx.buildPrompt(); });
+        gridCard.querySelector('#sbGridStandBtn')?.addEventListener('click', () => { sbStanding = true; ctx.setPostureMode?.('standing'); ctx.renderFields(); ctx.buildPrompt(); });
         sp.appendChild(gridCard);
 
         const sceneHost = document.createElement('div');

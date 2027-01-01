@@ -2735,7 +2735,10 @@
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapGlassesChk" ${salonCollageOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageCapeChk" ${!salonCollageNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${salonCollageNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>
-      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageStandingChk" ${salonStation === 'standing' ? 'checked' : ''}><span>${salonStation === 'standing' ? '🧍 Posture: Standing' : '🪑 Posture: Sitting'}</span></label>
+      <span class="ag-collage-posture-seg" style="display:inline-flex;align-items:center;gap:4px;">
+        <button type="button" class="btn btn-small ${salonStation !== 'standing' ? 'btn-primary' : 'btn-secondary'}" id="salonCollageSitBtn" aria-pressed="${salonStation !== 'standing'}">🪑 Sitting</button>
+        <button type="button" class="btn btn-small ${salonStation === 'standing' ? 'btn-primary' : 'btn-secondary'}" id="salonCollageStandBtn" aria-pressed="${salonStation === 'standing'}">🧍 Standing</button>
+      </span>
     `;
     wrap.appendChild(bustBar);
 
@@ -2891,8 +2894,8 @@
     bustBar.querySelector('#salonCollageOverlapGlassesChk')?.addEventListener('change', e => { salonCollageOverlapGlasses = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageHideBustChk')?.addEventListener('change', e => { salonCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageCapeChk')?.addEventListener('change', e => { salonCollageNoCape = !e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
-    bustBar.querySelector('#salonCollageStandingChk')?.addEventListener('change', e => {
-      if (e.target.checked) {
+    const setSalonCollagePosture = (toStanding) => {
+      if (toStanding) {
         if (salonStation !== 'standing') salonLastSeatedStation = salonStation;
         salonStation = 'standing';
         ctx.setPostureMode?.('standing');
@@ -2903,7 +2906,9 @@
       syncSalonStageWithSeatingMode(ctx);
       renderSalonCollageDirector(wrap, ctx);
       ctx.buildPrompt();
-    });
+    };
+    bustBar.querySelector('#salonCollageSitBtn')?.addEventListener('click', () => setSalonCollagePosture(false));
+    bustBar.querySelector('#salonCollageStandBtn')?.addEventListener('click', () => setSalonCollagePosture(true));
   }
 
   const studioConfig = {

@@ -1972,7 +1972,7 @@
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageOverlapGlassesChk" ${psCollageOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageHideBustChk" ${psCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
         ${showPsCapeToggle ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageCapeChk" ${!psCollageNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${psCollageNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>` : ''}
-        ${showPsCapeToggle ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageStandingChk" ${psCollageStanding ? 'checked' : ''}><span>${psCollageStanding ? '🧍 Posture: Standing' : '🪑 Posture: Sitting'}</span></label>` : ''}
+        ${showPsCapeToggle ? `<span class="ag-collage-posture-seg" style="display:inline-flex;align-items:center;gap:4px;"><button type="button" class="btn btn-small ${!psCollageStanding ? 'btn-primary' : 'btn-secondary'}" id="psCollageSitBtn" aria-pressed="${!psCollageStanding}">🪑 Sitting</button><button type="button" class="btn btn-small ${psCollageStanding ? 'btn-primary' : 'btn-secondary'}" id="psCollageStandBtn" aria-pressed="${psCollageStanding}">🧍 Standing</button></span>` : ''}
       </div>
       ${(psCollageOverlapHair || psCollageOverlapOutfit || psCollageOverlapGlasses) && COLLAGE_UPLOADED_HAIRS ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
@@ -2063,7 +2063,8 @@
     card.querySelector('#psCollageOverlapGlassesChk')?.addEventListener('change', e => { psCollageOverlapGlasses = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageHideBustChk')?.addEventListener('change', e => { psCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
     card.querySelector('#psCollageCapeChk')?.addEventListener('change', e => { psCollageNoCape = !e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
-    card.querySelector('#psCollageStandingChk')?.addEventListener('change', e => { psCollageStanding = !!e.target.checked; ctx.setPostureMode?.(psCollageStanding ? 'standing' : 'sitting'); renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+    card.querySelector('#psCollageSitBtn')?.addEventListener('click', () => { psCollageStanding = false; ctx.setPostureMode?.('sitting'); renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+    card.querySelector('#psCollageStandBtn')?.addEventListener('click', () => { psCollageStanding = true; ctx.setPostureMode?.('standing'); renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedHairSelect')?.addEventListener('change', e => { psCollagePresetHairKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedOutfitSelect')?.addEventListener('change', e => { psCollagePresetOutfitKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedGlassesSelect')?.addEventListener('change', e => { psCollagePresetGlassesKey = e.target.value; ctx.buildPrompt(); });
