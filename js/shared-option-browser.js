@@ -962,6 +962,7 @@
   }
 
   const NATIVE_BROWSE_THRESHOLD = 25;
+  const CATEGORY_BROWSE_IDS = new Set(['collagePresetCatSelect', 'psCollageCatSelect', 'studioCollageCatSel']);
   const ALWAYS_BROWSE_SELECT_IDS = new Set([
     'collagePresetSelect',
     'psCollagePackSelect',
@@ -986,6 +987,7 @@
     if (!sel || !sel.options || sel.dataset?.noBrowser) return false;
     if (sel.options.length >= NATIVE_BROWSE_THRESHOLD) return true;
     if (ALWAYS_BROWSE_SELECT_IDS.has(sel.id)) return sel.options.length >= 2;
+    if (CATEGORY_BROWSE_IDS.has(sel.id)) return sel.options.length >= 10;
     if (sel.classList && sel.classList.contains('quadrant-select') && sel.options.length >= 8) return true;
     return false;
   }
