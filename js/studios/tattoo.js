@@ -595,7 +595,9 @@
       if (rn) lines.push(`• Session Note: ${rn}`);
     }
     lines.push(`Session moment: ${effAct}. Shoot location & environment: ${effLoc}.`);
-    lines.push(`Camera direction & optics (MANDATORY CAMERA OVERRIDE — ignore reference photo's camera angle & crop; re-shoot from this exact position): ${safeCam}. Color grade & film feel: ${val('tattooFilm')}.`);
+    lines.push(hasObf
+      ? `Camera framing: deferred to active Face Privacy & Concealment directive above. Color grade & film feel: ${val('tattooFilm')}.`
+      : `Camera direction & optics (MANDATORY CAMERA OVERRIDE — ignore reference photo's camera angle & crop; re-shoot from this exact position): ${safeCam}. Color grade & film feel: ${val('tattooFilm')}.`);
     lines.push(`Lighting & ambiance: ${val('tattooLighting')}.${val('aspect') ? ' Aspect ratio: ' + val('aspect') + '.' : ''}`);
     if (isFaceHidden) lines.push('Face Concealment & Occlusion: The model is turned sideways looking away from the camera with her face not visible to the lens (head turned away into the setting / shielded from view); zero direct facial features or front facial profile are visible.');
     if (getCustomDirection().trim()) lines.push('', 'ADDITIONAL INK & CREATIVE DIRECTION:', getCustomDirection().trim());

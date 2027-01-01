@@ -579,7 +579,9 @@
     if (covVal && tier !== 'auto') {
       lines.push('HAIR VEIL DIRECTIVE (MANDATORY — STRICT FACIAL COVERAGE ENFORCEMENT):', `• Selected Tier: ${covLbl}`, `• Drape & Coverage: ${covVal}`, `• Strict Enforcement: ${veilRule?.strict || ''}`, `• Silhouette Integrity: Preserve chosen haircut (${ov.hairLabel || (isRefHair ? 'the reference haircut' : (values.prepHair?.label || 'cut'))}) architecture cleanly.`, '');
     }
-    lines.push('CAMERA, OPTICS & LIGHTING', `MANDATORY CAMERA OVERRIDE (ignore reference photo's camera angle & crop; re-shoot from this exact position): Camera: ${safeCamText}. Lighting: ${lightText}. Film character: ${filmText}. Aspect ratio: ${val('aspect')}.`);
+    lines.push('CAMERA, OPTICS & LIGHTING', hasObf
+      ? `Camera framing: deferred to active Face Privacy & Concealment directive above. Lighting: ${lightText}. Film character: ${filmText}. Aspect ratio: ${val('aspect')}.`
+      : `MANDATORY CAMERA OVERRIDE (ignore reference photo's camera angle & crop; re-shoot from this exact position): Camera: ${safeCamText}. Lighting: ${lightText}. Film character: ${filmText}. Aspect ratio: ${val('aspect')}.`);
     if (getCustomDirection().trim()) lines.push('', 'ADDITIONAL CREATIVE DIRECTION', getCustomDirection().trim());
 
     const checks = [];

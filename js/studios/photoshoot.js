@@ -2836,7 +2836,7 @@
       const overlapGlassesObj = (isOverlapBase && psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') ? (COLLAGE_UPLOADED_GLASSES?.[psCollagePresetGlassesKey] || null) : null;
 
       const psCamFront = [val('framing'), val('angle')].filter(Boolean).join(', ');
-      if (psCamFront) {
+      if (psCamFront && !hasPsObfusc) {
         const psCamHairNote = overlapHairObj?.hairLabel || (root.AfterglowRefPicker?.isFeatureInherited('haircut') ? 'from reference photo' : (values.hair?.label || 'selected hairstyle'));
         lines.push(`[CAMERA & COMPOSITION OVERRIDE: Re-shoot this scene from a brand-new camera position: ${psCamFront}. Strictly IGNORE and DISCARD the reference photo's original camera angle, crop, and sideways body/shoulder orientation, while strictly applying the selected hairstyle (${psCamHairNote}) and requested styling in this new camera perspective.]`);
       }
@@ -2982,7 +2982,9 @@
       if (isFaceHidden) lines.push('FACE CONCEALMENT & OCCLUSION', '• Face concealment directive: The model is turned sideways looking away from the camera with her face not visible to the lens.', '');
 
       lines.push('CAMERA AND FRAMING');
-      lines.push(`MANDATORY CAMERA & FRAMING OVERRIDE (re-shoot from this exact new camera position): Framing: ${val('framing')}.${val('angle') ? ' Camera angle: ' + val('angle') + '.' : ''} Lens / perspective: ${val('lens')}. Composition: ${val('composition')}. Aspect ratio: ${val('aspect')}.`);
+      lines.push(hasPsObfusc
+        ? `Camera framing: deferred to active Face Privacy & Concealment directive above. Lens / perspective: ${val('lens')}. Composition: ${val('composition')}. Aspect ratio: ${val('aspect')}.`
+        : `MANDATORY CAMERA & FRAMING OVERRIDE (re-shoot from this exact new camera position): Framing: ${val('framing')}.${val('angle') ? ' Camera angle: ' + val('angle') + '.' : ''} Lens / perspective: ${val('lens')}. Composition: ${val('composition')}. Aspect ratio: ${val('aspect')}.`);
       lines.push('', 'SCENE, LIGHT AND FINISH');
       if (isRefBg) lines.push(`Location: ${root.AfterglowRefPicker.getInheritedFieldText('background')} Lighting: ${val('lighting')}. Photography style: ${val('style')}. Color grade: ${val('grade')}. Image quality: ${val('quality')}.`);
       else {

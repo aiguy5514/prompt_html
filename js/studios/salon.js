@@ -3191,7 +3191,7 @@
 
     onRandomize(ctx) {
       const skipIds = new Set(['salonHairCategory', 'salonVenueCategory', 'salonStageCategory', 'mode', 'aspect', 'salonFaceHairCoverage', 'salonFaceObfuscMode', 'salonCollageFlow', 'salonCollageFrame1', 'salonCollageFrame2', 'salonCollageFrame3', 'salonCollageFrame4', 'salonCollageFrame5', 'salonCollageFrame6']);
-      const hiddenFaceRe = /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple|face.*not visible|zero facial exposure|looking away into shop|face turned away/i;
+      const hiddenFaceRe = /shield\w*.*face|conceal\w*.*face|face\s+(?:is\s+)?(?:naturally\s+)?(?:hidden|concealed|shielded|obscured|turned away|not visible)|face.*hidden|hid\w*.*face|touching temple|zero\s+(?:direct\s+)?(?:frontal\s+)?face\s+view|zero facial exposure|looking away into shop|turned\s+(?:sideways\s+)?(?:facing\s+)?away\s+from\s+(?:the\s+)?(?:camera|lens)|face turned away/i;
       Object.entries(ctx.fields).forEach(([id, f]) => {
         if (ctx.lockedFields.has(id) || skipIds.has(id) || !Array.isArray(f.opts) || !f.opts.length) return;
         if (ctx.isFieldVisible && !ctx.isFieldVisible(id)) return;
@@ -3418,7 +3418,7 @@
 
       const salonObfuscMode = values.salonFaceObfuscMode?.text || 'none';
       const hasSalonObfusc = (salonObfuscMode !== 'none' && salonObfuscMode !== 'hair_veil');
-      const isPoseHidden = /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple|face.*not visible|zero facial exposure|looking away into shop|face turned away/i.test(salonCamStr + ' ' + salonPoseStageStr);
+      const isPoseHidden = /shield\w*.*face|conceal\w*.*face|face\s+(?:is\s+)?(?:naturally\s+)?(?:hidden|concealed|shielded|obscured|turned away|not visible)|face.*hidden|hid\w*.*face|touching temple|zero\s+(?:direct\s+)?(?:frontal\s+)?face\s+view|zero facial exposure|looking away into shop|turned\s+(?:sideways\s+)?(?:facing\s+)?away\s+from\s+(?:the\s+)?(?:camera|lens)|face turned away/i.test(salonCamStr + ' ' + salonPoseStageStr);
       const isFaceHidden = hasSalonObfusc || isPoseHidden;
       const salonFaceCovVal = val('salonFaceHairCoverage') || '';
       const salonFaceCovLabel = values.salonFaceHairCoverage?.label || '';
