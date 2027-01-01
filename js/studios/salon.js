@@ -2153,9 +2153,16 @@
       const is6 = bank[0].length === 6;
       const tag = is3 ? '1×3' : (is6 ? '2×3' : '2×2');
       const shortCat = grp.label.replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').split(/[:(]/)[0].trim().slice(0, 24);
+      const shortenSceneName = (sid) => {
+        const it = salonCollageScenes.find(s => s.text === sid);
+        const raw = (it?.label || sid || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
+        return raw.replace(/\s*\([^)]*\)\s*/g, ' ').split(/[:&]|\s+with\s+/i)[0].trim().split(/\s+/).slice(0, 3).join(' ').replace(/\s+(?:at|in|of|to|on|by|for|and|over|from)$/i, '').trim();
+      };
       bank.forEach((scenes, i) => {
         const key = `slb_${grp.id}_${i + 1}`;
-        const label = `✦ ${shortCat} · Var ${i + 1} (${tag})`;
+        const picked = is3 ? [scenes[0], scenes[2]] : (is6 ? [scenes[0], scenes[2], scenes[5]] : [scenes[0], scenes[1], scenes[scenes.length - 1]]);
+        const arcName = picked.map(shortenSceneName).filter((x, idx, arr) => x && arr.indexOf(x) === idx).join(' → ');
+        const label = `✦ ${arcName || `${shortCat} Arc ${i + 1}`} (${tag})`;
         grp.items.push([key, label]);
         COLLAGE_PRESETS[key] = scenes;
         salonCollageFlow.push(O(label, key, grp.id));
