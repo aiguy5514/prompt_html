@@ -108,7 +108,7 @@
   ];
 
   const col = {
-    gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false,
+    gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false, standing: true,
     lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false,
     overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames'
   };
@@ -256,26 +256,27 @@
       tfPackObj?.cat || '', tfPackObj?.label || '', ...(tfPackObj?.panels || [])
     ].join(' ')));
     const applyTfNoCape = isTfHairCutCollage && !!col.noCape;
+    const applyTfNoSitting = isTfHairCutCollage && !col.standing;
     if (isCollage && window.AfterglowCollages) {
       const panels = window.AfterglowCollages.getResolvedPanels('transformation', col.packKey, col.gridLayout) || [];
       lines.push('', `TRANSFORMATION COLLAGE PANELS (${col.gridLayout.toUpperCase()}):`);
       const tfPackLabel = tfPackObj?.label || '';
       const tfHairLbl = ov.hairLabel || values.tfAfterHair?.label || 'selected haircut';
       panels.forEach((pl, idx) => {
-        const cleaned = (applyTfNoCape && window.AfterglowCollages.stripCapeProse) ? window.AfterglowCollages.stripCapeProse(cleanAi(pl)) : cleanAi(pl);
-        const cutMech = window.AfterglowCollages.getCuttingMechanicsDetail?.(cleaned, { noCape: applyTfNoCape, moisture: hairMoisture, isSolo: false, panelIdx: idx, panelTotal: panels.length, haircutLabel: tfHairLbl, haircutDesc: afterHairText, packLabel: tfPackLabel }) || '';
+        const cleaned = ((applyTfNoCape || applyTfNoSitting) && window.AfterglowCollages.stripCapeProse) ? window.AfterglowCollages.stripCapeProse(cleanAi(pl)) : cleanAi(pl);
+        const cutMech = window.AfterglowCollages.getCuttingMechanicsDetail?.(cleaned, { noCape: applyTfNoCape, noSitting: applyTfNoSitting, moisture: hairMoisture, isSolo: false, panelIdx: idx, panelTotal: panels.length, haircutLabel: tfHairLbl, haircutDesc: afterHairText, packLabel: tfPackLabel }) || '';
         const pAct = window.AfterglowCollages.getHairPanelDirection?.(idx, panels.length, { isConcealed: isHidden, veilTier, noMirror: false, sceneText: cleaned }) || '';
         lines.push('• ' + [cleaned, cutMech, pAct].filter(Boolean).join(' '));
       });
       const ovC = window.AfterglowCollages.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
       if (ovC) lines.push(ovC);
       if (window.AfterglowCollages.getContinuityLockClause) lines.push(window.AfterglowCollages.getContinuityLockClause(col.lockHair, col.lockOutfit));
-      if (window.AfterglowCollages.getCuttingRealismRule && isTfHairCutCollage) {
-        lines.push(window.AfterglowCollages.getCuttingRealismRule(applyTfNoCape, tfHairLbl, afterHairText));
+      if (window.AfterglowCollages.getCuttingRealismRule && (applyTfNoCape || applyTfNoSitting)) {
+        lines.push(window.AfterglowCollages.getCuttingRealismRule(applyTfNoCape || applyTfNoSitting, tfHairLbl, afterHairText));
       }
       const tfActingRule = window.AfterglowCollages.getCollageActingRule?.(isHidden);
       if (tfActingRule) lines.push(tfActingRule);
-      const capeC = window.AfterglowCollages.getCapeToggleClause?.(applyTfNoCape, afterOutfitText);
+      const capeC = window.AfterglowCollages.getCapeToggleClause?.(applyTfNoCape || applyTfNoSitting, afterOutfitText);
       if (capeC) lines.push(capeC);
       const bustC = window.AfterglowCollages.getBustFramingClause?.(col.hideBust);
       if (bustC) lines.push(bustC);
@@ -305,7 +306,7 @@
     if (isCollage && col.overlapGlasses && col.glassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses, spectacles');
     if (R.getMultiFrameNegatives) negs.push(...R.getMultiFrameNegatives({ isSalon: false }));
     if (isCollage && window.AfterglowCollages?.getBustNegatives) negs.push(...window.AfterglowCollages.getBustNegatives(col.hideBust));
-    if (applyTfNoCape && window.AfterglowCollages?.getCapeToggleNegatives) negs.push(...window.AfterglowCollages.getCapeToggleNegatives(true));
+    if ((applyTfNoCape || applyTfNoSitting) && window.AfterglowCollages?.getCapeToggleNegatives) negs.push(...window.AfterglowCollages.getCapeToggleNegatives(true));
     if (getExtraNegative().trim()) negs.push(getExtraNegative().trim());
 
     lines.push('', 'AVOID / NEGATIVE GUIDANCE:');
@@ -396,7 +397,7 @@
     rerenderFieldIds: new Set(['numImages']),
     serializeState: () => ({ col }),
     deserializeState: (o) => { if (o.col) Object.assign(col, o.col); },
-    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
+    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false, standing: true, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
     renderSpecialSection: (secId, host, ctx) => {
       if (secId === 'finish') mountCollageIfNeeded(host, ctx);
     },

@@ -1317,6 +1317,7 @@
   let psCollageGridLayout = '2x2';
   let psCollageHideBust = false;
   let psCollageNoCape = false;
+  let psCollageStanding = true;  // true = standing, false = sitting
   let psCollagePresetHairKey = 'butterfly';
   let psCollagePresetOutfitKey = 'charcoal_zip';
   let psCollagePresetGlassesKey = 'clear_frames';
@@ -1971,6 +1972,7 @@
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageOverlapGlassesChk" ${psCollageOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageHideBustChk" ${psCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
         ${showPsCapeToggle ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageCapeChk" ${!psCollageNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${psCollageNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>` : ''}
+        ${showPsCapeToggle ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageStandingChk" ${psCollageStanding ? 'checked' : ''}><span>🪑 Standing (${!psCollageStanding ? 'Sitting' : 'Standing'})</span></label>` : ''}
       </div>
       ${(psCollageOverlapHair || psCollageOverlapOutfit || psCollageOverlapGlasses) && COLLAGE_UPLOADED_HAIRS ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
@@ -2061,6 +2063,7 @@
     card.querySelector('#psCollageOverlapGlassesChk')?.addEventListener('change', e => { psCollageOverlapGlasses = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageHideBustChk')?.addEventListener('change', e => { psCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
     card.querySelector('#psCollageCapeChk')?.addEventListener('change', e => { psCollageNoCape = !e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+    card.querySelector('#psCollageStandingChk')?.addEventListener('change', e => { psCollageStanding = !e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedHairSelect')?.addEventListener('change', e => { psCollagePresetHairKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedOutfitSelect')?.addEventListener('change', e => { psCollagePresetOutfitKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedGlassesSelect')?.addEventListener('change', e => { psCollagePresetGlassesKey = e.target.value; ctx.buildPrompt(); });
@@ -3063,6 +3066,7 @@
         psCollagePack, psActivePackObj?.label || '', ...(psActivePackObj?.panels || []), ...(psForgedPanels || [])
       ].join(' ')) || isFemaleGroomingMen);
       const applyPsNoCape = isPsHairCutCollage && psCollageNoCape;
+      const applyPsNoSitting = isPsHairCutCollage && !psCollageStanding;
       if (applyPsNoCape && root.AfterglowCollages?.getCapeToggleNegatives) negatives.push(...root.AfterglowCollages.getCapeToggleNegatives(true));
       if (outputType !== 'single' && root.AfterglowRealism?.getMultiFrameNegatives) negatives.push(...root.AfterglowRealism.getMultiFrameNegatives({ isSalon: false }));
       if (extraNegative.trim()) negatives.push(extraNegative.trim());
@@ -3087,11 +3091,11 @@
         if (pack && pack.twoPerson) lines.push('TWO-PERSON COLLAGE LOCK: Every panel features the exact same two subjects (the woman matching the selected hairstyle/outfit plus her male partner) with consistent wardrobe, lighting, and natural candid chemistry across all panels.');
         if (psCollageLockHair) lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelHairName}.`);
         if (psCollageLockOutfit) lines.push(`OUTFIT LOCK ACROSS ALL PANELS: Every single panel must keep the exact same wardrobe/outfit styling without unrequested swaps.`);
-        const stripPsCape = (s) => (applyPsNoCape && root.AfterglowCollages?.stripCapeProse) ? root.AfterglowCollages.stripCapeProse(s) : s;
+        const stripPsCape = (s) => (applyPsNoCape && root.AfterglowCollages?.stripCapeProse) ? root.AfterglowCollages.stripCapeProse(s) : (applyPsNoSitting && root.AfterglowCollages?.stripCapeProse) ? root.AfterglowCollages.stripCapeProse(s) : s;
         const isHairPsPack = isPsHairCutCollage;
         const addPsActing = (line, idx) => {
           if (!isHairPsPack || !root.AfterglowCollages) return line;
-          const cutMech = root.AfterglowCollages.getCuttingMechanicsDetail?.(line, { noCape: applyPsNoCape, moisture: photoHairMoisture, isSolo: false, panelIdx: idx, panelTotal: panelCount, haircutLabel: psSelHairName, haircutDesc: overlapHairObj?.hairDesc || val('hair') || '', packLabel: pack?.label || '' }) || '';
+          const cutMech = root.AfterglowCollages.getCuttingMechanicsDetail?.(line, { noCape: applyPsNoCape, moisture: photoHairMoisture, isSolo: false, panelIdx: idx, panelTotal: panelCount, haircutLabel: psSelHairName, haircutDesc: overlapHairObj?.hairDesc || val('hair') || '', packLabel: pack?.label || '', noSitting: applyPsNoSitting }) || '';
           const needsAct = !hideEyes && !/\b(?:smirk|wink|half-smile|smile|laugh|lip-bite|gaze|eyes\b)/i.test(line);
           const act = needsAct ? (root.AfterglowCollages.getHairPanelDirection?.(idx, panelCount, { isConcealed: hideEyes, veilTier: psTier, noMirror: !!checkState.noMirror, sceneText: line }) || '') : '';
           return [line, cutMech, act].filter(Boolean).join(' ');
@@ -3111,7 +3115,7 @@
         const psEffClothes = overlapOutfitObj?.outfitDesc || (isRefWardrobe ? (root.AfterglowRefPicker.getInheritedFieldText?.('wardrobe') || 'the exact outfit and clothing from the reference photo') : outfitSummary);
         if (applyPsNoCape && root.AfterglowCollages?.getCapeToggleClause) lines.push(root.AfterglowCollages.getCapeToggleClause(true, psEffClothes));
         if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(psCollageHideBust));
-      } else if (outputType === 'collage' && (psCollageHideBust || applyPsNoCape)) {
+      } else if (outputType === 'collage' && (psCollageHideBust || applyPsNoCape || applyPsNoSitting)) {
         const psEffClothes = overlapOutfitObj?.outfitDesc || (isRefWardrobe ? (root.AfterglowRefPicker.getInheritedFieldText?.('wardrobe') || 'the exact outfit and clothing from the reference photo') : outfitSummary);
         if (applyPsNoCape && root.AfterglowCollages?.getCapeToggleClause) lines.push('', root.AfterglowCollages.getCapeToggleClause(true, psEffClothes));
         if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push('', root.AfterglowCollages.getBustFramingClause(psCollageHideBust));
