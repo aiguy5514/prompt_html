@@ -957,7 +957,7 @@
         if (root.AfterglowCollages?.getContinuityLockClause) sbGridClauses.push(root.AfterglowCollages.getContinuityLockClause(sbLockHair, sbLockOutfit));
         if (root.AfterglowCollages?.getBustFramingClause) sbGridClauses.push(root.AfterglowCollages.getBustFramingClause(sbHideBust));
         if (root.AfterglowCollages?.getCuttingRealismRule && resolved.some(d => /\b(?:scissor|shears|clipper|razor|trim|cut|bangs|spray|mist|duster|blowout)\b/i.test(`${d.action.label} ${d.action.text}`))) {
-          sbGridClauses.push(root.AfterglowCollages.getCuttingRealismRule(isSbGridNoCape));
+          sbGridClauses.push(root.AfterglowCollages.getCuttingRealismRule(isSbGridNoCape, activeSbHairLabel, hairText));
         }
         const sbActingRule = root.AfterglowCollages?.getCollageActingRule?.(anyPanelConcealed);
         if (sbActingRule) sbGridClauses.push(sbActingRule);
@@ -1004,7 +1004,7 @@
           const pLight = d.isConcealed ? sanitizeHiddenFaceText(d.lightText, true, d.veilTier, sbGlobalObfuscMode) : d.lightText;
           const pNote = d.note ? stripSbCape(isAiFace ? sanitizeForAiFace(d.note) : d.note) : '';
           const cleanPanelAct = (d.action.label.split(':')[0] || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
-          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(`${cleanPanelAct} ${pAct}`, { noCape: isSbGridNoCape, moisture: d.effMoist, isSolo: false, panelIdx: d.idx - 1, panelTotal: frameCount }) || '';
+          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(`${cleanPanelAct} ${pAct}`, { noCape: isSbGridNoCape, moisture: d.effMoist, isSolo: false, panelIdx: d.idx - 1, panelTotal: frameCount, haircutLabel: activeSbHairLabel, haircutDesc: hairText, packLabel: activePreset || '' }) || '';
           const pActDir = (!d.isConcealed && root.AfterglowCollages?.getHairPanelDirection)
             ? root.AfterglowCollages.getHairPanelDirection(d.idx - 1, frameCount, { isConcealed: false, veilTier: d.veilTier, noMirror: false, sceneText: pAct })
             : '';

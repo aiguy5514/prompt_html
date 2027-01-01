@@ -3082,7 +3082,7 @@
         const isHairPsPack = /^psce_|haircut|salon|barber|blowout|bangs|bob|pixie|wolf|butterfly|shag/i.test(psCollagePack + ' ' + (pack?.label || ''));
         const addPsActing = (line, idx) => {
           if (!isHairPsPack || !root.AfterglowCollages) return line;
-          const cutMech = root.AfterglowCollages.getCuttingMechanicsDetail?.(line, { noCape: psCollageNoCape, moisture: photoHairMoisture, isSolo: false, panelIdx: idx, panelTotal: panelCount }) || '';
+          const cutMech = root.AfterglowCollages.getCuttingMechanicsDetail?.(line, { noCape: psCollageNoCape, moisture: photoHairMoisture, isSolo: false, panelIdx: idx, panelTotal: panelCount, haircutLabel: psSelHairName, haircutDesc: overlapHairObj?.hairDesc || val('hair') || '', packLabel: pack?.label || '' }) || '';
           const needsAct = !hideEyes && !/\b(?:smirk|wink|half-smile|smile|laugh|lip-bite|gaze|eyes\b)/i.test(line);
           const act = needsAct ? (root.AfterglowCollages.getHairPanelDirection?.(idx, panelCount, { isConcealed: hideEyes, veilTier: psTier, noMirror: !!checkState.noMirror, sceneText: line }) || '') : '';
           return [line, cutMech, act].filter(Boolean).join(' ');

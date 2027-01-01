@@ -3888,10 +3888,13 @@
         };
         const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
         const suppressPanelActing = isFaceHidden || isSalon80_85 || isSalon95_100;
+        const activeHairLbl = salonOv.hairLabel || (isSalonRefHaircut ? 'reference haircut' : (values.salonHaircut?.label || 'selected haircut'));
+        const activeHairDesc = salonOv.hairDesc || (isSalonRefHaircut ? '' : haircutText);
+        const activePackLbl = values.salonCollageFlow?.label || '';
         const appendSalonDetails = (rawText, idx, flblStr, sceneKey) => {
           const sceneItem = sceneKey ? salonCollageScenes.find(s => s.text === sceneKey) : null;
           const cutInput = sceneItem ? `${flblStr || ''} ${sceneItem.label || ''} ${sceneItem.desc || ''}` : `${flblStr || ''} ${rawText}`;
-          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(cutInput, { noCape: isCollageNoCape, moisture: salonHairMoisture, isSolo: isSoloClient, panelIdx: idx, panelTotal: panelCnt }) || '';
+          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(cutInput, { noCape: isCollageNoCape, moisture: salonHairMoisture, isSolo: isSoloClient, panelIdx: idx, panelTotal: panelCnt, haircutLabel: activeHairLbl, haircutDesc: activeHairDesc, packLabel: activePackLbl }) || '';
           const pAct = root.AfterglowCollages?.getHairPanelDirection?.(idx, panelCnt, { isConcealed: suppressPanelActing, veilTier: salonVeilTier, noMirror: !!checkState.noMirror, sceneText: rawText }) || '';
           return [rawText, cutMech, pAct].filter(Boolean).join(' ');
         };
@@ -3912,7 +3915,7 @@
           if (ov) lines.push(ov);
         }
         if (root.AfterglowCollages?.getContinuityLockClause) lines.push(root.AfterglowCollages.getContinuityLockClause(salonCollageLockHair, salonCollageLockOutfit));
-        if (!isSoloClient && root.AfterglowCollages?.getCuttingRealismRule) lines.push(root.AfterglowCollages.getCuttingRealismRule(isCollageNoCape));
+        if (!isSoloClient && root.AfterglowCollages?.getCuttingRealismRule) lines.push(root.AfterglowCollages.getCuttingRealismRule(isCollageNoCape, activeHairLbl, activeHairDesc));
         const actingRule = root.AfterglowCollages?.getCollageActingRule?.(suppressPanelActing);
         if (actingRule) lines.push(actingRule);
         if (root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(salonCollageHideBust));

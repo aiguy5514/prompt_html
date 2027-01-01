@@ -1126,72 +1126,201 @@
     return 'PER-PANEL FACING & ACTING: Follow each panel\'s distinct camera side, head orientation, eye-line, and candid micro-expression above—do not lock one static mugshot pose, repeat the same expression across panels, or turn her face away unnecessarily.';
   }
 
+  function getHaircutCraftBlueprint(haircutName, haircutDesc) {
+    const blob = `${haircutName || ''} ${haircutDesc || ''}`.toLowerCase();
+    const label = String(haircutName || 'selected haircut').trim();
+    if (/\bhime\b/.test(blob)) {
+      return {
+        key: 'hime',
+        prep: `dual-zone Hime parting isolating straight cheek-length sidelocks from uninterrupted long back length (${label})`,
+        cut: 'razor-horizontal laser-blunt sidelock chop strictly at jawline/cheek level contrasted against untouched long straight rear cascade',
+        style: 'glass-sleek flat-iron pass aligning crisp cheek blocks parallel to cheekbones',
+        reveal: 'sharp graphic dual-tier Hime sidelocks framing cheeks against full long back length'
+      };
+    }
+    if (/\b(?:buzz|skin fade|temple fade|burst fade|drop fade|taper fade|undercut|induction)\b/.test(blob)) {
+      return {
+        key: 'fade_undercut',
+        prep: `clipping overhanging top hair high with alligator clamps to isolate the crisp fade/undercut baseline (${label})`,
+        cut: 'graduated #0→#1→#2 clipper-guard blend climbing smoothly into temple C-cup and nape taper, leaving a distinct shadowed fade transition',
+        style: 'fine zero-gap T-blade hairline crisp-up along temples, ear arches, and neck perimeter',
+        reveal: 'razor-sharp seamless skin-to-length fade gradient and crisp clean neckline/temple geometry'
+      };
+    }
+    if (/\b(?:pixie|bixie|mixie|gar[çc]onne|short side-part crop|short textured crop)\b/.test(blob)) {
+      return {
+        key: 'pixie_bixie',
+        prep: `isolating crown height from close-tapered sides and nape around the ears (${label})`,
+        cut: 'scissor-over-comb tapering hugging the ears and nape tightly, followed by elevated crown point-cutting for choppy airy lift',
+        style: 'fingertip matte texture molding separating wispy temple points and lifted crown pieces',
+        reveal: 'sculpted close-cropped nape and ears contrasting cleanly against feathery lifted crown texture'
+      };
+    }
+    if (/\b(?:wolf|shag|mullet|kitty cut)\b/.test(blob)) {
+      return {
+        key: 'wolf_shag',
+        prep: `radial crown-to-nape sectioning establishing heavy weight removal zones around cheeks and upper crown (${label})`,
+        cut: 'high 90°–135° crown elevation with shattered point-cutting/feather-razor carving choppy cheekbone layers and wispy debulked ends',
+        style: 'diffused finger-scrunch lift maximizing messy rock-editorial crown volume and outward-kicked tendrils',
+        reveal: 'shattered multi-tier face-framing layers tapering cleanly into airy wispy wolf/shag tails'
+      };
+    }
+    if (/\b(?:butterfly)\b/.test(blob)) {
+      return {
+        key: 'butterfly',
+        prep: `two-tier Butterfly mapping separating front cheekbone-to-collarbone wing panels from lower long length (${label})`,
+        cut: 'front wing sections over-directed forward toward the nose bridge and cut at a steep 45° diagonal angle; crown lifted 180° overhead for airy bounce',
+        style: 'large ceramic round-brush wrap rolling front wings smoothly AWAY from the face for swept bouncy dimension',
+        reveal: 'distinct lifted cheekbone wings cascading seamlessly into airy voluminous long butterfly layers'
+      };
+    }
+    if (/\b(?:asymmetric)\b/.test(blob)) {
+      return {
+        key: 'asymmetric',
+        prep: `off-center parting establishing deliberate longer-left vs. shorter-right diagonal A-line guide (${label})`,
+        cut: 'steep diagonal forward graduation keeping one front corner visibly longer along the collarbone while the opposite side hugs the jaw',
+        style: 'sleek directional tension wrap emphasizing the sharp asymmetrical front bias',
+        reveal: 'crisp unmistakable asymmetric silhouette with one angled longer corner contrasting against the clean short side'
+      };
+    }
+    if (/\b(?:french bob|italian bob|micro bob|blunt bob|chin-length bob|chin-grazing|box bob|pageboy|wedge bob|rounded bob)\b/.test(blob)) {
+      return {
+        key: 'short_bob',
+        prep: `low nape-to-crown horizontal subsections setting a strict 0° zero-elevation jawline/chin guide-line (${label})`,
+        cut: 'crisp club-cut horizontal shear pass right at chin/jawline level with subtle internal undercut bevel so ends curve inward cleanly',
+        style: 'boar-bristle round-brush C-curve beveling thick glossy bob ends softly inward along the jawline',
+        reveal: 'sharp cohesive chin-hugging bob perimeter showing thick even weight and clean bare neck below'
+      };
+    }
+    if (/\b(?:curtain bang|birkin bang|wispy fringe|side-swept fringe|side-swept bang)\b/.test(blob)) {
+      return {
+        key: 'curtain_bangs',
+        prep: `crisp triangular center-crown fringe parting combed smoothly forward over the bridge of the nose (${label})`,
+        cut: 'pinched 180° center twist-cut angling softly longer toward cheekbones so center skims brows/eyes while wings flare outward',
+        style: 'small round brush rolling fringe gently backward away from temples for effortless parted curtain sweep',
+        reveal: 'symmetrical feathered curtain fringe opening softly around brows and sweeping gracefully down the cheekbones'
+      };
+    }
+    if (/\b(?:micro-fringe|micro bang|baby bang|blunt full fringe|heavy bang)\b/.test(blob)) {
+      return {
+        key: 'blunt_bangs',
+        prep: `dense horizontal forehead fringe section combed straight down taut with zero elevation lift (${label})`,
+        cut: 'straight club-cut shear pass right at mid-forehead/brow landmark accounting cleanly for natural bounce-back',
+        style: 'flat paddle-brush downward tension polish locking crisp graphic straight fringe alignment',
+        reveal: 'laser-straight dense blunt fringe cutting a bold graphic horizontal line above the brows'
+      };
+    }
+    if (/\b(?:curls?|curly|coils?|coily|ringlets?|afro)\b/.test(blob)) {
+      return {
+        key: 'curly_coily',
+        prep: `dry curl-by-curl visual mapping respecting natural spiral spring pattern without pulling wet coils flat (${label})`,
+        cut: 'selective individual dry-curl carving at the curve apex to sculpt a rounded buoyant halo and eliminate heavy triangle bulk',
+        style: 'wide diffuser bowl gently cradling hydrated spirals upward on low heat to lock defined springy coil separation',
+        reveal: 'balanced rounded curl silhouette with lively hydrated ringlet definition and airy crown lift'
+      };
+    }
+    if (/\b(?:u-shaped|u-cut|v-shaped|v-cut)\b/.test(blob)) {
+      return {
+        key: 'uv_layers',
+        prep: `center back parting combing rear sections cleanly down the spine to map symmetric U/V perimeter contour (${label})`,
+        cut: 'diagonal forward-to-back perimeter slicing and side-to-side finger length matching carving a crisp sweeping U-curve or sharp V-point',
+        style: 'round-brush downward tension smoothing curved beveled ends across the upper back',
+        reveal: 'distinct symmetrical U-curved or sharply V-tapered layered silhouette flowing cleanly down the back'
+      };
+    }
+    if (/\b(?:ponytail|pony\b|braid|updo|chignon|bun)\b/.test(blob)) {
+      return {
+        key: 'updo_pony',
+        prep: `high-tension comb smoothing sections cleanly toward the anchor point while keeping hairline baby wisps soft (${label})`,
+        cut: 'secured neatly before precision dusting of only the trailing perimeter ends (zero chopping into secured crown mass)',
+        style: 'fine-tooth tail-comb smoothing sleek flyaway control and defining polished anchor/wrap symmetry',
+        reveal: 'crisp sculpted secured silhouette with polished hairline symmetry and clean finished ends'
+      };
+    }
+    if (/\b(?:lob|collarbone|clavicle|blunt long|one-length)\b/.test(blob)) {
+      return {
+        key: 'lob_blunt',
+        prep: `clean center or side parting combing damp hair straight down over shoulders at 0° natural fall (${label})`,
+        cut: 'decisive straight horizontal blunt perimeter trim skimming collarbone/shoulder landmark with crisp dense fallen ends',
+        style: 'sleek downward paddle-brush blowout and subtle end tuck polishing mirror-straight edge weight',
+        reveal: 'dense razor-clean blunt perimeter resting crisply along the collarbone/shoulders with uniform shine'
+      };
+    }
+    return {
+      key: 'layered_default',
+      prep: `clean four-quadrant parting mapping crown, sides, and perimeter guide-line for ${label}`,
+      cut: 'elevated 45°–90° graduation pass clamping taut flat ribbons to blend internal layers cleanly with matched left-right symmetry',
+      style: 'ceramic round-brush blowout carving smooth curved lift and buoyant feathered ends',
+      reveal: `cleanly proportioned, visibly sculpted ${label} silhouette with crisp balanced movement and refined edges`
+    };
+  }
+
   function getCuttingMechanicsDetail(sceneText, opts = {}) {
     const t = String(sceneText || '');
-    const { noCape = false, moisture = 'damp', isSolo = false, panelIdx = 0, panelTotal = 4 } = opts;
+    const { noCape = false, moisture = 'damp', isSolo = false, panelIdx = 0, panelTotal = 4, haircutLabel = '', haircutDesc = '', packLabel = '' } = opts;
     if (isSolo) return '';
     const dropSurface = noCape ? 'selected clothes (shoulders, collar, chest, and lap)' : 'draped cape shoulders and lap';
     const wetness = moisture === 'wet' ? 'water-soaked taut ribbons' : (moisture === 'dry' ? 'dry separated strands' : 'damp spray-misted ribbons held taut');
-    // 0. Clear opening/closing narrative beats (avoid mis-matching haircut names like "bob"/"layer" inside consultation or mirror reveal)
+    const bp = getHaircutCraftBlueprint(haircutLabel, haircutDesc);
+    const packCue = packLabel ? ` (${String(packLabel).replace(/^[^\w]+/, '').replace(/\s*\([^)]*\)\s*$/, '').trim()} focus)` : '';
+    // 0. Clear opening/closing narrative beats (tailored to exact target haircut architecture)
     if (panelIdx === 0 && /\b(?:before|uncut|arrival|consultation|in-chair consultation|discussing desired length)\b/i.test(t) && !/\b(?:scissor|shears|clipper|razor|trim|snip|buzz|fade)\b/i.test(t)) {
-      return 'Length progression: clearly shows the FULL UNCUT starting length and untouched perimeter before bulk length is removed.';
+      return `Tailor-made prep (${bp.key}${packCue}): FULL UNCUT starting length visible before bulk removal, mapping ${bp.prep}.`;
     }
     if (panelIdx === panelTotal - 1 && /\b(?:after\b|reveal|admir(?:e|ing)|mirror reveal|candid reveal|closing beat|quiet closing|satisfied|finished haircut)\b/i.test(t) && !/\b(?:active(?:ly)?\s+(?:cut|snip|buzz)|mid-cut|clamps\s+a|gliding\s+detail|operating)\b/i.test(t)) {
-      return `Length progression: finished haircut is VISIBLY shorter/more sculpted than earlier panels with a crisp clean perimeter, refined layers, and freshly cut hair clippings brushed away or resting lightly on ${dropSurface}.`;
+      return `Tailor-made reveal (${bp.key}${packCue}): visibly shorter/transformed compared to earlier panels, showcasing ${bp.reveal}, with freshly cut hair clippings brushed away or resting lightly on ${dropSurface}.`;
     }
     // 1. Foil shaver MUST be checked before hair-coloring "foil"
     if (/\b(?:foil shaver|dual[- ]foil)\b/i.test(t)) {
-      return `Grooming mechanics: right hand pressing chrome foil shaver flat against bare lower nape/temple skin while left fingertips gently stretch adjacent skin, clean skin-smooth shaved boundary meeting longer hair above, tiny stubble specks on ${dropSurface}.`;
+      return `Grooming mechanics (${bp.key}): right hand pressing chrome foil shaver flat against bare lower nape/temple skin while left fingertips gently stretch adjacent skin, clean skin-smooth shaved boundary meeting longer hair above, tiny stubble specks on ${dropSurface}.`;
     }
     // Match the SINGLE dominant physical process for this panel so tools never contradict each other
     if (/\b(?:shampoo|washbasin|wash basin|backwash|rinse|lather.*scalp|emulsion|gloss toning)\b/i.test(t) && !/\b(?:straight[- ]razor|shave|beard|jawline)\b/i.test(t)) {
-      return 'Cutting/prep mechanics: wet/gloved fingertips massaging cleanly along scalp parting and saturated soaked lengths at the basin, visible water droplets and light foam sheen (ZERO scissors, clippers, or dry brushes in frame).';
+      return 'Prep mechanics: wet/gloved fingertips massaging cleanly along scalp parting and saturated soaked lengths at the basin, visible water droplets and light foam sheen (ZERO scissors, clippers, or dry brushes in frame).';
     }
     if (/\b(?:foil(?!\s*shaver)|balayage|tint brush|color brush|dye|bleach|developer|root touch)\b/i.test(t)) {
-      return 'Prep mechanics: slim flat tint brush sweeping even pigment/gloss across isolated sectioned strands braced on clean foil or tail-comb, crisp grid parting lines visible (ZERO cutting shears or clippers).';
+      return `Prep mechanics (${bp.key}): slim flat tint brush sweeping even pigment/gloss across isolated sectioned strands braced on clean foil or tail-comb, crisp grid parting lines visible (ZERO cutting shears or clippers).`;
     }
     if (/\b(?:steam.*towel|hot towel|towel press|towel turban|alum block|post-shave balm)\b/i.test(t)) {
       return 'Prep/finish mechanics: both hands holding and pressing folded cotton towel (or translucent alum block) smoothly along nape/skin contour, zero blades or scissors held in frame.';
     }
     if (/\b(?:duster|neck brush|cape_sweep|paddle.*sweep|dusting|sweep.*clipping|brush.*clipping)\b/i.test(t)) {
-      return `Cleanup mechanics: soft wooden horsehair neck duster (or wide paddle brush) sweeping visible freshly snipped hair clippings cleanly down off the neck and ${dropSurface}, leaving a freshly crisp finished neckline.`;
+      return `Cleanup mechanics (${bp.key}): soft wooden horsehair neck duster (or wide paddle brush) sweeping visible freshly snipped hair clippings cleanly down off the neck and ${dropSurface}, exposing ${bp.reveal}.`;
     }
     if (/\b(?:diffuser|round brush|blowout|blow[- ]?dry|flat[- ]?iron|curling iron|dryer|boar-bristle)\b/i.test(t) && !/\b(?:scissor|shears|clipper|razor)\b/i.test(t)) {
-      return 'Styling mechanics: left hand rotating ceramic round brush (or cradling diffuser cup) under elevated hair tension while right hand aims narrow dryer nozzle downward 6 cm along the shaft toward the cut ends (zero cutting shears or clippers).';
+      return `Tailor-made styling (${bp.key}): ${bp.style}; left hand rotating round brush (or cradling diffuser bowl) while right hand aims narrow dryer nozzle downward 6 cm along the shaft toward the cut ends (zero cutting shears or clippers).`;
     }
     if (/\b(?:over[- ]?comb)\b/i.test(t) && /\b(?:clipper|trimmer)\b/i.test(t)) {
-      return `Cutting mechanics: left hand holds ONLY one ivory-white flat-top barber comb lifting a clean horizontal shelf of hair outward; right hand glides a separate cordless clipper/trimmer flat along the comb's outer teeth (never fused), fine buzzed hair dust falling onto ${dropSurface}.`;
+      return `Tailor-made cutting (${bp.key}): ${bp.cut}. Left hand holds ONLY one ivory-white flat-top barber comb lifting a clean shelf outward; right hand glides a separate cordless clipper/trimmer flat along the comb's outer teeth (never fused), fine buzzed hair dust falling onto ${dropSurface}.`;
     }
     if (/\b(?:over[- ]?comb)\b/i.test(t)) {
-      return `Cutting mechanics: left hand holds ONLY one ivory-white flat-top barber comb lifting a horizontal hair shelf outward at exact graduation angle; right hand runs separate open brushed-steel shears parallel right along the comb's outer edge snipping protruding tips onto ${dropSurface}.`;
+      return `Tailor-made cutting (${bp.key}): ${bp.cut}. Left hand holds ONLY one ivory-white flat-top barber comb lifting a horizontal hair shelf outward; right hand runs separate open brushed-steel shears parallel along the comb's outer edge snipping protruding tips onto ${dropSurface}.`;
     }
     if (/\b(?:clipper|buzz|fade|undercut|taper|t-blade|trimmer|guard)\b/i.test(t)) {
-      return `Cutting mechanics: right hand grips cordless clipper/trimmer barrel solidly with guide guard flush against the scalp taper contour while left hand lifts overhanging top section or folds ear clear; crisp visible length gradient between closely buzzed zone and longer top hair, fine buzzed hair clippings dusting ${dropSurface}.`;
+      return `Tailor-made cutting (${bp.key}): ${bp.cut}. Right hand grips cordless clipper/trimmer barrel solidly with guard flush against scalp taper contour while left hand lifts overhanging top section or folds ear clear; fine buzzed clippings dusting ${dropSurface}.`;
     }
     if (/\b(?:straight[- ]razor|feathering razor|feather razor|shavette|razor.*carv|razor.*nape|razor.*perimeter|razor.*shave)\b/i.test(t)) {
-      return `Cutting mechanics: right hand grips the razor shank cleanly with solid steel blade angled 25°–30° flat against stretched skin (or gliding downward over index finger for feathering); cleanly feathered/shaved perimeter separating visibly from uncut bulk, tiny snipped ends resting on ${dropSurface} (zero floating wire loops).`;
+      return `Tailor-made cutting (${bp.key}): ${bp.cut}. Right hand grips the razor shank cleanly with solid steel blade angled 25°–30° flat against stretched skin (or gliding downward over index finger for feathering); tiny snipped ends resting on ${dropSurface} (zero floating wire loops).`;
     }
     if (/\b(?:thinning|texturiz.*shears|notched)\b/i.test(t)) {
-      return `Cutting mechanics: left hand clamps a thin flat ribbon of ${wetness} taut between extended index and middle fingers; right hand closes notched thinning shears selectively mid-shaft to debulk weight cleanly (zero comb in scissor hand), fine snipped strands dusting ${dropSurface}.`;
+      return `Tailor-made cutting (${bp.key}): ${bp.cut}. Left hand clamps a thin flat ribbon of ${wetness} taut between extended index and middle fingers; right hand closes notched thinning shears selectively mid-shaft (zero comb in scissor hand), snipped strands dusting ${dropSurface}.`;
     }
     if (/\b(?:slide cut|point[- ]?cut|blunt pass|perimeter cut|scissor|shears|snip|shear cut|layer elevation|elevation|twisted_butterfly|bangs trim|fringe trim|chop\b|trim\b|razor[- ]straight.*pass)\b/i.test(t)) {
-      const angleCue = /\b(?:90|crown|elevat)/i.test(t) ? 'elevated cleanly at a 90° graduation angle'
-        : /\b(?:bang|fringe|cheek|face[- ]?fram)/i.test(t) ? 'combed straight forward/down smoothly across brow or cheekbone'
-          : 'combed smoothly downward at a crisp horizontal/diagonal guide-line';
       const cutAction = /\b(?:point[- ]?cut|notched|texturiz)/i.test(t) ? 'shear tips angling sharply 45° inward point-cutting feathered edges'
         : /\b(?:slide cut|carv)/i.test(t) ? 'slightly open brushed-steel blades gliding downward in a smooth angled carving stroke'
           : 'open brushed-steel shear blades visibly straddling and actively snipping the exact cut line 1 cm below the knuckles';
-      return `Cutting mechanics: left hand clamps a flat taut ribbon of ${wetness} (${angleCue}) between extended index and middle fingers; right hand holds ONLY stainless cutting shears (thumb & ring finger in rings, pinky on tang, ZERO comb in scissor hand) with ${cutAction}. Crisp newly cut length clearly visible separating from uncut bulk, with freshly snipped hair clippings falling and accumulating visibly on ${dropSurface}.`;
+      return `Tailor-made cutting (${bp.key}): ${bp.cut}. Left hand clamps a flat taut ribbon of ${wetness} between extended index and middle fingers; right hand holds ONLY stainless cutting shears (thumb & ring finger in rings, pinky on tang, ZERO comb in scissor hand) with ${cutAction}, freshly snipped hair clippings falling visibly onto ${dropSurface}.`;
     }
     if (/\b(?:spray|mist|comb_down|comb[- ]through|carbon.*comb|parting|sectioning|duckbill|alligator)\b/i.test(t)) {
-      return 'Prep mechanics: crisp razor-straight scalp parting lines visible across the crown, matte duckbill/alligator clips pinning upper quadrants cleanly out of the working zone, fine translucent water droplets beaded along combed-taut strands (ZERO scissors or clippers held in frame).';
+      return `Tailor-made prep (${bp.key}): ${bp.prep}; fine translucent water droplets beaded along combed-taut strands with matte duckbill/alligator clips pinning inactive quadrants cleanly away (ZERO scissors or clippers held in frame).`;
     }
     return '';
   }
 
-  function getCuttingRealismRule(noCape = false) {
+  function getCuttingRealismRule(noCape = false, haircutLabel = '', haircutDesc = '') {
     const surface = noCape ? 'the selected clothes (shoulders, collar, chest, and lap)' : 'the cutting cape and floor';
-    return `HAIRCUT EXECUTION & LENGTH PROGRESSION: Show genuine, physically accurate salon progression—keep distinct uncut starting length vs. active cutting line vs. visibly shorter/sculpted finished silhouette across panels (never identical length in every frame). Whenever a panel shows active cutting, render steel blades making believable contact directly at the clamped hair ribbon with clean comb/scissor hand separation and freshly snipped hair clippings visibly falling and gathering on ${surface}.`;
+    const bp = getHaircutCraftBlueprint(haircutLabel, haircutDesc);
+    return `HAIRCUT EXECUTION & LENGTH PROGRESSION (${String(haircutLabel || 'SELECTED HAIRCUT').toUpperCase()}): Show genuine salon progression tailored specifically to ${haircutLabel || 'the selected haircut'} — start from uncut length (${bp.prep}), execute authentic ${bp.cut}, and resolve to a visibly shorter/sculpted silhouette (${bp.reveal}). Whenever a panel shows active cutting, render steel blades making believable contact directly at the clamped hair ribbon with clean comb/scissor hand separation and freshly snipped hair clippings visibly falling and gathering on ${surface}.`;
   }
 
   function getContinuityLockClause(lockHair = true, lockOutfit = true) {
@@ -1815,6 +1944,7 @@
     getCapeToggleNegatives,
     getHairPanelDirection,
     getCollageActingRule,
+    getHaircutCraftBlueprint,
     getCuttingMechanicsDetail,
     getCuttingRealismRule,
     getContinuityLockClause,
