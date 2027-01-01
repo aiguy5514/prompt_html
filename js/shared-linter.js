@@ -232,28 +232,6 @@
         }
         return null;
       }
-    },
-    {
-      id: 'collage-panel-duplicate',
-      severity: 'info',
-      title: 'Duplicate collage panel description',
-      detail: 'Two or more collage panels share identical text, which can cause models to repeat the same pose/frame.',
-      fieldHints: ['Collage', 'Panel'],
-      check(pos) {
-        const lines = pos.split('\n').map(l => l.trim());
-        const seen = new Map();
-        for (const ln of lines) {
-          const m = ln.match(/^(?:•\s*)?(?:PANEL|Panel|FRAME|Frame)\s*(\d+)\s*(?:\([^)]*\))?\s*:\s*(.+)$/);
-          if (!m) continue;
-          const body = m[2].trim().toLowerCase().replace(/\s+/g, ' ');
-          if (body.length < 24) continue;
-          if (seen.has(body)) {
-            return { foundA: `Panel ${seen.get(body)}`, foundB: `Panel ${m[1]}` };
-          }
-          seen.set(body, m[1]);
-        }
-        return null;
-      }
     }
   ];
 

@@ -252,10 +252,7 @@
     lines.push(`• Camera & Optics: ${values.tfLighting?.text || 'clean directional daylight'}, ${values.tfFraming?.text || 'consistent chest-up/three-quarter framing'}, ${values.tfAngle?.text || 'matched eye-level lens'}, ${values.tfLens?.text || '50mm f/2.0 prime'}, ${values.aspect?.text || '4:5 vertical portrait'}.`);
 
     if (isCollage && window.AfterglowCollages) {
-      const liveTfCtx = { afterHair: afterHairText, afterOutfit: afterOutfitText, venue: values.tfVenue?.label || '', lighting: values.tfLighting?.label || '', moisture: hairMoisture, veilTier, obfuscMode, hideEyes: isHidden, isAiFace };
-      const panels = window.AfterglowCollages.getActivePanelsForPrompt
-        ? window.AfterglowCollages.getActivePanelsForPrompt('transformation', col, liveTfCtx)
-        : (window.AfterglowCollages.getResolvedPanels('transformation', col.packKey, col.gridLayout) || []);
+      const panels = window.AfterglowCollages.getResolvedPanels('transformation', col.packKey, col.gridLayout) || [];
       lines.push('', `TRANSFORMATION COLLAGE PANELS (${col.gridLayout.toUpperCase()}):`);
       panels.forEach(pl => lines.push('• ' + cleanAi(pl)));
       const ovC = window.AfterglowCollages.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
@@ -327,16 +324,8 @@
   function mountCollageIfNeeded(host, ctx) {
     if ((ctx.val('numImages') || 'collage') === 'collage' && window.AfterglowCollages) {
       const slot = ctx.el('finishCollageDirectorWrap') || host;
-      const v = ctx.values || {};
-      const liveCtx = {
-        afterHair: v.tfAfterHair?.label || '',
-        afterOutfit: v.tfAfterOutfit?.label || '',
-        venue: v.tfVenue?.label || '',
-        lighting: v.tfLighting?.label || '',
-        moisture: ctx.getMoisture?.() || 'dry'
-      };
       slot.appendChild(window.AfterglowCollages.renderStudioCollageCard({
-        studio: 'transformation', ...col, liveCtx,
+        studio: 'transformation', ...col,
         onChange: (next) => { Object.assign(col, next); ctx.renderFields(); ctx.buildPrompt(); }
       }));
     }
@@ -387,7 +376,7 @@
     rerenderFieldIds: new Set(['numImages']),
     serializeState: () => ({ col }),
     deserializeState: (o) => { if (o.col) Object.assign(col, o.col); },
-    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames', collageMode: 'pack', arcStyle: 'progression', vibe: '', panels: [] }),
+    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
     renderSpecialSection: (secId, host, ctx) => {
       if (secId === 'finish') mountCollageIfNeeded(host, ctx);
     },
