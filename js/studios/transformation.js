@@ -264,7 +264,7 @@
       const tfHairLbl = ov.hairLabel || values.tfAfterHair?.label || 'selected haircut';
       panels.forEach((pl, idx) => {
         const cleaned = (applyTfNoCape && window.AfterglowCollages.stripCapeProse) ? window.AfterglowCollages.stripCapeProse(cleanAi(pl)) : cleanAi(pl);
-        const cutMech = window.AfterglowCollages.getCuttingMechanicsDetail?.(cleaned, { noCape: applyTfNoCape, moisture: hairMoisture, isSolo: false, panelIdx: idx, panelTotal: panels.length, haircutLabel: tfHairLbl, haircutDesc: afterHairText, packLabel: tfPackLabel }) || '';
+        const cutMech = window.AfterglowCollages.getCuttingMechanicsDetail?.(cleaned, { noCape: applyTfNoCape, moisture: hairMoisture, isSolo: false, panelIdx: idx, panelTotal: panels.length, haircutLabel: tfHairLbl, haircutDesc: afterHairText, packLabel: tfPackLabel, standing: tfCollageStanding }) || '';
         const pAct = window.AfterglowCollages.getHairPanelDirection?.(idx, panels.length, { isConcealed: isHidden, veilTier, noMirror: false, sceneText: cleaned }) || '';
         lines.push('• ' + [cleaned, cutMech, pAct].filter(Boolean).join(' '));
       });
@@ -275,11 +275,11 @@
         lines.push(window.AfterglowCollages.getPostureClause(tfCollageStanding));
       }
       if (window.AfterglowCollages.getCuttingRealismRule && isTfHairCutCollage) {
-        lines.push(window.AfterglowCollages.getCuttingRealismRule(applyTfNoCape, tfHairLbl, afterHairText));
+        lines.push(window.AfterglowCollages.getCuttingRealismRule(applyTfNoCape, tfHairLbl, afterHairText, tfCollageStanding));
       }
       const tfActingRule = window.AfterglowCollages.getCollageActingRule?.(isHidden);
       if (tfActingRule) lines.push(tfActingRule);
-      const capeC = window.AfterglowCollages.getCapeToggleClause?.(applyTfNoCape, afterOutfitText);
+      const capeC = window.AfterglowCollages.getCapeToggleClause?.(applyTfNoCape, afterOutfitText, tfCollageStanding);
       if (capeC) lines.push(capeC);
       const bustC = window.AfterglowCollages.getBustFramingClause?.(col.hideBust);
       if (bustC) lines.push(bustC);
@@ -401,6 +401,10 @@
     rerenderFieldIds: new Set(['numImages']),
     serializeState: () => ({ col }),
     deserializeState: (o) => { if (o.col) Object.assign(col, o.col); },
+    onPostureChange: (m) => {
+      if (m === 'standing') col.standing = true;
+      else if (m === 'sitting') col.standing = false;
+    },
     onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false, standing: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
     renderSpecialSection: (secId, host, ctx) => {
       if (secId === 'finish') mountCollageIfNeeded(host, ctx);

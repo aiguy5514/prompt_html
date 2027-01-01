@@ -294,6 +294,14 @@
                 <span class="ratio-label">Ratio:</span>
                 <div class="ratio-chips" id="ratioChips">${ratioHtml}</div>
               </div>
+              <div class="ratio-row posture-row" id="agPostureRow">
+                <span class="ratio-label">Posture:</span>
+                <div class="ratio-chips" id="postureChips" role="group" aria-label="Subject posture">
+                  <button type="button" class="ratio-chip posture-chip active" data-posture="auto" aria-pressed="true">Auto</button>
+                  <button type="button" class="ratio-chip posture-chip" data-posture="sitting" aria-pressed="false">🪑 Sitting</button>
+                  <button type="button" class="ratio-chip posture-chip" data-posture="standing" aria-pressed="false">🧍 Standing</button>
+                </div>
+              </div>
               ${cfg.hasFilmstrip ? `<div class="sb-filmstrip" id="sbFilmstrip"></div>` : ''}
               ${cfg.hasShotTabs ? `<div class="shot-tabs hidden" id="shotTabs"></div>` : ''}
             </div>
@@ -358,6 +366,7 @@
     let extraNegative = '';
     let roleNote = '';
     let hairMoisture = cfg.defaultMoisture || 'dry';
+    let postureMode = 'auto'; // 'auto' | 'sitting' | 'standing'
     let wardrobeMode = cfg.defaultWardrobeMode || 'ensemble';
     let outputType = cfg.defaultOutputType || 'single';
     let detailLevel = cfg.defaultDetailLevel || 'full';
@@ -444,6 +453,8 @@
       setRoleNote: (v) => { roleNote = String(v || ''); },
       getMoisture: () => hairMoisture,
       setMoisture: (m) => { hairMoisture = m; },
+      getPostureMode: () => postureMode,
+      setPostureMode: (m) => { postureMode = (m === 'standing' || m === 'sitting') ? m : 'auto'; syncPostureChips(); },
       getWardrobeMode: () => wardrobeMode,
       setWardrobeMode: (m) => { wardrobeMode = m; },
       getOutputType: () => outputType,
@@ -492,6 +503,14 @@
       return root.AfterglowUtils.splitPositiveNegative(txt, false).negative.trim();
     }
 
+    function syncPostureChips() {
+      document.querySelectorAll('#postureChips .posture-chip').forEach(c => {
+        const active = (c.dataset.posture || 'auto') === postureMode;
+        c.classList.toggle('active', active);
+        c.setAttribute('aria-pressed', String(active));
+      });
+    }
+
     function buildPrompt() {
       const res = cfg.buildPrompt ? cfg.buildPrompt(ctx) : '';
       let text = (typeof res === 'string') ? res : (res?.text || '');
@@ -502,6 +521,9 @@
         ? root.AfterglowScenes.applySceneToPrompt(studioKey, text, { customDirection, extraNegative })
         : { text, active: null };
       text = sceneApplied.text;
+      if ((postureMode === 'standing' || postureMode === 'sitting') && root.AfterglowCollages?.applyPostureToPrompt) {
+        text = root.AfterglowCollages.applyPostureToPrompt(text, postureMode);
+      }
       const promptEl = el('prompt');
       if (promptEl) {
         promptEl.value = text;
@@ -533,6 +555,7 @@
         }).join('');
       }
       syncRatioChips();
+      syncPostureChips();
       syncPrivacyWarningBanner();
       syncMonoWarningBanner();
       lastFieldStatus = (typeof res === 'object' && res?.fieldStatus && typeof res.fieldStatus === 'object') ? res.fieldStatus : {};
@@ -1808,6 +1831,7 @@
         n: extraNegative,
         rn: roleNote,
         hm: hairMoisture,
+        pmode: postureMode,
         wm: wardrobeMode,
         o: outputType,
         dl: detailLevel,
@@ -1848,6 +1872,7 @@
       if (typeof o.n === 'string') extraNegative = o.n;
       if (typeof o.rn === 'string') roleNote = o.rn;
       if (typeof o.hm === 'string') hairMoisture = o.hm;
+      if (o.pmode === 'auto' || o.pmode === 'sitting' || o.pmode === 'standing') postureMode = o.pmode;
       if (o.wm === 'ensemble' || o.wm === 'separates') wardrobeMode = o.wm;
       if (typeof o.o === 'string') outputType = o.o;
       if (typeof o.dl === 'string') detailLevel = o.dl;
@@ -2039,6 +2064,7 @@
       extraNegative = '';
       roleNote = '';
       hairMoisture = cfg.defaultMoisture || 'dry';
+      postureMode = 'auto';
       wardrobeMode = cfg.defaultWardrobeMode || 'ensemble';
       outputType = cfg.defaultOutputType || 'single';
       detailLevel = cfg.defaultDetailLevel || 'full';
@@ -2110,6 +2136,18 @@
           if (typeof cfg.onRatioChange === 'function') cfg.onRatioChange(r, ctx);
           buildPrompt();
           toast(`Aspect ratio set to ${r}.`);
+        });
+      });
+      document.querySelectorAll('#postureChips .posture-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = btn.dataset.posture || 'auto';
+          pushUndoSnapshot();
+          postureMode = (m === 'standing' || m === 'sitting') ? m : 'auto';
+          cfg.onPostureChange?.(postureMode, ctx);
+          syncPostureChips();
+          renderFields();
+          buildPrompt();
+          toast(postureMode === 'auto' ? 'Posture set to Auto.' : `Posture locked to ${postureMode === 'standing' ? 'Standing' : 'Sitting'}.`);
         });
       });
       el('openHistoryBtn')?.addEventListener('click', openHistory);
@@ -2330,6 +2368,15 @@
       getCheckState: () => checkState,
       getMoisture: () => hairMoisture,
       setMoisture: (m) => { pushUndoSnapshot(); hairMoisture = m; cfg.onMoistureChange?.(m, ctx); renderFields(); buildPrompt(); },
+      getPostureMode: () => postureMode,
+      setPostureMode: (m) => {
+        pushUndoSnapshot();
+        postureMode = (m === 'standing' || m === 'sitting') ? m : 'auto';
+        cfg.onPostureChange?.(postureMode, ctx);
+        syncPostureChips();
+        renderFields();
+        buildPrompt();
+      },
       getWardrobeMode: () => wardrobeMode,
       setWardrobeMode: (m) => { pushUndoSnapshot(); wardrobeMode = m; cfg.wardrobeSeparates?.onChange?.(m, ctx); renderFields(); buildPrompt(); },
       getOutputType: () => outputType,

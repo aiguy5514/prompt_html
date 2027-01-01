@@ -1070,10 +1070,13 @@
       .trim();
   }
 
-  function getCapeToggleClause(noCape, outfitDesc) {
+  function getCapeToggleClause(noCape, outfitDesc, standing = false) {
     if (!noCape) return '';
     const clothes = String(outfitDesc || 'her chosen outfit').trim().replace(/\.$/, '');
-    return `CUTTING CAPE OFF — CUT HAIR ON SELECTED CLOTHES: Strictly ZERO cutting cape, salon gown, barber drape, protective bib, shoulder towel shield, or paper neck strip anywhere in frame. The subject wears her selected clothes directly and completely uncovered (${clothes}). Freshly cut hair clippings, snipped ends, and fine fallen strands visibly accumulate and cling realistically across the shoulders, upper chest, collar/neckline, sleeves, front torso, and lap folds of the selected clothes, building up naturally as cutting progresses.`;
+    const accumZones = standing
+      ? 'shoulders, upper chest, collar/neckline, sleeves, front torso, and waist/hem'
+      : 'shoulders, upper chest, collar/neckline, sleeves, front torso, and lap folds';
+    return `CUTTING CAPE OFF — CUT HAIR ON SELECTED CLOTHES: Strictly ZERO cutting cape, salon gown, barber drape, protective bib, shoulder towel shield, or paper neck strip anywhere in frame. The subject wears her selected clothes directly and completely uncovered (${clothes}). Freshly cut hair clippings, snipped ends, and fine fallen strands visibly accumulate and cling realistically across the ${accumZones} of the selected clothes, building up naturally as cutting progresses.`;
   }
 
   function getCapeToggleNegatives(noCape) {
@@ -1084,14 +1087,117 @@
 
   function getPostureClause(standing = false) {
     return standing
-      ? 'POSTURE LOCK (STANDING): The subject is standing upright throughout the haircut — natural grounded standing stance on both feet, no salon chair, barber chair, stool, or seated pose.'
-      : 'POSTURE LOCK (SEATED / SITTING): The subject is seated (sitting) in a salon chair or stool throughout the haircut — no standing pose.';
+      ? 'POSTURE LOCK (STANDING): The subject is standing upright throughout — natural grounded standing stance on both feet with relaxed weight distribution, NO salon chair, barber chair, stool, bench, or seated pose.'
+      : 'POSTURE LOCK (SEATED / SITTING): The subject is seated (sitting) comfortably throughout — natural relaxed seated posture on an appropriate chair, stool, bench, or seat for the scene, NO standing pose.';
   }
 
   function getPostureNegatives(standing = false) {
     return standing
-      ? ['seated client', 'sitting in a salon chair', 'salon chair', 'barber chair', 'hydraulic chair', 'stool', 'seated pose']
+      ? ['seated client', 'sitting in a salon chair', 'sitting down', 'salon chair', 'barber chair', 'hydraulic chair', 'stool', 'seated pose', 'chair backrest', 'chair armrests']
       : ['standing client', 'standing pose', 'standing haircut', 'upright standing stance'];
+  }
+
+  function adaptTextForPosture(text, mode) {
+    if (!text || (mode !== 'standing' && mode !== 'sitting')) return text;
+    let out = String(text);
+    if (mode === 'standing') {
+      out = out
+        // Basin/wash station safe phrasing (avoid standing inside a sink)
+        .replace(/\breclined(?:\s+comfortably|\s+peacefully|\s+calmly)?\s+(?:over|at)\s+(?:the\s+)?(?:porcelain\s+|ceramic\s+)?(?:shampoo\s+basin|washbasin|wash\s+basin|backwash\s+basin)\b/gi, 'standing leaning slightly back at the elevated washbasin')
+        // Full seated phrases with venue/seat nouns
+        .replace(/\b(?:seated|sitting|perched|settled)\s+(?:calmly\s+|comfortably\s+|upright\s+|squarely\s+|casually\s+|quietly\s+|still\s+|sideways\s+)?(?:in|on|at)\s+(?:the\s+|a\s+)?(?:low-profile\s+|low\s+|backless\s+|tall\s+|padded\s+|black\s+|leather\s+|chrome\s+|hydraulic\s+|vintage\s+|rolling\s+|salon\s+|barber\s+|styling\s+|swivel\s+|vanity\s+|tattoo\s+|examination\s+)*(?:Belmont\s+)?(?:chair|stool|bench)(?:\s+with\s+smooth\s+casters[^.;,]*)?/gi, 'standing upright beside the station')
+        .replace(/\b(?:seated|sitting|perched)\s+sideways\b/gi, 'standing angled sideways')
+        .replace(/\b(?:vintage |classic chrome |antique )?(?:Belmont\s+)?hydraulic(?:\s+Belmont|\s+barber)?\s+chair|black leather (?:hydraulic |salon )?styling chair|Belmont chair|tall styling chair|low backless (?:salon )?(?:cutting )?stool|low backless stool|cutting stool|barber chair|salon chair|styling chair|hydraulic chair|vanity chair|tattoo chair|swivel stool|rolling stool|backless stool\b/gi, 'open standing floor space beside the station')
+        .replace(/\b(?:hydraulic\s+pump\s+lever|chair\s+height|stool\s+frame|stool\s+rim|chair\s+armrests?|leather\s+armrests?|chrome\s+(?:leather\s+)?armrests?|armrests?|chair\s+back(?:rest)?|tufted\s+Belmont\s+leather\s+headrest|padded\s+leather\s+headrest|crescent\s+headrest|headrest|metal\s+footrest|footrest|chrome\s+foot-?ring)\b/gi, 'open standing space')
+        .replace(/\b(?:feet\s+flat\s+on\s+the\s+open\s+standing\s+space|ankles\s+crossed\s+on\s+the\s+open\s+standing\s+space|ankles\s+hooked\s+gracefully\s+around\s+the\s+open\s+standing\s+space)\b/gi, 'both feet planted naturally on the floor')
+        .replace(/\b(?:in|on)\s+her\s+(?:draped\s+)?lap\b/gi, 'along her front waist and torso')
+        .replace(/\blap\s+folds\b/gi, 'front torso and waist/hem folds')
+        .replace(/\bshoulders,?\s*chest,?\s*and\s*lap\b/gi, 'shoulders, chest, sleeves, and front hem')
+        .replace(/\bshoulders\s+and\s+lap\b/gi, 'shoulders, front torso, and waist/hem')
+        .replace(/\bsitting\s+down\b/gi, 'standing upright')
+        .replace(/\bin-chair\s+consultation\b/gi, 'standing consultation')
+        .replace(/\bseated\s+client\b/gi, 'standing client')
+        .replace(/\bseated\s+pose\b/gi, 'standing pose')
+        .replace(/\b(?:seated|perched)\s+upright\b/gi, 'standing upright')
+        .replace(/\b(?:seated|perched)\b/gi, 'standing')
+        .replace(/\bchair\s+posture\b/gi, 'standing posture')
+        .replace(/\bposture\s+on\s+(?:the\s+)?(?:stool|chair)\b/gi, 'standing posture');
+    } else {
+      out = out
+        .replace(/\bstanding\s+(?:upright|tall|calmly|casually|quietly)?\s*(?:alone\s+)?(?:on\s+the\s+open\s+(?:salon\s+)?floor(?:\s*\/\s*rubber\s+anti-fatigue\s+barber\s+mat)?|beside\s+the\s+station|on\s+(?:a|the)\s+rubber\s+anti-fatigue\s+barber\s+mat)\b/gi, 'seated comfortably in the chair/seat')
+        .replace(/\bzero\s+chair\s+or\s+stool(?:\s+in\s+frame)?\b/gi, 'comfortably seated in a chair or stool')
+        .replace(/\bstanding\s+client\b/gi, 'seated client')
+        .replace(/\bstanding\s+pose\b/gi, 'seated pose')
+        .replace(/\bstanding\s+haircut\b/gi, 'seated haircut')
+        .replace(/\bupright\s+standing\s+stance\b/gi, 'relaxed seated posture')
+        .replace(/\bgrounded\s+standing\s+stance\b/gi, 'relaxed seated posture')
+        .replace(/\bboth\s+feet\s+planted\s+(?:naturally\s+)?on\s+the\s+floor\b/gi, 'relaxed seated posture with comfortable leg alignment')
+        .replace(/\bhanging\s+straight\s+down\s+past\s+the\s+waist\/knees\s+while\s+standing\b/gi, 'draped cleanly across chest, torso, and lap while seated')
+        .replace(/\bstanding\s+upright\b/gi, 'seated comfortably')
+        .replace(/\bfront\s+torso,\s*sleeves,\s*and\s*waist\/hem\b/gi, 'shoulders, front torso, and lap');
+    }
+    return out.replace(/ {2,}/g, ' ');
+  }
+
+  function applyPostureToPrompt(fullText, mode) {
+    if (!fullText || (mode !== 'standing' && mode !== 'sitting')) return fullText;
+    const isStanding = (mode === 'standing');
+    const negs = getPostureNegatives(isStanding);
+    const lockLine = getPostureClause(isStanding);
+    const hasGlobalLock = /POSTURE LOCK \((?:STANDING|SEATED)/i.test(fullText);
+
+    // Split line-by-line so multi-shot packs (Storyboard) adapt EVERY shot's positive prose
+    // while leaving EVERY negative bullet untouched and appending posture negatives to every AVOID block.
+    const lines = String(fullText).split('\n');
+    const out = [];
+    let inNeg = false;
+    let sawNeg = false;
+    let negBuf = [];
+    let lockAdded = hasGlobalLock;
+
+    const flushNeg = () => {
+      const low = negBuf.join('\n').toLowerCase();
+      negBuf.forEach(l => out.push(l));
+      negs.forEach(n => {
+        if (!low.includes(n.toLowerCase())) out.push('• ' + n);
+      });
+      negBuf = [];
+      inNeg = false;
+    };
+
+    for (let i = 0; i < lines.length; i++) {
+      const line = lines[i];
+      if (/^[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE:?|Avoid:)[ \t]*$/i.test(line)) {
+        if (inNeg) flushNeg();
+        if (!lockAdded) {
+          out.push(lockLine, '');
+          lockAdded = true;
+        }
+        sawNeg = true;
+        inNeg = true;
+        out.push(line);
+        continue;
+      }
+      if (inNeg) {
+        if (/^[ \t]*-{8,}[ \t]*$/.test(line) || /^[ \t]*(?:OUTPUT INSTRUCTIONS|OUTPUT|COLOR HARMONY|FINAL FACE-NOVELTY CHECK:|REFERENCE-IMAGE EDIT|AI-GENERATED FACE|Shot \d+)\b/.test(line)) {
+          flushNeg();
+          out.push(adaptTextForPosture(line, mode));
+        } else if (line.trim() === '' && i + 1 < lines.length && /^[ \t]*-{8,}/.test(lines[i + 1])) {
+          flushNeg();
+          out.push('');
+        } else {
+          negBuf.push(line);
+        }
+      } else {
+        out.push(adaptTextForPosture(line, mode));
+      }
+    }
+    if (inNeg) flushNeg();
+    if (!sawNeg) {
+      if (!lockAdded) out.push('', lockLine);
+      out.push('', 'AVOID / NEGATIVE GUIDANCE', ...negs.map(n => '• ' + n));
+    }
+    return out.join('\n');
   }
 
   function getHairPanelDirection(idx, total, opts = {}) {
@@ -1416,9 +1522,11 @@
 
   function getCuttingMechanicsDetail(sceneText, opts = {}) {
     const t = String(sceneText || '');
-    const { noCape = false, moisture = 'damp', isSolo = false, panelIdx = 0, panelTotal = 4, haircutLabel = '', haircutDesc = '', packLabel = '' } = opts;
+    const { noCape = false, moisture = 'damp', isSolo = false, panelIdx = 0, panelTotal = 4, haircutLabel = '', haircutDesc = '', packLabel = '', standing = false } = opts;
     if (isSolo) return '';
-    const dropSurface = noCape ? 'selected clothes (shoulders, collar, chest, and lap)' : 'draped cape shoulders and lap';
+    const dropSurface = noCape
+      ? (standing ? 'selected clothes (shoulders, collar, chest, sleeves, and front hem)' : 'selected clothes (shoulders, collar, chest, and lap)')
+      : (standing ? 'draped cape shoulders, front torso, and floor' : 'draped cape shoulders and lap');
     const wetness = moisture === 'wet' ? 'water-soaked taut ribbons' : (moisture === 'dry' ? 'dry separated strands' : 'damp spray-misted ribbons held taut');
     const bp = getHaircutCraftBlueprint(haircutLabel, haircutDesc);
     const zoneExp = getZoneExposureOverride(t);
@@ -1478,8 +1586,10 @@
     return zoneExp || '';
   }
 
-  function getCuttingRealismRule(noCape = false, haircutLabel = '', haircutDesc = '') {
-    const surface = noCape ? 'the selected clothes (shoulders, collar, chest, and lap)' : 'the cutting cape and floor';
+  function getCuttingRealismRule(noCape = false, haircutLabel = '', haircutDesc = '', standing = false) {
+    const surface = noCape
+      ? (standing ? 'the selected clothes (shoulders, collar, chest, sleeves, and front hem)' : 'the selected clothes (shoulders, collar, chest, and lap)')
+      : (standing ? 'the cutting cape and floor' : 'the cutting cape and floor');
     const bp = getHaircutCraftBlueprint(haircutLabel, haircutDesc);
     return `HAIRCUT EXECUTION & LENGTH PROGRESSION (${String(haircutLabel || 'SELECTED HAIRCUT').toUpperCase()}): Show genuine salon progression tailored specifically to ${haircutLabel || 'the selected haircut'} — start from uncut length (${bp.prep}), execute authentic ${bp.cut}, and resolve to a visibly shorter/sculpted silhouette (${bp.reveal}). Whenever a panel shows active cutting, render steel blades making believable contact directly at the clamped hair ribbon with clean comb/scissor hand separation and freshly snipped hair clippings visibly falling and gathering on ${surface}.`;
   }
@@ -2113,6 +2223,8 @@
     getCapeToggleNegatives,
     getPostureClause,
     getPostureNegatives,
+    adaptTextForPosture,
+    applyPostureToPrompt,
     getHairPanelDirection,
     getCollageActingRule,
     getHaircutCraftBlueprint,

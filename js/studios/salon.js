@@ -2895,8 +2895,10 @@
       if (e.target.checked) {
         if (salonStation !== 'standing') salonLastSeatedStation = salonStation;
         salonStation = 'standing';
+        ctx.setPostureMode?.('standing');
       } else {
         salonStation = salonLastSeatedStation === 'stool' ? 'stool' : 'chair';
+        ctx.setPostureMode?.('sitting');
       }
       syncSalonStageWithSeatingMode(ctx);
       renderSalonCollageDirector(wrap, ctx);
@@ -3173,6 +3175,17 @@
       if (fWrap) fWrap.style.display = (ctx.getOutputType() === 'free_series') ? 'flex' : 'none';
       const dirWrap = document.getElementById('finishCollageDirectorWrap');
       if (dirWrap) renderSalonCollageDirector(dirWrap, ctx);
+    },
+
+    onPostureChange(m, ctx) {
+      if (m === 'standing') {
+        if (salonStation !== 'standing') salonLastSeatedStation = salonStation;
+        salonStation = 'standing';
+        syncSalonStageWithSeatingMode(ctx);
+      } else if (m === 'sitting' && salonStation === 'standing') {
+        salonStation = salonLastSeatedStation === 'stool' ? 'stool' : 'chair';
+        syncSalonStageWithSeatingMode(ctx);
+      }
     },
 
     onFieldChange(id, o, ctx) {
@@ -3851,7 +3864,7 @@
       }
       if (isCollageNoCape && root.AfterglowCollages?.getCapeToggleClause) {
         lines.push('CUTTING CAPE OFF — HAIR ON SELECTED CLOTHES');
-        lines.push(root.AfterglowCollages.getCapeToggleClause(true, selectedClothesDesc), '');
+        lines.push(root.AfterglowCollages.getCapeToggleClause(true, selectedClothesDesc, isStanding), '');
       } else {
         lines.push('CUTTING CAPE & SALON DETAILS');
         lines.push(isFemaleModelBarber
@@ -3909,7 +3922,7 @@
         const appendSalonDetails = (rawText, idx, flblStr, sceneKey) => {
           const sceneItem = sceneKey ? salonCollageScenes.find(s => s.text === sceneKey) : null;
           const cutInput = sceneItem ? `${flblStr || ''} ${sceneItem.label || ''} ${sceneItem.desc || ''}` : `${flblStr || ''} ${rawText}`;
-          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(cutInput, { noCape: isCollageNoCape, moisture: salonHairMoisture, isSolo: isSoloClient, panelIdx: idx, panelTotal: panelCnt, haircutLabel: activeHairLbl, haircutDesc: activeHairDesc, packLabel: activePackLbl }) || '';
+          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(cutInput, { noCape: isCollageNoCape, moisture: salonHairMoisture, isSolo: isSoloClient, panelIdx: idx, panelTotal: panelCnt, haircutLabel: activeHairLbl, haircutDesc: activeHairDesc, packLabel: activePackLbl, standing: isStanding }) || '';
           const pAct = root.AfterglowCollages?.getHairPanelDirection?.(idx, panelCnt, { isConcealed: suppressPanelActing, veilTier: salonVeilTier, noMirror: !!checkState.noMirror, sceneText: rawText }) || '';
           return [rawText, cutMech, pAct].filter(Boolean).join(' ');
         };
@@ -3930,7 +3943,7 @@
           if (ov) lines.push(ov);
         }
         if (root.AfterglowCollages?.getContinuityLockClause) lines.push(root.AfterglowCollages.getContinuityLockClause(salonCollageLockHair, salonCollageLockOutfit));
-        if (!isSoloClient && root.AfterglowCollages?.getCuttingRealismRule) lines.push(root.AfterglowCollages.getCuttingRealismRule(isCollageNoCape, activeHairLbl, activeHairDesc));
+        if (!isSoloClient && root.AfterglowCollages?.getCuttingRealismRule) lines.push(root.AfterglowCollages.getCuttingRealismRule(isCollageNoCape, activeHairLbl, activeHairDesc, isStanding));
         const actingRule = root.AfterglowCollages?.getCollageActingRule?.(suppressPanelActing);
         if (actingRule) lines.push(actingRule);
         if (root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(salonCollageHideBust));
