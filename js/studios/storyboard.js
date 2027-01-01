@@ -612,7 +612,7 @@
 
     fields: {
       sbHairCategory: { label: 'Global Haircut Family (355 styles)', opts: HAIR_FAMILIES, def: 0, section: 'sbGlobalCastSec', fineTune: true },
-      sbHair: { label: 'Global Locked Haircut (Identical Across All Frames)', opts: hair, def: 0, section: 'sbGlobalCastSec', filterOpts: filterBy('sbHairCategory') },
+      sbHair: { label: 'Global Locked Haircut (Identical Across All Frames)', opts: hair, def: 0, section: 'sbGlobalCastSec', filterCatField: 'sbHairCategory', filterOpts: filterBy('sbHairCategory') },
       sbHairColor: { label: 'Locked Hair Color', opts: sbHairColors, def: 0, section: 'sbGlobalCastSec' },
       sbVeil: { label: 'Global Baseline Veil % (Can Override Per Frame)', opts: hairFaceCoverageOpts, def: 0, section: 'sbGlobalCastSec' },
       sbFaceObfuscMode: { label: 'Global Face Concealment Method', opts: faceObfuscModeOpts, def: 0, section: 'sbGlobalCastSec', fineTune: true },
@@ -623,11 +623,11 @@
       aspect: { label: 'Sequence Image Aspect Ratio', opts: sbAspects, def: 0, section: 'sbWorldSec', fineTune: true },
 
       sbOutfitCategory: { label: 'Global Ensemble Family', opts: OUTFIT_FAMILIES, def: 0, section: 'sbWorldSec', fineTune: true },
-      sbOutfit: { label: 'Global Full Outfit Ensemble', opts: outfit, def: 0, section: 'sbWorldSec', filterOpts: filterBy('sbOutfitCategory') },
+      sbOutfit: { label: 'Global Full Outfit Ensemble', opts: outfit, def: 0, section: 'sbWorldSec', filterCatField: 'sbOutfitCategory', filterOpts: filterBy('sbOutfitCategory') },
       topCategory: { label: 'Top Piece Category', opts: TOP_FAMILIES, def: 0, section: 'sbWorldSec', fineTune: true },
-      topPiece: { label: 'Locked Top Garment (Tees, Shirts, Sweaters, Tops)', opts: topPieces, def: 0, section: 'sbWorldSec', filterOpts: filterBy('topCategory') },
+      topPiece: { label: 'Locked Top Garment (Tees, Shirts, Sweaters, Tops)', opts: topPieces, def: 0, section: 'sbWorldSec', filterCatField: 'topCategory', filterOpts: filterBy('topCategory') },
       bottomCategory: { label: 'Bottom Piece Category', opts: BOTTOM_FAMILIES, def: 0, section: 'sbWorldSec', fineTune: true },
-      bottomPiece: { label: 'Locked Bottom Garment (Jeans, Trousers, Skirts, Shorts)', opts: bottomPieces, def: 0, section: 'sbWorldSec', filterOpts: filterBy('bottomCategory') },
+      bottomPiece: { label: 'Locked Bottom Garment (Jeans, Trousers, Skirts, Shorts)', opts: bottomPieces, def: 0, section: 'sbWorldSec', filterCatField: 'bottomCategory', filterOpts: filterBy('bottomCategory') },
       midriffStyling: { label: 'Waistline & Midriff Styling', opts: midriffStylings, def: 0, section: 'sbWorldSec', fineTune: true },
       sbCapeWrap: { label: 'Optional Prep Drape (Cape / Robe / Spa Wrap Over Outfit)', opts: sbCapesAndExtraApparel, def: 0, section: 'sbWorldSec', fineTune: true }
     },

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'afterglow-atelier-v41';
+const CACHE_NAME = 'afterglow-atelier-v42';
 const CORE_ASSETS = [
   './',
   './index.html',

@@ -2403,19 +2403,20 @@
   const fields = {
     mode: { label: 'Reference workflow', section: 'salonVenueSec', opts: modeOpts, def: 0 },
     salonVenueCategory: { label: 'Establishment category', section: 'salonVenueSec', opts: SALON_VENUE_CATEGORIES, def: 0, fineTune: true },
-    salonVenue: { label: 'Establishment type', section: 'salonVenueSec', opts: salonVenue, def: 0, filterOpts: filterCat('salonVenue', 'salonVenueCategory') },
+    salonVenue: { label: 'Establishment type', section: 'salonVenueSec', opts: salonVenue, def: 0, filterCatField: 'salonVenueCategory', filterOpts: filterCat('salonVenue', 'salonVenueCategory') },
     salonTime: { label: 'Time of day & light', section: 'salonVenueSec', opts: salonTime, def: 0 },
     salonBarberStaff: { label: 'Barber staff count', section: 'salonVenueSec', opts: salonBarberStaff, def: 0 },
     salonDesign: { label: 'Shop design & interior style', section: 'salonVenueSec', opts: salonDesign, def: 0, fineTune: true },
     salonBustle: { label: 'Crowd density & bustle', section: 'salonVenueSec', opts: salonBustle, def: 0, fineTune: true },
     salonStationProps: { label: 'Counter & station props', section: 'salonVenueSec', opts: salonStationProps, def: 0, fineTune: true },
 
-    salonStageCategory: { label: 'Service category filter', section: 'salonStageSec', opts: SALON_STAGE_CATEGORIES, def: 0, fineTune: true },
+    salonStageCategory: { label: 'Service category filter', section: 'salonStageSec', opts: SALON_STAGE_CATEGORIES, def: 0 },
     salonStage: {
       label: () => (salonRole === 'barber' ? 'Barber grooming action & moment' : 'Haircut progress & moment'),
       section: 'salonStageSec',
       opts: salonStage,
       def: 0,
+      filterCatField: 'salonStageCategory',
       filterOpts: (opts, ctx) => {
         const byRole = (salonRole === 'barber' ? opts.filter(isBarberStageOpt) : opts.filter(o => !isBarberStageOpt(o)));
         const cat = ctx?.values?.salonStageCategory?.text || 'all';
@@ -2442,12 +2443,13 @@
     salonExpression: { label: () => (salonRole === 'barber' ? 'Male client reaction' : 'Client expression & reaction'), section: 'salonStageSec', opts: salonClientExpressions, def: 0, fineTune: true },
     salonLotion: { label: 'Barber lotion, scalp tonic & treatment', section: 'salonStageSec', opts: salonLotions, def: 0, fineTune: true },
 
-    salonHairCategory: { label: 'Haircut style family', section: 'salonHairSec', opts: HAIR_FAMILIES, def: 0, fineTune: true },
+    salonHairCategory: { label: 'Haircut style family', section: 'salonHairSec', opts: HAIR_FAMILIES, def: 0 },
     salonHaircut: {
       label: () => (salonRole === 'barber' ? "Model's own hairstyle (barber)" : 'Haircut being cut'),
       section: 'salonHairSec',
       opts: hair,
       def: 0,
+      filterCatField: 'salonHairCategory',
       filterOpts: filterCat('hair', 'salonHairCategory')
     },
     salonFaceHairCoverage: { label: '% of face behind hair (veil coverage)', section: 'salonHairSec', opts: hairFaceCoverageOpts, def: 0 },
@@ -2466,11 +2468,11 @@
     ponyTailStyle: { label: 'Ponytail tail texture & finish', section: 'salonHairSec', opts: ponyTailStyleOpts, def: 0 },
 
     outfitCategory: { label: 'Wardrobe category', section: 'wardrobe', opts: OUTFIT_FAMILIES, def: 0, fineTune: true },
-    outfit: { label: 'Specific outfit', section: 'wardrobe', opts: outfit, def: 0, filterOpts: filterCat('outfit', 'outfitCategory') },
+    outfit: { label: 'Specific outfit', section: 'wardrobe', opts: outfit, def: 0, filterCatField: 'outfitCategory', filterOpts: filterCat('outfit', 'outfitCategory') },
     topCategory: { label: 'Top piece category', section: 'wardrobe', opts: TOP_FAMILIES, def: 0, fineTune: true },
-    topPiece: { label: 'Top garment & silhouette', section: 'wardrobe', opts: topPieces, def: 0, filterOpts: filterCat('topPiece', 'topCategory') },
+    topPiece: { label: 'Top garment & silhouette', section: 'wardrobe', opts: topPieces, def: 0, filterCatField: 'topCategory', filterOpts: filterCat('topPiece', 'topCategory') },
     bottomCategory: { label: 'Bottom piece category', section: 'wardrobe', opts: BOTTOM_FAMILIES, def: 0, fineTune: true },
-    bottomPiece: { label: 'Bottom garment & denim style', section: 'wardrobe', opts: bottomPieces, def: 0, filterOpts: filterCat('bottomPiece', 'bottomCategory') },
+    bottomPiece: { label: 'Bottom garment & denim style', section: 'wardrobe', opts: bottomPieces, def: 0, filterCatField: 'bottomCategory', filterOpts: filterCat('bottomPiece', 'bottomCategory') },
     midriffStyling: { label: 'Midriff & waistband styling', section: 'wardrobe', opts: midriffStylings, def: 0, fineTune: true },
     outfitFit: { label: 'Fabric and fit', section: 'wardrobe', opts: outfitFit, def: 0, fineTune: true },
     makeup: { label: 'Makeup direction', section: 'wardrobe', opts: makeup, def: 0 },
@@ -3017,7 +3019,7 @@
     sections: [
       { id: 'salonVenueSec', name: 'Salon & Vibe', short: 'VENUE', icon: '💈', desc: 'Reference workflow, authentic salon venue, and neighborhood bustle.', fields: ['mode', 'salonVenue', 'salonTime', 'salonBarberStaff'], fineTuneFields: ['salonVenueCategory', 'salonDesign', 'salonBustle', 'salonStationProps'] },
       { id: 'salonStageSec', name: 'Haircut & Barber', short: 'STAGE', icon: '✂', desc: 'Pick the in-progress cutting moment and barber presence in frame.', fields: ['salonStageCategory', 'salonStage', 'salonStylist', 'salonChairPose', 'salonBarberPose', 'salonStoolType', 'salonBarberProximity', 'salonBarberStoolProximity', 'salonStoolModelPosture', 'salonStandingPose'], fineTuneFields: ['salonExpression', 'salonLotion'] },
-      { id: 'salonHairSec', name: 'Haircut Style', short: 'HAIR', icon: '💇‍♀️', desc: 'Specify the haircut being cut, face-behind-hair veil %, and authentic hair texture.', fields: ['salonHaircut', 'salonFaceHairCoverage', 'salonHairTexture', 'salonClipperGuard'], fineTuneFields: ['salonHairCategory', 'salonFaceObfuscMode'] },
+      { id: 'salonHairSec', name: 'Haircut Style', short: 'HAIR', icon: '💇‍♀️', desc: 'Specify the haircut being cut, face-behind-hair veil %, and authentic hair texture.', fields: ['salonHairCategory', 'salonHaircut', 'salonFaceHairCoverage', 'salonHairTexture', 'salonClipperGuard'], fineTuneFields: ['salonFaceObfuscMode'] },
       { id: 'wardrobe', name: 'Wardrobe & Styling', short: 'WARDROBE', icon: '👗', desc: 'Choose full-look ensembles or two-piece separates (tops & bottoms) for our model.', fields: ['outfit', 'topPiece', 'bottomPiece', 'makeup', 'accessories'], fineTuneFields: ['outfitCategory', 'topCategory', 'bottomCategory', 'midriffStyling', 'outfitFit'] },
       { id: 'salonCameraSec', name: 'Cape & Camera', short: 'CAMERA', icon: '📸', desc: 'Set the draped cutting cape, mirror perspective POV, and salon lighting.', fields: ['salonCape', 'salonCamera', 'salonLighting', 'aspect'], fineTuneFields: ['salonQuality'] },
       { id: 'finish', name: 'Finish & controls', short: 'FINISH', icon: '✦', desc: 'Direct 2×2 Storyboard Collage panels, identity locks, realism, and exclusions.', fields: [] }
@@ -3216,12 +3218,18 @@
         if (opt) ctx.values[id] = opt;
       });
       if (!ctx.lockedFields.has('salonHairCategory') && ctx.values.salonHaircut) {
-        const hc = ctx.fields.salonHairCategory?.opts.find(c => c.text === getItemCategory('hair', ctx.values.salonHaircut));
-        if (hc) ctx.values.salonHairCategory = hc;
+        const curCat = ctx.values.salonHairCategory?.text;
+        const itemCat = getItemCategory('hair', ctx.values.salonHaircut);
+        if (curCat && curCat !== 'all' && curCat !== itemCat) {
+          ctx.values.salonHairCategory = ctx.fields.salonHairCategory?.opts.find(c => c.text === 'all') || ctx.fields.salonHairCategory?.opts[0];
+        }
       }
       if (!ctx.lockedFields.has('salonVenueCategory') && ctx.values.salonVenue) {
-        const vc = ctx.fields.salonVenueCategory?.opts.find(c => c.text === getItemCategory('salonVenue', ctx.values.salonVenue));
-        if (vc) ctx.values.salonVenueCategory = vc;
+        const curCat = ctx.values.salonVenueCategory?.text;
+        const itemCat = getItemCategory('salonVenue', ctx.values.salonVenue);
+        if (curCat && curCat !== 'all' && curCat !== itemCat) {
+          ctx.values.salonVenueCategory = ctx.fields.salonVenueCategory?.opts.find(c => c.text === 'all') || ctx.fields.salonVenueCategory?.opts[0];
+        }
       }
       if ((ctx.values.salonStage?.label || '').includes('Female model (barber)')) {
         salonRole = 'barber';
@@ -3246,14 +3254,6 @@
         const pool = safePool.length ? safePool : rawPool;
         ctx.values[id] = pool[Math.floor(Math.random() * pool.length)];
       });
-      if (!ctx.lockedFields.has('salonHairCategory') && ctx.values.salonHaircut) {
-        const hc = ctx.fields.salonHairCategory?.opts.find(c => c.text === getItemCategory('hair', ctx.values.salonHaircut));
-        if (hc) ctx.values.salonHairCategory = hc;
-      }
-      if (!ctx.lockedFields.has('salonVenueCategory') && ctx.values.salonVenue) {
-        const vc = ctx.fields.salonVenueCategory?.opts.find(c => c.text === getItemCategory('salonVenue', ctx.values.salonVenue));
-        if (vc) ctx.values.salonVenueCategory = vc;
-      }
       syncSalonStageWithSeatingMode(ctx);
     },
 

@@ -854,11 +854,38 @@
       }
 
       const visibleOpts = getVisibleOpts(id);
+      const totalOptsCount = Array.isArray(f.opts) ? f.opts.length : visibleOpts.length;
+      const catFieldId = f.categoryField || f.filterCatField;
+      const activeCatOpt = (catFieldId && values[catFieldId]?.text && values[catFieldId].text !== 'all') ? values[catFieldId] : null;
+      const isCatFiltered = !!(activeCatOpt && visibleOpts.length < totalOptsCount);
       const currentVal = (visibleOpts.length && !visibleOpts.includes(values[id])) ? visibleOpts[0] : values[id];
+
+      if (isCatFiltered) {
+        const fBadge = document.createElement('span');
+        fBadge.className = 'filter-active-badge';
+        const catShort = String(activeCatOpt.label || activeCatOpt.text).replace(/^[^\w]+/, '').trim();
+        fBadge.textContent = `Filtered: ${catShort}`;
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'btn-clear-cat-filter';
+        clearBtn.textContent = `✕ Show all (${totalOptsCount})`;
+        clearBtn.title = `Clear ${fields[catFieldId]?.label || 'category'} filter and show all ${totalOptsCount} options`;
+        clearBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const catField = fields[catFieldId];
+          if (!catField?.opts?.length) return;
+          pushUndoSnapshot();
+          values[catFieldId] = catField.opts.find(o => o.text === 'all') || catField.opts[0];
+          renderFields();
+          buildPrompt();
+          toast(`Showing all ${totalOptsCount} ${fieldLabel.toLowerCase()} options`);
+        });
+        titleWrap.append(fBadge, clearBtn);
+      }
 
       const count = document.createElement('span');
       count.className = 'option-count';
-      count.textContent = `${visibleOpts.length} options`;
+      count.textContent = isCatFiltered ? `${visibleOpts.length} / ${totalOptsCount} options` : `${visibleOpts.length} options`;
       const metaWrap = document.createElement('span');
       metaWrap.className = 'label-meta-wrap';
       metaWrap.append(lockBtn, count);

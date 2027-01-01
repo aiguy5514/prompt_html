@@ -1685,7 +1685,7 @@
     mode: { label: 'Reference workflow', section: 'look', opts: modeOpts, def: 0 },
     makeover: { label: 'Makeover moment', section: 'look', opts: makeoverOpts, def: 0 },
     hairCategory: { label: 'Haircut category', section: 'look', opts: HAIR_FAMILIES, def: 0, fineTune: true },
-    hair: { label: 'Specific haircut', section: 'look', opts: hair, def: 0, filterOpts: filterCat('hair', 'hairCategory') },
+    hair: { label: 'Specific haircut', section: 'look', opts: hair, def: 0, filterCatField: 'hairCategory', filterOpts: filterCat('hair', 'hairCategory') },
     hairFaceCoverage: { label: '% of face behind hair (veil coverage)', section: 'look', opts: hairFaceCoverageOpts, def: 0 },
     faceObfuscMode: { label: 'Face concealment method', section: 'look', opts: faceObfuscModeOpts, def: 0, fineTune: true },
     hairColor: { label: 'Hair color', section: 'look', opts: hairColor, def: 0, fineTune: true },
@@ -1702,18 +1702,18 @@
     ponyTailStyle: { label: 'Ponytail tail texture & finish', section: 'look', opts: ponyTailStyleOpts, def: 0 },
 
     outfitCategory: { label: 'Wardrobe category', section: 'wardrobe', opts: OUTFIT_FAMILIES, def: 0, fineTune: true },
-    outfit: { label: 'Specific outfit', section: 'wardrobe', opts: outfit, def: 0, filterOpts: filterCat('outfit', 'outfitCategory') },
+    outfit: { label: 'Specific outfit', section: 'wardrobe', opts: outfit, def: 0, filterCatField: 'outfitCategory', filterOpts: filterCat('outfit', 'outfitCategory') },
     topCategory: { label: 'Top piece category', section: 'wardrobe', opts: TOP_FAMILIES, def: 0, fineTune: true },
-    topPiece: { label: 'Top garment & silhouette', section: 'wardrobe', opts: topPieces, def: 0, filterOpts: filterCat('topPiece', 'topCategory') },
+    topPiece: { label: 'Top garment & silhouette', section: 'wardrobe', opts: topPieces, def: 0, filterCatField: 'topCategory', filterOpts: filterCat('topPiece', 'topCategory') },
     bottomCategory: { label: 'Bottom piece category', section: 'wardrobe', opts: BOTTOM_FAMILIES, def: 0, fineTune: true },
-    bottomPiece: { label: 'Bottom garment & denim style', section: 'wardrobe', opts: bottomPieces, def: 0, filterOpts: filterCat('bottomPiece', 'bottomCategory') },
+    bottomPiece: { label: 'Bottom garment & denim style', section: 'wardrobe', opts: bottomPieces, def: 0, filterCatField: 'bottomCategory', filterOpts: filterCat('bottomPiece', 'bottomCategory') },
     midriffStyling: { label: 'Midriff & waistband styling', section: 'wardrobe', opts: midriffStylings, def: 0, fineTune: true },
     outfitFit: { label: 'Fabric and fit', section: 'wardrobe', opts: outfitFit, def: 0, fineTune: true },
     accessories: { label: 'Accessories', section: 'wardrobe', opts: accessories, def: 12 },
     makeup: { label: 'Makeup direction', section: 'wardrobe', opts: makeup, def: 0 },
 
     poseCategory: { label: 'Pose category', section: 'pose', opts: POSE_FAMILIES, def: 0, fineTune: true, isVisible: (ctx) => !ctx.values.malePresence || ctx.values.malePresence.text === 'solo' },
-    pose: { label: 'Specific pose', section: 'pose', opts: pose, def: 0, filterOpts: filterCat('pose', 'poseCategory'), isVisible: (ctx) => !ctx.values.malePresence || ctx.values.malePresence.text === 'solo' },
+    pose: { label: 'Specific pose', section: 'pose', opts: pose, def: 0, filterCatField: 'poseCategory', filterOpts: filterCat('pose', 'poseCategory'), isVisible: (ctx) => !ctx.values.malePresence || ctx.values.malePresence.text === 'solo' },
     malePresence: { label: 'Male presence / Co-stars & crew', section: 'pose', opts: malePresenceOpts, def: 0 },
     maleInteraction: {
       label: 'Male colleague & crew interaction', section: 'pose', opts: maleInteractionOpts, def: 0,
@@ -1730,16 +1730,16 @@
     mood: { label: 'Overall attitude', section: 'pose', opts: mood, def: 0 },
 
     shotCategory: { label: 'Shot category', section: 'camera', opts: SHOT_FAMILIES, def: 0, fineTune: true },
-    framing: { label: 'Specific framing', section: 'camera', opts: framing, def: 3, filterOpts: filterCat('framing', 'shotCategory') },
+    framing: { label: 'Specific framing', section: 'camera', opts: framing, def: 3, filterCatField: 'shotCategory', filterOpts: filterCat('framing', 'shotCategory') },
     angle: { label: 'Camera angle', section: 'camera', opts: angle, def: 0 },
     lens: { label: 'Lens / perspective', section: 'camera', opts: lens, def: 1 },
     composition: { label: 'Composition', section: 'camera', opts: composition, def: 2, fineTune: true },
     aspect: { label: 'Image ratio', section: 'camera', opts: aspect, def: 0 },
 
     sceneCategory: { label: 'Location category', section: 'scene', opts: SCENE_FAMILIES, def: 0, fineTune: true },
-    background: { label: 'Specific location', section: 'scene', opts: background, def: 0, filterOpts: filterCat('background', 'sceneCategory') },
+    background: { label: 'Specific location', section: 'scene', opts: background, def: 0, filterCatField: 'sceneCategory', filterOpts: filterCat('background', 'sceneCategory') },
     lightingCategory: { label: 'Lighting category', section: 'scene', opts: LIGHTING_FAMILIES, def: 0, fineTune: true },
-    lighting: { label: 'Specific lighting', section: 'scene', opts: lighting, def: 0, filterOpts: filterCat('lighting', 'lightingCategory') },
+    lighting: { label: 'Specific lighting', section: 'scene', opts: lighting, def: 0, filterCatField: 'lightingCategory', filterOpts: filterCat('lighting', 'lightingCategory') },
     placeDetail: { label: 'Granular architectural setting', section: 'scene', opts: placeDetail, def: 0, fineTune: true },
     style: { label: 'Photography style', section: 'scene', opts: style, def: 0 },
     grade: { label: 'Color grade', section: 'scene', opts: grade, def: 0, fineTune: true },
@@ -2582,8 +2582,11 @@
         if (opt) ctx.values[id] = opt;
       });
       if (!ctx.lockedFields.has('hairCategory') && ctx.values.hair) {
-        const m = ctx.fields.hairCategory.opts.find(c => c.text === getItemCategory('hair', ctx.values.hair));
-        if (m) ctx.values.hairCategory = m;
+        const curCat = ctx.values.hairCategory?.text;
+        const itemCat = getItemCategory('hair', ctx.values.hair);
+        if (curCat && curCat !== 'all' && curCat !== itemCat) {
+          ctx.values.hairCategory = ctx.fields.hairCategory.opts.find(c => c.text === 'all') || ctx.fields.hairCategory.opts[0];
+        }
       }
       if ((ctx.checkState.hairTexturePreserve || preserveHairTexture) && !ctx.lockedFields.has('hairTexture')) {
         ctx.values.hairTexture = ctx.fields.hairTexture.opts.find(o => o.label.includes('Preserve original')) || ctx.fields.hairTexture.opts[0];
