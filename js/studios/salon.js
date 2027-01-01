@@ -3810,11 +3810,14 @@
       }
 
       const isCollageNoCape = (outputType === 'collage' && salonCollageNoCape);
+      const isSalonRefWardrobe = !!root.AfterglowRefPicker?.isFeatureInherited?.('wardrobe');
       const selectedClothesDesc = salonOv.outfitDesc
         ? salonOv.outfitDesc
-        : (wardrobeMode === 'separates'
-          ? `${val('topPiece') || 'cropped ribbed top'} paired with ${val('bottomPiece') || 'high-waisted denim shorts'} (Midriff: ${val('midriffStyling')}. Fit: ${val('outfitFit')})`
-          : `${val('outfit')} (Fit: ${val('outfitFit')})`);
+        : (isSalonRefWardrobe
+          ? (root.AfterglowRefPicker.getInheritedFieldText?.('wardrobe') || 'the exact outfit and clothing from the reference photo')
+          : (wardrobeMode === 'separates'
+            ? `${val('topPiece') || 'cropped ribbed top'} paired with ${val('bottomPiece') || 'high-waisted denim shorts'} (Midriff: ${val('midriffStyling')}. Fit: ${val('outfitFit')})`
+            : `${val('outfit')} (Fit: ${val('outfitFit')})`));
       const rawCapeVal = val('salonCape') || '';
       const isNoCapeOrStandingSpecial = isCollageNoCape || /no barber cape|no-cape|shoulder towel|unsnapped open-collar|barber smock|half-length standing stylist apron/i.test(rawCapeVal + ' ' + (values.salonCape?.label || ''));
       let capeText = isCollageNoCape
@@ -3846,6 +3849,7 @@
       const isCapeRevealing = isCollageNoCape || values.salonCape?.cat === 'reveal' || isNoCapeOrStandingSpecial || /translucent frosted|sheer|loosely draped|partially unsnapped|parted|no barber cape/i.test(val('salonCape'));
       if (salonOv.outfitDesc) lines.push(`${isFemaleModelBarber ? 'Model barber attire' : 'Client wardrobe'}: Wearing ${salonOv.outfitDesc}.`);
       else if (!isFemaleModelBarber && !isCapeRevealing) lines.push('Client under-cape coverage: Completely covered from the sealed neck strip past the knees by the closed cutting cape.');
+      else if (isSalonRefWardrobe) lines.push(`${isFemaleModelBarber ? 'Model barber attire' : (isCollageNoCape ? 'Client wardrobe (uncovered)' : 'Client under-cape wardrobe')}: Wearing ${root.AfterglowRefPicker.getInheritedFieldText?.('wardrobe') || 'the exact outfit and clothing from the reference photo'}.`);
       else if (wardrobeMode === 'separates') lines.push(`${isFemaleModelBarber ? 'Model barber attire' : (isCollageNoCape ? 'Client wardrobe (uncovered)' : 'Client under-cape wardrobe')}: ${val('topPiece') || 'cropped ribbed top'} paired with ${val('bottomPiece') || 'high-waisted denim shorts'}. Midriff: ${val('midriffStyling')}. Fit: ${val('outfitFit')}.`);
       else lines.push(`${isFemaleModelBarber ? 'Model barber attire' : (isCollageNoCape ? 'Client wardrobe (uncovered)' : 'Client under-cape wardrobe')}: ${val('outfit')}. Fit: ${val('outfitFit')}.`);
       if (val('makeup') || val('accessories')) lines.push(`Styling & details: Makeup: ${val('makeup')}. Accessories: ${salonOv.glassesDesc || val('accessories')}.`);
