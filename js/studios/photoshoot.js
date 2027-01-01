@@ -936,7 +936,34 @@
   let psQuickSlice = 'all';
   let psCustomStyleNote = '';
   let psForgedPanels = null;
+  let psCollageMode = 'pack';
+  let psArcStyle = 'progression';
+  let psDynamicPanels = [];
   let lastShotTabsSig = '';
+
+  function buildPsCollageContext(ctx) {
+    const v = ctx?.values || {};
+    const covLbl = v.hairFaceCoverage?.label || '';
+    const vTier = parseVeilTier(covLbl);
+    const obf = v.faceObfuscMode?.text || 'none';
+    const isAi = root.AfterglowRefPicker?.getFaceMode?.() === 'ai_generated';
+    return {
+      hair: v.hair?.label || 'the selected haircut',
+      outfit: ctx?.getWardrobeMode?.() === 'separates'
+        ? `${v.topPiece?.label || 'top'} + ${v.bottomPiece?.label || 'bottoms'}`
+        : (v.outfit?.label || 'selected outfit'),
+      venue: v.background?.label || 'the chosen location',
+      lighting: v.lighting?.label || 'natural editorial light',
+      expression: v.expression?.label || 'relaxed composure',
+      moisture: ctx?.getMoisture?.() || 'dry',
+      role: (v.malePresence?.text && v.malePresence.text !== 'solo') ? v.malePresence.text : 'solo',
+      noMirror: !!ctx?.checkState?.noMirror,
+      veilTier: vTier,
+      obfuscMode: obf,
+      hideEyes: vTier === '65_70' || vTier === '80_85' || vTier === '95_100' || (obf !== 'none' && obf !== 'hair_veil'),
+      isAiFace: isAi
+    };
+  }
   let lookbookShots = { all: '', '1': '', '2': '', '3': '', '4': '' };
 
   function sanitizeMirrorProseLocal(t) {
@@ -1387,10 +1414,10 @@
       return;
     }
     wrap.style.display = '';
-    const panelCount = psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4);
-    const panelPositions = psCollageGridLayout === '2x3'
+    const panelCount = root.AfterglowCollages?.getPanelCount ? root.AfterglowCollages.getPanelCount(psCollageGridLayout) : (psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : (psCollageGridLayout === '3x3' ? 9 : 4)));
+    const panelPositions = root.AfterglowCollages?.getPanelPositions ? root.AfterglowCollages.getPanelPositions(psCollageGridLayout) : (psCollageGridLayout === '2x3'
       ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right']
-      : (psCollageGridLayout === 'triptych' ? ['Left Panel', 'Center Panel', 'Right Panel'] : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
+      : (psCollageGridLayout === 'triptych' ? ['Left Panel', 'Center Panel', 'Right Panel'] : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']));
     const packGroups = [
       { id: 'auto_custom', label: '⚙️ Auto & Custom', keys: ['auto', 'custom'] },
       { id: 'editorial_studio', label: '🖤 High-Fashion & Studio (2×2)', keys: ['ps_ed_parisian_staircase', 'ps_ed_monochrome_silver', 'ps_ed_direct_flash_backstage', 'ps_ed_sculpted_shadow', 'ps_ed_color_gel_studio', 'ps_ed_tailored_suit_power', 'ps_ed_silk_scarf_wind', 'ps_ed_bw_profile_series'] },
@@ -1523,8 +1550,8 @@
       </div>
       ${savedMixesHtml}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-        ${[{ id: '2x2', label: '2×2 Grid (4)' }, { id: '2x3', label: '2×3 Sheet (6)' }, { id: 'triptych', label: '1×3 Triptych (3)' }, { id: 'set', label: '4 Separate' }]
-          .map(g => `<button type="button" class="btn btn-small ${psCollageGridLayout === g.id ? 'btn-primary' : 'btn-secondary'} ps-grid-layout-btn" data-grid="${g.id}">${g.label}</button>`).join('')}
+        ${(root.AfterglowCollages?.GRID_LAYOUTS || [{ id: '2x2', short: '2×2 (4)' }, { id: '2x3', short: '2×3 (6)' }, { id: '3x3', short: '3×3 (9)' }, { id: 'triptych', short: '1×3 (3)' }, { id: 'hero_insets', short: 'Hero+3 (4)' }, { id: 'set', short: '4 Set' }])
+          .map(g => `<button type="button" class="btn btn-small ${psCollageGridLayout === g.id ? 'btn-primary' : 'btn-secondary'} ps-grid-layout-btn" data-grid="${g.id}">${g.short || g.label}</button>`).join('')}
       </div>
       <div class="ag-collage-forge">
         <div class="ag-collage-forge-label"><span>∞ Custom Pose / Vibe Sequence</span><span>Generates ${panelCount} ordered panels</span></div>
@@ -1645,8 +1672,13 @@
         psCollagePack = 'six_panel_flirty_mix'; psCollageCat = 'all'; psQuickSlice = 'all'; syncPsCustomPanelsFromPack(psCollagePack);
       } else if (psCollageGridLayout === 'triptych' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isTripPack) {
         psCollagePack = 'ps_trip_solo_glance'; psCollageCat = 'all'; psQuickSlice = 'all'; syncPsCustomPanelsFromPack(psCollagePack);
-      } else if ((psCollageGridLayout === '2x2' || psCollageGridLayout === 'set') && (isSixPack || isTripPack)) {
+      } else if ((psCollageGridLayout === '2x2' || psCollageGridLayout === 'set' || psCollageGridLayout === 'hero_insets') && (isSixPack || isTripPack)) {
         psCollagePack = 'casual_seductive'; psCollageCat = 'all'; psQuickSlice = 'all'; syncPsCustomPanelsFromPack(psCollagePack);
+      }
+      if (psCollageMode === 'dynamic' && root.AfterglowCollages?.generateDynamicPanels) {
+        psDynamicPanels = root.AfterglowCollages.generateDynamicPanels('photoshoot', buildPsCollageContext(ctx), { gridLayout: psCollageGridLayout, arcStyle: psArcStyle, vibe: psCustomStyleNote, existingPanels: psDynamicPanels });
+      } else if (psDynamicPanels.length && root.AfterglowCollages?.ensurePanelArray) {
+        psDynamicPanels = root.AfterglowCollages.ensurePanelArray('photoshoot', psDynamicPanels, psCollagePack, psCollageGridLayout, psCollageMode);
       }
       renderPsCollageDirector(wrap, ctx);
       ctx.buildPrompt();
@@ -1660,6 +1692,37 @@
     card.querySelector('#psCollageUploadedHairSelect')?.addEventListener('change', e => { psCollagePresetHairKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedOutfitSelect')?.addEventListener('change', e => { psCollagePresetOutfitKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedGlassesSelect')?.addEventListener('change', e => { psCollagePresetGlassesKey = e.target.value; ctx.buildPrompt(); });
+    if (root.AfterglowCollages?.renderDynamicPanelEditor) {
+      const livePsCtx = buildPsCollageContext(ctx);
+      const dynHost = document.createElement('div');
+      dynHost.style.marginTop = '12px';
+      dynHost.appendChild(root.AfterglowCollages.renderDynamicPanelEditor({
+        studio: 'photoshoot',
+        gridLayout: psCollageGridLayout,
+        collageMode: psCollageMode,
+        arcStyle: psArcStyle,
+        vibe: psCustomStyleNote,
+        panels: psDynamicPanels,
+        packKey: psCollagePack,
+        liveCtx: livePsCtx,
+        onToast: ctx.toast,
+        onUpdate: (patch) => {
+          if (patch.collageMode) psCollageMode = patch.collageMode;
+          if (patch.arcStyle) psArcStyle = patch.arcStyle;
+          if (patch.vibe !== undefined) psCustomStyleNote = patch.vibe;
+          if (patch.gridLayout) psCollageGridLayout = patch.gridLayout;
+          if (Array.isArray(patch.panels)) {
+            psDynamicPanels = patch.panels;
+            if (psCollageMode === 'dynamic' || psCollageMode === 'custom') {
+              psForgedPanels = null;
+            }
+          }
+          renderPsCollageDirector(wrap, ctx);
+          ctx.buildPrompt();
+        }
+      }));
+      card.appendChild(dynHost);
+    }
     card.querySelector('#btnPsSmartArc')?.addEventListener('click', () => {
       const moodVal = card.querySelector('#psSmartArcMood')?.value || 'any';
       const moodPoseRe = {
@@ -2254,6 +2317,9 @@
       psQuickSlice = 'all';
       psCustomStyleNote = '';
       psForgedPanels = null;
+      psCollageMode = 'pack';
+      psArcStyle = 'progression';
+      psDynamicPanels = [];
       lastShotTabsSig = '';
       Object.assign(transferToggles, { hair: true, outfit: false, palette: false, scene: false });
       ctx.setLookbookMode(false, 'all');
@@ -2273,6 +2339,11 @@
       pcp: psCollagePack,
       pcc: psCollageCat,
       pqs: psQuickSlice,
+      pcm: psCollageMode,
+      pcs: psArcStyle,
+      pcv: psCustomStyleNote,
+      pdp: psDynamicPanels,
+      pfp: psForgedPanels,
       pcpanels: psCustomPanels,
       pclh: psCollageLockHair,
       pclo: psCollageLockOutfit,
@@ -2294,6 +2365,11 @@
       if (raw.pcp) psCollagePack = raw.pcp;
       if (typeof raw.pcc === 'string') psCollageCat = raw.pcc;
       if (['all', '2x2', 'triptych', '2x3', 'solo', 'duo'].includes(raw.pqs)) psQuickSlice = raw.pqs;
+      if (['pack', 'dynamic', 'custom'].includes(raw.pcm)) psCollageMode = raw.pcm;
+      if (typeof raw.pcs === 'string' && raw.pcs) psArcStyle = raw.pcs;
+      if (typeof raw.pcv === 'string') psCustomStyleNote = raw.pcv;
+      if (Array.isArray(raw.pdp)) psDynamicPanels = raw.pdp.filter(p => p && typeof p === 'object');
+      if (Array.isArray(raw.pfp)) psForgedPanels = raw.pfp.filter(x => typeof x === 'string');
       if (Array.isArray(raw.pcpanels) && raw.pcpanels.length) psCustomPanels = raw.pcpanels;
       if (raw.pclh !== undefined) psCollageLockHair = !!raw.pclh;
       if (raw.pclo !== undefined) psCollageLockOutfit = !!raw.pclo;
@@ -2663,22 +2739,37 @@
         lines.push('', 'OUTPUT', finalOutputText);
       }
 
-      if (outputType === 'collage' && psCollagePack !== 'auto') {
+      if (outputType === 'collage' && (psCollagePack !== 'auto' || psDynamicPanels.length || psCollageMode === 'dynamic' || psCollageMode === 'custom')) {
         const pack = COLLAGE_POSE_PACKS[psCollagePack];
-        const panelCount = psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4);
-        const panelPositions = psCollageGridLayout === '2x3' ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right'] : (psCollageGridLayout === 'triptych' ? ['Left Panel', 'Center Panel', 'Right Panel'] : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
+        const livePsCtx = buildPsCollageContext(ctx);
+        const panelCount = root.AfterglowCollages?.getPanelCount ? root.AfterglowCollages.getPanelCount(psCollageGridLayout) : (psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : (psCollageGridLayout === '3x3' ? 9 : 4)));
+        const panelPositions = root.AfterglowCollages?.getPanelPositions ? root.AfterglowCollages.getPanelPositions(psCollageGridLayout) : (psCollageGridLayout === '2x3' ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right'] : (psCollageGridLayout === 'triptych' ? ['Left Panel', 'Center Panel', 'Right Panel'] : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']));
         const psSelHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
-        lines.push('', psCollageGridLayout === 'set' ? '4-SHOT EDITORIAL SET CHOREOGRAPHY' : 'COLLAGE PANEL CHOREOGRAPHY');
+        const layoutHeading = psCollageGridLayout === 'set' ? '4-SHOT EDITORIAL SET CHOREOGRAPHY' : (psCollageGridLayout === '3x3' ? '3×3 CONTACT SHEET CHOREOGRAPHY (9 PANELS)' : (psCollageGridLayout === 'hero_insets' ? '1 HERO + 3 INSETS COLLAGE CHOREOGRAPHY' : 'COLLAGE PANEL CHOREOGRAPHY'));
+        lines.push('', layoutHeading);
         if (pack && pack.twoPerson) lines.push('TWO-PERSON COLLAGE LOCK: Every panel features the exact same two subjects (the woman matching the selected hairstyle/outfit plus her male partner) with consistent wardrobe, lighting, and natural candid chemistry across all panels.');
         if (psCollageLockHair) lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelHairName}.`);
         if (psCollageLockOutfit) lines.push(`OUTFIT LOCK ACROSS ALL PANELS: Every single panel must keep the exact same wardrobe/outfit styling without unrequested swaps.`);
-        if (psForgedPanels && psForgedPanels.length) {
-          psForgedPanels.slice(0, panelCount).forEach(p => lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)));
-        } else if (psCollagePack !== 'custom' && pack && pack.panels.length) pack.panels.slice(0, panelCount).forEach(p => lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)));
-        else {
+        if ((psCollageMode === 'dynamic' || psCollageMode === 'custom') && psDynamicPanels.length) {
+          psDynamicPanels.slice(0, panelCount).forEach((p, idx) => {
+            const rawLine = root.AfterglowCollages?.stripPanelPrefix ? root.AfterglowCollages.stripPanelPrefix(p?.text || '') : String(p?.text || '');
+            const hydrated = root.AfterglowCollages?.resolvePanelText ? root.AfterglowCollages.resolvePanelText(rawLine, livePsCtx) : rawLine;
+            lines.push(`PANEL ${idx + 1} (${panelPositions[idx] || 'Frame ' + (idx + 1)}): ${hydrated}`);
+          });
+        } else if (psForgedPanels && psForgedPanels.length) {
+          psForgedPanels.slice(0, panelCount).forEach(p => {
+            const hydrated = root.AfterglowCollages?.resolvePanelText ? root.AfterglowCollages.resolvePanelText(p, livePsCtx, { keepPrefix: true }) : p;
+            lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(hydrated) : hydrated, hideEyes, psTier, psObfuscMode));
+          });
+        } else if (psCollagePack !== 'custom' && pack && pack.panels.length) {
+          pack.panels.slice(0, panelCount).forEach(p => {
+            const hydrated = root.AfterglowCollages?.resolvePanelText ? root.AfterglowCollages.resolvePanelText(p, livePsCtx, { keepPrefix: true }) : p;
+            lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(hydrated) : hydrated, hideEyes, psTier, psObfuscMode));
+          });
+        } else {
           for (let i = 0; i < panelCount; i++) {
             const pSt = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
-            const rawPanelLine = `PANEL ${i + 1} (${panelPositions[i]}): Pose: ${pose[pSt.poseIdx]?.text || ''}. Expression: ${expression[pSt.exprIdx]?.text || ''}.`;
+            const rawPanelLine = `PANEL ${i + 1} (${panelPositions[i] || 'Frame ' + (i + 1)}): Pose: ${pose[pSt.poseIdx]?.text || ''}. Expression: ${expression[pSt.exprIdx]?.text || ''}.`;
             lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(rawPanelLine) : rawPanelLine, hideEyes, psTier, psObfuscMode));
           }
         }

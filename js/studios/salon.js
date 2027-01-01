@@ -2074,6 +2074,34 @@
   let salonStylistGender = 'all_male'; // 'all_male' | 'unisex'
   let salonCustomVibe = '';
   let salonForgedPanels = null;
+  let salonCollageMode = 'pack';
+  let salonArcStyle = 'craft';
+  let salonDynamicPanels = [];
+
+  function buildSalonCollageContext(ctx) {
+    const v = ctx?.values || {};
+    const covLbl = v.salonFaceHairCoverage?.label || '';
+    const vTier = parseVeilTier(covLbl);
+    const obf = v.salonFaceObfuscMode?.text || 'none';
+    const isAi = root.AfterglowRefPicker?.getFaceMode?.() === 'ai_generated';
+    return {
+      role: salonRole,
+      station: salonStation,
+      hair: v.salonHaircut?.label || 'the selected haircut',
+      haircut: v.salonHaircut?.label || 'the selected haircut',
+      outfit: ctx?.getWardrobeMode?.() === 'separates'
+        ? `${v.topPiece?.label || 'top'} + ${v.bottomPiece?.label || 'bottoms'}`
+        : (v.outfit?.label || 'selected outfit'),
+      venue: v.salonVenue?.label || 'the salon',
+      lighting: v.salonLighting?.label || 'warm salon lighting',
+      moisture: ctx?.getMoisture?.() || 'damp',
+      noMirror: !!ctx?.checkState?.noMirror,
+      veilTier: vTier,
+      obfuscMode: obf,
+      hideEyes: vTier === '65_70' || vTier === '80_85' || vTier === '95_100' || (obf !== 'none' && obf !== 'hair_veil'),
+      isAiFace: isAi
+    };
+  }
 
   const SALON_STAGE_CATEGORIES = expandOpts([
     ['✦ All Service Stages', 'all'],
@@ -2282,15 +2310,22 @@
 
     const sGridBar = document.createElement('div');
     sGridBar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;';
-    sGridBar.innerHTML = [
-      { id: '2x2', label: '2×2 Grid (4 Panels)' },
-      { id: '2x3', label: '2×3 Sheet (6 Panels)' },
-      { id: 'triptych', label: '1×3 Triptych (3 Panels)' },
-      { id: 'set', label: '4 Separate Shots' }
-    ].map(g => `<button type="button" class="btn btn-small ${salonCollageGridLayout === g.id ? 'btn-primary' : 'btn-secondary'} salon-grid-layout-btn" data-grid="${g.id}">${g.label}</button>`).join('');
+    sGridBar.innerHTML = (root.AfterglowCollages?.GRID_LAYOUTS || [
+      { id: '2x2', short: '2×2 (4)' },
+      { id: '2x3', short: '2×3 (6)' },
+      { id: '3x3', short: '3×3 (9)' },
+      { id: 'triptych', short: '1×3 (3)' },
+      { id: 'hero_insets', short: 'Hero+3 (4)' },
+      { id: 'set', short: '4 Set' }
+    ]).map(g => `<button type="button" class="btn btn-small ${salonCollageGridLayout === g.id ? 'btn-primary' : 'btn-secondary'} salon-grid-layout-btn" data-grid="${g.id}">${g.short || g.label}</button>`).join('');
     wrap.appendChild(sGridBar);
     sGridBar.querySelectorAll('.salon-grid-layout-btn').forEach(btn => btn.addEventListener('click', () => {
       salonCollageGridLayout = btn.dataset.grid;
+      if (salonCollageMode === 'dynamic' && root.AfterglowCollages?.generateDynamicPanels) {
+        salonDynamicPanels = root.AfterglowCollages.generateDynamicPanels('salon', buildSalonCollageContext(ctx), { gridLayout: salonCollageGridLayout, arcStyle: salonArcStyle, vibe: salonCustomVibe, existingPanels: salonDynamicPanels });
+      } else if (salonDynamicPanels.length && root.AfterglowCollages?.ensurePanelArray) {
+        salonDynamicPanels = root.AfterglowCollages.ensurePanelArray('salon', salonDynamicPanels, ctx.values.salonCollageFlow?.text || 'journey', salonCollageGridLayout, salonCollageMode);
+      }
       renderSalonCollageDirector(wrap, ctx);
       ctx.buildPrompt();
     }));
@@ -2336,11 +2371,11 @@
     const slMatchCount = (curCatId === 'all' ? SALON_PRESET_GROUPS : SALON_PRESET_GROUPS.filter(g => g.id === curCatId))
       .reduce((a, g) => a + g.items.filter(([v]) => matchesSlSlice(v)).length, 0);
 
-    const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
-    const panelPositions = panelCnt === 3
+    const panelCnt = root.AfterglowCollages?.getPanelCount ? root.AfterglowCollages.getPanelCount(salonCollageGridLayout) : (salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : (salonCollageGridLayout === '3x3' ? 9 : 4)));
+    const panelPositions = root.AfterglowCollages?.getPanelPositions ? root.AfterglowCollages.getPanelPositions(salonCollageGridLayout) : (panelCnt === 3
       ? ['Left', 'Center', 'Right']
-      : (panelCnt === 6 ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right'] : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
-    const gridBadge = panelCnt === 3 ? '🎞️ 1×3 Triptych' : (panelCnt === 6 ? '🎬 2×3 Contact Sheet' : '🎬 2×2 Storyboard Grid');
+      : (panelCnt === 6 ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right'] : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']));
+    const gridBadge = panelCnt === 3 ? '🎞️ 1×3 Triptych' : (panelCnt === 6 ? '🎬 2×3 Contact Sheet' : (panelCnt === 9 ? '🎞️ 3×3 Contact Sheet' : (salonCollageGridLayout === 'hero_insets' ? '🧩 1 Hero + 3 Insets' : '🎬 2×2 Storyboard Grid')));
     const fVals = [
       ctx.values.salonCollageFrame1?.text || 'consultation_chair',
       ctx.values.salonCollageFrame2?.text || 'scissor_blunt_perimeter',
@@ -2593,6 +2628,37 @@
     bustBar.querySelector('#salonCollageOverlapOutfitChk')?.addEventListener('change', e => { salonCollageOverlapOutfit = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageOverlapGlassesChk')?.addEventListener('change', e => { salonCollageOverlapGlasses = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageHideBustChk')?.addEventListener('change', e => { salonCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
+    if (root.AfterglowCollages?.renderDynamicPanelEditor) {
+      const liveSlCtx = buildSalonCollageContext(ctx);
+      const dynHost = document.createElement('div');
+      dynHost.style.marginTop = '12px';
+      dynHost.appendChild(root.AfterglowCollages.renderDynamicPanelEditor({
+        studio: 'salon',
+        gridLayout: salonCollageGridLayout,
+        collageMode: salonCollageMode,
+        arcStyle: salonArcStyle,
+        vibe: salonCustomVibe,
+        panels: salonDynamicPanels,
+        packKey: ctx.values.salonCollageFlow?.text || 'journey',
+        liveCtx: liveSlCtx,
+        onToast: ctx.toast,
+        onUpdate: (patch) => {
+          if (patch.collageMode) salonCollageMode = patch.collageMode;
+          if (patch.arcStyle) salonArcStyle = patch.arcStyle;
+          if (patch.vibe !== undefined) salonCustomVibe = patch.vibe;
+          if (patch.gridLayout) salonCollageGridLayout = patch.gridLayout;
+          if (Array.isArray(patch.panels)) {
+            salonDynamicPanels = patch.panels;
+            if (salonCollageMode === 'dynamic' || salonCollageMode === 'custom') {
+              salonForgedPanels = null;
+            }
+          }
+          renderSalonCollageDirector(wrap, ctx);
+          ctx.buildPrompt();
+        }
+      }));
+      wrap.appendChild(dynHost);
+    }
   }
 
   const studioConfig = {
@@ -2950,6 +3016,9 @@
       salonStylistGender = 'all_male';
       salonCustomVibe = '';
       salonForgedPanels = null;
+      salonCollageMode = 'pack';
+      salonArcStyle = 'craft';
+      salonDynamicPanels = [];
       Object.assign(transferToggles, { hair: true, outfit: true, background: true, pose: false });
       document.querySelectorAll('#freeSeriesCountWrap .free-series-cnt-btn').forEach(b => {
         const act = Number(b.dataset.count) === freeSeriesCount;
@@ -2978,7 +3047,12 @@
       scgl: salonCollageGridLayout,
       ssg: salonStylistGender,
       spc: salonPresetCat,
-      sqs: salonQuickSlice
+      sqs: salonQuickSlice,
+      scm: salonCollageMode,
+      scs: salonArcStyle,
+      scv: salonCustomVibe,
+      sdp: salonDynamicPanels,
+      sfp: salonForgedPanels
     }),
 
     deserializeState(raw, ctx) {
@@ -3012,6 +3086,11 @@
       if (raw.ssg === 'unisex' || raw.ssg === 'all_male') salonStylistGender = raw.ssg;
       if (typeof raw.spc === 'string') salonPresetCat = raw.spc;
       if (['all', '2x2', 'triptych', '2x3', 'barber', 'color_spa', 'razor'].includes(raw.sqs)) salonQuickSlice = raw.sqs;
+      if (['pack', 'dynamic', 'custom'].includes(raw.scm)) salonCollageMode = raw.scm;
+      if (typeof raw.scs === 'string' && raw.scs) salonArcStyle = raw.scs;
+      if (typeof raw.scv === 'string') salonCustomVibe = raw.scv;
+      if (Array.isArray(raw.sdp)) salonDynamicPanels = raw.sdp.filter(p => p && typeof p === 'object');
+      if (Array.isArray(raw.sfp)) salonForgedPanels = raw.sfp.filter(x => typeof x === 'string');
       syncSalonStageWithSeatingMode(ctx);
     },
 
@@ -3552,14 +3631,28 @@
           if (checkState.noMirror) r = sanitizeMirrorProse(r);
           return isStanding ? sanitizeStanding(r) : (isStool ? sanitizeStool(r) : r);
         };
-        const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
-        if (salonForgedPanels && salonForgedPanels.length) {
-          salonForgedPanels.slice(0, panelCnt).forEach(p => lines.push(p, ''));
+        const panelCnt = root.AfterglowCollages?.getPanelCount ? root.AfterglowCollages.getPanelCount(salonCollageGridLayout) : (salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : (salonCollageGridLayout === '3x3' ? 9 : 4)));
+        const slPos = root.AfterglowCollages?.getPanelPositions ? root.AfterglowCollages.getPanelPositions(salonCollageGridLayout) : [];
+        const liveSlCtx = buildSalonCollageContext(ctx);
+        if ((salonCollageMode === 'dynamic' || salonCollageMode === 'custom') && salonDynamicPanels.length) {
+          salonDynamicPanels.slice(0, panelCnt).forEach((p, idx) => {
+            const rawLine = root.AfterglowCollages?.stripPanelPrefix ? root.AfterglowCollages.stripPanelPrefix(p?.text || '') : String(p?.text || '');
+            let hydrated = root.AfterglowCollages?.resolvePanelText ? root.AfterglowCollages.resolvePanelText(rawLine, liveSlCtx) : rawLine;
+            if (isFemaleModelBarber) hydrated = sanitizeGrooming(hydrated);
+            if (isStanding) hydrated = sanitizeStanding(hydrated);
+            else if (isStool) hydrated = sanitizeStool(hydrated);
+            lines.push(`• FRAME ${idx + 1} (${slPos[idx] || 'Frame ' + (idx + 1)}):\n${hydrated}`, '');
+          });
+        } else if (salonForgedPanels && salonForgedPanels.length) {
+          salonForgedPanels.slice(0, panelCnt).forEach(p => {
+            const hydrated = root.AfterglowCollages?.resolvePanelText ? root.AfterglowCollages.resolvePanelText(p, liveSlCtx, { keepPrefix: true }) : p;
+            lines.push(hydrated, '');
+          });
         } else {
           for (let i = 0; i < panelCnt; i++) {
-            const fid = fIds[i] || (i === 4 ? 'side_profile_check' : 'front_mirror_admire');
-            const flbl = cleanUiLabel(fLbls[i] || (i === 4 ? 'Side Profile Check' : 'Mirror Reveal')).toUpperCase();
-            lines.push(`• FRAME ${i + 1} — ${flbl}:\n${cleanDir(fid)}`, '');
+            const fid = fIds[i] || (i % 2 === 0 ? 'side_profile_check' : 'front_mirror_admire');
+            const flbl = cleanUiLabel(fLbls[i] || (i % 2 === 0 ? 'Side Profile Check' : 'Mirror Reveal')).toUpperCase();
+            lines.push(`• FRAME ${i + 1}${slPos[i] ? ' (' + slPos[i] + ')' : ''} — ${flbl}:\n${cleanDir(fid)}`, '');
           }
         }
         if (root.AfterglowCollages?.getOverlapLookClause) {
@@ -3573,7 +3666,7 @@
 
       const practitionerPronoun = isFemaleModelBarber ? 'her' : 'his';
       const practitionerLabelDesc = isFemaleModelBarber ? 'adult female model (barber)' : `male barber (${stylistLabel})`;
-      const salonFrameCnt = (outputType === 'free_series') ? freeSeriesCount : (outputType === 'collage' ? (salonCollageGridLayout === '2x3' ? 6 : (salonCollageGridLayout === 'triptych' ? 3 : 4)) : 4);
+      const salonFrameCnt = (outputType === 'free_series') ? freeSeriesCount : (outputType === 'collage' ? (root.AfterglowCollages?.getPanelCount ? root.AfterglowCollages.getPanelCount(salonCollageGridLayout) : (salonCollageGridLayout === '2x3' ? 6 : (salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '3x3' ? 9 : 4)))) : 4);
 
       const isMultiFrame = (outputType === 'collage' || outputType === 'free_series');
       if (isMultiFrame && root.AfterglowRealism?.getMultiFrameRealismBullet) {

@@ -5,11 +5,45 @@
   'use strict';
 
   const GRID_LAYOUTS = [
-    { id: '2x2', label: '2×2 Grid (4 Panels)', count: 4 },
-    { id: '2x3', label: '2×3 Sheet (6 Panels)', count: 6 },
-    { id: 'triptych', label: '1×3 Triptych (3 Panels)', count: 3 },
-    { id: 'set', label: '4 Separate Shots', count: 4 }
+    { id: '2x2', label: '2×2 Grid (4 Panels)', short: '2×2 (4)', count: 4 },
+    { id: '2x3', label: '2×3 Sheet (6 Panels)', short: '2×3 (6)', count: 6 },
+    { id: '3x3', label: '3×3 Sheet (9 Panels)', short: '3×3 (9)', count: 9 },
+    { id: 'triptych', label: '1×3 Triptych (3 Panels)', short: '1×3 (3)', count: 3 },
+    { id: 'hero_insets', label: '1 Hero + 3 Insets (4)', short: 'Hero+3 (4)', count: 4 },
+    { id: 'set', label: '4 Separate Shots', short: '4 Set', count: 4 }
   ];
+
+  const LAYOUT_POSITIONS = {
+    '2x2': ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right'],
+    'set': ['Shot 1', 'Shot 2', 'Shot 3', 'Shot 4'],
+    '2x3': ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right'],
+    '3x3': [
+      'Row 1 · Left', 'Row 1 · Center', 'Row 1 · Right',
+      'Row 2 · Left', 'Row 2 · Center', 'Row 2 · Right',
+      'Row 3 · Left', 'Row 3 · Center', 'Row 3 · Right'
+    ],
+    'triptych': ['Left', 'Center', 'Right'],
+    'hero_insets': ['Hero Main', 'Inset 1', 'Inset 2', 'Inset 3']
+  };
+
+  function getPanelPositions(gridLayout = '2x2') {
+    return LAYOUT_POSITIONS[gridLayout] || LAYOUT_POSITIONS['2x2'];
+  }
+
+  function getPanelCount(gridLayout = '2x2') {
+    return GRID_LAYOUTS.find(g => g.id === gridLayout)?.count || 4;
+  }
+
+  function getPanelPrefix(index, gridLayout = '2x2') {
+    const pos = getPanelPositions(gridLayout);
+    return `Panel ${index + 1} (${pos[index] || 'Frame ' + (index + 1)}): `;
+  }
+
+  function stripPanelPrefix(str) {
+    return String(str || '')
+      .replace(/^\s*(?:•\s*)?(?:PANEL|Panel|FRAME|Frame)\s*\d+\s*(?:\([^)]*\))?\s*:\s*/i, '')
+      .trim();
+  }
 
   const PFX = {
     4: ['Panel 1 (Top-Left): ', 'Panel 2 (Top-Right): ', 'Panel 3 (Bottom-Left): ', 'Panel 4 (Bottom-Right): '],
@@ -776,70 +810,931 @@
     return /\b(partner|trainer|tattoo artist|artist|makeup artist|mua|barber|coach|therapist|couple)\b/.test(txt);
   }
 
-  function getResolvedPanels(studio, packKey, gridLayout = '2x2') {
+  function getResolvedPanels(studio, packKey, gridLayout = '2x2', ctx) {
     const pack = STUDIO_COLLAGE_PACKS[studio]?.[packKey];
     if (!pack || !Array.isArray(pack.panels)) return [];
-    const count = GRID_LAYOUTS.find(g => g.id === gridLayout)?.count || 4;
-    if (gridLayout !== '2x3' || pack.panels.length >= 6) {
-      return pack.panels.slice(0, count);
+    const count = getPanelCount(gridLayout);
+    const pos = getPanelPositions(gridLayout);
+    let raw = pack.panels.slice();
+    const needsExtra = raw.length < count;
+    if (needsExtra) {
+      const twoP = isTwoPersonPack(studio, packKey);
+      const extrasByStudio = {
+        tattoo: twoP
+          ? [
+              'Tattoo artist smoothing soothing balm gently across the fresh ink while holding warm eye contact.',
+              'Standing close together in front of the studio mirror admiring the finished tattoo with a coy half-smile.',
+              'Tight 100mm macro on delicate single-needle shading and gloved fingertips steadying skin.',
+              'Quiet candid pause checking stencil symmetry in warm raking studio light.',
+              'Playful over-the-shoulder closing frame highlighting placement and authentic skin texture.'
+            ]
+          : [
+              'Tight 100mm macro angle highlighting single-needle linework, micro-stippling, and natural skin pores.',
+              'Candid closing portrait admiring the finished tattoo placement in calm editorial poise.',
+              'Over-the-shoulder 3/4 view framing the tattoo silhouette beneath raking sidelight.',
+              'Relaxed hand-near-collarbone gesture leading eye naturally toward the fresh ink.',
+              'Minimalist architectural studio framing anchoring outfit and placement harmony.'
+            ],
+        makeup_spa: twoP
+          ? [
+              'Male MUA sweeping luminous shimmer polish across her bare collarbone while brushing loose hair strands aside.',
+              'Checking the finished glossy look together in the glowing vanity mirror with a coy wink.',
+              'Tight macro of fine-bristle brush blending softly beside cheekbone and natural skin pores.',
+              'Warm steamed-linen pause catching fresh dewy hydration and serene composure.',
+              'Candid closing two-shot in soft Hollywood vanity glow.'
+            ]
+          : [
+              'Resting fingertips lightly along her collarbone in soft backlit vanity glow.',
+              'Poised medium chest-up closing portrait showcasing the luminous finished glam.',
+              'Extreme close-up on curled lashes, hydrated lips, and real micro-pore texture.',
+              'Side-profile glance catching soft sheen along cheekbone and jawline.',
+              'Effortless hair-tuck moment revealing finished eye and lip styling.'
+            ],
+        romance: [
+          'Leaning in close forehead-to-temple with his hand resting steadily at her waist.',
+          'Intimate late-evening close-up sharing a soft parted-lip smile under warm bokeh.',
+          'Candid mid-laugh frame catching natural chemistry and relaxed posture.',
+          'Detail crop of intertwined hands or fingertips resting gently on his sleeve.',
+          'Quiet over-the-shoulder closing frame glowing in ambient twilight.'
+        ],
+        beach_resort: twoP
+          ? [
+              'Partner sweeping wet hair off her bare neck and resting a steady hand on her waist.',
+              'Sun-kissed close two-shot sharing a parted-lip smile against ocean twilight.',
+              'Walk-away shoreline glance over shoulder catching sparkling surf foam.',
+              'Macro water-droplet sheen across collarbone and coastal jewelry in golden sun.',
+              'Relaxed poolside lounge pause bathed in warm sea-bounce light.'
+            ]
+          : [
+              'Sweeping salt-misted hair over one bare shoulder in golden sunlight.',
+              'Radiant poolside closing portrait with dewy sun-warmed skin.',
+              'Wide architectural horizon frame anchoring silhouette beside water reflections.',
+              'Close-up highlighting wet strands, sunlit freckles, and fine water droplets.',
+              'Unposed seated pause on warm stone rim overlooking shimmering sea.'
+            ],
+        transformation: twoP
+          ? [
+              'Stylist/partner making final hairline and collar adjustments in the mirror.',
+              'Dramatic finished AFTER reveal standing close together with a confident wink.',
+              '3/4 side-angle AFTER comparison highlighting the transformed silhouette.',
+              'Macro texture shot showcasing refined finish, sheen, and natural movement.',
+              'Candid closing reaction celebrating the complete makeover.'
+            ]
+          : [
+              '3/4 side-angle AFTER comparison highlighting the transformed silhouette.',
+              'Dramatic finished AFTER portrait with a poised half-smile.',
+              'Tight macro detail capturing fresh haircut edges and luminous finish.',
+              'Dynamic mid-turn motion study demonstrating bounce and drape.',
+              'Clean frontal portrait confirming identical bone structure and authentic skin.'
+            ],
+        gym: twoP
+          ? [
+              'Trainer/partner gently sweeping damp hair off her neck and steadying her shoulders between sets.',
+              'Standing close together in front of the gym mirror with a confident post-set half-smile.',
+              'Focused form-check angle capturing athletic alignment and chalked grip.',
+              'Mid-recovery towel pause catching natural sweat sheen in directional gym light.',
+              'Accomplished closing two-shot beside racks in fitted activewear.'
+            ]
+          : [
+              'Mid-recovery hydration and towel pause catching natural dewy sheen across collarbones.',
+              'Accomplished post-workout closing portrait in fitted activewear.',
+              'Low-angle strength silhouette framed sharply against gym lighting.',
+              'Detail crop of hands, wrist wraps, and natural skin micro-texture.',
+              'Calm cool-down stretch highlighting athletic posture and focus.'
+            ]
+      };
+      const extras = extrasByStudio[studio] || [
+        'Close candid transitional moment maintaining identical styling and setting.',
+        'Poised closing portrait completing the visual story.',
+        'Side-profile study emphasizing silhouette edge and directional light.',
+        'Macro detail shot capturing authentic skin, hair strands, and fabric texture.',
+        'Dynamic mid-turn beat introducing effortless movement and natural flyaways.'
+      ];
+      let exIdx = 0;
+      while (raw.length < count) {
+        const body = extras[exIdx % extras.length];
+        raw.push(`Panel ${raw.length + 1} (${pos[raw.length] || 'Frame ' + (raw.length + 1)}): ${body}`);
+        exIdx++;
+      }
     }
-    const twoP = isTwoPersonPack(studio, packKey);
-    const extrasByStudio = {
-      tattoo: twoP
-        ? [
-            'Panel 5 (Bottom-Center): Tattoo artist smoothing soothing balm gently across the fresh ink while holding warm eye contact.',
-            'Panel 6 (Bottom-Right): Standing close together in front of the studio mirror admiring the finished tattoo with a coy half-smile.'
-          ]
-        : [
-            'Panel 5 (Bottom-Center): Tight 100mm macro angle highlighting single-needle linework, micro-stippling, and natural skin pores.',
-            'Panel 6 (Bottom-Right): Candid closing portrait admiring the finished tattoo placement in calm editorial poise.'
-          ],
-      makeup_spa: twoP
-        ? [
-            'Panel 5 (Bottom-Center): Male MUA sweeping luminous shimmer polish across her bare collarbone while brushing loose hair strands aside.',
-            'Panel 6 (Bottom-Right): Checking the finished glossy look together in the glowing vanity mirror with a coy wink.'
-          ]
-        : [
-            'Panel 5 (Bottom-Center): Resting fingertips lightly along her collarbone in soft backlit vanity glow.',
-            'Panel 6 (Bottom-Right): Poised medium chest-up closing portrait showcasing the luminous finished glam.'
-          ],
-      romance: [
-        'Panel 5 (Bottom-Center): Leaning in close forehead-to-temple with his hand resting steadily at her waist.',
-        'Panel 6 (Bottom-Right): Intimate late-evening close-up sharing a soft parted-lip smile under warm bokeh.'
+    raw = raw.slice(0, count);
+    if (gridLayout === 'hero_insets' || gridLayout === '3x3' || gridLayout === 'set') {
+      raw = raw.map((p, i) => `Panel ${i + 1} (${pos[i] || 'Frame ' + (i + 1)}): ${stripPanelPrefix(p)}`);
+    }
+    if (ctx) {
+      raw = raw.map((p) => resolvePanelText(p, ctx, { keepPrefix: true }));
+    }
+    return raw;
+  }
+
+  /* ==========================================================================
+     UNIFIED DYNAMIC COLLAGE ENGINE (Live Context + Arcs + Per-Panel Controls)
+     ========================================================================== */
+  const ARC_STYLES = [
+    { id: 'progression', label: 'Establishing → Action → Detail → Reveal' },
+    { id: 'editorial', label: 'Wide → Angle Ladder → Macro → Portrait' },
+    { id: 'intimate', label: 'Close → Gesture → Reaction → Gaze' },
+    { id: 'craft', label: 'Prep → Technique → Macro → Finish' },
+    { id: 'motion', label: 'Arrival → Mid-Turn → Hair Motion → Pause' },
+    { id: 'duo', label: 'Two-Shot → Interaction → Close → Smile' }
+  ];
+
+  const STUDIO_DYNAMIC_BEATS = {
+    photoshoot: {
+      establishing: [
+        'Wide establishing 3/4 stance in {{venue}}, showcasing {{outfit}} silhouette bathed in {{lighting}}.',
+        'Full-length editorial arrival frame in {{venue}} highlighting natural posture and {{moisture}} {{hair}}.',
+        'Balanced doorway/architectural framing inside {{venue}} introducing {{outfit}} drape and {{lighting}}.'
       ],
-      beach_resort: twoP
-        ? [
-            'Panel 5 (Bottom-Center): Partner sweeping wet hair off her bare neck and resting a steady hand on her waist.',
-            'Panel 6 (Bottom-Right): Sun-kissed close two-shot sharing a parted-lip smile against ocean twilight.'
-          ]
-        : [
-            'Panel 5 (Bottom-Center): Sweeping salt-misted hair over one bare shoulder in golden sunlight.',
-            'Panel 6 (Bottom-Right): Radiant poolside closing portrait with dewy sun-warmed skin.'
-          ],
-      transformation: twoP
-        ? [
-            'Panel 5 (Bottom-Center): Stylist/partner making final hairline and collar adjustments in the mirror.',
-            'Panel 6 (Bottom-Right): Dramatic finished AFTER reveal standing close together with a confident wink.'
-          ]
-        : [
-            'Panel 5 (Bottom-Center): 3/4 side-angle AFTER comparison highlighting the transformed silhouette.',
-            'Panel 6 (Bottom-Right): Dramatic finished AFTER portrait with a poised half-smile.'
-          ],
-      gym: twoP
-        ? [
-            'Panel 5 (Bottom-Center): Trainer/partner gently sweeping damp hair off her neck and steadying her shoulders between sets.',
-            'Panel 6 (Bottom-Right): Standing close together in front of the gym mirror with a confident post-set half-smile.'
-          ]
-        : [
-            'Panel 5 (Bottom-Center): Mid-recovery hydration and towel pause catching natural dewy sheen across collarbones.',
-            'Panel 6 (Bottom-Right): Accomplished post-workout closing portrait in fitted activewear.'
-          ]
+      action: [
+        'Dynamic mid-turn pivot sweeping {{moisture}} {{hair}} across one shoulder with confident eye contact.',
+        'Relaxed hip-shift contrapposto pose catching fabric movement in {{outfit}} under {{lighting}}.',
+        'Casual seated/leaning pause against {{venue}} geometry with effortless editorial poise.'
+      ],
+      angle: [
+        'Crisp 90° side-profile study emphasizing jawline, {{hair}} contour, and soft background depth in {{venue}}.',
+        'Low-angle three-quarter perspective elongating {{outfit}} silhouette against {{lighting}}.',
+        'Elevated angled look-up portrait catching delicate rim glow across {{moisture}} {{hair}}.'
+      ],
+      detail: [
+        'Tight 100mm beauty crop highlighting natural micro-pores, eyelashes, and fine {{moisture}} {{hair}} strands.',
+        'Tactile macro detail focusing on {{outfit}} fabric weave, collarbone jewelry, and directional {{lighting}}.',
+        'Hands-near-collarbone/ear-tuck framing drawing crisp attention to hair texture and jawline.'
+      ],
+      reaction: [
+        'Unscripted candid laugh pausing mid-breath with soft natural eye crinkles in {{venue}}.',
+        'Coy over-the-shoulder glance back toward the lens with a relaxed knowing half-smile.',
+        'Soft chin-dip look up through lashes with warm understated composure.'
+      ],
+      reveal: [
+        'Poised direct-to-lens closing portrait anchoring {{hair}}, {{outfit}}, and {{lighting}} in calm harmony.',
+        'Effortless final hero portrait in {{venue}} with authentic skin texture and balanced negative space.',
+        'Relaxed closing half-smile framed waist-up capturing complete look continuity.'
+      ]
+    },
+    salon: {
+      establishing: [
+        'Opening consultation frame in {{venue}}: {{role_open}} under {{lighting}}, draping crisp cutting cape.',
+        'Establishing station view inside {{venue}} showing {{haircut}} starting length and prepared tools.',
+        'Calm arrival framing highlighting {{moisture}} {{haircut}} texture and shop atmosphere in {{venue}}.'
+      ],
+      action: [
+        'Active precision work: {{role_action}} shaping {{moisture}} {{haircut}} with clean single-tool grip.',
+        'Fine-tooth comb tension pass isolating clean sections of {{haircut}} beneath {{lighting}}.',
+        'Focused side-zone detailing refining silhouette edges on {{moisture}} {{haircut}} in {{venue}}.'
+      ],
+      angle: [
+        'Pure 90° side-profile symmetry check showing nape/perimeter taper of {{haircut}} in {{venue}}.',
+        'Over-shoulder POV highlighting crisp parting lines and balanced layer graduation.',
+        'Rear double-mirror silhouette inspection confirming even finished edge lines.'
+      ],
+      detail: [
+        'Extreme macro of fingers, comb, and tool craft detailing fine strands of {{moisture}} {{haircut}}.',
+        'Close-up on freshly misted water droplets, clipped wisps, and crisp hairline precision.',
+        'Tactile texture study catching {{lighting}} sheen across finished {{haircut}} ends.'
+      ],
+      reaction: [
+        'Candid sideways mirror check reacting with a soft amused smirk as shape transforms.',
+        'Relaxed eyes-closed calm during soothing prep/steam pause in {{venue}}.',
+        'Spontaneous bright laugh sharing the reveal moment beneath warm {{lighting}}.'
+      ],
+      reveal: [
+        'Confident finished mirror reveal showcasing crisp {{moisture}} {{haircut}} bounce and natural skin pores.',
+        'Clean neck-duster sweep and poised closing portrait framing the completed {{haircut}}.',
+        'Final editorial portrait inside {{venue}} highlighting movement, shine, and styling continuity.'
+      ]
+    },
+    tattoo: {
+      establishing: [
+        'Clean arrival frame in {{venue}} showing {{outfit}} draped cleanly to reveal {{placement}} canvas.',
+        'Thermal stencil alignment along {{placement}} natural contour beneath raking {{lighting}}.',
+        'Wide studio composition anchoring {{role_open}} beside lamp and sterile tray in {{venue}}.'
+      ],
+      action: [
+        'Focused execution pass along {{placement}} etching delicate {{motif}} linework under {{lighting}}.',
+        'Gloved skin-stretch precision refining fine shading across {{placement}} with steady control.',
+        'Gentle green-soap wipe clearing excess ink to reveal crisp {{motif}} saturation on {{placement}}.'
+      ],
+      angle: [
+        'Three-quarter over-shoulder view framing {{placement}} placement harmony beside {{hair}}.',
+        'Raking sidelight profile highlighting dermal contour and fine {{motif}} integration.',
+        'Seated architectural angle balancing {{outfit}} neckline edge and inked {{placement}}.'
+      ],
+      detail: [
+        'Extreme 100mm f/2.8 macro on {{motif}} single-needle stippling and authentic skin micro-pores.',
+        'Tight dermal sheen crop showing soothing balm gloss over fresh {{motif}} ink.',
+        'Minimalist detail study pairing fine {{motif}} edges with subtle jewelry and hair wisps.'
+      ],
+      reaction: [
+        'Calm focused expression turning slightly sideways toward the lens in quiet editorial poise.',
+        'Subtle coy half-smile checking placement symmetry in studio light.',
+        'Relaxed post-session breath pausing naturally against {{venue}} backdrop.'
+      ],
+      reveal: [
+        'Finished editorial portrait displaying {{motif}} on {{placement}} with crisp styling continuity.',
+        'Confident closing hero frame inside {{venue}} showcasing {{hair}}, {{outfit}}, and fresh ink.',
+        'Poised warm look-back highlighting balanced placement under soft {{lighting}}.'
+      ]
+    },
+    makeup_spa: {
+      establishing: [
+        'Calm vanity opening in {{venue}} with {{moisture}} {{hair}} tucked cleanly and {{outfit}} draped.',
+        'Atmospheric prep frame in {{venue}} bathed in warm {{lighting}} and soft dewy hydration.',
+        'Opening mirror/station framing highlighting bare authentic skin texture before active application.'
+      ],
+      action: [
+        'Active ritual pass: {{ritual}} applied with delicate precision under flattering {{lighting}}.',
+        'Gentle upward sculpting strokes enhancing natural glow across cheekbones and jawline.',
+        'Fine-bristle detail blending keeping real micro-pores and authentic skin texture intact.'
+      ],
+      angle: [
+        'Three-quarter profile check showing luminous specular highlight along cheek and brow bone.',
+        'Elevated soft-lit angle framing tranquil closed-eye repose during spa ritual.',
+        'Over-shoulder vanity perspective tying {{outfit}} collar, {{hair}}, and glow together.'
+      ],
+      detail: [
+        'Extreme macro on hydrated skin finish, gloss texture, and feathered lashes under {{lighting}}.',
+        'Tight crop on serum/mist droplets catching soft backlight across collarbone and jaw.',
+        'Detail frame of brushes, tools, and delicate fingertips completing finishing touches.'
+      ],
+      reaction: [
+        'Serene relaxed half-smile checking radiant complexion under warm {{lighting}}.',
+        'Playful soft pout or ear-tuck evaluating finished symmetry in {{venue}}.',
+        'Fresh unscripted laugh glowing with luminous post-ritual calm.'
+      ],
+      reveal: [
+        'Poised closing portrait showcasing finished radiant look, {{moisture}} {{hair}}, and {{outfit}}.',
+        'Luminous editorial hero frame inside {{venue}} celebrating natural pore-level skin beauty.',
+        'Balanced chest-up reveal with calm direct eye contact and soft warm highlights.'
+      ]
+    },
+    romance: {
+      establishing: [
+        'Wide two-shot establishing scene in {{venue}} as both stand naturally close beneath {{lighting}}.',
+        'Environmental arrival frame anchoring {{herHair}} and {{herOutfit}} beside him in {{venue}}.',
+        'Easy walking/leaning rhythm framing shared closeness against atmospheric {{venue}} depth.'
+      ],
+      action: [
+        'Candid interactive moment: {{dynamic}} captured mid-motion in warm {{lighting}}.',
+        'His hand resting steadily at her waist as she leans in with relaxed unhurried affection.',
+        'Gentle hair-tuck or whisper inches apart preserving authentic natural chemistry.'
+      ],
+      angle: [
+        'Side-profile two-shot silhouette framing cheekbones, {{herHair}} motion, and intimate distance.',
+        'Over-his-shoulder frame focusing cleanly on her warm expression under {{lighting}}.',
+        'Slightly elevated candid vantage capturing genuine closeness in {{venue}}.'
+      ],
+      detail: [
+        'Intimate detail crop of intertwined hands or fingers resting gently along sleeve/collar.',
+        'Close texture frame catching {{moisture}} {{herHair}} strands brushing shoulder against soft bokeh.',
+        'Warm directional light study across collarbone, jewelry, and authentic skin texture.'
+      ],
+      reaction: [
+        'Spontaneous shared laugh with crinkled eyes leaning foreheads close together.',
+        'Soft coy upward glance through lashes while holding easy lingering eye contact.',
+        'Quiet affectionate smile suspended naturally between two unscripted beats.'
+      ],
+      reveal: [
+        'Intimate closing portrait of both together inside {{venue}} glowing in warm {{lighting}}.',
+        'Timeless cinematic two-shot capturing quiet chemistry and full wardrobe continuity.',
+        'Tender final frame with relaxed closeness and authentic analog grain.'
+      ]
+    },
+    gym: {
+      establishing: [
+        'Wide athletic establishing shot in {{venue}} highlighting {{outfit}} silhouette and true gear geometry.',
+        'Focused pre-set setup frame with poised posture under directional {{lighting}}.',
+        'Clean environmental frame showing {{moisture}} {{hair}} pulled ready for training in {{venue}}.'
+      ],
+      action: [
+        'Peak-effort controlled rep executing {{movement}} with crisp aligned form.',
+        'Dynamic kinetic pause mid-exercise showcasing natural muscle definition and authentic sweat.',
+        'Focused working set framed sharply against honest industrial depth in {{venue}}.'
+      ],
+      angle: [
+        'Low-angle three-quarter power framing emphasizing athletic stance and straight equipment lines.',
+        'Side-profile form-check capturing spine alignment and steady shoulder tension.',
+        'Rear diagonal silhouette highlighting back/shoulder tone and {{outfit}} fit.'
+      ],
+      detail: [
+        'Tight macro of chalked/gripping hands, wrist straps, and real skin micro-pores with dewy sheen.',
+        'Close-up on glistening droplets across collarbone and damp {{hair}} wisps catching {{lighting}}.',
+        'Texture crop balancing fitted activewear seams and tactile gym equipment.'
+      ],
+      reaction: [
+        'Candid between-set breath pause with towel draped casually across shoulders.',
+        'Determined subtle smirk shaking out tension during recovery moment.',
+        'Relaxed hydration pause glancing calmly off-camera in warm {{lighting}}.'
+      ],
+      reveal: [
+        'Accomplished post-session closing portrait in {{venue}} preserving full {{outfit}} and {{hair}} continuity.',
+        'Confident grounded stance catching glowing natural sweat sheen and calm focus.',
+        'Clean final hero portrait celebrating raw authentic athletic energy.'
+      ]
+    },
+    beach_resort: {
+      establishing: [
+        'Wide coastal establishing frame at {{venue}} during {{time}}, anchoring {{outfit}} against horizon.',
+        'Sun-drenched poolside/shoreline arrival showcasing {{moisture}} {{hair}} and rippling reflections.',
+        'Architectural resort framing bathing {{outfit}} and relaxed posture in {{lighting}}.'
+      ],
+      action: [
+        'Natural coastal movement: {{action}} with airy fabric and water sparkle under {{time}}.',
+        'Sweeping {{moisture}} {{hair}} back off bare shoulders as sea breeze moves stray strands.',
+        'Unposed shoreline stride or pool-rim emergence catching crisp specular droplets.'
+      ],
+      angle: [
+        'Three-quarter sunlit profile against calm ocean/pool horizon bathed in {{lighting}}.',
+        'Low water-level perspective elevating silhouette above shimmering caustics.',
+        'Over-shoulder coastal glance framing natural tan glow and water backdrop in {{venue}}.'
+      ],
+      detail: [
+        'Close macro of crystal water droplets, salt-kissed skin pores, and delicate jewelry in {{time}}.',
+        'Tight hair-texture frame catching wet/damp ribbon separation under warm rim light.',
+        'Tactile linen/swim fabric detail contrasting warm sunlit skin and stone rim.'
+      ],
+      reaction: [
+        'Bright effortless laugh squinting slightly toward warm golden sunlight at {{venue}}.',
+        'Serene sun-warmed pause with relaxed half-smile and eyes softened by breeze.',
+        'Playful over-shoulder wink holding unscripted holiday ease.'
+      ],
+      reveal: [
+        'Radiant closing resort portrait at {{venue}} unifying {{hair}}, {{outfit}}, and {{lighting}}.',
+        'Timeless golden-hour hero frame glowing with authentic coastal film warmth.',
+        'Calm final composition framed waist-up with dewy natural skin.'
+      ]
+    },
+    transformation: {
+      establishing: [
+        'Clean BEFORE baseline portrait in {{venue}} under even {{lighting}}, establishing true facial identity.',
+        'Calm straight-on starting frame locking bone structure, posture, and starting hair length.',
+        'Neutral reference angle prepared for seamless side-by-side transformation comparison.'
+      ],
+      action: [
+        'Mid-transformation transition revealing emerging {{afterHair}} silhouette and crisp shaping.',
+        'Dynamic motion turn demonstrating newfound bounce, texture, and volume in {{afterHair}}.',
+        'Refined styling pass integrating {{afterOutfit}} alongside fresh {{moisture}} {{afterHair}}.'
+      ],
+      angle: [
+        'Pure 90° side-profile AFTER study emphasizing transformed perimeter, jawline, and neckline.',
+        'Three-quarter editorial comparison highlighting dramatic contrast in silhouette and polish.',
+        'Over-shoulder perspective confirming balanced finished length from rear-side angle.'
+      ],
+      detail: [
+        'Tight macro celebrating crisp finished {{afterHair}} ends, shine, and real skin micro-pores.',
+        'Detail frame pairing {{afterOutfit}} neckline texture with refined jawline framing.',
+        'Close-up on natural flyaways, airy separation, and authentic unretouched complexion.'
+      ],
+      reaction: [
+        'Genuine delighted half-smile absorbing the fresh transformation beneath {{lighting}}.',
+        'Playful confident glance admiring newfound bounce and movement in {{venue}}.',
+        'Relaxed proud laugh radiating authentic post-makeover ease.'
+      ],
+      reveal: [
+        'Dramatic finished AFTER hero portrait showcasing complete {{afterHair}} + {{afterOutfit}} reveal.',
+        'Clean closing comparison anchor maintaining 100% identical face bone structure and {{lighting}}.',
+        'Editorial final portrait exuding effortless confidence and transformation payoff.'
+      ]
+    }
+  };
+
+  const ARC_BEAT_SEQUENCES = {
+    progression: {
+      3: ['establishing', 'action', 'reveal'],
+      4: ['establishing', 'action', 'detail', 'reveal'],
+      6: ['establishing', 'action', 'angle', 'detail', 'reaction', 'reveal'],
+      9: ['establishing', 'action', 'angle', 'detail', 'reaction', 'action', 'angle', 'detail', 'reveal']
+    },
+    editorial: {
+      3: ['angle', 'detail', 'reveal'],
+      4: ['establishing', 'angle', 'detail', 'reveal'],
+      6: ['establishing', 'angle', 'action', 'detail', 'angle', 'reveal'],
+      9: ['establishing', 'angle', 'action', 'detail', 'reaction', 'angle', 'detail', 'action', 'reveal']
+    },
+    intimate: {
+      3: ['detail', 'reaction', 'reveal'],
+      4: ['action', 'detail', 'reaction', 'reveal'],
+      6: ['establishing', 'action', 'detail', 'reaction', 'angle', 'reveal'],
+      9: ['establishing', 'detail', 'action', 'reaction', 'detail', 'angle', 'reaction', 'detail', 'reveal']
+    },
+    craft: {
+      3: ['establishing', 'action', 'detail'],
+      4: ['establishing', 'action', 'detail', 'reveal'],
+      6: ['establishing', 'action', 'detail', 'angle', 'reaction', 'reveal'],
+      9: ['establishing', 'action', 'detail', 'action', 'angle', 'detail', 'reaction', 'angle', 'reveal']
+    },
+    motion: {
+      3: ['establishing', 'action', 'reaction'],
+      4: ['establishing', 'action', 'angle', 'reaction'],
+      6: ['establishing', 'action', 'angle', 'reaction', 'detail', 'reveal'],
+      9: ['establishing', 'action', 'reaction', 'angle', 'action', 'detail', 'angle', 'reaction', 'reveal']
+    },
+    duo: {
+      3: ['establishing', 'action', 'reveal'],
+      4: ['establishing', 'action', 'detail', 'reaction'],
+      6: ['establishing', 'action', 'angle', 'detail', 'reaction', 'reveal'],
+      9: ['establishing', 'action', 'reaction', 'angle', 'detail', 'action', 'reaction', 'angle', 'reveal']
+    }
+  };
+
+  function shortClean(val, fallback) {
+    const s = String(val || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/\s*\([^)]*\)\s*$/g, '').trim();
+    return s || fallback || '';
+  }
+
+  function applyNoMirrorText(text) {
+    return String(text || '')
+      .replace(/\bin (?:the |a )?(?:large |glowing |full-length |vanity |salon |gym |studio )?(?:wall )?mirror(?: reflection)?\b/gi, 'toward the lens')
+      .replace(/\b(?:rear double-mirror|double-mirror)\b/gi, 'rear three-quarter')
+      .replace(/\bhandheld mirror\b/gi, 'clean profile angle')
+      .replace(/\bmirror check\b/gi, 'profile check')
+      .replace(/\bmirror reveal\b/gi, 'frontal reveal')
+      .replace(/\bmirror\b/gi, 'camera');
+  }
+
+  function resolvePanelText(text, ctx, opts = {}) {
+    let out = String(text || '');
+    const hadPrefix = /^\s*(?:•\s*)?(?:PANEL|Panel|FRAME|Frame)\s*\d+/i.test(out);
+    const prefixMatch = hadPrefix ? out.match(/^(\s*(?:•\s*)?(?:PANEL|Panel|FRAME|Frame)\s*\d+\s*(?:\([^)]*\))?\s*:\s*)/i) : null;
+    const prefix = (opts.keepPrefix && prefixMatch) ? prefixMatch[1] : '';
+    let body = (prefixMatch ? out.slice(prefixMatch[1].length) : out).trim();
+
+    if (ctx && typeof ctx === 'object') {
+      const mMap = { dry: 'dry blown-out', damp: 'damp misted', wet: 'soaked wet' };
+      const moistLabel = mMap[ctx.moisture] || (ctx.moisture || 'natural');
+      const isBarber = ctx.role === 'barber';
+      const isArtist = ctx.role === 'artist';
+      const isCoach = ctx.role === 'coach';
+      const roleOpen = isBarber
+        ? 'adult female model (barber) standing beside seated male client'
+        : (isArtist
+          ? 'adult female model (artist) poised beside seated male client'
+          : (isCoach ? 'adult female coach guiding active athlete' : 'subject seated comfortably poised for session'));
+      const roleAction = isBarber
+        ? 'female model (barber) executing crisp precision cuts on male client'
+        : 'experienced barber executing clean precision pass';
+      const tokens = {
+        hair: shortClean(ctx.hair, 'the selected haircut'),
+        haircut: shortClean(ctx.hair || ctx.haircut, 'the selected haircut'),
+        herHair: shortClean(ctx.herHair || ctx.hair, 'her hairstyle'),
+        afterHair: shortClean(ctx.afterHair || ctx.hair, 'the transformed haircut'),
+        outfit: shortClean(ctx.outfit, 'the selected outfit'),
+        herOutfit: shortClean(ctx.herOutfit || ctx.outfit, 'her outfit'),
+        afterOutfit: shortClean(ctx.afterOutfit || ctx.outfit, 'the transformed outfit'),
+        venue: shortClean(ctx.venue, 'the chosen setting'),
+        lighting: shortClean(ctx.lighting, 'natural flattering light'),
+        moisture: moistLabel,
+        expression: shortClean(ctx.expression, 'calm natural composure'),
+        time: shortClean(ctx.time, 'golden hour light'),
+        action: shortClean(ctx.action, 'relaxed candid poise'),
+        ritual: shortClean(ctx.ritual, 'targeted skincare ritual'),
+        dynamic: shortClean(ctx.dynamic, 'warm candid interaction'),
+        movement: shortClean(ctx.movement, 'controlled strength movement'),
+        placement: shortClean(ctx.placement, 'chosen anatomical placement'),
+        motif: shortClean(ctx.motif, 'fine-line tattoo motif'),
+        role: shortClean(ctx.role, 'solo'),
+        role_open: roleOpen,
+        role_action: roleAction
+      };
+      body = body.replace(/\{\{(\w+)\}\}/g, (_, k) => (tokens[k] !== undefined ? tokens[k] : `{{${k}}}`));
+
+      // Moisture harmony for static packs
+      if (ctx.moisture === 'wet') {
+        body = body.replace(/\b(?:dry airy blowout|dry blown-out|voluminous dry blowout)\b/gi, 'sleek soaked wet-look texture');
+      } else if (ctx.moisture === 'dry') {
+        body = body.replace(/\b(?:soaked wet-look|drenched soaking wet)\b/gi, 'dry airy styled');
+      }
+
+      if (ctx.noMirror) {
+        body = applyNoMirrorText(body);
+      }
+
+      if (window.AfterglowVeil) {
+        if (ctx.isAiFace && typeof window.AfterglowVeil.sanitizeForAiFace === 'function') {
+          body = window.AfterglowVeil.sanitizeForAiFace(body);
+        }
+        if ((ctx.hideEyes || (ctx.veilTier && ctx.veilTier !== 'none' && ctx.veilTier !== 'subtle')) && typeof window.AfterglowVeil.sanitizeHiddenFaceText === 'function') {
+          body = window.AfterglowVeil.sanitizeHiddenFaceText(body, !!ctx.hideEyes, ctx.veilTier || '', ctx.obfuscMode || 'none');
+        }
+      }
+    }
+    return prefix + body;
+  }
+
+  function makePanelId() {
+    return 'p_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function pickNonDuplicate(pool, usedBodies, fallbackSeed) {
+    const clean = pool.filter(x => !usedBodies.has(x));
+    const src = clean.length ? clean : pool;
+    if (!src.length) return fallbackSeed || 'Natural editorial frame maintaining complete look continuity.';
+    const pick = src[Math.floor(Math.random() * src.length)];
+    usedBodies.add(pick);
+    return pick;
+  }
+
+  function generateDynamicPanels(studio, ctx, opts = {}) {
+    const gridLayout = opts.gridLayout || '2x2';
+    const count = getPanelCount(gridLayout);
+    const arcStyle = ARC_STYLES.some(a => a.id === opts.arcStyle) ? opts.arcStyle : 'progression';
+    const vibe = String(opts.vibe || '').trim();
+    const existing = Array.isArray(opts.existingPanels) ? opts.existingPanels : [];
+    const bank = STUDIO_DYNAMIC_BEATS[studio] || STUDIO_DYNAMIC_BEATS.photoshoot;
+    const seqMap = ARC_BEAT_SEQUENCES[arcStyle] || ARC_BEAT_SEQUENCES.progression;
+    const beats = seqMap[count] || Array.from({ length: count }, (_, i) => ['establishing', 'action', 'angle', 'detail', 'reaction', 'reveal'][i % 6]);
+
+    const used = new Set();
+    existing.forEach((p, idx) => {
+      if (idx < count && p && p.locked && p.text) used.add(p.text);
+    });
+
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const prev = existing[i];
+      if (prev && prev.locked && prev.text) {
+        out.push({ ...prev });
+        continue;
+      }
+      const beat = beats[i] || 'action';
+      const tpl = pickNonDuplicate(bank[beat] || bank.action || [], used);
+      const raw = vibe ? `[${vibe}] — ${tpl}` : tpl;
+      out.push({
+        id: prev?.id || makePanelId(),
+        text: raw,
+        beat,
+        locked: false,
+        source: vibe ? 'forged' : 'dynamic'
+      });
+    }
+    return out;
+  }
+
+  function hydratePanelsFromPack(studio, packKey, gridLayout = '2x2', existingPanels = []) {
+    const count = getPanelCount(gridLayout);
+    const rawList = getResolvedPanels(studio, packKey, gridLayout);
+    const existing = Array.isArray(existingPanels) ? existingPanels : [];
+    const out = [];
+    for (let i = 0; i < count; i++) {
+      const prev = existing[i];
+      if (prev && prev.locked && prev.text) {
+        out.push({ ...prev });
+        continue;
+      }
+      out.push({
+        id: prev?.id || makePanelId(),
+        text: stripPanelPrefix(rawList[i] || 'Natural candid frame maintaining complete styling continuity.'),
+        beat: 'recipe',
+        locked: false,
+        source: 'pack'
+      });
+    }
+    return out;
+  }
+
+  function rerollSinglePanel(studio, panels, index, ctx, opts = {}) {
+    const arr = Array.isArray(panels) ? panels.map(p => ({ ...p })) : [];
+    if (index < 0 || index >= arr.length) return arr;
+    const bank = STUDIO_DYNAMIC_BEATS[studio] || STUDIO_DYNAMIC_BEATS.photoshoot;
+    const cur = arr[index];
+    const beatKeys = Object.keys(bank);
+    const beat = (cur.beat && bank[cur.beat]) ? cur.beat : beatKeys[index % beatKeys.length];
+    const used = new Set(arr.map(p => stripPanelPrefix(p.text)));
+    const vibe = String(opts.vibe || '').trim();
+    const tpl = pickNonDuplicate(bank[beat] || bank.action || [], used);
+    arr[index] = {
+      ...cur,
+      text: vibe ? `[${vibe}] — ${tpl}` : tpl,
+      beat,
+      source: vibe ? 'forged' : 'dynamic'
     };
-    const extras = extrasByStudio[studio] || [
-      'Panel 5 (Bottom-Center): Close candid transitional moment maintaining identical styling and setting.',
-      'Panel 6 (Bottom-Right): Poised closing portrait completing the 6-frame visual story.'
-    ];
-    return [...pack.panels.slice(0, 4), ...extras].slice(0, 6);
+    return arr;
+  }
+
+  function movePanel(panels, fromIdx, toIdx) {
+    const arr = Array.isArray(panels) ? panels.map(p => ({ ...p })) : [];
+    if (fromIdx < 0 || toIdx < 0 || fromIdx >= arr.length || toIdx >= arr.length || fromIdx === toIdx) return arr;
+    const tmp = arr[fromIdx];
+    arr[fromIdx] = arr[toIdx];
+    arr[toIdx] = tmp;
+    return arr;
+  }
+
+  function ensurePanelArray(studio, panels, packKey, gridLayout, mode) {
+    const count = getPanelCount(gridLayout);
+    const src = Array.isArray(panels) ? panels : [];
+    if (src.length === count) return src;
+    if (src.length > count) return src.slice(0, count);
+    const fill = (mode === 'dynamic')
+      ? generateDynamicPanels(studio, {}, { gridLayout, existingPanels: src })
+      : hydratePanelsFromPack(studio, packKey, gridLayout, src);
+    return src.concat(fill.slice(src.length, count));
+  }
+
+  function getActivePanelsForPrompt(studio, col = {}, liveCtx = null) {
+    const gridLayout = col.gridLayout || '2x2';
+    const count = getPanelCount(gridLayout);
+    const pos = getPanelPositions(gridLayout);
+    if ((col.collageMode === 'dynamic' || col.collageMode === 'custom') && Array.isArray(col.panels) && col.panels.length) {
+      return ensurePanelArray(studio, col.panels, col.packKey, gridLayout, col.collageMode)
+        .slice(0, count)
+        .map((p, i) => {
+          const clean = stripPanelPrefix(typeof p === 'string' ? p : (p?.text || ''));
+          const resolved = liveCtx ? resolvePanelText(clean, liveCtx) : clean;
+          return `Panel ${i + 1} (${pos[i] || 'Frame ' + (i + 1)}): ${resolved}`;
+        });
+    }
+    return getResolvedPanels(studio, col.packKey, gridLayout, liveCtx);
+  }
+
+  function formatCollagePromptBlock(opts = {}) {
+    const {
+      gridLayout = '2x2',
+      panels = [],
+      ctx = null,
+      heading = '',
+      lockHair = true,
+      lockOutfit = true,
+      hairLabel = '',
+      overlapSpec = null,
+      hairKey = 'butterfly',
+      outfitKey = 'charcoal_zip',
+      glassesKey = 'clear_frames',
+      hideBust = false,
+      twoPerson = false
+    } = opts;
+    const pos = getPanelPositions(gridLayout);
+    const count = getPanelCount(gridLayout);
+    const lines = [];
+    const layoutNote = gridLayout === 'hero_insets'
+      ? 'ASYMMETRIC 1 HERO + 3 INSETS LAYOUT (Panel 1 large primary hero on left; Panels 2–4 stacked right inset column)'
+      : (gridLayout === '3x3'
+        ? '3×3 CONTACT SHEET GRID (9 balanced sequential panels)'
+        : (gridLayout === '2x3'
+          ? '2×3 CONTACT SHEET GRID (6 balanced panels)'
+          : (gridLayout === 'triptych'
+            ? '1×3 EDITORIAL TRIPTYCH (3 vertical panels)'
+            : (gridLayout === 'set' ? '4 SEPARATE SHOTS SERIES' : '2×2 GRID LAYOUT (4 balanced panels)'))));
+    lines.push(heading || layoutNote);
+    if (heading) lines.push(`LAYOUT: ${layoutNote}.`);
+    if (twoPerson) lines.push('TWO-PERSON COLLAGE LOCK: Every panel features the exact same two subjects with consistent wardrobe, lighting, and candid chemistry across all panels.');
+    panels.slice(0, count).forEach((p, idx) => {
+      const raw = typeof p === 'string' ? p : (p?.text || '');
+      const clean = stripPanelPrefix(raw);
+      const resolved = ctx ? resolvePanelText(clean, ctx) : clean;
+      lines.push(`Panel ${idx + 1} (${pos[idx] || 'Frame ' + (idx + 1)}): ${resolved}`);
+    });
+    if (overlapSpec) {
+      const ovC = getOverlapLookClause(overlapSpec, hairKey, outfitKey, glassesKey);
+      if (ovC) lines.push(ovC);
+    }
+    if (hairLabel && lockHair) {
+      lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${hairLabel}.`);
+    }
+    lines.push(getContinuityLockClause(lockHair, lockOutfit));
+    const bustC = getBustFramingClause(hideBust);
+    if (bustC) lines.push(bustC);
+    return lines.filter(Boolean);
+  }
+
+  function renderDynamicPanelEditor(opts = {}) {
+    const {
+      studio = 'photoshoot',
+      gridLayout = '2x2',
+      collageMode = 'pack',
+      arcStyle = 'progression',
+      vibe = '',
+      panels = [],
+      packKey = '',
+      liveCtx = null,
+      onUpdate,
+      onToast
+    } = opts;
+    const notify = typeof onToast === 'function' ? onToast : (m) => window.AfterglowUtils?.toast?.(m);
+    const pos = getPanelPositions(gridLayout);
+    const count = getPanelCount(gridLayout);
+    const currentPanels = ensurePanelArray(studio, panels, packKey, gridLayout, collageMode);
+    const emit = (patch) => {
+      if (typeof onUpdate === 'function') onUpdate(patch);
+    };
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ag-dynamic-editor';
+    const layoutMeta = GRID_LAYOUTS.find(g => g.id === gridLayout) || GRID_LAYOUTS[0];
+    const lockedCount = currentPanels.filter(p => p && p.locked).length;
+
+    const getMixes = () => window.AfterglowVault?.getPoseMixesForStudio
+      ? window.AfterglowVault.getPoseMixesForStudio(studio)
+      : [];
+    const setMixes = (list) => window.AfterglowVault?.savePoseMixesForStudio
+      ? window.AfterglowVault.savePoseMixesForStudio(studio, list)
+      : false;
+    const mixes = getMixes();
+
+    wrap.innerHTML = `
+      <div class="ag-collage-mode-bar">
+        <div class="seg-control" role="group" aria-label="Collage generation mode">
+          <button type="button" class="seg-btn ag-cm-btn ${collageMode === 'pack' ? 'active' : ''}" data-cm="pack">📦 Recipe / Pack</button>
+          <button type="button" class="seg-btn ag-cm-btn ${collageMode === 'dynamic' ? 'active' : ''}" data-cm="dynamic">⚡ Dynamic Arc</button>
+          <button type="button" class="seg-btn ag-cm-btn ${collageMode === 'custom' ? 'active' : ''}" data-cm="custom">✎ Custom Mix</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary btn-small ag-dyn-shuffle">🎲 Shuffle Unlocked</button>
+          <button type="button" class="btn btn-secondary btn-small ag-dyn-save-mix">💾 Save Mix</button>
+        </div>
+      </div>
+      <div class="ag-dynamic-toolbar">
+        <select class="ag-dyn-arc-sel" aria-label="Dynamic arc style">
+          ${ARC_STYLES.map(a => `<option value="${escapeHtml(a.id)}" ${arcStyle === a.id ? 'selected' : ''}>${escapeHtml(a.label)}</option>`).join('')}
+        </select>
+        <input type="text" class="ag-dyn-vibe-inp" placeholder="Optional vibe / theme to forge ${count} live panels…" value="${escapeHtml(vibe)}">
+        <button type="button" class="btn btn-primary btn-small ag-dyn-generate">⚡ Generate ${count} Panels</button>
+      </div>
+      <div class="ag-collage-wireframe-wrap">
+        <div class="ag-collage-wireframe wf-${escapeHtml(gridLayout)}" role="group" aria-label="Layout wireframe preview">
+          ${currentPanels.map((p, idx) => `
+            <button type="button" class="ag-wf-tile ${p?.locked ? 'is-locked' : ''}" data-wf-idx="${idx}" title="Jump to Panel ${idx + 1} (${escapeHtml(pos[idx] || '')})">
+              <span>${idx + 1}</span>
+              <span class="ag-wf-tile-meta">${p?.locked ? '🔒' : (p?.source === 'edited' ? '✎' : (gridLayout === 'hero_insets' && idx === 0 ? 'HERO' : ''))}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="ag-collage-wf-info">
+          <strong>${escapeHtml(layoutMeta.label)}</strong> · ${lockedCount} locked · Mode: <strong>${collageMode === 'dynamic' ? 'Dynamic Arc' : (collageMode === 'custom' ? 'Custom Mix' : 'Recipe / Pack')}</strong><br>
+          Click any tile to highlight its panel card. Locked panels stay untouched when regenerating or shuffling.
+          ${liveCtx ? '<br><span>Live sync active: haircut, moisture, outfit, lighting &amp; privacy rules hydrate panels automatically.</span>' : ''}
+        </div>
+      </div>
+      ${mixes.length ? `
+        <div class="ag-saved-mixes-bar">
+          <span style="font-size:11px;font-weight:700;color:var(--muted);">Saved Mixes:</span>
+          ${mixes.map((m, mi) => `
+            <span class="ag-mix-pill">
+              <button type="button" class="ag-mix-load" data-mi="${mi}">${escapeHtml(m.name || 'Mix ' + (mi + 1))}</button>
+              <button type="button" class="ag-mix-del" data-mi="${mi}" title="Delete mix" aria-label="Delete mix">✕</button>
+            </span>
+          `).join('')}
+        </div>
+      ` : ''}
+      <div class="ag-panel-editor-grid">
+        ${currentPanels.map((p, idx) => {
+          const src = p?.source || 'pack';
+          const srcLbl = src === 'dynamic' ? 'Dynamic' : (src === 'forged' ? 'Forged' : (src === 'edited' ? 'Edited' : 'Recipe'));
+          const displayTxt = liveCtx ? resolvePanelText(stripPanelPrefix(p?.text || ''), liveCtx) : stripPanelPrefix(p?.text || '');
+          return `
+            <div class="ag-panel-card ${p?.locked ? 'is-locked' : ''}" data-panel-idx="${idx}">
+              <div class="ag-panel-card-head">
+                <span class="ag-panel-card-title">
+                  <span>Panel ${idx + 1}</span>
+                  <span class="ag-panel-pos">${escapeHtml(pos[idx] || '')}</span>
+                  <span class="ag-panel-badge src-${escapeHtml(src)}">${srcLbl}</span>
+                </span>
+                <span class="ag-panel-actions">
+                  <button type="button" class="ag-panel-btn ag-p-up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move earlier" aria-label="Move Panel ${idx + 1} earlier">↑</button>
+                  <button type="button" class="ag-panel-btn ag-p-down" data-idx="${idx}" ${idx === currentPanels.length - 1 ? 'disabled' : ''} title="Move later" aria-label="Move Panel ${idx + 1} later">↓</button>
+                  <button type="button" class="ag-panel-btn ag-p-reroll" data-idx="${idx}" ${p?.locked ? 'disabled' : ''} title="Reroll this panel" aria-label="Reroll Panel ${idx + 1}">↻</button>
+                  <button type="button" class="ag-panel-btn ag-p-lock ${p?.locked ? 'is-active' : ''}" data-idx="${idx}" aria-pressed="${!!p?.locked}" title="${p?.locked ? 'Unlock panel' : 'Lock panel'}" aria-label="${p?.locked ? 'Unlock' : 'Lock'} Panel ${idx + 1}">${p?.locked ? '🔒' : '🔓'}</button>
+                </span>
+              </div>
+              <textarea class="ag-panel-textarea" data-idx="${idx}" aria-label="Panel ${idx + 1} description">${escapeHtml(displayTxt)}</textarea>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    // Wire mode switches
+    wrap.querySelectorAll('.ag-cm-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const nextMode = btn.dataset.cm || 'pack';
+        let nextPanels = currentPanels;
+        if (nextMode === 'dynamic') {
+          nextPanels = generateDynamicPanels(studio, liveCtx || {}, { gridLayout, arcStyle, vibe, existingPanels: currentPanels });
+        } else if (nextMode === 'pack') {
+          nextPanels = hydratePanelsFromPack(studio, packKey, gridLayout, currentPanels);
+        }
+        emit({ collageMode: nextMode, panels: nextPanels });
+      });
+    });
+
+    // Wire wireframe tile jump
+    wrap.querySelectorAll('.ag-wf-tile').forEach(tile => {
+      tile.addEventListener('click', () => {
+        const idx = Number(tile.dataset.wfIdx);
+        wrap.querySelectorAll('.ag-wf-tile, .ag-panel-card').forEach(el => el.classList.remove('is-focused'));
+        tile.classList.add('is-focused');
+        const target = wrap.querySelector(`.ag-panel-card[data-panel-idx="${idx}"]`);
+        if (target) {
+          target.classList.add('is-focused');
+          target.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    });
+
+    // Wire toolbar controls
+    const arcSel = wrap.querySelector('.ag-dyn-arc-sel');
+    const vibeInp = wrap.querySelector('.ag-dyn-vibe-inp');
+    arcSel?.addEventListener('change', (e) => {
+      const nextArc = e.target.value;
+      const nextPanels = generateDynamicPanels(studio, liveCtx || {}, { gridLayout, arcStyle: nextArc, vibe: vibeInp?.value || vibe, existingPanels: currentPanels });
+      emit({ collageMode: 'dynamic', arcStyle: nextArc, vibe: vibeInp?.value || vibe, panels: nextPanels });
+    });
+    vibeInp?.addEventListener('change', (e) => emit({ vibe: e.target.value }));
+    wrap.querySelector('.ag-dyn-generate')?.addEventListener('click', () => {
+      const v = (vibeInp?.value || '').trim();
+      const nextPanels = generateDynamicPanels(studio, liveCtx || {}, { gridLayout, arcStyle: arcSel?.value || arcStyle, vibe: v, existingPanels: currentPanels });
+      emit({ collageMode: 'dynamic', arcStyle: arcSel?.value || arcStyle, vibe: v, panels: nextPanels });
+      notify(v ? `⚡ Forged ${count} dynamic panels for "${v}"!` : `⚡ Generated ${count} fresh live panels!`);
+    });
+    wrap.querySelector('.ag-dyn-shuffle')?.addEventListener('click', () => {
+      const nextPanels = generateDynamicPanels(studio, liveCtx || {}, { gridLayout, arcStyle: arcSel?.value || arcStyle, vibe: vibeInp?.value || vibe, existingPanels: currentPanels });
+      emit({ collageMode: collageMode === 'pack' ? 'dynamic' : collageMode, panels: nextPanels });
+      notify('🎲 Shuffled unlocked panels!');
+    });
+    wrap.querySelector('.ag-dyn-save-mix')?.addEventListener('click', () => {
+      const suggested = `${studio.replace(/_/g, ' ')} ${layoutMeta.short}`;
+      const name = (typeof window.prompt === 'function' ? window.prompt('Name this collage mix:', suggested) : suggested);
+      if (!name || !name.trim()) return;
+      const list = getMixes();
+      list.unshift({
+        id: 'mix_' + Date.now(),
+        name: name.trim().slice(0, 48),
+        studio,
+        gridLayout,
+        arcStyle: arcSel?.value || arcStyle,
+        vibe: vibeInp?.value || vibe,
+        panels: currentPanels.map(p => ({ ...p })),
+        createdAt: Date.now()
+      });
+      setMixes(list.slice(0, 24));
+      notify(`💾 Saved collage mix "${name.trim()}"!`);
+      emit({});
+    });
+
+    // Saved mixes load / delete
+    wrap.querySelectorAll('.ag-mix-load').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const m = getMixes()[Number(btn.dataset.mi)];
+        if (!m || !Array.isArray(m.panels)) return;
+        emit({
+          gridLayout: m.gridLayout || gridLayout,
+          arcStyle: m.arcStyle || arcStyle,
+          vibe: m.vibe || '',
+          collageMode: 'custom',
+          panels: m.panels.map(p => ({ ...p }))
+        });
+        notify(`Loaded mix "${m.name}"!`);
+      });
+    });
+    wrap.querySelectorAll('.ag-mix-del').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const list = getMixes();
+        list.splice(Number(btn.dataset.mi), 1);
+        setMixes(list);
+        emit({});
+      });
+    });
+
+    // Per-panel actions
+    wrap.querySelectorAll('.ag-p-lock').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        const next = currentPanels.map((p, i) => i === idx ? { ...p, locked: !p.locked } : { ...p });
+        emit({ panels: next });
+      });
+    });
+    wrap.querySelectorAll('.ag-p-reroll').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        const next = rerollSinglePanel(studio, currentPanels, idx, liveCtx || {}, { vibe: vibeInp?.value || vibe });
+        emit({ collageMode: collageMode === 'pack' ? 'custom' : collageMode, panels: next });
+      });
+    });
+    wrap.querySelectorAll('.ag-p-up').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        emit({ collageMode: collageMode === 'pack' ? 'custom' : collageMode, panels: movePanel(currentPanels, idx, idx - 1) });
+      });
+    });
+    wrap.querySelectorAll('.ag-p-down').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.dataset.idx);
+        emit({ collageMode: collageMode === 'pack' ? 'custom' : collageMode, panels: movePanel(currentPanels, idx, idx + 1) });
+      });
+    });
+    let editTimer = null;
+    wrap.querySelectorAll('.ag-panel-textarea').forEach(ta => {
+      ta.addEventListener('input', () => {
+        const idx = Number(ta.dataset.idx);
+        clearTimeout(editTimer);
+        editTimer = setTimeout(() => {
+          const next = currentPanels.map((p, i) => i === idx ? { ...p, text: ta.value, source: 'edited' } : { ...p });
+          emit({ collageMode: 'custom', panels: next });
+        }, 250);
+      });
+    });
+
+    return wrap;
   }
 
   function escapeHtml(str) {
@@ -878,6 +1773,12 @@
       hairKey = 'butterfly',
       outfitKey = 'charcoal_zip',
       glassesKey = 'clear_frames',
+      collageMode = 'pack',
+      arcStyle = 'progression',
+      vibe = '',
+      panels = [],
+      liveCtx = null,
+      dynamicEnabled = true,
       onChange
     } = opts || {};
     const useOverlapHair = overlapHair !== undefined ? !!overlapHair : !!overlapLook;
@@ -1017,11 +1918,12 @@
           </div>` : ''}
         </div>
       ` : ''}
-      ${activePack ? `
+      ${!dynamicEnabled && activePack ? `
         <div class="quadrant-desc" style="margin-top:8px;line-height:1.45;">
-          ${getResolvedPanels(studio, activePackKey, gridLayout).map(p => `<div>• ${escapeHtml(p)}</div>`).join('')}
+          ${getResolvedPanels(studio, activePackKey, gridLayout, liveCtx).map(p => `<div>• ${escapeHtml(p)}</div>`).join('')}
         </div>
       ` : ''}
+      <div class="ag-studio-dynamic-host"></div>
     `;
 
     const emitChange = (patch) => {
@@ -1038,7 +1940,11 @@
           overlapLook: anyOverlap,
           hairKey,
           outfitKey,
-          glassesKey
+          glassesKey,
+          collageMode,
+          arcStyle,
+          vibe,
+          panels
         }, patch || {});
         merged.overlapLook = !!(merged.overlapHair || merged.overlapOutfit || merged.overlapGlasses);
         onChange(merged);
@@ -1053,7 +1959,10 @@
           return (nextGrid === '2x3') ? pLayout === '2x3' : (nextGrid === 'triptych') ? pLayout === 'triptych' : (pLayout === '2x2' || pLayout === 'set');
         });
         const nextPack = nextKeys.includes(activePackKey) ? activePackKey : (nextKeys[0] || activePackKey);
-        emitChange({ gridLayout: nextGrid, packKey: nextPack });
+        const nextPanels = (collageMode === 'dynamic')
+          ? generateDynamicPanels(studio, liveCtx || {}, { gridLayout: nextGrid, arcStyle, vibe, existingPanels: panels })
+          : hydratePanelsFromPack(studio, nextPack, nextGrid, panels);
+        emitChange({ gridLayout: nextGrid, packKey: nextPack, panels: nextPanels });
       });
     });
     const catSel = card.querySelector('#studioCollageCatSel');
@@ -1064,7 +1973,7 @@
         saveStudioCatState();
         const nextList = (nextCat === '__all__' || !byCat[nextCat]) ? packKeys : byCat[nextCat];
         const nextPack = nextList.includes(activePackKey) ? activePackKey : (nextList[0] || activePackKey);
-        emitChange({ packKey: nextPack });
+        emitChange({ packKey: nextPack, collageMode: 'pack', panels: hydratePanelsFromPack(studio, nextPack, gridLayout, panels) });
       });
     }
     const customSel = card.querySelector('#studioCollageCustomSel');
@@ -1140,7 +2049,7 @@
           e.stopPropagation();
           customSel.classList.remove('open');
           trig?.setAttribute('aria-expanded', 'false');
-          emitChange({ packKey: b.dataset.pack });
+          emitChange({ packKey: b.dataset.pack, collageMode: 'pack', panels: hydratePanelsFromPack(studio, b.dataset.pack, gridLayout, panels) });
         });
       });
     }
@@ -1153,15 +2062,44 @@
     card.querySelector('#studioCollageUploadedOutfitSel')?.addEventListener('change', e => emitChange({ outfitKey: e.target.value }));
     card.querySelector('#studioCollageUploadedGlassesSel')?.addEventListener('change', e => emitChange({ glassesKey: e.target.value }));
     card.querySelector('#studioCollageHideBustChk')?.addEventListener('change', e => emitChange({ hideBust: !!e.target.checked }));
+    const dynHost = card.querySelector('.ag-studio-dynamic-host');
+    if (dynamicEnabled && dynHost) {
+      dynHost.appendChild(renderDynamicPanelEditor({
+        studio,
+        gridLayout,
+        collageMode,
+        arcStyle,
+        vibe,
+        panels,
+        packKey: activePackKey,
+        liveCtx,
+        onUpdate: (patch) => emitChange(patch)
+      }));
+    }
     return card;
   }
 
   window.AfterglowCollages = {
     GRID_LAYOUTS,
+    ARC_STYLES,
+    STUDIO_DYNAMIC_BEATS,
     STUDIO_COLLAGE_PACKS,
     COLLAGE_UPLOADED_HAIRS,
     COLLAGE_UPLOADED_OUTFITS,
     COLLAGE_UPLOADED_GLASSES,
+    getPanelPositions,
+    getPanelCount,
+    getPanelPrefix,
+    stripPanelPrefix,
+    resolvePanelText,
+    generateDynamicPanels,
+    hydratePanelsFromPack,
+    rerollSinglePanel,
+    movePanel,
+    ensurePanelArray,
+    getActivePanelsForPrompt,
+    formatCollagePromptBlock,
+    renderDynamicPanelEditor,
     getBustFramingClause,
     getBustNegatives,
     getContinuityLockClause,

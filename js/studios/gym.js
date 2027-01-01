@@ -347,7 +347,10 @@
     lines.push(`• Lighting & Camera: ${values.gymLighting?.text || 'directional natural daylight'}, ${values.gymFraming?.text || 'three-quarter athletic portrait'}, ${values.gymAngle?.text || 'eye-level camera'}, ${values.gymLens?.text || '50mm f/2.0 sharp prime'}, ${values.aspect?.text || '3:4 portrait'}.`);
 
     if (numMode === 'collage' && window.AfterglowCollages) {
-      const panels = window.AfterglowCollages.getResolvedPanels('gym', col.packKey, col.gridLayout) || [];
+      const liveGymCtx = { hair: values.gymHair?.label || '', outfit: values.gymOutfit?.label || '', venue: values.gymVenue?.label || '', lighting: values.gymLighting?.label || '', movement: moveT, role: gymRoleMode, moisture: hairMoisture, noMirror: !!checkState.noMirror, isAiFace };
+      const panels = window.AfterglowCollages.getActivePanelsForPrompt
+        ? window.AfterglowCollages.getActivePanelsForPrompt('gym', col, liveGymCtx)
+        : (window.AfterglowCollages.getResolvedPanels('gym', col.packKey, col.gridLayout) || []);
       lines.push('', `2×2 WORKOUT SERIES COLLAGE (${col.gridLayout.toUpperCase()}):`);
       panels.forEach(pl => lines.push('• ' + cleanAi(pl)));
       const ovC = window.AfterglowCollages.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
@@ -491,7 +494,7 @@
       if (o.gymRoleMode === 'coach' || o.gymRoleMode === 'solo') gymRoleMode = o.gymRoleMode;
       if (o.col) Object.assign(col, o.col);
     },
-    onReset: () => { gymRoleMode = 'solo'; Object.assign(col, { gridLayout: '2x2', packKey: 'gym_reformer_pilates', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }); },
+    onReset: () => { gymRoleMode = 'solo'; Object.assign(col, { gridLayout: '2x2', packKey: 'gym_reformer_pilates', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames', collageMode: 'pack', arcStyle: 'progression', vibe: '', panels: [] }); },
     renderBeforeFields: (secId, slot, ctx) => {
       if (secId === 'gymWorkoutSec') {
         syncGymMovementWithRole(ctx);
@@ -503,8 +506,10 @@
         if (chkNoMirror) chkNoMirror.id = 'chkNoMirror';
         if (ctx.val('numImages') === 'collage' && window.AfterglowCollages) {
           const slot = ctx.el('finishCollageDirectorWrap') || host;
+          const v = ctx.values || {};
+          const liveCtx = { hair: v.gymHair?.label || '', outfit: v.gymOutfit?.label || '', venue: v.gymVenue?.label || '', lighting: v.gymLighting?.label || '', movement: v.gymMovement?.label || '', role: gymRoleMode, moisture: ctx.getMoisture?.() || 'damp', noMirror: !!ctx.checkState?.noMirror };
           slot.appendChild(window.AfterglowCollages.renderStudioCollageCard({
-            studio: 'gym', ...col,
+            studio: 'gym', ...col, liveCtx,
             onChange: (next) => { Object.assign(col, next); ctx.renderFields(); ctx.buildPrompt(); }
           }));
         }

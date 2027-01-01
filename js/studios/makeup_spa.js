@@ -550,12 +550,15 @@
     if (numMode === 'collage') {
       if (col.gridLayout === '2x2') lines.push('2×2 EDITORIAL PREP COLLAGE PROGRESSION:', 'Create one unified 2×2 four-panel photography collage documenting four chronological prep moments with strict identity and room continuity:');
       else if (col.gridLayout === '2x3') lines.push('6-FRAME EDITORIAL PREP CONTACT SHEET:', 'Create a classic six-frame 35mm behind-the-scenes contact sheet capturing unscripted prep gestures, skincare misting, and vanity pauses:');
+      else if (col.gridLayout === '3x3') lines.push('9-FRAME EDITORIAL PREP CONTACT SHEET (3×3):', 'Create a nine-frame 3×3 beauty-prep contact sheet capturing chronological prep, application, macro texture, and radiant reveal:');
+      else if (col.gridLayout === 'hero_insets') lines.push('1 HERO + 3 INSETS EDITORIAL PREP COLLAGE:', 'Create an asymmetric 1 Hero + 3 Insets collage highlighting the primary beauty portrait alongside three close ritual detail frames:');
       else if (col.gridLayout === 'triptych') {
         lines.push(isTwoP ? 'THREE-PANEL GLAM & PREP TRIPTYCH:' : 'THREE-PANEL VANITY TRIPTYCH:', isTwoP
           ? `Create one three-frame horizontal triptych tracing the connected three-step studio sequence (${effAction}) across panels with strict identity and room continuity:`
           : `Create one three-frame horizontal triptych tracing hair clip prep, active serum/makeup stroke (${effAction}), and finished luminous skin glow across panels:`);
       } else lines.push('FOUR-IMAGE BEAUTY PREP SET:', 'Create four separate cohesive beauty-prep photographs with strict identity and vanity continuity:');
-      (window.AfterglowCollages?.getResolvedPanels('makeup_spa', col.packKey, col.gridLayout) || []).forEach(pl => lines.push('• ' + pl));
+      const livePrepCtx = { hair: values.prepHair?.label || '', outfit: values.prepOutfit?.label || '', venue: values.prepLocation?.label || '', lighting: '', ritual: effAction, role: prepRoleMode, moisture: hairMoisture, noMirror: !!checkState.noMirror, hideEyes, isAiFace };
+      (window.AfterglowCollages?.getActivePanelsForPrompt ? window.AfterglowCollages.getActivePanelsForPrompt('makeup_spa', col, livePrepCtx) : (window.AfterglowCollages?.getResolvedPanels('makeup_spa', col.packKey, col.gridLayout) || [])).forEach(pl => lines.push('• ' + pl));
       const ovC = window.AfterglowCollages?.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
       if (ovC) lines.push(ovC);
       if (window.AfterglowCollages?.getContinuityLockClause) lines.push(window.AfterglowCollages.getContinuityLockClause(col.lockHair, col.lockOutfit));
@@ -716,9 +719,9 @@
     serializeState: () => ({ col, prepRoleMode }),
     deserializeState: (o) => {
       if (o.prepRoleMode === 'artist' || o.prepRoleMode === 'client') prepRoleMode = o.prepRoleMode;
-      if (o.col) Object.assign(col, { gridLayout: o.col.g || o.col.gridLayout || '2x2', packKey: o.col.p || o.col.packKey || 'prep_vanity_arc', hideBust: !!(o.col.hb ?? o.col.hideBust), lockHair: (o.col.lh ?? o.col.lockHair) !== false, lockOutfit: (o.col.lo ?? o.col.lockOutfit) !== false, overlapHair: !!(o.col.oh ?? o.col.overlapHair), overlapOutfit: !!(o.col.oo ?? o.col.overlapOutfit), overlapGlasses: !!(o.col.og ?? o.col.overlapGlasses), hairKey: o.col.hk || 'butterfly', outfitKey: o.col.ok || 'charcoal_zip', glassesKey: o.col.gk || 'clear_frames' });
+      if (o.col) Object.assign(col, { gridLayout: o.col.g || o.col.gridLayout || '2x2', packKey: o.col.p || o.col.packKey || 'prep_vanity_arc', hideBust: !!(o.col.hb ?? o.col.hideBust), lockHair: (o.col.lh ?? o.col.lockHair) !== false, lockOutfit: (o.col.lo ?? o.col.lockOutfit) !== false, overlapHair: !!(o.col.oh ?? o.col.overlapHair), overlapOutfit: !!(o.col.oo ?? o.col.overlapOutfit), overlapGlasses: !!(o.col.og ?? o.col.overlapGlasses), hairKey: o.col.hk || 'butterfly', outfitKey: o.col.ok || 'charcoal_zip', glassesKey: o.col.gk || 'clear_frames', collageMode: ['pack', 'dynamic', 'custom'].includes(o.col.collageMode) ? o.col.collageMode : 'pack', arcStyle: typeof o.col.arcStyle === 'string' ? o.col.arcStyle : 'progression', vibe: typeof o.col.vibe === 'string' ? o.col.vibe : '', panels: Array.isArray(o.col.panels) ? o.col.panels : [] });
     },
-    onReset: () => { prepRoleMode = 'client'; Object.assign(col, { gridLayout: '2x2', packKey: 'prep_vanity_arc', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }); },
+    onReset: () => { prepRoleMode = 'client'; Object.assign(col, { gridLayout: '2x2', packKey: 'prep_vanity_arc', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames', collageMode: 'pack', arcStyle: 'progression', vibe: '', panels: [] }); },
     renderBeforeFields: (secId, slot, ctx) => {
       if (secId === 'prepRitualSec') {
         syncPrepActionWithRole(ctx);
@@ -735,8 +738,10 @@
         }
         if (ctx.val('numImages') === 'collage' && window.AfterglowCollages) {
           const slot = ctx.el('finishCollageDirectorWrap') || host;
+          const v = ctx.values || {};
+          const liveCtx = { hair: v.prepHair?.label || '', outfit: v.prepOutfit?.label || '', venue: v.prepLocation?.label || '', ritual: v.prepActiveAction?.label || '', role: prepRoleMode, moisture: ctx.getMoisture?.() || 'damp', noMirror: !!ctx.checkState?.noMirror };
           slot.appendChild(window.AfterglowCollages.renderStudioCollageCard({
-            studio: 'makeup_spa', ...col,
+            studio: 'makeup_spa', ...col, liveCtx,
             onChange: (next) => { Object.assign(col, next); ctx.renderFields(); ctx.buildPrompt(); }
           }));
         }

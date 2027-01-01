@@ -308,7 +308,10 @@
     lines.push(`• Light & Film Camera: ${values.beachLighting?.text || 'warm golden coastal bounce'}, ${values.beachFraming?.text || 'medium-full editorial portrait'}, ${values.beachAngle?.text || 'eye-level lens'}, ${values.beachLens?.text || '50mm f/1.8 prime'}, ${values.aspect?.text || '3:4 portrait'}, authentic 35mm film grain.`);
 
     if (numMode === 'collage' && window.AfterglowCollages) {
-      const panels = window.AfterglowCollages.getResolvedPanels('beach_resort', col.packKey, col.gridLayout) || [];
+      const liveBrCtx = { hair: hairText, outfit: outfitText, venue: venueT, lighting: values.beachLighting?.text || '', time: values.beachTime?.text || '', action: actionT, moisture: hairMoisture, veilTier, obfuscMode, hideEyes: isHidden, isAiFace };
+      const panels = window.AfterglowCollages.getActivePanelsForPrompt
+        ? window.AfterglowCollages.getActivePanelsForPrompt('beach_resort', col, liveBrCtx)
+        : (window.AfterglowCollages.getResolvedPanels('beach_resort', col.packKey, col.gridLayout) || []);
       lines.push('', `2×2 RESORT SERIES COLLAGE (${col.gridLayout.toUpperCase()}):`);
       panels.forEach(pl => lines.push('• ' + cleanAi(pl)));
       const ovC = window.AfterglowCollages.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
@@ -380,8 +383,18 @@
   function mountCollageIfNeeded(host, ctx) {
     if (ctx.val('numImages') === 'collage' && window.AfterglowCollages) {
       const slot = ctx.el('finishCollageDirectorWrap') || host;
+      const v = ctx.values || {};
+      const liveCtx = {
+        hair: v.beachHair?.label || '',
+        outfit: ctx.getWardrobeMode?.() === 'separates' ? `${v.topPiece?.label || ''} + ${v.bottomPiece?.label || ''}` : (v.beachOutfit?.label || ''),
+        venue: v.beachVenue?.label || '',
+        lighting: v.beachLighting?.label || '',
+        time: v.beachTime?.label || '',
+        action: v.beachAction?.label || '',
+        moisture: ctx.getMoisture?.() || 'damp'
+      };
       slot.appendChild(window.AfterglowCollages.renderStudioCollageCard({
-        studio: 'beach_resort', ...col,
+        studio: 'beach_resort', ...col, liveCtx,
         onChange: (next) => { Object.assign(col, next); ctx.renderFields(); ctx.buildPrompt(); }
       }));
     }
@@ -433,7 +446,7 @@
     rerenderFieldIds: new Set(['numImages']),
     serializeState: () => ({ col }),
     deserializeState: (o) => { if (o.col) Object.assign(col, o.col); },
-    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'beach_solo_infinity_edge_2x2', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
+    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'beach_solo_infinity_edge_2x2', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames', collageMode: 'pack', arcStyle: 'progression', vibe: '', panels: [] }),
     renderSpecialSection: (secId, host, ctx) => {
       if (secId === 'finish') mountCollageIfNeeded(host, ctx);
     },

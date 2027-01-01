@@ -10,10 +10,12 @@
   const POSE_MIXES_KEY = 'afterglow-saved-pose-mixes-v1';
   const LAST_EXPORT_KEY = 'afterglow_vault_last_export';
 
-  function loadPoseMixes() {
+  function loadPoseMixes(studio) {
     try {
       const parsed = JSON.parse(localStorage.getItem(POSE_MIXES_KEY) || '[]');
-      return Array.isArray(parsed) ? parsed : [];
+      const all = Array.isArray(parsed) ? parsed : [];
+      if (!studio) return all;
+      return all.filter(m => (m && (m.studio || 'photoshoot') === studio));
     } catch (e) {
       return [];
     }
@@ -21,11 +23,17 @@
 
   function savePoseMixes(mixes) {
     try {
-      localStorage.setItem(POSE_MIXES_KEY, JSON.stringify(Array.isArray(mixes) ? mixes.slice(0, 24) : []));
+      localStorage.setItem(POSE_MIXES_KEY, JSON.stringify(Array.isArray(mixes) ? mixes.slice(0, 96) : []));
       return true;
     } catch (e) {
       return false;
     }
+  }
+
+  function savePoseMixesForStudio(studio, studioMixes) {
+    const others = loadPoseMixes().filter(m => (m && (m.studio || 'photoshoot') !== studio));
+    const tagged = (Array.isArray(studioMixes) ? studioMixes : []).slice(0, 24).map(m => ({ ...m, studio }));
+    return savePoseMixes([...tagged, ...others]);
   }
 
   function loadBoards() {
@@ -881,7 +889,9 @@
     getAll: loadAll,
     getBoards: loadBoards,
     getPoseMixes: loadPoseMixes,
+    getPoseMixesForStudio: loadPoseMixes,
     savePoseMixes,
+    savePoseMixesForStudio,
     addEntry,
     removeEntry,
     toggleStar,

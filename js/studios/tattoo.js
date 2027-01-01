@@ -538,11 +538,14 @@
 
     if (numMode === 'collage') {
       const tIntro = col.gridLayout === '2x3' ? 'Create one 6-frame 2×3 tattoo study contact sheet with strict model, ink geometry, and color grade continuity.'
+        : col.gridLayout === '3x3' ? 'Create one 9-frame 3×3 tattoo study contact sheet with strict model, ink geometry, and color grade continuity.'
+        : col.gridLayout === 'hero_insets' ? 'Create an asymmetric 1 Hero + 3 Insets tattoo editorial collage featuring one primary hero portrait alongside three detail insets.'
         : col.gridLayout === 'triptych' ? 'Create one three-frame horizontal tattoo triptych with strict model and ink continuity.'
         : col.gridLayout === 'set' ? 'Create a cohesive four-image editorial set featuring varied angles of the same model and tattoo with identical line work.'
         : 'Create one 2×2 macro photography collage with four distinct detail crops and angles of the tattoo.';
       lines.push(tIntro);
-      (window.AfterglowCollages?.getResolvedPanels('tattoo', col.packKey, col.gridLayout) || []).forEach(pl => lines.push(pl));
+      const liveTatCtx = { hair: values.tattooHair?.label || '', outfit: values.outfit?.label || '', venue: values.tattooLocation?.label || '', lighting: values.tattooLighting?.label || '', placement: values.tattooPlacement?.label || '', motif: values.tattooMotif?.label || '', role: tattooRoleMode, moisture: hairMoisture, isAiFace };
+      (window.AfterglowCollages?.getActivePanelsForPrompt ? window.AfterglowCollages.getActivePanelsForPrompt('tattoo', col, liveTatCtx) : (window.AfterglowCollages?.getResolvedPanels('tattoo', col.packKey, col.gridLayout) || [])).forEach(pl => lines.push(pl));
       const ovC = window.AfterglowCollages?.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
       if (ovC) lines.push(ovC);
       if (window.AfterglowCollages?.getContinuityLockClause) lines.push(window.AfterglowCollages.getContinuityLockClause(col.lockHair, col.lockOutfit));
@@ -724,7 +727,7 @@
     serializeState: () => ({ col, tattooRoleMode }),
     deserializeState: (o) => {
       if (o.tattooRoleMode === 'artist' || o.tattooRoleMode === 'client') tattooRoleMode = o.tattooRoleMode;
-      if (o.col) Object.assign(col, { gridLayout: o.col.g || o.col.gridLayout || '2x2', packKey: o.col.p || o.col.packKey || 'tattoo_macro_context', hideBust: !!(o.col.hb ?? o.col.hideBust), lockHair: (o.col.lh ?? o.col.lockHair) !== false, lockOutfit: (o.col.lo ?? o.col.lockOutfit) !== false, overlapHair: !!(o.col.oh ?? o.col.overlapHair), overlapOutfit: !!(o.col.oo ?? o.col.overlapOutfit), overlapGlasses: !!(o.col.og ?? o.col.overlapGlasses), hairKey: o.col.hk || 'butterfly', outfitKey: o.col.ok || 'charcoal_zip', glassesKey: o.col.gk || 'clear_frames' });
+      if (o.col) Object.assign(col, { gridLayout: o.col.g || o.col.gridLayout || '2x2', packKey: o.col.p || o.col.packKey || 'tattoo_macro_context', hideBust: !!(o.col.hb ?? o.col.hideBust), lockHair: (o.col.lh ?? o.col.lockHair) !== false, lockOutfit: (o.col.lo ?? o.col.lockOutfit) !== false, overlapHair: !!(o.col.oh ?? o.col.overlapHair), overlapOutfit: !!(o.col.oo ?? o.col.overlapOutfit), overlapGlasses: !!(o.col.og ?? o.col.overlapGlasses), hairKey: o.col.hk || 'butterfly', outfitKey: o.col.ok || 'charcoal_zip', glassesKey: o.col.gk || 'clear_frames', collageMode: ['pack', 'dynamic', 'custom'].includes(o.col.collageMode) ? o.col.collageMode : 'pack', arcStyle: typeof o.col.arcStyle === 'string' ? o.col.arcStyle : 'progression', vibe: typeof o.col.vibe === 'string' ? o.col.vibe : '', panels: Array.isArray(o.col.panels) ? o.col.panels : [] });
     },
     onApplyPreset: (p, ctx) => {
       const src = p.set || p.values || {};
@@ -738,7 +741,7 @@
       if (src.outfit && !src.outfitCategory && !ctx.lockedFields.has('outfitCategory')) ctx.values.outfitCategory = ctx.fields.outfitCategory.opts[0];
       if (src.tattooLocation && !src.tattooLocationCategory && !ctx.lockedFields.has('tattooLocationCategory')) ctx.values.tattooLocationCategory = ctx.fields.tattooLocationCategory.opts[0];
     },
-    onReset: () => { tattooRoleMode = 'client'; Object.assign(col, { gridLayout: '2x2', packKey: 'tattoo_macro_context', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }); },
+    onReset: () => { tattooRoleMode = 'client'; Object.assign(col, { gridLayout: '2x2', packKey: 'tattoo_macro_context', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames', collageMode: 'pack', arcStyle: 'progression', vibe: '', panels: [] }); },
     onShufflePresets: (ctx) => { ctx.renderPresets(); ctx.toast('✦ Curated ink looks refreshed.'); },
     renderBeforeFields: (secId, slot, ctx) => {
       if (secId === 'tattooSessionSec') {
@@ -755,8 +758,10 @@
     renderSpecialSection: (secId, host, ctx) => {
       if (secId === 'finish' && ctx.val('numImages') === 'collage' && window.AfterglowCollages) {
         const slot = ctx.el('finishCollageDirectorWrap') || host;
+        const v = ctx.values || {};
+        const liveCtx = { hair: v.tattooHair?.label || '', outfit: v.outfit?.label || '', venue: v.tattooLocation?.label || '', lighting: v.tattooLighting?.label || '', placement: v.tattooPlacement?.label || '', motif: v.tattooMotif?.label || '', role: tattooRoleMode, moisture: ctx.getMoisture?.() || 'dry' };
         slot.appendChild(window.AfterglowCollages.renderStudioCollageCard({
-          studio: 'tattoo', ...col,
+          studio: 'tattoo', ...col, liveCtx,
           onChange: (next) => { Object.assign(col, next); ctx.renderFields(); ctx.buildPrompt(); }
         }));
       }

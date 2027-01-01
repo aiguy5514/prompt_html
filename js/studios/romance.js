@@ -248,7 +248,10 @@
       lines.push(`• SHOT 1 — Establishing Motion & Glance: ${frameT} capturing the couple moving effortlessly through ${settingT} as breeze catches her hair (${hairMoisture}).`);
       lines.push(`• SHOT 2 — Intimate Close Beat: Tighter over-shoulder or two-shot beat emphasizing ${touchT} and quiet chemistry under ${lightT}.`);
     } else if (romCollageMode && window.AfterglowCollages) {
-      const panels = window.AfterglowCollages.getResolvedPanels('romance', col.packKey, col.gridLayout) || [];
+      const liveRomCtx = { herHair: values.romanceHair?.label || '', herOutfit: values.romanceOutfit?.label || '', venue: values.romanceSetting?.label || '', lighting: values.romanceLighting?.label || '', dynamic: values.romanceDynamic?.label || '', moisture: hairMoisture, isAiFace };
+      const panels = window.AfterglowCollages.getActivePanelsForPrompt
+        ? window.AfterglowCollages.getActivePanelsForPrompt('romance', col, liveRomCtx)
+        : (window.AfterglowCollages.getResolvedPanels('romance', col.packKey, col.gridLayout) || []);
       lines.push('', `COUPLE COLLAGE LAYOUT (${col.gridLayout.toUpperCase()}):`);
       panels.forEach(pl => lines.push('• ' + cleanAi(pl)));
       const ovC = window.AfterglowCollages.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
@@ -383,7 +386,7 @@
     onReset: () => {
       reelMode = false;
       romCollageMode = false;
-      Object.assign(col, { gridLayout: '2x2', packKey: 'romance_pillion_sunset', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' });
+      Object.assign(col, { gridLayout: '2x2', packKey: 'romance_pillion_sunset', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames', collageMode: 'pack', arcStyle: 'duo', vibe: '', panels: [] });
     },
     renderSpecialSection: (secId, host, ctx) => {
       if (secId === 'finish') {
@@ -400,8 +403,10 @@
         }
         if (romCollageMode && window.AfterglowCollages) {
           const slot = ctx.el('finishCollageDirectorWrap') || host;
+          const v = ctx.values || {};
+          const liveCtx = { herHair: v.romanceHair?.label || '', herOutfit: v.romanceOutfit?.label || '', venue: v.romanceSetting?.label || '', lighting: v.romanceLighting?.label || '', dynamic: v.romanceDynamic?.label || '', moisture: ctx.getMoisture?.() || 'dry' };
           slot.appendChild(window.AfterglowCollages.renderStudioCollageCard({
-            studio: 'romance', ...col,
+            studio: 'romance', ...col, liveCtx,
             onChange: (next) => { Object.assign(col, next); ctx.renderFields(); ctx.buildPrompt(); }
           }));
         }
