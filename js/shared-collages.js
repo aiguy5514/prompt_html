@@ -1138,7 +1138,7 @@
         reveal: 'sharp graphic dual-tier Hime sidelocks framing cheeks against full long back length'
       };
     }
-    if (/\b(?:buzz|skin fade|temple fade|burst fade|drop fade|taper fade|undercut|induction)\b/.test(blob)) {
+    if (/\b(?:buzz|skin fade|temple fade|burst fade|drop fade|taper fade|clipper taper|undercut|induction)\b/.test(blob)) {
       return {
         key: 'fade_undercut',
         prep: `clipping overhanging top hair high with alligator clamps to isolate the crisp fade/undercut baseline (${label})`,
@@ -1147,7 +1147,7 @@
         reveal: 'razor-sharp seamless skin-to-length fade gradient and crisp clean neckline/temple geometry'
       };
     }
-    if (/\b(?:pixie|bixie|mixie|gar[çc]onne|short side-part crop|short textured crop)\b/.test(blob)) {
+    if (/\b(?:pixie|bixie|mixie|gar[çc]onne|gamine crop|boyish crop|swept-back crop|face-framing crop|short side-part crop|short textured crop)\b/.test(blob)) {
       return {
         key: 'pixie_bixie',
         prep: `isolating crown height from close-tapered sides and nape around the ears (${label})`,
@@ -1192,7 +1192,96 @@
         reveal: 'sharp cohesive chin-hugging bob perimeter showing thick even weight and clean bare neck below'
       };
     }
-    if (/\b(?:curtain bang|birkin bang|wispy fringe|side-swept fringe|side-swept bang)\b/.test(blob)) {
+    if (/\b(?:jellyfish)\b/.test(blob)) {
+      return {
+        key: 'jellyfish',
+        prep: `high horizontal ear-level horseshoe parting separating the upper round bob shell from long straight under-length (${label})`,
+        cut: 'crisp 0° club-cut upper bob ring framing cheeks cleanly while leaving the lower back cascade untouched and dramatically longer',
+        style: 'rounded brush bevel on the upper dome contrasted against sleek straight lower lengths',
+        reveal: 'unmistakable two-tier jellyfish silhouette: sculpted upper bob cap over flowing long bottom lengths'
+      };
+    }
+    if (/\b(?:octopus)\b/.test(blob)) {
+      return {
+        key: 'octopus',
+        prep: `heavy crown-weighted horseshoe sectioning dividing high rounded top bulk from wispy thinned perimeter tails (${label})`,
+        cut: 'high 135°–180° crown elevation sculpting rounded upper volume while aggressively feather-razor thinning lower tentacle ends',
+        style: 'flipped round-brush volume at the crown tapering cleanly into airy splayed wispy ends',
+        reveal: 'dramatic voluminous rounded crown flaring into lightweight feathered octopus tail layers'
+      };
+    }
+    if (/\b(?:hush cut|tassel cut)\b/.test(blob)) {
+      return {
+        key: /\btassel\b/.test(blob) ? 'tassel_bob' : 'hush_cut',
+        prep: /\btassel\b/.test(blob)
+          ? `crisp horizontal nape subsections combed flat at 0° natural fall with zero lift (${label})`
+          : `soft radial crown-to-cheek parting mapping airy internal lightness without harsh step lines (${label})`,
+        cut: /\btassel\b/.test(blob)
+          ? 'razor-sharp blunt chin/collarbone perimeter chop followed by ultra-fine vertical tip point-cutting so ends hang crisp like silk tassels'
+          : 'delicate low-tension dry/damp slide-cutting and feathered internal point-cutting sculpting barely-there whisper layers around cheekbones',
+        style: /\btassel\b/.test(blob)
+          ? 'flat-iron vertical glide locking razor-straight sleek tassel edge alignment'
+          : 'lightweight air-flow brush sweep giving effortless translucent movement around the jaw',
+        reveal: /\btassel\b/.test(blob)
+          ? 'sharp ultra-clean linear tassel-bob edge resting crisp and straight with zero bulky curve'
+          : 'soft diffused Korean hush silhouette with whisper-light airy face framing and natural flow'
+      };
+    }
+    if (/\b(?:french twist|slicked[- ]?back|wet[- ]?look|half[- ]?up|pinned[- ]?back|twisted half|braided crown)\b/.test(blob)) {
+      return {
+        key: 'styled_updo',
+        prep: `clean directional hairline comb-back and upper-half anchor pinning separating loose lengths where requested (${label})`,
+        cut: 'precision securing with hidden pins/twist tension plus light micro-dusting strictly on exposed trailing ends only',
+        style: 'fine-tooth tail-comb smoothing sculptural crown contour and polishing delicate temple baby hairs',
+        reveal: `refined secured ${label} silhouette showing clean hairline symmetry and sculpted crown tension`
+      };
+    }
+    if (/\b(?:glass hair|sleek straight|silk press)\b/.test(blob)) {
+      return {
+        key: 'glass_sleek',
+        prep: `razor-straight precision parting dividing damp hair into ultra-thin horizontal flat-iron/press subsections (${label})`,
+        cut: 'zero-elevation blunt perimeter clean-up ensuring every strand terminates on one exact crisp horizontal plane',
+        style: 'tight tension chase-comb paired with slow single-pass flat-iron polishing for mirror-reflective glass sheen',
+        reveal: 'liquid-gloss razor-straight glass hair silhouette with razor-even perimeter reflection'
+      };
+    }
+    if (/\b(?:blowout|bombshell|90s blowout|polished blowout)\b/.test(blob)) {
+      return {
+        key: 'blowout_volume',
+        prep: `brick-pattern crown sectioning creating generous lift zones and wide face-framing curtain panels (${label})`,
+        cut: 'long rounded C-curve face-framing layers angled smoothly from cheekbone down to chest with soft internal bounce layering',
+        style: 'large thermal round-brush rolling crown sections backward and pinning warm Velcro rollers for bouncy root lift',
+        reveal: 'lush bouncy salon blowout with dramatic rounded root volume and glossy curved sweeping ends'
+      };
+    }
+    if (/\b(?:rachel|feather cut|feathered|dramatic flip|swoopy|flipped[- ]?out)\b/.test(blob)) {
+      return {
+        key: 'feathered_layers',
+        prep: `diagonal forward face-framing sections aligned from brow corner to collarbone with crisp off-center/side parting (${label})`,
+        cut: 'steep 45°–90° over-directed layering carved with feathered slide-cutting so stacked cheek pieces kick outward effortlessly',
+        style: 'round brush rolled firmly OUTWARD at cheekbones and ends to accentuate crisp feathered wing flips',
+        reveal: 'layered feathered silhouette with distinctive outward-flipped cheekbones and airy stepped movement'
+      };
+    }
+    if (/\b(?:hollywood|retro brushed|mermaid wave|beach wave|air[- ]?dried|waves?\b|wavy)\b/.test(blob)) {
+      return {
+        key: 'waves_texture',
+        prep: `wide clean horizontal wave sections preserving natural bend pattern without flattening mid-length elasticity (${label})`,
+        cut: 'long soft-blended perimeter trimming and delicate internal slide-cutting so waves stack fluidly without pyramid bulk',
+        style: 'wide-barrel sculpting / boar-bristle wave brushing (or diffused air-dry scrunch) setting cohesive glossy S-curves',
+        reveal: 'effortless cohesive flowing wave silhouette with gleaming sculpted S-curves and airy soft ends'
+      };
+    }
+    if (/\b(?:bob)\b/.test(blob)) {
+      return {
+        key: 'bob_general',
+        prep: `clean nape-to-crown horizontal subsections setting a crisp level jaw-to-shoulder bob baseline (${label})`,
+        cut: 'precision horizontal perimeter shear pass with subtle internal graduation and tailored face-framing cheek detail',
+        style: 'round-brush smoothing sculpting soft rounded bevel and airy controlled bob movement',
+        reveal: `balanced sculpted ${label} silhouette showing clean even weight and fresh jawline/neck framing`
+      };
+    }
+    if (/\b(?:curtain bang|curtain fringe|curtain layer|birkin bang|wispy fringe|side[- ]?swept fringe|side[- ]?swept bang|side[- ]?swept|french[- ]?girl fringe|curtain[- ]?parted)\b/.test(blob)) {
       return {
         key: 'curtain_bangs',
         prep: `crisp triangular center-crown fringe parting combed smoothly forward over the bridge of the nose (${label})`,
@@ -1219,7 +1308,7 @@
         reveal: 'balanced rounded curl silhouette with lively hydrated ringlet definition and airy crown lift'
       };
     }
-    if (/\b(?:u-shaped|u-cut|v-shaped|v-cut)\b/.test(blob)) {
+    if (/\b(?:u-shaped|u-cut|v-shaped|v-cut|v-layered|3-step cut|step cut)\b/.test(blob)) {
       return {
         key: 'uv_layers',
         prep: `center back parting combing rear sections cleanly down the spine to map symmetric U/V perimeter contour (${label})`,
@@ -1228,7 +1317,7 @@
         reveal: 'distinct symmetrical U-curved or sharply V-tapered layered silhouette flowing cleanly down the back'
       };
     }
-    if (/\b(?:ponytail|pony\b|braid|updo|chignon|bun)\b/.test(blob)) {
+    if (/\b(?:ponytail|pony\b|braids?|updo|chignon|buns?|topknot)\b/.test(blob)) {
       return {
         key: 'updo_pony',
         prep: `high-tension comb smoothing sections cleanly toward the anchor point while keeping hairline baby wisps soft (${label})`,
@@ -1237,7 +1326,7 @@
         reveal: 'crisp sculpted secured silhouette with polished hairline symmetry and clean finished ends'
       };
     }
-    if (/\b(?:lob|collarbone|clavicle|blunt long|one-length)\b/.test(blob)) {
+    if (/\b(?:lob|collarbone|clavicle|blunt long|blunt jaw|one-length|natural shoulder-length straight|center-parted mid-back)\b/.test(blob)) {
       return {
         key: 'lob_blunt',
         prep: `clean center or side parting combing damp hair straight down over shoulders at 0° natural fall (${label})`,
