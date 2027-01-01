@@ -1082,6 +1082,18 @@
       : [];
   }
 
+  function getPostureClause(standing = true) {
+    return standing
+      ? 'POSTURE LOCK (STANDING): The subject is standing upright throughout the haircut — natural grounded standing stance on both feet, no salon chair, barber chair, stool, or seated pose.'
+      : 'POSTURE LOCK (SEATED / SITTING): The subject is seated (sitting) in a salon chair or stool throughout the haircut — no standing pose.';
+  }
+
+  function getPostureNegatives(standing = true) {
+    return standing
+      ? ['seated client', 'sitting in a salon chair', 'salon chair', 'barber chair', 'hydraulic chair', 'stool', 'seated pose']
+      : ['standing client', 'standing pose', 'standing haircut', 'upright standing stance'];
+  }
+
   function getHairPanelDirection(idx, total, opts = {}) {
     const { isConcealed = false, veilTier = 'auto', noMirror = false, sceneText = '' } = opts;
     if (isConcealed || veilTier === '80_85' || veilTier === '95_100') return '';
@@ -1785,6 +1797,7 @@
       packKey,
       hideBust = false,
       noCape = false,
+      standing = true,
       lockHair = true,
       lockOutfit = true,
       overlapLook = false,
@@ -1906,6 +1919,11 @@
           <input type="checkbox" id="studioCollageCapeChk" ${!noCape ? 'checked' : ''}>
           <span>💈 Cutting Cape (${noCape ? 'OFF — Hair on Clothes' : 'ON'})</span>
         </label>` : ''}
+        ${isHairRelatedPack(studio, activePackKey) ? `
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="studioCollageStandingChk" ${standing ? 'checked' : ''}>
+          <span>🪑 Standing (${standing ? 'Standing' : 'Sitting'})</span>
+        </label>` : ''}
       </div>
       ${anyOverlap ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px;margin-top:8px;">
@@ -1952,6 +1970,7 @@
           packKey: activePackKey,
           hideBust,
           noCape,
+          standing,
           lockHair,
           lockOutfit,
           overlapHair: useOverlapHair,
@@ -2076,6 +2095,7 @@
     card.querySelector('#studioCollageUploadedGlassesSel')?.addEventListener('change', e => emitChange({ glassesKey: e.target.value }));
     card.querySelector('#studioCollageHideBustChk')?.addEventListener('change', e => emitChange({ hideBust: !!e.target.checked }));
     card.querySelector('#studioCollageCapeChk')?.addEventListener('change', e => emitChange({ noCape: !e.target.checked }));
+    card.querySelector('#studioCollageStandingChk')?.addEventListener('change', e => emitChange({ standing: !!e.target.checked }));
     return card;
   }
 
@@ -2092,6 +2112,8 @@
     stripCapeProse,
     getCapeToggleClause,
     getCapeToggleNegatives,
+    getPostureClause,
+    getPostureNegatives,
     getHairPanelDirection,
     getCollageActingRule,
     getHaircutCraftBlueprint,

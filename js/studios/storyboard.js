@@ -881,9 +881,7 @@
         venue, capeWrap, ctx.getActivePreset?.() || '', ...resolved.map(d => `${d.action?.label || ''} ${d.action?.text || ''} ${d.note || ''}`)
       ].join(' '));
       const isSbGridNoCape = isSbHairCutGrid && sbNoCape;
-      const isSbGridNoSitting = isSbHairCutGrid && !sbStanding;
-      const anyGridNoCapeOrSitting = isSbGridNoCape || isSbGridNoSitting;
-      const wardrobeFull = (capeWrap && !anyGridNoCapeOrSitting) ? `${baseWardrobe}, layered with ${capeWrap}` : baseWardrobe;
+      const wardrobeFull = (capeWrap && !isSbGridNoCape) ? `${baseWardrobe}, layered with ${capeWrap}` : baseWardrobe;
 
       const sbGlobalVeilTier = parseVeilTier(values.sbVeil?.label || '');
       const sbGlobalObfuscMode = values.sbFaceObfuscMode?.text || 'none';
@@ -975,15 +973,19 @@
         if (root.AfterglowCollages?.getContinuityLockClause) sbGridClauses.push(root.AfterglowCollages.getContinuityLockClause(sbLockHair, sbLockOutfit));
         if (root.AfterglowCollages?.getBustFramingClause) sbGridClauses.push(root.AfterglowCollages.getBustFramingClause(sbHideBust));
         if (root.AfterglowCollages?.getCuttingRealismRule && resolved.some(d => /\b(?:scissor|shears|clipper|razor|trim|cut|bangs|spray|mist|duster|blowout)\b/i.test(`${d.action.label} ${d.action.text}`))) {
-          sbGridClauses.push(root.AfterglowCollages.getCuttingRealismRule(isSbGridNoCape || isSbGridNoSitting, activeSbHairLabel, hairText));
+          sbGridClauses.push(root.AfterglowCollages.getCuttingRealismRule(isSbGridNoCape, activeSbHairLabel, hairText));
         }
         const sbActingRule = root.AfterglowCollages?.getCollageActingRule?.(anyPanelConcealed);
         if (sbActingRule) sbGridClauses.push(sbActingRule);
         if (isSbGridNoCape && root.AfterglowCollages?.getCapeToggleClause) sbGridClauses.push(root.AfterglowCollages.getCapeToggleClause(true, rawEffSbWardrobe));
-        if (isSbGridNoSitting && root.AfterglowCollages?.getCapeToggleClause) sbGridClauses.push(root.AfterglowCollages.getCapeToggleClause(false, rawEffSbWardrobe));
+        if (isSbHairCutGrid && root.AfterglowCollages?.getPostureClause) sbGridClauses.push(root.AfterglowCollages.getPostureClause(sbStanding));
       }
       const sbBustNegs = (outputMode === 'grid' && root.AfterglowCollages)
-        ? [...(root.AfterglowCollages.getBustNegatives?.(sbHideBust) || []), ...(isSbGridNoCape || isSbGridNoSitting ? (root.AfterglowCollages.getCapeToggleNegatives?.(true) || []) : [])]
+        ? [
+            ...(root.AfterglowCollages.getBustNegatives?.(sbHideBust) || []),
+            ...(isSbGridNoCape ? (root.AfterglowCollages.getCapeToggleNegatives?.(true) || []) : []),
+            ...(isSbHairCutGrid && root.AfterglowCollages.getPostureNegatives ? root.AfterglowCollages.getPostureNegatives(sbStanding) : [])
+          ]
         : [];
 
       const globalCtx = { hairText, hairLabel, hairStr: effSbHair, hairCol: effSbHairCol, venue: effSbVenue, grade: effSbGrade, aspect: aspectText, wardrobeFull: effSbWardrobe, glassesDesc: sbOv.glassesDesc || '', sbEx, gridClauses: sbGridClauses, bustNegs: sbBustNegs, checks, customDir: customDirection.trim(), getNegatives };
@@ -1016,14 +1018,14 @@
           'PANEL-BY-PANEL PROGRESSION:'
         ];
         resolved.forEach(d => {
-          const stripSbCape = (s) => ((isSbGridNoCape || isSbGridNoSitting) && root.AfterglowCollages?.stripCapeProse) ? root.AfterglowCollages.stripCapeProse(s) : s;
+          const stripSbCape = (s) => (isSbGridNoCape && root.AfterglowCollages?.stripCapeProse) ? root.AfterglowCollages.stripCapeProse(s) : s;
           const pAct = stripSbCape(isAiFace ? sanitizeForAiFace(d.cleanAct) : d.cleanAct);
           const pCrop = d.isConcealed ? sanitizeHiddenFaceText(d.crop.text, true, d.veilTier, sbGlobalObfuscMode) : d.crop.text;
           const pAngle = d.isConcealed ? sanitizeHiddenFaceText(d.angle.text, true, d.veilTier, sbGlobalObfuscMode) : d.angle.text;
           const pLight = d.isConcealed ? sanitizeHiddenFaceText(d.lightText, true, d.veilTier, sbGlobalObfuscMode) : d.lightText;
           const pNote = d.note ? stripSbCape(isAiFace ? sanitizeForAiFace(d.note) : d.note) : '';
           const cleanPanelAct = (d.action.label.split(':')[0] || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
-          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(`${cleanPanelAct} ${pAct}`, { noCape: isSbGridNoCape, noSitting: isSbGridNoSitting, moisture: d.effMoist, isSolo: false, panelIdx: d.idx - 1, panelTotal: frameCount, haircutLabel: activeSbHairLabel, haircutDesc: hairText, packLabel: activePreset || '' }) || '';
+          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(`${cleanPanelAct} ${pAct}`, { noCape: isSbGridNoCape, moisture: d.effMoist, isSolo: false, panelIdx: d.idx - 1, panelTotal: frameCount, haircutLabel: activeSbHairLabel, haircutDesc: hairText, packLabel: activePreset || '' }) || '';
           const pActDir = (!d.isConcealed && root.AfterglowCollages?.getHairPanelDirection)
             ? root.AfterglowCollages.getHairPanelDirection(d.idx - 1, frameCount, { isConcealed: false, veilTier: d.veilTier, noMirror: false, sceneText: pAct })
             : '';
