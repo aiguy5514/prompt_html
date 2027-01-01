@@ -1422,7 +1422,8 @@
       { id: 'style_decades', label: '👗 Fashion & Decade Styling (2×2)', keys: PS_MATRIX_KEY_MAP.style_decades || [] },
       { id: 'avant_garde', label: '🎨 Fine-Art & Lighting Concepts (2×2)', keys: PS_MATRIX_KEY_MAP.avant_garde || [] }
     ];
-    const curCatId = psCollageCat || 'all';
+    const curCatId = packGroups.some(g => g.id === psCollageCat) ? psCollageCat : 'all';
+    if (psCollageCat !== curCatId) psCollageCat = curCatId;
 
     const categorizeOpt = (arr, groups, classifyFn, selIdx) => {
       const buckets = groups.map(g => ({ label: g, items: [] }));
@@ -1474,7 +1475,13 @@
       const grp = packGroups.find(g => g.id === curCatId) || packGroups[0];
       return grp.keys.filter(k => COLLAGE_POSE_PACKS[k] && matchesSlice(k)).map(k => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`).join('');
     };
-    const sliceCount = Object.keys(COLLAGE_POSE_PACKS).filter(matchesSlice).length;
+    const sliceCount = Object.keys(COLLAGE_POSE_PACKS).filter(k => {
+      if (curCatId !== 'all') {
+        const grp = packGroups.find(g => g.id === curCatId);
+        if (!grp || !grp.keys.includes(k)) return false;
+      }
+      return matchesSlice(k);
+    }).length;
 
     const readMixes = () => {
       if (root.AfterglowVault?.getPoseMixes) return root.AfterglowVault.getPoseMixes();
@@ -1620,6 +1627,7 @@
       psQuickSlice = btn.dataset.slice || 'all';
       psCollageCat = 'all';
       renderPsCollageDirector(wrap, ctx);
+      ctx.save();
     }));
     card.querySelector('#psCollagePackSelect')?.addEventListener('change', e => {
       psCollagePack = e.target.value;
@@ -1634,11 +1642,11 @@
       const isSixPack = /^(?:six_panel_|ps_six_|pss_|psps_|psags_|pssds_|ps_duo_six_|balcony_breeze_six)/.test(psCollagePack);
       const isTripPack = /^(?:ps_trip_|pst_|pspt_|psagt_|pssdt_)/.test(psCollagePack);
       if (psCollageGridLayout === '2x3' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isSixPack) {
-        psCollagePack = 'six_panel_flirty_mix'; syncPsCustomPanelsFromPack(psCollagePack);
+        psCollagePack = 'six_panel_flirty_mix'; psCollageCat = 'all'; psQuickSlice = 'all'; syncPsCustomPanelsFromPack(psCollagePack);
       } else if (psCollageGridLayout === 'triptych' && psCollagePack !== 'auto' && psCollagePack !== 'custom' && !isTripPack) {
-        psCollagePack = 'ps_trip_solo_glance'; syncPsCustomPanelsFromPack(psCollagePack);
+        psCollagePack = 'ps_trip_solo_glance'; psCollageCat = 'all'; psQuickSlice = 'all'; syncPsCustomPanelsFromPack(psCollagePack);
       } else if ((psCollageGridLayout === '2x2' || psCollageGridLayout === 'set') && (isSixPack || isTripPack)) {
-        psCollagePack = 'casual_seductive'; syncPsCustomPanelsFromPack(psCollagePack);
+        psCollagePack = 'casual_seductive'; psCollageCat = 'all'; psQuickSlice = 'all'; syncPsCustomPanelsFromPack(psCollagePack);
       }
       renderPsCollageDirector(wrap, ctx);
       ctx.buildPrompt();
@@ -2263,6 +2271,8 @@
       tt: transferToggles,
       fsc: freeSeriesCount,
       pcp: psCollagePack,
+      pcc: psCollageCat,
+      pqs: psQuickSlice,
       pcpanels: psCustomPanels,
       pclh: psCollageLockHair,
       pclo: psCollageLockOutfit,
@@ -2282,6 +2292,8 @@
       if (raw.tt) Object.assign(transferToggles, raw.tt);
       if (raw.fsc >= 2 && raw.fsc <= 6) freeSeriesCount = Number(raw.fsc);
       if (raw.pcp) psCollagePack = raw.pcp;
+      if (typeof raw.pcc === 'string') psCollageCat = raw.pcc;
+      if (['all', '2x2', 'triptych', '2x3', 'solo', 'duo'].includes(raw.pqs)) psQuickSlice = raw.pqs;
       if (Array.isArray(raw.pcpanels) && raw.pcpanels.length) psCustomPanels = raw.pcpanels;
       if (raw.pclh !== undefined) psCollageLockHair = !!raw.pclh;
       if (raw.pclo !== undefined) psCollageLockOutfit = !!raw.pclo;

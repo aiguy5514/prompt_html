@@ -850,7 +850,18 @@
       .replace(/"/g, '&quot;');
   }
 
-  const studioCatState = {};
+  const STUDIO_CAT_STORAGE_KEY = 'afterglow-studio-collage-cats-v1';
+  const studioCatState = (() => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STUDIO_CAT_STORAGE_KEY) || '{}');
+      return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+    } catch (_) {
+      return {};
+    }
+  })();
+  const saveStudioCatState = () => {
+    try { localStorage.setItem(STUDIO_CAT_STORAGE_KEY, JSON.stringify(studioCatState)); } catch (_) {}
+  };
 
   function renderStudioCollageCard(opts) {
     const {
@@ -896,6 +907,7 @@
       byCat[c].push(k);
     });
     const activePackCat = activePack ? (activePack.cat || 'Collage Packs') : (cats[0] || '__all__');
+    const prevStudioCat = studioCatState[studio];
     if (!studioCatState[studio]) {
       studioCatState[studio] = activePackCat;
     } else if (studioCatState[studio] !== '__all__' && !byCat[studioCatState[studio]]) {
@@ -903,6 +915,7 @@
     } else if (studioCatState[studio] !== '__all__' && activePackKey && packs[activePackKey]?.cat !== studioCatState[studio]) {
       studioCatState[studio] = activePackCat;
     }
+    if (prevStudioCat && prevStudioCat !== studioCatState[studio]) saveStudioCatState();
     const curCat = studioCatState[studio];
 
     const card = document.createElement('div');
@@ -1048,6 +1061,7 @@
       catSel.addEventListener('change', e => {
         const nextCat = e.target.value;
         studioCatState[studio] = nextCat;
+        saveStudioCatState();
         const nextList = (nextCat === '__all__' || !byCat[nextCat]) ? packKeys : byCat[nextCat];
         const nextPack = nextList.includes(activePackKey) ? activePackKey : (nextList[0] || activePackKey);
         emitChange({ packKey: nextPack });

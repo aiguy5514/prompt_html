@@ -663,6 +663,7 @@
         wardrobeMode: ctx.getWardrobeMode(),
         activeHairMoisture: ctx.getMoisture(),
         activeRatio,
+        activeHairCat,
         customFaceNote,
         lockState: { ...lockState }
       };
@@ -672,6 +673,7 @@
       if (raw.wardrobeMode) ctx.setWardrobeMode(raw.wardrobeMode);
       if (raw.activeHairMoisture) ctx.setMoisture(raw.activeHairMoisture);
       if (raw.activeRatio) activeRatio = raw.activeRatio;
+      if (typeof raw.activeHairCat === 'string' && raw.activeHairCat) activeHairCat = raw.activeHairCat;
       if (typeof raw.customFaceNote === 'string') customFaceNote = raw.customFaceNote;
       if (raw.lockState) Object.assign(lockState, raw.lockState);
       ctx.values.aspect = { label: activeRatio, text: activeRatio };

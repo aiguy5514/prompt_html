@@ -2307,7 +2307,8 @@
     ).join('');
 
     const curPreset = ctx.values.salonCollageFlow?.text || 'journey';
-    const curCatId = salonPresetCat || 'all';
+    const curCatId = SALON_PRESET_GROUPS.some(g => g.id === salonPresetCat) ? salonPresetCat : 'all';
+    if (salonPresetCat !== curCatId) salonPresetCat = curCatId;
     const cleanSlCat = (lbl) => String(lbl || '').replace(/\s*\(\d+\s*Arcs?\)\s*$/i, '').replace(/\s*\((?:2×2|2×3|1×3)\)\s*$/i, '').trim();
     const matchesSlSlice = (k) => {
       if (salonQuickSlice === 'all') return true;
@@ -2332,7 +2333,8 @@
       const grp = SALON_PRESET_GROUPS.find(g => g.id === catId) || SALON_PRESET_GROUPS[0];
       return grp.items.filter(([v]) => matchesSlSlice(v)).map(([v, l]) => `<option value="${v}" ${curPreset === v ? 'selected' : ''}>${ctx.escapeHtml(l)}</option>`).join('');
     };
-    const slMatchCount = SALON_PRESET_GROUPS.reduce((a, g) => a + g.items.filter(([v]) => matchesSlSlice(v)).length, 0);
+    const slMatchCount = (curCatId === 'all' ? SALON_PRESET_GROUPS : SALON_PRESET_GROUPS.filter(g => g.id === curCatId))
+      .reduce((a, g) => a + g.items.filter(([v]) => matchesSlSlice(v)).length, 0);
 
     const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
     const panelPositions = panelCnt === 3
@@ -2540,12 +2542,16 @@
       const grp = SALON_PRESET_GROUPS.find(g => g.id === e.target.value);
       const firstVal = grp?.items?.[0]?.[0];
       if (firstVal && firstVal !== 'custom' && !grp.items.some(([v]) => v === curPreset)) applyPresetKey(firstVal);
-      else renderSalonCollageDirector(wrap, ctx);
+      else {
+        renderSalonCollageDirector(wrap, ctx);
+        ctx.save();
+      }
     });
     card.querySelectorAll('.sl-slice-chip').forEach(btn => btn.addEventListener('click', () => {
       salonQuickSlice = btn.dataset.slice || 'all';
       salonPresetCat = 'all';
       renderSalonCollageDirector(wrap, ctx);
+      ctx.save();
     }));
     card.querySelector('#collagePresetSelect')?.addEventListener('change', e => {
       const val = e.target.value;
@@ -2970,7 +2976,9 @@
       scok: salonCollageOutfitKey,
       scgk: salonCollageGlassesKey,
       scgl: salonCollageGridLayout,
-      ssg: salonStylistGender
+      ssg: salonStylistGender,
+      spc: salonPresetCat,
+      sqs: salonQuickSlice
     }),
 
     deserializeState(raw, ctx) {
@@ -3002,6 +3010,8 @@
       if (raw.scgk) salonCollageGlassesKey = raw.scgk;
       if (raw.scgl) salonCollageGridLayout = raw.scgl;
       if (raw.ssg === 'unisex' || raw.ssg === 'all_male') salonStylistGender = raw.ssg;
+      if (typeof raw.spc === 'string') salonPresetCat = raw.spc;
+      if (['all', '2x2', 'triptych', '2x3', 'barber', 'color_spa', 'razor'].includes(raw.sqs)) salonQuickSlice = raw.sqs;
       syncSalonStageWithSeatingMode(ctx);
     },
 
