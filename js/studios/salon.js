@@ -2735,7 +2735,7 @@
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapGlassesChk" ${salonCollageOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageCapeChk" ${!salonCollageNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${salonCollageNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>
-      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageStandingChk" ${salonStation === 'standing' ? 'checked' : ''}><span>🪑 Standing (${salonStation === 'standing' ? 'Standing' : 'Sitting'})</span></label>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageStandingChk" ${salonStation === 'standing' ? 'checked' : ''}><span>${salonStation === 'standing' ? '🧍 Posture: Standing' : '🪑 Posture: Sitting'}</span></label>
     `;
     wrap.appendChild(bustBar);
 

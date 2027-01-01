@@ -351,7 +351,13 @@
       const slot = ctx.el('finishCollageDirectorWrap') || host;
       slot.appendChild(window.AfterglowCollages.renderStudioCollageCard({
         studio: 'transformation', ...col,
-        onChange: (next) => { Object.assign(col, next); ctx.renderFields(); ctx.buildPrompt(); }
+        onChange: (next) => {
+          const postureChanged = next.standing !== col.standing;
+          Object.assign(col, next);
+          if (postureChanged) ctx.setPostureMode?.(col.standing ? 'standing' : 'sitting');
+          ctx.renderFields();
+          ctx.buildPrompt();
+        }
       }));
     }
   }

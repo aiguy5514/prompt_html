@@ -2031,7 +2031,7 @@
         </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="studioCollageStandingChk" ${standing ? 'checked' : ''}>
-          <span>🪑 Standing (${standing ? 'Standing' : 'Sitting'})</span>
+          <span>${standing ? '🧍 Posture: Standing' : '🪑 Posture: Sitting'}</span>
         </label>` : ''}
       </div>
       ${anyOverlap ? `
