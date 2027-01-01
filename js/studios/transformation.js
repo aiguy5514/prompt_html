@@ -108,7 +108,7 @@
   ];
 
   const col = {
-    gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false, standing: true,
+    gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false, standing: false,
     lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false,
     overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames'
   };
@@ -256,7 +256,7 @@
       tfPackObj?.cat || '', tfPackObj?.label || '', ...(tfPackObj?.panels || [])
     ].join(' ')));
     const applyTfNoCape = isTfHairCutCollage && !!col.noCape;
-    const tfCollageStanding = col.standing !== false;
+    const tfCollageStanding = !!col.standing;
     if (isCollage && window.AfterglowCollages) {
       const panels = window.AfterglowCollages.getResolvedPanels('transformation', col.packKey, col.gridLayout) || [];
       lines.push('', `TRANSFORMATION COLLAGE PANELS (${col.gridLayout.toUpperCase()}):`);
@@ -401,7 +401,7 @@
     rerenderFieldIds: new Set(['numImages']),
     serializeState: () => ({ col }),
     deserializeState: (o) => { if (o.col) Object.assign(col, o.col); },
-    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false, standing: true, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
+    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false, standing: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
     renderSpecialSection: (secId, host, ctx) => {
       if (secId === 'finish') mountCollageIfNeeded(host, ctx);
     },

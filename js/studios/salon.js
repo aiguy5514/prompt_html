@@ -2354,7 +2354,7 @@
   let freeSeriesCount = 4;
   let salonCollageHideBust = false;
   let salonCollageNoCape = false;
-  let salonCollageStanding = true;
+  let salonLastSeatedStation = 'chair';
   let salonCollageLockHair = true;
   let salonCollageLockOutfit = true;
   let salonCollageOverlapHair = false;
@@ -2735,7 +2735,7 @@
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapGlassesChk" ${salonCollageOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageCapeChk" ${!salonCollageNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${salonCollageNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>
-      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageStandingChk" ${salonCollageStanding ? 'checked' : ''}><span>🪑 Standing (${salonCollageStanding ? 'Standing' : 'Sitting'})</span></label>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageStandingChk" ${salonStation === 'standing' ? 'checked' : ''}><span>🪑 Standing (${salonStation === 'standing' ? 'Standing' : 'Sitting'})</span></label>
     `;
     wrap.appendChild(bustBar);
 
@@ -2891,7 +2891,17 @@
     bustBar.querySelector('#salonCollageOverlapGlassesChk')?.addEventListener('change', e => { salonCollageOverlapGlasses = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageHideBustChk')?.addEventListener('change', e => { salonCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageCapeChk')?.addEventListener('change', e => { salonCollageNoCape = !e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
-    bustBar.querySelector('#salonCollageStandingChk')?.addEventListener('change', e => { salonCollageStanding = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+    bustBar.querySelector('#salonCollageStandingChk')?.addEventListener('change', e => {
+      if (e.target.checked) {
+        if (salonStation !== 'standing') salonLastSeatedStation = salonStation;
+        salonStation = 'standing';
+      } else {
+        salonStation = salonLastSeatedStation === 'stool' ? 'stool' : 'chair';
+      }
+      syncSalonStageWithSeatingMode(ctx);
+      renderSalonCollageDirector(wrap, ctx);
+      ctx.buildPrompt();
+    });
   }
 
   const studioConfig = {
@@ -3244,7 +3254,7 @@
       salonCollageGridLayout = '2x2';
       salonCollageHideBust = false;
       salonCollageNoCape = false;
-      salonCollageStanding = true;
+      salonLastSeatedStation = 'chair';
       salonCollageLockHair = true;
       salonCollageLockOutfit = true;
       salonCollageOverlapHair = false;
@@ -3276,7 +3286,6 @@
       fsc: freeSeriesCount,
       sch: salonCollageHideBust,
       scnc: salonCollageNoCape,
-      scst: salonCollageStanding,
       sclh: salonCollageLockHair,
       sclo: salonCollageLockOutfit,
       scoh: salonCollageOverlapHair,
@@ -3311,7 +3320,6 @@
       if (raw.fsc >= 2 && raw.fsc <= 6) freeSeriesCount = Number(raw.fsc);
       if (raw.sch !== undefined) salonCollageHideBust = !!raw.sch;
       if (raw.scnc !== undefined) salonCollageNoCape = !!raw.scnc;
-      if (raw.scst !== undefined) salonCollageStanding = !!raw.scst;
       if (raw.sclh !== undefined) salonCollageLockHair = !!raw.sclh;
       if (raw.sclo !== undefined) salonCollageLockOutfit = !!raw.sclo;
       if (raw.scoh !== undefined) salonCollageOverlapHair = !!raw.scoh;
@@ -3339,9 +3347,9 @@
       const stageLabelVal = values.salonStage?.label || '';
       const isFemaleModelBarber = (salonRole === 'barber');
       const isCollageOut = (outputType === 'collage');
-      const isStool = isCollageOut ? (!salonCollageStanding && salonStation === 'stool') : (salonStation === 'stool');
-      const isStanding = isCollageOut ? !!salonCollageStanding : (salonStation === 'standing');
-      const isChair = !isStanding && !isStool;
+      const isStool = (salonStation === 'stool');
+      const isStanding = (salonStation === 'standing');
+      const isChair = (salonStation === 'chair');
       const S = t => (checkState.noMirror ? sanitizeMirrorProse(t) : t);
 
       const sanitizeStool = (text) => {
@@ -4005,7 +4013,7 @@
       if (isOverComb) salonNegatives.push('clipper fused with comb, scissors fused with comb, two tools in one hand, melted comb teeth');
       if (!isFemaleModelBarber && !isCapeRevealing && !salonOv.outfitDesc) salonNegatives.push('exposed shirt under closed cape, visible crop top or denim shorts under closed cape');
       if (isCollageNoCape && root.AfterglowCollages?.getCapeToggleNegatives) salonNegatives.push(...root.AfterglowCollages.getCapeToggleNegatives(true));
-      if (root.AfterglowCollages?.getPostureNegatives) salonNegatives.push(...root.AfterglowCollages.getPostureNegatives(isStanding));
+      if (isCollageOut && root.AfterglowCollages?.getPostureNegatives) salonNegatives.push(...root.AfterglowCollages.getPostureNegatives(isStanding));
       if (outputType === 'collage' && salonCollageOverlapGlasses && salonCollageGlassesKey === 'none') salonNegatives.push('eyeglasses, sunglasses, glasses, spectacles');
       if (outputType === 'collage' && salonCollageHideBust && root.AfterglowCollages?.getBustNegatives) salonNegatives.push(...root.AfterglowCollages.getBustNegatives(true));
       if (isSoloClient) salonNegatives.push('barber standing beside chair, hair stylist hands touching hair');

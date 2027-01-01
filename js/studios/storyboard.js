@@ -285,7 +285,7 @@
   let outputMode = 'pack';
   let sbHideBust = false;
   let sbNoCape = false;
-  let sbStanding = true;  // true = standing, false = sitting
+  let sbStanding = false;  // false = sitting (default), true = standing
   let sbLockHair = true;
   let sbLockOutfit = true;
   let sbOverlapHair = false;
@@ -697,13 +697,8 @@
               ${(() => {
                 const sbResText = [ctx.val('sbVenue'), ctx.val('sbCapeWrap'), ...frames.slice(0, frameCount).map(fr => `${sbFrameActions[fr?.actIdx]?.label || ''} ${sbFrameActions[fr?.actIdx]?.text || ''} ${fr?.note || ''}`)].join(' ');
                 return root.AfterglowCollages?.isHairCuttingText?.(sbResText)
-                  ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridCapeChk" ${!sbNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${sbNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>`
-                  : '';
-              })()}
-              ${(() => {
-                const sbResText = [ctx.val('sbVenue'), ctx.val('sbCapeWrap'), ...frames.slice(0, frameCount).map(fr => `${sbFrameActions[fr?.actIdx]?.label || ''} ${sbFrameActions[fr?.actIdx]?.text || ''} ${fr?.note || ''}`)].join(' ');
-                return root.AfterglowCollages?.isHairCuttingText?.(sbResText)
-                  ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridStandingChk" ${sbStanding ? 'checked' : ''}><span>🪑 Standing (${!sbStanding ? 'Sitting' : 'Standing'})</span></label>`
+                  ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridCapeChk" ${!sbNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${sbNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>
+                     <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridStandingChk" ${sbStanding ? 'checked' : ''}><span>🪑 Standing (${sbStanding ? 'Standing' : 'Sitting'})</span></label>`
                   : '';
               })()}
             </div>
@@ -730,7 +725,7 @@
         gridCard.querySelector('#sbGridUploadedGlassesSel')?.addEventListener('change', e => { sbGlassesKey = e.target.value; ctx.buildPrompt(); });
         gridCard.querySelector('#sbGridHideBustChk')?.addEventListener('change', e => { sbHideBust = !!e.target.checked; ctx.buildPrompt(); });
         gridCard.querySelector('#sbGridCapeChk')?.addEventListener('change', e => { sbNoCape = !e.target.checked; ctx.renderFields(); ctx.buildPrompt(); });
-        gridCard.querySelector('#sbGridStandingChk')?.addEventListener('change', e => { sbStanding = !e.target.checked; ctx.renderFields(); ctx.buildPrompt(); });
+        gridCard.querySelector('#sbGridStandingChk')?.addEventListener('change', e => { sbStanding = !!e.target.checked; ctx.renderFields(); ctx.buildPrompt(); });
         sp.appendChild(gridCard);
 
         const sceneHost = document.createElement('div');
@@ -750,6 +745,7 @@
       if (p.col) {
         if (p.col.hb !== undefined) sbHideBust = !!p.col.hb;
         if (p.col.nc !== undefined) sbNoCape = !!p.col.nc;
+        if (p.col.st !== undefined) sbStanding = !!p.col.st;
         if (p.col.lh !== undefined) sbLockHair = !!p.col.lh;
         if (p.col.lo !== undefined) sbLockOutfit = !!p.col.lo;
         if (p.col.oh !== undefined) sbOverlapHair = !!p.col.oh;
@@ -787,6 +783,7 @@
       activeShotTab = 'all';
       sbHideBust = false;
       sbNoCape = false;
+      sbStanding = false;
       sbLockHair = true;
       sbLockOutfit = true;
       sbOverlapHair = false;
@@ -809,7 +806,7 @@
 
     serializeState: () => ({
       fc: frameCount, om: outputMode, ast: activeShotTab, cs: sbChecks, fr: frames,
-      col: { hb: sbHideBust, nc: sbNoCape, lh: sbLockHair, lo: sbLockOutfit, oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses, hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey }
+      col: { hb: sbHideBust, nc: sbNoCape, st: sbStanding, lh: sbLockHair, lo: sbLockOutfit, oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses, hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey }
     }),
 
     deserializeState(raw) {
@@ -837,6 +834,7 @@
       if (raw.col) {
         if (raw.col.hb !== undefined) sbHideBust = !!raw.col.hb;
         if (raw.col.nc !== undefined) sbNoCape = !!raw.col.nc;
+        if (raw.col.st !== undefined) sbStanding = !!raw.col.st;
         if (raw.col.lh !== undefined) sbLockHair = !!raw.col.lh;
         if (raw.col.lo !== undefined) sbLockOutfit = !!raw.col.lo;
         if (raw.col.oh !== undefined) sbOverlapHair = !!raw.col.oh;
@@ -853,7 +851,7 @@
       frameCount,
       outputMode,
       frames: frames.slice(0, frameCount).map(f => ({ ...f })),
-      col: { hb: sbHideBust, nc: sbNoCape, lh: sbLockHair, lo: sbLockOutfit, oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses, hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey },
+      col: { hb: sbHideBust, nc: sbNoCape, st: sbStanding, lh: sbLockHair, lo: sbLockOutfit, oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses, hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey },
       global: { wardrobeMode: ctx.getWardrobeMode(), sbHairMoisture: ctx.getMoisture() }
     }),
 

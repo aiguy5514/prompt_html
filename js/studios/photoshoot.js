@@ -1317,7 +1317,7 @@
   let psCollageGridLayout = '2x2';
   let psCollageHideBust = false;
   let psCollageNoCape = false;
-  let psCollageStanding = true;  // true = standing, false = sitting
+  let psCollageStanding = false;  // false = sitting (default), true = standing
   let psCollagePresetHairKey = 'butterfly';
   let psCollagePresetOutfitKey = 'charcoal_zip';
   let psCollagePresetGlassesKey = 'clear_frames';
@@ -2063,7 +2063,7 @@
     card.querySelector('#psCollageOverlapGlassesChk')?.addEventListener('change', e => { psCollageOverlapGlasses = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageHideBustChk')?.addEventListener('change', e => { psCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
     card.querySelector('#psCollageCapeChk')?.addEventListener('change', e => { psCollageNoCape = !e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
-    card.querySelector('#psCollageStandingChk')?.addEventListener('change', e => { psCollageStanding = !e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+    card.querySelector('#psCollageStandingChk')?.addEventListener('change', e => { psCollageStanding = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedHairSelect')?.addEventListener('change', e => { psCollagePresetHairKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedOutfitSelect')?.addEventListener('change', e => { psCollagePresetOutfitKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedGlassesSelect')?.addEventListener('change', e => { psCollagePresetGlassesKey = e.target.value; ctx.buildPrompt(); });
@@ -2655,6 +2655,7 @@
       psCollageGridLayout = '2x2';
       psCollageHideBust = false;
       psCollageNoCape = false;
+      psCollageStanding = false;
       psCollagePresetHairKey = 'butterfly';
       psCollagePresetOutfitKey = 'charcoal_zip';
       psCollagePresetGlassesKey = 'clear_frames';
@@ -2690,6 +2691,7 @@
       pcgl: psCollageGridLayout,
       pchb: psCollageHideBust,
       pcnc: psCollageNoCape,
+      pcst: psCollageStanding,
       pcph: psCollagePresetHairKey,
       pcpo: psCollagePresetOutfitKey,
       pcpg: psCollagePresetGlassesKey
@@ -2712,6 +2714,7 @@
       if (raw.pcgl) psCollageGridLayout = raw.pcgl;
       if (raw.pchb !== undefined) psCollageHideBust = !!raw.pchb;
       if (raw.pcnc !== undefined) psCollageNoCape = !!raw.pcnc;
+      if (raw.pcst !== undefined) psCollageStanding = !!raw.pcst;
       if (raw.pcph) psCollagePresetHairKey = raw.pcph;
       if (raw.pcpo) psCollagePresetOutfitKey = raw.pcpo;
       if (raw.pcpg) psCollagePresetGlassesKey = raw.pcpg;

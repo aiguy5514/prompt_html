@@ -1082,13 +1082,13 @@
       : [];
   }
 
-  function getPostureClause(standing = true) {
+  function getPostureClause(standing = false) {
     return standing
       ? 'POSTURE LOCK (STANDING): The subject is standing upright throughout the haircut — natural grounded standing stance on both feet, no salon chair, barber chair, stool, or seated pose.'
       : 'POSTURE LOCK (SEATED / SITTING): The subject is seated (sitting) in a salon chair or stool throughout the haircut — no standing pose.';
   }
 
-  function getPostureNegatives(standing = true) {
+  function getPostureNegatives(standing = false) {
     return standing
       ? ['seated client', 'sitting in a salon chair', 'salon chair', 'barber chair', 'hydraulic chair', 'stool', 'seated pose']
       : ['standing client', 'standing pose', 'standing haircut', 'upright standing stance'];
@@ -1797,7 +1797,7 @@
       packKey,
       hideBust = false,
       noCape = false,
-      standing = true,
+      standing = false,
       lockHair = true,
       lockOutfit = true,
       overlapLook = false,
@@ -1918,8 +1918,7 @@
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="studioCollageCapeChk" ${!noCape ? 'checked' : ''}>
           <span>💈 Cutting Cape (${noCape ? 'OFF — Hair on Clothes' : 'ON'})</span>
-        </label>` : ''}
-        ${isHairRelatedPack(studio, activePackKey) ? `
+        </label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
           <input type="checkbox" id="studioCollageStandingChk" ${standing ? 'checked' : ''}>
           <span>🪑 Standing (${standing ? 'Standing' : 'Sitting'})</span>
