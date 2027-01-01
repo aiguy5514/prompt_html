@@ -3582,6 +3582,20 @@
         ? (/straight[- ]razor|shavette|beard.*shave|armpit.*shave|chest.*shave|body.*shave|nape.*shave|foil\s*shaver|underarm.*shav|warm\s*lather.*razor/i.test(stageOnlyBlob) && !/scissor|shears|blunt\s*cut|big[- ]chop|crown\s*layer|buzz\s*cut|hair\s*clippings/i.test(stageOnlyBlob))
         : (activeToolList.every(t => ['razor', 'shaver', 'duster'].includes(t)) && !/scissor|shears|clipper|trimmer/i.test(stageCheckBlob)));
       const salonSurfaceMode = isBladeShaveOnly ? 'lather_shave' : (salonHairMoisture === 'dry' ? 'dry_haircut' : '');
+      const shaveScopeBlob = (outputType === 'collage')
+        ? `${stageOnlyBlob} ${activeSalonFrames.join(' ')}`
+        : stageOnlyBlob;
+      const hasArmpitShave = !isFemaleModelBarber && /\b(?:armpit|underarm)\b[^.;]*\b(?:shav|razor|lather)\b|\b(?:armpit_shave)\b/i.test(shaveScopeBlob);
+      const hasChestShave = !isFemaleModelBarber && /\b(?:chest|d[eé]colletage|collarbone)\b[^.;]*\b(?:shav|razor|lather)\b|\b(?:chest_hair_shave)\b/i.test(shaveScopeBlob);
+      const hasBodyShave = !isFemaleModelBarber && /\b(?:body\s+hair\s+shave|body_hair_shave|shoulders?,?\s*(?:and\s+)?arms?[^.;]*shav|full\s+body\s+hair\s+shave)\b/i.test(shaveScopeBlob);
+      const isBodyShaveActive = hasArmpitShave || hasChestShave || hasBodyShave;
+      const shaveExposeParts = [];
+      if (hasArmpitShave) shaveExposeParts.push('bare unobstructed underarms (sleeveless open-armhole clearance — zero sleeves or straps covering the underarm)');
+      if (hasChestShave) shaveExposeParts.push('bare unobstructed upper chest & collarbones (open low neckline / pushed-back collar — zero high-neck fabric covering the chest)');
+      if (hasBodyShave) shaveExposeParts.push('bare unobstructed shoulders and arms (sleeves/straps cleared off the shaved skin — zero covering fabric)');
+      const shaveExposureDirective = isBodyShaveActive
+        ? `SHAVING ZONE EXPOSURE (OVERRIDES REFERENCE CLOTHES): Keep ${shaveExposeParts.join('; ')}. Adjust, drop, or replace sleeves/high-necklines from the reference photo's clothing cleanly so the active shaving zone is 100% bare, lathered/damp, and directly accessible to the blade (never let long sleeves, high collars, jackets, or sarees cover the shaved skin).`
+        : '';
 
       const moistureDescriptions = {
         dry: (isExplicitWetStage || isExplicitWetCut) ? 'light transitional moisture where active misting appears before finishing dry' : 'completely dry and styled with natural bounce, airy volume, smooth strand separation, and zero wetness',
@@ -3679,7 +3693,9 @@
           if (salonCollageOverlapOutfit && salonCollageOutfitKey !== 'keep') ex.push('wardrobe');
           if (salonCollageOverlapGlasses && salonCollageGlassesKey !== 'keep') ex.push('accessories');
         }
+        if (isBodyShaveActive) ex.push('wardrobe');
         root.AfterglowRefPicker.getSelectiveRefBullets(refDirectives, ['hairTexture', 'hairColor', 'wardrobe', 'makeup', 'accessories', 'pose', 'background'], ex).forEach(b => lines.push(b));
+        if (isBodyShaveActive) lines.push(`• ${shaveExposureDirective}`);
       }
       lines.push('');
 
@@ -3853,8 +3869,11 @@
         lines.push('BARBER LOTIONS, TONICS & SKIN TREATMENT', `• Barber treatment: ${isAiFace ? neutralizeHeritageForAiFace(salonLotionVal) : salonLotionVal}.`, '');
       }
 
+      if (isBodyShaveActive && !(refDirectives?.hasAnyFeature && !isAiFace)) {
+        lines.push(shaveExposureDirective, '');
+      }
       const isCollageNoCape = (outputType === 'collage' && salonCollageNoCape);
-      const isSalonRefWardrobe = !!root.AfterglowRefPicker?.isFeatureInherited?.('wardrobe');
+      const isSalonRefWardrobe = !isBodyShaveActive && !!root.AfterglowRefPicker?.isFeatureInherited?.('wardrobe');
       const selectedClothesDesc = salonOv.outfitDesc
         ? salonOv.outfitDesc
         : (isSalonRefWardrobe
@@ -4037,6 +4056,12 @@
       }
       if (isOverComb) salonNegatives.push('clipper fused with comb, scissors fused with comb, two tools in one hand, melted comb teeth');
       if (!isFemaleModelBarber && !isCapeRevealing && !salonOv.outfitDesc) salonNegatives.push('exposed shirt under closed cape, visible crop top or denim shorts under closed cape');
+      if (isBodyShaveActive) {
+        if (hasArmpitShave) salonNegatives.push('sleeves covering underarm, shirt blocking armpit shave, clothed armpit');
+        if (hasChestShave) salonNegatives.push('high-neck collar covering chest shave, shirt covering upper chest during razor pass');
+        if (hasBodyShave) salonNegatives.push('jacket or sleeves covering shoulders and arms during body shave');
+        salonNegatives.push('reference photo clothes blocking the active shaving zone');
+      }
       if (isCollageNoCape && root.AfterglowCollages?.getCapeToggleNegatives) salonNegatives.push(...root.AfterglowCollages.getCapeToggleNegatives(true));
       if (isCollageOut && root.AfterglowCollages?.getPostureNegatives) salonNegatives.push(...root.AfterglowCollages.getPostureNegatives(isStanding));
       if (outputType === 'collage' && salonCollageOverlapGlasses && salonCollageGlassesKey === 'none') salonNegatives.push('eyeglasses, sunglasses, glasses, spectacles');
