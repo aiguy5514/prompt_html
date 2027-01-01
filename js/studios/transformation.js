@@ -254,13 +254,16 @@
     if (isCollage && window.AfterglowCollages) {
       const panels = window.AfterglowCollages.getResolvedPanels('transformation', col.packKey, col.gridLayout) || [];
       lines.push('', `TRANSFORMATION COLLAGE PANELS (${col.gridLayout.toUpperCase()}):`);
-      panels.forEach(pl => {
+      panels.forEach((pl, idx) => {
         const cleaned = (col.noCape && window.AfterglowCollages.stripCapeProse) ? window.AfterglowCollages.stripCapeProse(cleanAi(pl)) : cleanAi(pl);
-        lines.push('• ' + cleaned);
+        const pAct = window.AfterglowCollages.getHairPanelDirection?.(idx, panels.length, { isConcealed: isHidden, veilTier, noMirror: false, sceneText: cleaned }) || '';
+        lines.push('• ' + cleaned + (pAct ? ' ' + pAct : ''));
       });
       const ovC = window.AfterglowCollages.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
       if (ovC) lines.push(ovC);
       if (window.AfterglowCollages.getContinuityLockClause) lines.push(window.AfterglowCollages.getContinuityLockClause(col.lockHair, col.lockOutfit));
+      const tfActingRule = window.AfterglowCollages.getCollageActingRule?.(isHidden);
+      if (tfActingRule) lines.push(tfActingRule);
       const capeC = window.AfterglowCollages.getCapeToggleClause?.(!!col.noCape, afterOutfitText);
       if (capeC) lines.push(capeC);
       const bustC = window.AfterglowCollages.getBustFramingClause?.(col.hideBust);

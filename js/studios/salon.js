@@ -2324,9 +2324,9 @@
       talcum_neck_duster: `Post-cut barber cleanup: sweeping soft wooden-handled horsehair talcum powder duster gently around client's neck and ${c}.`,
       cape_hair_dusting: `Station cleanup ritual: wide barber brush sweeping freshly fallen clippings off draped ${c}.`,
       handheld_mirror_reveal: noMirror ? `Post-cut reveal: rear 3/4 view showcasing finished silhouette and neckline of ${h}.` : `Dual-mirror reveal: male barber holding oval handheld mirror behind head showing rear silhouette of ${h} in wall mirror.`,
-      front_mirror_admire: `Joyful reveal: client ${noMirror ? 'facing forward' : 'looking in station mirror'} admiring silky bounce of ${h} under ${l}.${veilClause}`,
+      front_mirror_admire: `Candid reveal: client ${noMirror ? 'angled 3/4 forward' : 'checking the station mirror'} inspecting neckline and movement of ${h} with an unforced closed-lip half-smile under ${l}.${veilClause}`,
       side_profile_check: `Three-quarter inspection (${cam}): client turning 45 degrees showcasing side silhouette of ${h}.${veilClause}`,
-      barber_satisfied_finish: `Craftsman satisfaction: ${isSolo ? 'client seated in chair showcasing ' + h : 'male barber wiping shears on towel beside client'} in ${v} (${shopCrowd}).${veilClause}`,
+      barber_satisfied_finish: `Quiet closing beat: ${isSolo ? 'client seated in chair turning 3/4 forward showcasing ' + h : 'male barber wiping shears on towel beside client with calm satisfied focus'} in ${v} (${shopCrowd}).${veilClause}`,
       macro_hands_tools: `Cinematic macro insert: tight macro focus on barber's fingers clamping ${h} beside gleaming Japanese shears and carbon comb teeth.`,
       over_shoulder_mirror: `Cinematic perspective (${cam}): over-the-shoulder angle looking past barber toward seated client and silhouette of ${h} in ${l}.${veilClause}`,
       wide_shop_bustle: `Wide environmental storytelling (${cam}): full styling station in ${v} with client draped in ${c}, ${d}, and ${shopCrowd}.`,
@@ -3772,12 +3772,16 @@
         lines.push(`Seating setup: The female client is perched on a ${stoolTypeVal.replace(/^(?:a|an|the)\s+/i, '')}, backless with zero headrest or armrests.`);
         if (!isSoloClient) lines.push(`Barber proximity & body contact: The male barber stands directly behind her, ${stoolProxVal}.`);
         lines.push(isSoloClient ? 'Active hair work: the female client sits calmly as a solo subject.' : `Active hair work: ${stageText}.`);
-        lines.push(`Client posture & expression: ${stoolPostVal}.${(cleanSalonExpr && !(isFaceHidden || salonVeilTier === '95_100' || salonVeilTier === '80_85')) ? ' Client facial reaction: ' + cleanSalonExpr + '.' : ''}`, '');
+        lines.push(outputType === 'collage'
+          ? `Baseline client posture & expression (individual panels adjust head angle & gaze naturally): ${stoolPostVal}.${(cleanSalonExpr && !(isFaceHidden || salonVeilTier === '95_100' || salonVeilTier === '80_85')) ? ' Client facial reaction: ' + cleanSalonExpr + '.' : ''}`
+          : `Client posture & expression: ${stoolPostVal}.${(cleanSalonExpr && !(isFaceHidden || salonVeilTier === '95_100' || salonVeilTier === '80_85')) ? ' Client facial reaction: ' + cleanSalonExpr + '.' : ''}`, '');
       } else {
         lines.push('HAIRCUT STAGE & ACTIVE ACTION');
         lines.push(isSoloClient ? 'Haircut progress: the female client sits calmly as a solo subject.' : `Haircut progress: ${stageText}.`);
         const cPose = root.AfterglowRefPicker?.isFeatureInherited('pose') ? root.AfterglowRefPicker.getInheritedFieldText('pose') : sanitizeHiddenFaceText(S(val('salonChairPose')), hideEyes, salonVeilTier, salonObfuscMode);
-        if (cPose) lines.push(`Client chair pose & body posture: ${cPose}.`);
+        if (cPose) lines.push(outputType === 'collage'
+          ? `Baseline client chair posture (individual panels adjust head angle & gaze naturally): ${cPose}.`
+          : `Client chair pose & body posture: ${cPose}.`);
         if (cleanSalonExpr && !(isFaceHidden || salonVeilTier === '95_100' || salonVeilTier === '80_85')) lines.push(`Client expression & reaction: ${cleanSalonExpr}.`);
         lines.push('');
         lines.push(isSoloClient ? 'SOLO CLIENT PRESENCE' : 'BARBER / STYLIST PRESENCE');
@@ -3843,7 +3847,9 @@
       lines.push(checkState.noMirror ? 'CAMERA PERSPECTIVE & LIGHTING' : 'CAMERA, MIRROR PERSPECTIVE & LIGHTING');
       lines.push(hasSalonObfusc
         ? `Camera framing: deferred to active Face Privacy & Concealment directive above. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`
-        : `MANDATORY CAMERA OVERRIDE (re-shoot from this exact new camera position): Camera angle: ${cameraText}. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`, '');
+        : (outputType === 'collage'
+          ? `Baseline camera & lighting (each panel below varies camera side & head angle naturally): ${cameraText}. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`
+          : `MANDATORY CAMERA OVERRIDE (re-shoot from this exact new camera position): Camera angle: ${cameraText}. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`), '');
 
       lines.push(isFemaleModelBarber ? 'MODEL BARBER WARDROBE & STYLING' : (isCollageNoCape ? 'CLIENT WARDROBE & STYLING (NO CAPE — EXPOSED)' : 'CLIENT UNDER-CAPE WARDROBE & STYLING'));
       const isCapeRevealing = isCollageNoCape || values.salonCape?.cat === 'reveal' || isNoCapeOrStandingSpecial || /translucent frosted|sheer|loosely draped|partially unsnapped|parted|no barber cape/i.test(val('salonCape'));
@@ -3881,13 +3887,19 @@
           return isStanding ? sanitizeStanding(r) : (isStool ? sanitizeStool(r) : r);
         };
         const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
+        const suppressPanelActing = isFaceHidden || isSalon80_85 || isSalon95_100;
         if (salonForgedPanels && salonForgedPanels.length) {
-          salonForgedPanels.slice(0, panelCnt).forEach(p => lines.push(p, ''));
+          salonForgedPanels.slice(0, panelCnt).forEach((p, idx) => {
+            const pAct = root.AfterglowCollages?.getHairPanelDirection?.(idx, panelCnt, { isConcealed: suppressPanelActing, veilTier: salonVeilTier, noMirror: !!checkState.noMirror, sceneText: p }) || '';
+            lines.push(pAct ? `${p} ${pAct}` : p, '');
+          });
         } else {
           for (let i = 0; i < panelCnt; i++) {
             const fid = fIds[i] || (i === 4 ? 'side_profile_check' : 'front_mirror_admire');
             const flbl = cleanUiLabel(fLbls[i] || (i === 4 ? 'Side Profile Check' : 'Mirror Reveal')).toUpperCase();
-            lines.push(`• FRAME ${i + 1} — ${flbl}:\n${cleanDir(fid)}`, '');
+            const dirText = cleanDir(fid);
+            const pAct = root.AfterglowCollages?.getHairPanelDirection?.(i, panelCnt, { isConcealed: suppressPanelActing, veilTier: salonVeilTier, noMirror: !!checkState.noMirror, sceneText: dirText }) || '';
+            lines.push(`• FRAME ${i + 1} — ${flbl}:\n${dirText}${pAct ? ' ' + pAct : ''}`, '');
           }
         }
         if (root.AfterglowCollages?.getOverlapLookClause) {
@@ -3895,6 +3907,8 @@
           if (ov) lines.push(ov);
         }
         if (root.AfterglowCollages?.getContinuityLockClause) lines.push(root.AfterglowCollages.getContinuityLockClause(salonCollageLockHair, salonCollageLockOutfit));
+        const actingRule = root.AfterglowCollages?.getCollageActingRule?.(suppressPanelActing);
+        if (actingRule) lines.push(actingRule);
         if (root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(salonCollageHideBust));
         lines.push('');
       }

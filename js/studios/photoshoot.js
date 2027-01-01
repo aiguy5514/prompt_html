@@ -3079,16 +3079,25 @@
         if (psCollageLockHair) lines.push(`HAIRCUT LOCK ACROSS ALL PANELS: Every single panel must feature the exact selected haircut — ${psSelHairName}.`);
         if (psCollageLockOutfit) lines.push(`OUTFIT LOCK ACROSS ALL PANELS: Every single panel must keep the exact same wardrobe/outfit styling without unrequested swaps.`);
         const stripPsCape = (s) => (psCollageNoCape && root.AfterglowCollages?.stripCapeProse) ? root.AfterglowCollages.stripCapeProse(s) : s;
+        const isHairPsPack = /^psce_|haircut|salon|barber|blowout|bangs|bob|pixie|wolf|butterfly|shag/i.test(psCollagePack + ' ' + (pack?.label || ''));
+        const addPsActing = (line, idx) => {
+          if (!isHairPsPack || hideEyes || !root.AfterglowCollages?.getHairPanelDirection) return line;
+          if (/\b(?:smirk|wink|half-smile|smile|laugh|lip-bite|gaze|eyes\b)/i.test(line)) return line;
+          const act = root.AfterglowCollages.getHairPanelDirection(idx, panelCount, { isConcealed: hideEyes, veilTier: psTier, noMirror: !!checkState.noMirror, sceneText: line });
+          return act ? `${line} ${act}` : line;
+        };
         if (psForgedPanels && psForgedPanels.length) {
-          psForgedPanels.slice(0, panelCount).forEach(p => lines.push(stripPsCape(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode))));
-        } else if (psCollagePack !== 'custom' && pack && pack.panels.length) pack.panels.slice(0, panelCount).forEach(p => lines.push(stripPsCape(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode))));
+          psForgedPanels.slice(0, panelCount).forEach((p, idx) => lines.push(addPsActing(stripPsCape(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)), idx)));
+        } else if (psCollagePack !== 'custom' && pack && pack.panels.length) pack.panels.slice(0, panelCount).forEach((p, idx) => lines.push(addPsActing(stripPsCape(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(p) : p, hideEyes, psTier, psObfuscMode)), idx)));
         else {
           for (let i = 0; i < panelCount; i++) {
             const pSt = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
             const rawPanelLine = `PANEL ${i + 1} (${panelPositions[i]}): Pose: ${pose[pSt.poseIdx]?.text || ''}. Expression: ${expression[pSt.exprIdx]?.text || ''}.`;
-            lines.push(stripPsCape(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(rawPanelLine) : rawPanelLine, hideEyes, psTier, psObfuscMode)));
+            lines.push(addPsActing(stripPsCape(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(rawPanelLine) : rawPanelLine, hideEyes, psTier, psObfuscMode)), i));
           }
         }
+        const psActingRule = (isHairPsPack && !hideEyes) ? root.AfterglowCollages?.getCollageActingRule?.(false) : '';
+        if (psActingRule) lines.push(psActingRule);
         const psEffClothes = overlapOutfitObj?.outfitDesc || (isRefWardrobe ? (root.AfterglowRefPicker.getInheritedFieldText?.('wardrobe') || 'the exact outfit and clothing from the reference photo') : outfitSummary);
         if (psCollageNoCape && root.AfterglowCollages?.getCapeToggleClause) lines.push(root.AfterglowCollages.getCapeToggleClause(true, psEffClothes));
         if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(psCollageHideBust));

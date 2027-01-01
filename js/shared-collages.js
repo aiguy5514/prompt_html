@@ -1078,6 +1078,54 @@
       : [];
   }
 
+  function getHairPanelDirection(idx, total, opts = {}) {
+    const { isConcealed = false, veilTier = 'auto', noMirror = false, sceneText = '' } = opts;
+    if (isConcealed || veilTier === '80_85' || veilTier === '95_100') return '';
+    const isBasin = /shampoo basin|washbasin|backwash basin|reclined.*basin/i.test(sceneText || '');
+    if (isBasin) {
+      return (veilTier === '40_45' || veilTier === '50' || veilTier === '65_70')
+        ? 'Facing & acting: relaxed reclined jawline angle, calm softened brow, serene resting composure.'
+        : 'Facing & acting: relaxed reclined 3/4 side view showing face clearly above the basin rim, soft brows, eyes comfortably closed or drifting serenely with calm neutral lips.';
+    }
+    const isPartialVeil = (veilTier === '40_45' || veilTier === '50' || veilTier === '65_70');
+    if (isPartialVeil) {
+      const partial = total === 3
+        ? ['3/4-front camera side, chin level, calm resting poise', '45° side-front angle keeping jaw & cheek visible beside hands, slight head tilt', '3/4-front closing angle, chin lifted slightly, soft closed-lip half-smile']
+        : total === 6
+          ? ['3/4-front opening angle, chin level, calm resting poise', 'soft front-angled view, subtle head tilt, relaxed composure', '45° side-front angle beside active hands, calm focused jaw line', 'crisp 75–90° profile highlighting jawline and cut perimeter', 'elevated 3/4 check angle catching hair motion and contour', 'natural 3/4-front closing angle, chin lifted slightly, soft half-smile']
+          : ['3/4-front eye-level camera side, chin level, calm resting poise', '45° side-front angle keeping cheek & jawline clear beside hands, slight head tilt', 'crisp 60–90° profile tracing jawline and cut perimeter, relaxed mouth', 'natural 3/4-front reveal, chin lifted slightly, subtle unforced half-smile'];
+      return `Facing & acting: ${partial[idx % partial.length]}.`;
+    }
+    const revealVerb = noMirror ? '3/4-front facing toward the lens' : '3/4-front mirror/lens reveal';
+    const cues = total === 3
+      ? [
+          '3/4-front eye-level camera side, chin level, calm expectant eye-line and relaxed neutral closed-lip composure',
+          '45° side-front angle keeping her face clearly visible alongside hands/tools, slight natural head tilt, attentive gaze drifting softly toward the mirror or blade work',
+          `natural ${revealVerb}, chin lifted ~10°, subtle unforced closed-lip half-smile with warm genuine eyes (zero forced stock grin)`
+        ]
+      : total === 6
+        ? [
+            'relaxed 3/4-front opening angle, face oriented cleanly toward the camera side, chin level, calm curious eye-line, neutral closed lips',
+            'soft front-angled view during prep/sectioning, subtle head tilt, relaxed brow and quiet candid stillness',
+            '45° side-front action framing keeping her face clearly visible beside active hands/tools, gaze tracking movement naturally',
+            'crisp 75–90° side-profile close-up tracing jawline and cut perimeter cleanly, calm resting expression',
+            'slightly elevated 3/4 check angle catching hair movement and facial contour, soft natural parted-lip candid reaction',
+            `confident natural ${revealVerb}, chin lifted softly, unforced half-smile with authentic cheek warmth (zero stiff grin)`
+          ]
+        : [
+            '3/4-front eye-level camera side, face clearly oriented toward the camera side, chin level, calm expectant gaze, relaxed brow, neutral closed-lip composure',
+            '45° side-front angle keeping her face clearly visible alongside hands/tools, slight natural head tilt, attentive candid gaze drifting subtly sideways toward the mirror or blade work',
+            'crisp 60–90° side-profile angle tracing jawline, cheek, and cut perimeter cleanly, relaxed mouth, serene focused poise',
+            `natural ${revealVerb}, chin lifted ~10°, subtle unforced half-smile with authentic cheek softness (zero stiff grin or dead stare)`
+          ];
+    return `Facing & acting: ${cues[idx % cues.length]}.`;
+  }
+
+  function getCollageActingRule(isConcealed = false) {
+    if (isConcealed) return '';
+    return 'PER-PANEL FACING & ACTING: Follow each panel\'s distinct camera side, head orientation, eye-line, and candid micro-expression above—do not lock one static mugshot pose, repeat the same expression across panels, or turn her face away unnecessarily.';
+  }
+
   function getContinuityLockClause(lockHair = true, lockOutfit = true) {
     const lockParts = ['exact same subject identity, body size, weight, build, height, and proportions'];
     if (lockHair) lockParts.push('exact same selected haircut across all panels');
@@ -1697,6 +1745,8 @@
     stripCapeProse,
     getCapeToggleClause,
     getCapeToggleNegatives,
+    getHairPanelDirection,
+    getCollageActingRule,
     getContinuityLockClause,
     getOverlapLookClause,
     getOverlapOverrides,
