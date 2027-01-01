@@ -1897,6 +1897,7 @@
         Object.entries(fields).forEach(([id, f]) => {
           if (lockedFields.has(id) || !isFieldVisible(id)) return;
           if (cfg.skipRandomizeIds?.has?.(id)) return;
+          if (/(?:FaceCoverage|ObfuscMode|sbVeil)$/i.test(id)) return;
           const opts = getVisibleOpts(id);
           if (!opts.length) return;
           values[id] = opts[Math.floor(Math.random() * opts.length)];

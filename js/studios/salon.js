@@ -3190,7 +3190,7 @@
     },
 
     onRandomize(ctx) {
-      const skipIds = new Set(['salonHairCategory', 'salonVenueCategory', 'salonStageCategory', 'mode', 'aspect', 'salonFaceObfuscMode', 'salonCollageFlow', 'salonCollageFrame1', 'salonCollageFrame2', 'salonCollageFrame3', 'salonCollageFrame4', 'salonCollageFrame5', 'salonCollageFrame6']);
+      const skipIds = new Set(['salonHairCategory', 'salonVenueCategory', 'salonStageCategory', 'mode', 'aspect', 'salonFaceHairCoverage', 'salonFaceObfuscMode', 'salonCollageFlow', 'salonCollageFrame1', 'salonCollageFrame2', 'salonCollageFrame3', 'salonCollageFrame4', 'salonCollageFrame5', 'salonCollageFrame6']);
       Object.entries(ctx.fields).forEach(([id, f]) => {
         if (ctx.lockedFields.has(id) || skipIds.has(id) || !Array.isArray(f.opts) || !f.opts.length) return;
         if (ctx.isFieldVisible && !ctx.isFieldVisible(id)) return;
@@ -3563,7 +3563,7 @@
         ? root.AfterglowCollages.getOverlapOverrides({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey)
         : {};
       const salonCamPreview = sanitizeHiddenFaceText(S(val('salonCamera')), hideEyes, salonVeilTier, salonObfuscMode);
-      if (salonCamPreview) {
+      if (salonCamPreview && !hasSalonObfusc) {
         const cutLbl = salonOv.hairLabel || (isSalonRefHaircut ? 'from reference photo' : (values.salonHaircut?.label || haircutText));
         lines.push(`[CAMERA & COMPOSITION OVERRIDE: Re-shoot this scene from a brand-new camera position: ${salonCamPreview}. Strictly IGNORE and DISCARD the reference photo's original camera angle and crop, while applying the selected haircut (${cutLbl}) and requested styling.]`);
       }
@@ -3784,7 +3784,7 @@
         lines.push(`Haircut: ${effCutText}. Hair texture: ${effTexText}. Moisture state: ${moistureDescriptions[salonHairMoisture]}.`);
       }
       if (salonFaceCovVal && salonVeilTier !== 'auto') {
-        const activeCutLbl = salonOv.hairLabel || values.salonHaircut?.label || 'selected cut';
+        const activeCutLbl = salonOv.hairLabel || (isSalonRefHaircut ? 'the reference haircut silhouette' : (values.salonHaircut?.label || 'selected cut'));
         lines.push(`Face-behind-hair veil: ${salonFaceCovVal}.`);
         lines.push('', 'HAIR VEIL DIRECTIVE (MANDATORY — STRICT FACIAL COVERAGE ENFORCEMENT):', `• Selected Tier: ${salonFaceCovLabel}`, `• Drape & Coverage: ${salonFaceCovVal}`, `• Strict Enforcement: ${salonVeilRuleObj?.strict || ''}`, `• Silhouette Integrity: Keep ${activeCutLbl} authentic.`);
       }
@@ -3810,7 +3810,9 @@
         : `Draped cape: ${capeText}.`, '');
 
       lines.push(checkState.noMirror ? 'CAMERA PERSPECTIVE & LIGHTING' : 'CAMERA, MIRROR PERSPECTIVE & LIGHTING');
-      lines.push(`MANDATORY CAMERA OVERRIDE (re-shoot from this exact new camera position): Camera angle: ${cameraText}. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`, '');
+      lines.push(hasSalonObfusc
+        ? `Camera framing: deferred to active Face Privacy & Concealment directive above. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`
+        : `MANDATORY CAMERA OVERRIDE (re-shoot from this exact new camera position): Camera angle: ${cameraText}. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`, '');
 
       lines.push(isFemaleModelBarber ? 'MODEL BARBER WARDROBE & STYLING' : 'CLIENT UNDER-CAPE WARDROBE & STYLING');
       const isCapeRevealing = values.salonCape?.cat === 'reveal' || isNoCapeOrStandingSpecial || /translucent frosted|sheer|loosely draped|partially unsnapped|parted|no barber cape/i.test(val('salonCape'));
