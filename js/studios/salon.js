@@ -3238,25 +3238,6 @@
       syncSalonStageWithSeatingMode(ctx);
     },
 
-    onRandomize(ctx) {
-      const skipIds = new Set(['salonHairCategory', 'salonVenueCategory', 'salonStageCategory', 'mode', 'aspect', 'salonFaceHairCoverage', 'salonFaceObfuscMode', 'salonCollageFlow', 'salonCollageFrame1', 'salonCollageFrame2', 'salonCollageFrame3', 'salonCollageFrame4', 'salonCollageFrame5', 'salonCollageFrame6']);
-      const hiddenFaceRe = /shield\w*.*face|conceal\w*.*face|face\s+(?:is\s+)?(?:naturally\s+)?(?:hidden|concealed|shielded|obscured|turned away|not visible)|face.*hidden|hid\w*.*face|touching temple|zero\s+(?:direct\s+)?(?:frontal\s+)?face\s+view|zero facial exposure|looking away into shop|turned\s+(?:sideways\s+)?(?:facing\s+)?away\s+from\s+(?:the\s+)?(?:camera|lens)|face turned away/i;
-      Object.entries(ctx.fields).forEach(([id, f]) => {
-        if (ctx.lockedFields.has(id) || skipIds.has(id) || !Array.isArray(f.opts) || !f.opts.length) return;
-        if (ctx.isFieldVisible && !ctx.isFieldVisible(id)) return;
-        const rawPool = ctx.getVisibleOpts ? ctx.getVisibleOpts(id) : f.opts;
-        if (!rawPool.length) return;
-        const safePool = /pose|posture|stage|cam/i.test(id)
-          ? rawPool.filter(o => o?.cat !== 'concealed' && !hiddenFaceRe.test((o?.label || '') + ' ' + (o?.text || '')))
-          : (id === 'salonQuality'
-            ? rawPool.filter(o => o?.cat !== 'mono' && !/black[- ]and[- ]white|monochrome|ilford|tri-?x/i.test((o?.label || '') + ' ' + (o?.text || '')))
-            : rawPool);
-        const pool = safePool.length ? safePool : rawPool;
-        ctx.values[id] = pool[Math.floor(Math.random() * pool.length)];
-      });
-      syncSalonStageWithSeatingMode(ctx);
-    },
-
     onCheckChange(id, checked, ctx) {
       if (id === 'hairTexturePreserve') {
         preserveHairTexture = !!checked;

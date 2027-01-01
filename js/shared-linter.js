@@ -747,7 +747,7 @@
       scheduleLint();
     });
     document.addEventListener('click', (e) => {
-      if (e.target.closest('.choice, .preset, .ratio-chip, .seg-btn, #randomTop, #resetTop, #atelierSurpriseBtn, #atelierResetBtn, #shuffleLooks')) {
+      if (e.target.closest('.choice, .preset, .ratio-chip, .seg-btn, #resetTop, #atelierResetBtn, #shuffleLooks')) {
         scheduleLint();
       }
     });

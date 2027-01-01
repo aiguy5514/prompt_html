@@ -253,7 +253,7 @@
               </div>
               <div class="step-head-right" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;">
                 ${cfg.roleToggle ? `<button type="button" class="ag-role-context-pill hidden" id="agRoleContextPill" title="Jump to role selector to change mode"></button>` : ''}
-                <button type="button" class="btn btn-quiet btn-small ag-sec-lock-btn" id="sectionLockBtn" title="Lock or unlock all fields in this section during randomize">🔓 Lock section</button>
+                <button type="button" class="btn btn-quiet btn-small ag-sec-lock-btn" id="sectionLockBtn" title="Lock or unlock all fields in this section (kept when applying presets)">🔓 Lock section</button>
                 <div class="step-icon" id="stepIcon">✦</div>
               </div>
             </div>
@@ -727,7 +727,7 @@
         toast(`Unlocked all ${ids.length} fields in this section.`);
       } else {
         ids.forEach(id => lockedFields.add(id));
-        toast(`Locked ${ids.length} fields in this section (kept during randomize).`);
+        toast(`Locked ${ids.length} fields in this section (kept when applying presets).`);
       }
       save();
       renderFields();
@@ -741,7 +741,7 @@
       const isNowLocked = !lockedFields.has(id);
       if (isNowLocked) {
         lockedFields.add(id);
-        toast(`Locked ${fLbl} (kept during randomize)`);
+        toast(`Locked ${fLbl} (kept when applying presets)`);
       } else {
         lockedFields.delete(id);
         toast(`Unlocked ${fLbl}`);
@@ -750,7 +750,7 @@
       const lockBtn = fieldWrap?.querySelector('.lock-btn');
       if (lockBtn) {
         lockBtn.classList.toggle('locked', isNowLocked);
-        lockBtn.title = isNowLocked ? 'Locked (click to unlock)' : 'Lock choice during randomize';
+        lockBtn.title = isNowLocked ? 'Locked (click to unlock)' : 'Lock choice (kept when applying presets)';
         lockBtn.setAttribute('aria-label', `${isNowLocked ? 'Unlock' : 'Lock'} ${fLbl}`);
         lockBtn.setAttribute('aria-pressed', String(isNowLocked));
         lockBtn.textContent = isNowLocked ? '🔒' : '🔓';
@@ -825,7 +825,7 @@
       const lockBtn = document.createElement('button');
       lockBtn.type = 'button';
       lockBtn.className = 'lock-btn' + (isLocked ? ' locked' : '');
-      lockBtn.title = isLocked ? 'Locked (click to unlock)' : 'Lock choice during randomize';
+      lockBtn.title = isLocked ? 'Locked (click to unlock)' : 'Lock choice (kept when applying presets)';
       lockBtn.setAttribute('aria-label', `${isLocked ? 'Unlock' : 'Lock'} ${fieldLabel}`);
       lockBtn.setAttribute('aria-pressed', String(isLocked));
       lockBtn.textContent = isLocked ? '🔒' : '🔓';
@@ -1712,7 +1712,7 @@
       const l = el('historyList');
       if (!l) return;
       if (!promptHistory.length) {
-        l.innerHTML = '<div class="history-empty"><p>No saved history yet.</p><small>Prompts you copy, randomize, or apply are automatically preserved here.</small></div>';
+        l.innerHTML = '<div class="history-empty"><p>No saved history yet.</p><small>Prompts you copy or apply are automatically preserved here.</small></div>';
         return;
       }
       l.innerHTML = promptHistory.map((item, idx) => `
@@ -2054,30 +2054,6 @@
       });
     }
 
-    function randomize() {
-      pushUndoSnapshot();
-      recordHistory();
-      if (typeof cfg.onRandomize === 'function') {
-        cfg.onRandomize(ctx);
-      } else {
-        Object.entries(fields).forEach(([id, f]) => {
-          if (lockedFields.has(id) || !isFieldVisible(id)) return;
-          if (cfg.skipRandomizeIds?.has?.(id)) return;
-          if (/(?:FaceCoverage|ObfuscMode|sbVeil)$/i.test(id)) return;
-          const rawOpts = getVisibleOpts(id);
-          if (!rawOpts.length) return;
-          const safeOpts = rawOpts.filter(o => !/concealed/i.test(o?.cat || '') && !(/pose|posture|stage|cam/i.test(id) && HIDDEN_FACE_RE.test((o?.label || '') + ' ' + (o?.text || ''))) && !isMonoOpt(id, o));
-          const opts = safeOpts.length ? safeOpts : rawOpts;
-          values[id] = opts[Math.floor(Math.random() * opts.length)];
-        });
-      }
-      activePreset = '';
-      renderPresets();
-      renderFields();
-      buildPrompt();
-      toast(lockedFields.size > 0 ? `Fresh combination generated (${lockedFields.size} locked).` : '✦ Fresh combination ready.');
-    }
-
     function resetAll() {
       pushUndoSnapshot();
       recordHistory();
@@ -2183,10 +2159,14 @@
       el('historyBackdrop')?.addEventListener('click', closeHistory);
 
       el('saveCustomLook')?.addEventListener('click', () => saveCustomPreset());
-      el('shuffleLooks')?.addEventListener('click', () => {
-        if (typeof cfg.onShufflePresets === 'function') cfg.onShufflePresets(ctx);
-        else randomize();
-      });
+      const shuffleBtn = el('shuffleLooks');
+      if (shuffleBtn) {
+        if (typeof cfg.onShufflePresets === 'function') {
+          shuffleBtn.addEventListener('click', () => cfg.onShufflePresets(ctx));
+        } else {
+          shuffleBtn.style.display = 'none';
+        }
+      }
       el('exportPresetsBtn')?.addEventListener('click', () => exportPresets());
       if (el('importPresetsBtn') && el('importPresetsInput')) {
         el('importPresetsBtn').addEventListener('click', () => el('importPresetsInput').click());
@@ -2426,7 +2406,6 @@
       getStarterPresets: ctx.getStarterPresets,
       getExtractedPositive,
       getExtractedNegative,
-      randomize,
       resetAll,
       copyPrompt: () => copy(el('prompt')?.value || ''),
       undo,

@@ -120,7 +120,6 @@
     const engineActive = !!getActiveStudioApi();
 
     const hasPresets = !!(document.getElementById('presets') || engineActive);
-    const hasRandom = !!(engineActive && typeof getActiveStudioApi().randomize === 'function') || !!document.getElementById('randomTop');
     const hasReset = !!(engineActive && typeof getActiveStudioApi().resetAll === 'function') || !!document.getElementById('resetTop');
 
     // 2. Build Slim Command Bar
@@ -168,7 +167,6 @@
             ${hasPresets ? `<button type="button" class="atelier-overflow-item atelier-overflow-mobile-only" id="atelierOverflowPresetsBtn" role="menuitem">🎨 Presets</button>` : ''}
             <button type="button" class="atelier-overflow-item atelier-overflow-mobile-only" id="atelierOverflowUiModeBtn" role="menuitem">⚙ Toggle Simple / Pro Mode</button>
             <div class="atelier-overflow-sep atelier-overflow-mobile-only"></div>
-            ${hasRandom ? `<button type="button" class="atelier-overflow-item" id="atelierSurpriseBtn" role="menuitem">✦ Surprise me</button>` : ''}
             ${hasReset ? `<button type="button" class="atelier-overflow-item" id="atelierResetBtn" role="menuitem">↺ Reset studio</button>` : ''}
             ${window.AfterglowHandoff ? `
               <div class="atelier-overflow-sep"></div>
@@ -470,7 +468,6 @@
         }
       });
     };
-    bindAction('atelierSurpriseBtn', 'randomize', ['randomTop']);
     bindAction('atelierResetBtn', 'resetAll', ['resetTop']);
 
     const uiModeBtn = document.getElementById('atelierUiModeBtn');

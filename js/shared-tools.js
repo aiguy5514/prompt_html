@@ -929,7 +929,6 @@
       ['Ctrl / ⌘ + Z', 'Undo last studio change'],
       ['Ctrl / ⌘ + Shift + Z', 'Redo last undone change'],
       ['Ctrl / ⌘ + Shift + C', 'Copy current formatted prompt'],
-      ['Alt + R', 'Randomize unlocked fields'],
       ['[ / ]', 'Previous / next studio section'],
       ['?', 'Open this keyboard shortcuts guide'],
       ['Esc', 'Close active modal or dropdown']
@@ -1097,7 +1096,6 @@
       dock.setAttribute('aria-label', 'Quick actions');
       dock.innerHTML = `
         <button type="button" class="ag-dock-btn ag-dock-primary" id="agDockCopy">▣ Copy</button>
-        <button type="button" class="ag-dock-btn" id="agDockRand">✦ Rand</button>
         <button type="button" class="ag-dock-btn" id="agDockUndo">↶ Undo</button>
         <button type="button" class="ag-dock-btn" id="agDockLint">✓ Lint</button>
         <button type="button" class="ag-dock-btn" id="agDockVault">⭐ Vault</button>
@@ -1107,7 +1105,6 @@
         const txt = document.getElementById('prompt')?.value || '';
         copyText(txt, 'Copied to clipboard.');
       });
-      document.getElementById('agDockRand')?.addEventListener('click', () => getApi()?.randomize?.());
       document.getElementById('agDockUndo')?.addEventListener('click', () => getApi()?.undo?.());
       document.getElementById('agDockLint')?.addEventListener('click', () => {
         const pill = document.getElementById('agLinterPill') || document.querySelector('.ag-linter-pill');
@@ -1221,7 +1218,7 @@
         badges.push({ status: 'overridden', text: `⚡ ${msg}`, reason: msg });
       }
       if (locked.has(fid)) {
-        badges.push({ status: 'locked', text: '🔒 Locked', reason: 'Locked on Randomize / Roll' });
+        badges.push({ status: 'locked', text: '🔒 Locked', reason: 'Locked (kept when applying presets)' });
       }
 
       if (badges.length) {
@@ -1364,11 +1361,6 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
         const api = getApi();
         if (api?.redo?.()) e.preventDefault();
-        return;
-      }
-      if (e.altKey && e.key.toLowerCase() === 'r') {
-        const api = getApi();
-        if (api?.randomize) { e.preventDefault(); api.randomize(); }
         return;
       }
       if (e.key === '?') {
