@@ -123,6 +123,9 @@
   };
 
   function resolveCategories(opts, fieldId, customGetCat) {
+    if (CATEGORY_BROWSE_IDS.has(fieldId)) {
+      return { cats: [], getCat: () => 'all' };
+    }
     const rawCat = (o) => {
       const c = typeof customGetCat === 'function' ? customGetCat(o) : (o && o.cat);
       return (c && c !== 'all' && c !== 'General') ? c : '';
