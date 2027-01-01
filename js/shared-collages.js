@@ -1046,13 +1046,17 @@
       : [];
   }
 
-  const HAIR_COLLAGE_RE = /\b(?:haircut|hair|salon|barber|cape|clipper|scissor|shears|razor|shave|bangs|fringe|bob|pixie|fade|undercut|taper|blowout)\b/i;
+  const HAIR_COLLAGE_RE = /\b(?:haircut|salon|barber|cape|clipper|scissor|shears|razor|shave|hair\s*cut|big\s*chop|bangs\s*(?:trim|cut|refresh)|fade|undercut|taper|champi|trim\b|buzz|fringe\s*(?:trim|cut))\b/i;
+
+  function isHairCuttingText(text) {
+    return HAIR_COLLAGE_RE.test(String(text || ''));
+  }
 
   function isHairRelatedPack(studio, packKey) {
-    if (studio === 'salon' || studio === 'photoshoot' || studio === 'transformation' || studio === 'storyboard') return true;
+    if (studio === 'salon') return true;
     const pack = STUDIO_COLLAGE_PACKS[studio]?.[packKey];
     if (!pack) return false;
-    return HAIR_COLLAGE_RE.test([pack.cat, pack.label, ...(pack.panels || [])].join(' '));
+    return isHairCuttingText([pack.cat, pack.label, ...(pack.panels || [])].join(' '));
   }
 
   function stripCapeProse(text) {
@@ -2083,6 +2087,7 @@
     COLLAGE_UPLOADED_GLASSES,
     getBustFramingClause,
     getBustNegatives,
+    isHairCuttingText,
     isHairRelatedPack,
     stripCapeProse,
     getCapeToggleClause,

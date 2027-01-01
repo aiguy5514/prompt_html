@@ -693,7 +693,12 @@
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridOverlapOutfitChk" ${sbOverlapOutfit ? 'checked' : ''}><span>👗 Override Outfit</span></label>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridOverlapGlassesChk" ${sbOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridHideBustChk" ${sbHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
-              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridCapeChk" ${!sbNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${sbNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>
+              ${(() => {
+                const sbResText = [ctx.val('sbVenue'), ctx.val('sbCapeWrap'), ...frames.slice(0, frameCount).map(fr => `${sbFrameActions[fr?.actIdx]?.label || ''} ${sbFrameActions[fr?.actIdx]?.text || ''} ${fr?.note || ''}`)].join(' ');
+                return root.AfterglowCollages?.isHairCuttingText?.(sbResText)
+                  ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridCapeChk" ${!sbNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${sbNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>`
+                  : '';
+              })()}
             </div>
             ${(sbOverlapHair || sbOverlapOutfit || sbOverlapGlasses) && root.AfterglowCollages ? `
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
@@ -862,15 +867,18 @@
       const baseWardrobe = (wardrobeMode === 'separates')
         ? `a modern two-piece separates outfit featuring ${val('topPiece')} with ${val('bottomPiece')} (${val('midriffStyling')})`
         : val('sbOutfit');
-      const isSbGridNoCape = (outputMode === 'grid' && sbNoCape);
+      const resolved = [];
+      for (let i = 0; i < frameCount; i++) resolved.push(resolveFrameDetails(i, ctx));
+      const isSbHairCutGrid = outputMode === 'grid' && !!root.AfterglowCollages?.isHairCuttingText?.([
+        venue, capeWrap, ctx.getActivePreset?.() || '', ...resolved.map(d => `${d.action?.label || ''} ${d.action?.text || ''} ${d.note || ''}`)
+      ].join(' '));
+      const isSbGridNoCape = isSbHairCutGrid && sbNoCape;
       const wardrobeFull = (capeWrap && !isSbGridNoCape) ? `${baseWardrobe}, layered with ${capeWrap}` : baseWardrobe;
 
       const sbGlobalVeilTier = parseVeilTier(values.sbVeil?.label || '');
       const sbGlobalObfuscMode = values.sbFaceObfuscMode?.text || 'none';
       const hasSbGlobalObfusc = (sbGlobalObfuscMode !== 'none' && sbGlobalObfuscMode !== 'hair_veil');
       const isSbGlobalHideEyes = ['65_70', '80_85', '95_100'].includes(sbGlobalVeilTier) || hasSbGlobalObfusc;
-      const resolved = [];
-      for (let i = 0; i < frameCount; i++) resolved.push(resolveFrameDetails(i, ctx));
       const VEIL_RANK = { auto: 0, '0': 0, '10_15': 1, '25_30': 2, '40_45': 3, '50': 4, '65_70': 5, '80_85': 6, '95_100': 7 };
       const maxVeilTier = resolved.reduce((best, d) => ((VEIL_RANK[d.veilTier] || 0) > (VEIL_RANK[best] || 0) ? d.veilTier : best), sbGlobalVeilTier);
       const anyPanelConcealed = isSbGlobalHideEyes || resolved.some(d => d.isConcealed);
