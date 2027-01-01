@@ -4334,6 +4334,29 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   border: 1px solid var(--amber-border);
   color: var(--amber);
 }
+.ag-privacy-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  line-height: 1.35;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  color: var(--amber);
+}
+.ag-privacy-banner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.ag-privacy-banner-text strong { font-weight: 700; }
+.ag-privacy-banner-text span { color: var(--text); opacity: 0.9; }
+.ag-privacy-clear-btn { flex-shrink: 0; white-space: nowrap; }
 
 /* fieldStatus authoritative badge variants */
 .ag-ignored-badge.is-ignored {

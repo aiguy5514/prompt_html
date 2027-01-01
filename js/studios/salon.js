@@ -3191,11 +3191,16 @@
 
     onRandomize(ctx) {
       const skipIds = new Set(['salonHairCategory', 'salonVenueCategory', 'salonStageCategory', 'mode', 'aspect', 'salonFaceHairCoverage', 'salonFaceObfuscMode', 'salonCollageFlow', 'salonCollageFrame1', 'salonCollageFrame2', 'salonCollageFrame3', 'salonCollageFrame4', 'salonCollageFrame5', 'salonCollageFrame6']);
+      const hiddenFaceRe = /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple|face.*not visible|zero facial exposure|looking away into shop|face turned away/i;
       Object.entries(ctx.fields).forEach(([id, f]) => {
         if (ctx.lockedFields.has(id) || skipIds.has(id) || !Array.isArray(f.opts) || !f.opts.length) return;
         if (ctx.isFieldVisible && !ctx.isFieldVisible(id)) return;
-        const pool = ctx.getVisibleOpts ? ctx.getVisibleOpts(id) : f.opts;
-        if (!pool.length) return;
+        const rawPool = ctx.getVisibleOpts ? ctx.getVisibleOpts(id) : f.opts;
+        if (!rawPool.length) return;
+        const safePool = /pose|posture|stage|cam/i.test(id)
+          ? rawPool.filter(o => o?.cat !== 'concealed' && !hiddenFaceRe.test((o?.label || '') + ' ' + (o?.text || '')))
+          : rawPool;
+        const pool = safePool.length ? safePool : rawPool;
         ctx.values[id] = pool[Math.floor(Math.random() * pool.length)];
       });
       if (!ctx.lockedFields.has('salonHairCategory') && ctx.values.salonHaircut) {
@@ -3413,7 +3418,8 @@
 
       const salonObfuscMode = values.salonFaceObfuscMode?.text || 'none';
       const hasSalonObfusc = (salonObfuscMode !== 'none' && salonObfuscMode !== 'hair_veil');
-      const isFaceHidden = hasSalonObfusc || /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple|face.*not visible|zero facial exposure|looking away into shop|face turned away/i.test(salonCamStr + ' ' + salonPoseStageStr);
+      const isPoseHidden = /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple|face.*not visible|zero facial exposure|looking away into shop|face turned away/i.test(salonCamStr + ' ' + salonPoseStageStr);
+      const isFaceHidden = hasSalonObfusc || isPoseHidden;
       const salonFaceCovVal = val('salonFaceHairCoverage') || '';
       const salonFaceCovLabel = values.salonFaceHairCoverage?.label || '';
       const salonVeilTier = parseVeilTier(salonFaceCovLabel);
@@ -3572,7 +3578,8 @@
       const salonVeilRuleObj = getVeilRule(salonVeilTier, salonHairArch);
       const salonVeilPrimaryBullet = salonVeilRuleObj?.primary || '';
       const buildSubjectBullet = (barberSuffix) => {
-        if (isFaceHidden) return '• Maintain her natural skin tone, hair texture, and silhouette while respecting that her face is turned sideways looking away and not clearly visible.';
+        if (isPoseHidden || salonObfuscMode === 'turned_away') return '• Maintain her natural skin tone, hair texture, and silhouette while respecting that her face is turned sideways looking away and not clearly visible.';
+        if (hasSalonObfusc) return '• Maintain her natural skin tone, hair texture, and silhouette while applying the selected face privacy directive above.';
         if (isSalon95_100) return `• Maintain her natural skin tone and hair density while keeping 95–100% of her face veiled behind a sleek glossy hair sheet matched to her haircut length (ZERO visible eyes, ZERO eyebrows, ZERO nose, ZERO mouth)${barberSuffix ? ' as she concentrates on her craft' : ''}.`;
         if (isSalon80_85) return `• Maintain her natural skin tone and hair density while hiding 80–85% of her upper face—ZERO visible eyeballs, ZERO pupils, ZERO eyebrows, ZERO bare forehead—beneath a continuous fine-tooth-combed glossy front hair sheet matched to her haircut length${barberSuffix ? ' as she focuses on her craft' : ''}.`;
         if (isSalon65_70) return `• Maintain her natural skin tone and hair density while hiding ~65–70% of her face behind a sleek fine-tooth-combed satin sweep + 3/4 chin dip.`;
@@ -3653,7 +3660,7 @@
       }
       lines.push('');
 
-      if (isFaceHidden) {
+      if (isPoseHidden) {
         lines.push('FACE CONCEALMENT & OCCLUSION:', '• The subject is turned sideways looking away from the camera with her face not visible to the lens.', '');
       }
 
@@ -3941,7 +3948,7 @@
       if (outputType === 'collage' && salonCollageOverlapGlasses && salonCollageGlassesKey === 'none') salonNegatives.push('eyeglasses, sunglasses, glasses, spectacles');
       if (outputType === 'collage' && salonCollageHideBust && root.AfterglowCollages?.getBustNegatives) salonNegatives.push(...root.AfterglowCollages.getBustNegatives(true));
       if (isSoloClient) salonNegatives.push('barber standing beside chair, hair stylist hands touching hair');
-      if (isFaceHidden) salonNegatives.push('visible face, front facial view, frontal eyes, open direct eye contact');
+      if (isPoseHidden || salonObfuscMode === 'turned_away') salonNegatives.push('visible face, front facial view, frontal eyes, open direct eye contact');
       salonNegatives.push(...getObfuscNegatives(salonObfuscMode));
       if (salonVeilRuleObj?.neg) salonNegatives.push(salonVeilRuleObj.neg);
       if (checkState.noMirror) salonNegatives.push('mirrors, mirror reflections, duplicated faces');

@@ -533,6 +533,7 @@
         }).join('');
       }
       syncRatioChips();
+      syncPrivacyWarningBanner();
       lastFieldStatus = (typeof res === 'object' && res?.fieldStatus && typeof res.fieldStatus === 'object') ? res.fieldStatus : {};
       if (!buildPrompt._skipSave) {
         save();
@@ -1888,6 +1889,68 @@
       } catch (e) {}
     }
 
+    const HIDDEN_FACE_RE = /shield\w*.*face|conceal\w*.*face|face.*hidden|hid\w*.*face|touching temple|face.*not visible|zero facial exposure|looking away into shop|face turned away/i;
+
+    function getActivePrivacyReasons() {
+      const reasons = [];
+      Object.entries(fields).forEach(([id, f]) => {
+        if (!f || !Array.isArray(f.opts) || !values[id]) return;
+        const opt = values[id];
+        const lbl = String(opt.label || '');
+        const txt = String(opt.text || '');
+        if (/ObfuscMode$/i.test(id)) {
+          if (txt && txt !== 'none' && txt !== 'hair_veil') {
+            reasons.push({ id, text: `Privacy: ${lbl.replace(/^[^\w]+/, '').trim()}` });
+          }
+        } else if (/(?:FaceCoverage|FaceHairCoverage|HairFaceCoverage|sbVeil)$/i.test(id)) {
+          if (/^(?:40|50|65|80|95)[–%-]/i.test(lbl.trim())) {
+            reasons.push({ id, text: `Hair veil: ${lbl.split('—')[0].trim()}` });
+          }
+        } else if (isFieldVisible(id) && (/concealed/i.test(opt.cat || '') || (/pose|posture|stage|cam/i.test(id) && HIDDEN_FACE_RE.test(lbl + ' ' + txt)))) {
+          reasons.push({ id, text: `Pose hides face: ${lbl.replace(/^[^·]+·\s*/, '').trim()}` });
+        }
+      });
+      return reasons;
+    }
+
+    function syncPrivacyWarningBanner() {
+      const promptEl = el('prompt');
+      if (!promptEl || !promptEl.parentNode) return;
+      const reasons = getActivePrivacyReasons();
+      let banner = el('agPrivacyBanner');
+      if (!reasons.length) {
+        if (banner) banner.remove();
+        return;
+      }
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'agPrivacyBanner';
+        banner.className = 'ag-privacy-banner';
+        banner.setAttribute('role', 'status');
+        promptEl.parentNode.insertBefore(banner, promptEl);
+      }
+      banner.innerHTML = `
+        <div class="ag-privacy-banner-text">
+          <strong>🙈 Face is hidden by active setting${reasons.length > 1 ? 's' : ''}:</strong>
+          <span>${reasons.map(r => escapeHtml(r.text)).join(' · ')}</span>
+        </div>
+        <button type="button" class="btn btn-small btn-secondary ag-privacy-clear-btn" id="agClearPrivacyBtn">Show Face</button>
+      `;
+      banner.querySelector('#agClearPrivacyBtn')?.addEventListener('click', () => {
+        pushUndoSnapshot();
+        reasons.forEach(({ id }) => {
+          const f = fields[id];
+          if (!f || !Array.isArray(f.opts) || !f.opts.length) return;
+          const safe = f.opts[f.def || 0];
+          const isSafeDef = safe && !/concealed/i.test(safe.cat || '');
+          values[id] = isSafeDef ? safe : (f.opts.find(o => !/concealed/i.test(o.cat || '')) || f.opts[0]);
+        });
+        renderFields();
+        buildPrompt();
+        toast('👁️ Face concealment cleared — full face visible.');
+      });
+    }
+
     function randomize() {
       pushUndoSnapshot();
       recordHistory();
@@ -1898,8 +1961,10 @@
           if (lockedFields.has(id) || !isFieldVisible(id)) return;
           if (cfg.skipRandomizeIds?.has?.(id)) return;
           if (/(?:FaceCoverage|ObfuscMode|sbVeil)$/i.test(id)) return;
-          const opts = getVisibleOpts(id);
-          if (!opts.length) return;
+          const rawOpts = getVisibleOpts(id);
+          if (!rawOpts.length) return;
+          const safeOpts = rawOpts.filter(o => !/concealed/i.test(o?.cat || '') && !(/pose|posture|stage|cam/i.test(id) && HIDDEN_FACE_RE.test((o?.label || '') + ' ' + (o?.text || ''))));
+          const opts = safeOpts.length ? safeOpts : rawOpts;
           values[id] = opts[Math.floor(Math.random() * opts.length)];
         });
       }
