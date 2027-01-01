@@ -1527,13 +1527,15 @@
 
     const card = document.createElement('div');
     card.className = 'collage-director-card';
+    const isPackMode = psCollageMode === 'pack';
     card.innerHTML = `
       <div class="collage-director-header">
         <div class="collage-director-title-group">
           <span class="collage-director-badge">✨ Collage Pose Director (${panelCount} Panels)</span>
           <h4 class="collage-director-title">Mix &amp; Match Per-Panel Poses and Expressions</h4>
-          <p class="collage-director-subtitle">Start from a curated pose pack or customize each panel's pose &amp; expression individually.</p>
+          <p class="collage-director-subtitle">${isPackMode ? 'Start from a curated pose pack or customize each panel\'s pose &amp; expression individually.' : 'Live-synced panels hydrated from your haircut, moisture, outfit, location, lighting &amp; privacy settings.'}</p>
         </div>
+        ${isPackMode ? `
         <div class="collage-director-actions ag-director-toolbar">
           <select id="psSmartArcMood" aria-label="Smart Arc Mood">
             <option value="any">Any Mood</option>
@@ -1545,30 +1547,14 @@
           </select>
           <button type="button" class="btn-director-sync" id="btnPsSmartArc">⚡ Smart Arc</button>
           <button type="button" class="btn-director-sync" id="btnShufflePsPanels">🎲 Shuffle</button>
-          <button type="button" class="btn-director-sync" id="btnSavePoseMix">💾 Save Mix</button>
-        </div>
+        </div>` : ''}
       </div>
-      ${savedMixesHtml}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
         ${(root.AfterglowCollages?.GRID_LAYOUTS || [{ id: '2x2', short: '2×2 (4)' }, { id: '2x3', short: '2×3 (6)' }, { id: '3x3', short: '3×3 (9)' }, { id: 'triptych', short: '1×3 (3)' }, { id: 'hero_insets', short: 'Hero+3 (4)' }, { id: 'set', short: '4 Set' }])
           .map(g => `<button type="button" class="btn btn-small ${psCollageGridLayout === g.id ? 'btn-primary' : 'btn-secondary'} ps-grid-layout-btn" data-grid="${g.id}">${g.short || g.label}</button>`).join('')}
       </div>
-      <div class="ag-collage-forge">
-        <div class="ag-collage-forge-label"><span>∞ Custom Pose / Vibe Sequence</span><span>Generates ${panelCount} ordered panels</span></div>
-        <div class="ag-collage-forge-row">
-          <input type="text" class="ag-collage-forge-input" id="psForgePoseInput" placeholder="Describe ANY pose, vibe, expression, or angle (e.g. shy-to-bold hair flip, low-angle wink)…" value="${ctx.escapeHtml(psCustomStyleNote)}">
-          <select class="ag-collage-forge-select" id="psForgePoseArc" aria-label="Custom Pose Arc">
-            <option value="progression">Subtle → Bold</option>
-            <option value="angles">Angle Ladder</option>
-            <option value="expressions">Expression Shifts</option>
-            <option value="hair_motion">Hair-Play &amp; Motion</option>
-            <option value="intimate">Flirty / Teasing</option>
-            <option value="duo">2-Person Duo</option>
-          </select>
-          <button type="button" class="btn btn-primary btn-small" id="btnPsForgePose">✨ Forge</button>
-          ${psForgedPanels ? `<button type="button" class="btn btn-quiet btn-small" id="btnPsClearPoseForge" title="Clear custom sequence">✕</button>` : ''}
-        </div>
-      </div>
+      <div class="ag-unified-mode-slot"></div>
+      ${isPackMode ? `
       <div class="ag-collage-chips" role="group" aria-label="Quick pack filters">
         ${[{ id: 'all', lbl: `All (${Object.keys(COLLAGE_POSE_PACKS).length})` }, { id: '2x2', lbl: '2×2 Grids' }, { id: 'triptych', lbl: '1×3 Triptychs' }, { id: '2x3', lbl: '2×3 Sheets' }, { id: 'solo', lbl: 'Solo' }, { id: 'duo', lbl: '2-Person' }]
           .map(c => `<button type="button" class="ag-collage-chip ps-slice-chip ${psQuickSlice === c.id ? 'active' : ''}" data-slice="${c.id}">${c.lbl}</button>`).join('')}
@@ -1587,7 +1573,7 @@
           <label for="psCollagePackSelect"><span>Pose Pack</span><span>${sliceCount} matching · searchable</span></label>
           <div class="select-wrap"><select id="psCollagePackSelect" class="director-preset-select" aria-label="Collage Pose Pack">${buildPackSelectOpts()}</select></div>
         </div>
-      </div>
+      </div>` : ''}
       <div class="collage-lock-toggles" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;">
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageLockHairChk" ${psCollageLockHair ? 'checked' : ''}><span>💇‍♀️ Same Haircut Across All Panels</span></label>
         <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageLockOutfitChk" ${psCollageLockOutfit ? 'checked' : ''}><span>👗 Same Outfit Across All Panels</span></label>
@@ -1602,13 +1588,13 @@
           ${psCollageOverlapOutfit ? `<div><label for="psCollageUploadedOutfitSelect" class="sb-label">Uploaded Outfit:</label><div class="select-wrap"><select id="psCollageUploadedOutfitSelect" class="director-preset-select">${Object.entries(COLLAGE_UPLOADED_OUTFITS).map(([k, v]) => `<option value="${k}" ${psCollagePresetOutfitKey === k ? 'selected' : ''}>${ctx.escapeHtml(v.label)}</option>`).join('')}</select></div></div>` : ''}
           ${psCollageOverlapGlasses ? `<div><label for="psCollageUploadedGlassesSelect" class="sb-label">Glasses / Eyewear:</label><div class="select-wrap"><select id="psCollageUploadedGlassesSelect" class="director-preset-select">${Object.entries(COLLAGE_UPLOADED_GLASSES).map(([k, v]) => `<option value="${k}" ${psCollagePresetGlassesKey === k ? 'selected' : ''}>${ctx.escapeHtml(v.label)}</option>`).join('')}</select></div></div>` : ''}
         </div>` : ''}
-      ${psCollagePack !== 'auto' ? `
-        <div class="collage-quadrants-grid" style="margin-top:12px;">
+      ${isPackMode ? (psCollagePack !== 'auto' ? `
+        <div class="collage-quadrants-grid grid-${ctx.escapeHtml(psCollageGridLayout)}" style="margin-top:12px;">
           ${Array.from({ length: panelCount }, (_, i) => {
             const pState = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
-            return `<div class="quadrant-card"><div class="quadrant-header"><span class="quadrant-pin">Panel ${i + 1}</span><span class="quadrant-pos">${panelPositions[i] || ''}</span></div><div class="select-wrap" style="margin-bottom:6px;"><select id="psPanelPose${i}" class="quadrant-select ps-panel-pose" data-panel="${i}">${buildPoseOpts(pState.poseIdx)}</select></div><div class="select-wrap"><select id="psPanelExpr${i}" class="quadrant-select ps-panel-expr" data-panel="${i}">${buildExprOpts(pState.exprIdx)}</select></div></div>`;
+            return `<div class="quadrant-card" data-panel-idx="${i}"><div class="quadrant-header"><span class="quadrant-pin">Panel ${i + 1}</span><span class="quadrant-pos">${panelPositions[i] || ''}</span></div><div class="select-wrap" style="margin-bottom:6px;"><select id="psPanelPose${i}" class="quadrant-select ps-panel-pose" data-panel="${i}">${buildPoseOpts(pState.poseIdx)}</select></div><div class="select-wrap"><select id="psPanelExpr${i}" class="quadrant-select ps-panel-expr" data-panel="${i}">${buildExprOpts(pState.exprIdx)}</select></div></div>`;
           }).join('')}
-        </div>` : '<div class="quadrant-desc" style="margin-top:8px;">Using the single Pose &amp; Expression selected in <strong>Pose &amp; attitude</strong> across the grid. Choose a Pose Pack or ✦ Custom above to mix &amp; match per panel.</div>'}
+        </div>` : '<div class="quadrant-desc" style="margin-top:8px;">Using the single Pose &amp; Expression selected in <strong>Pose &amp; attitude</strong> across the grid. Choose a Pose Pack or switch to <strong>Dynamic Arc</strong> above to customize per panel.</div>') : ''}
     `;
     wrap.appendChild(card);
 
@@ -1692,11 +1678,10 @@
     card.querySelector('#psCollageUploadedHairSelect')?.addEventListener('change', e => { psCollagePresetHairKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedOutfitSelect')?.addEventListener('change', e => { psCollagePresetOutfitKey = e.target.value; ctx.buildPrompt(); });
     card.querySelector('#psCollageUploadedGlassesSelect')?.addEventListener('change', e => { psCollagePresetGlassesKey = e.target.value; ctx.buildPrompt(); });
-    if (root.AfterglowCollages?.renderDynamicPanelEditor) {
+    const modeSlot = card.querySelector('.ag-unified-mode-slot');
+    if (modeSlot && root.AfterglowCollages?.renderDynamicPanelEditor) {
       const livePsCtx = buildPsCollageContext(ctx);
-      const dynHost = document.createElement('div');
-      dynHost.style.marginTop = '12px';
-      dynHost.appendChild(root.AfterglowCollages.renderDynamicPanelEditor({
+      modeSlot.appendChild(root.AfterglowCollages.renderDynamicPanelEditor({
         studio: 'photoshoot',
         gridLayout: psCollageGridLayout,
         collageMode: psCollageMode,
@@ -1705,6 +1690,8 @@
         panels: psDynamicPanels,
         packKey: psCollagePack,
         liveCtx: livePsCtx,
+        hidePanelCards: isPackMode,
+        hideToolbarInPack: true,
         onToast: ctx.toast,
         onUpdate: (patch) => {
           if (patch.collageMode) psCollageMode = patch.collageMode;
@@ -1721,7 +1708,6 @@
           ctx.buildPrompt();
         }
       }));
-      card.appendChild(dynHost);
     }
     card.querySelector('#btnPsSmartArc')?.addEventListener('click', () => {
       const moodVal = card.querySelector('#psSmartArcMood')?.value || 'any';

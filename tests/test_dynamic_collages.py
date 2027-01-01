@@ -78,10 +78,12 @@ def main():
     const api = window.AfterglowEngine.getStudio('photoshoot');
     api.setOutputType('collage');
     api.goSection('finish', false);
+    ok('ps_pack_no_dup_dynamic_cards', document.querySelectorAll('.ag-panel-card').length === 0, 'dup cards=' + document.querySelectorAll('.ag-panel-card').length);
     document.querySelector('.ps-grid-layout-btn[data-grid="3x3"]').click();
     const tiles = document.querySelectorAll('.ag-wf-tile');
     ok('ps_3x3_wireframe_9_tiles', tiles.length === 9, 'tiles=' + tiles.length);
     document.querySelector('.ag-cm-btn[data-cm="dynamic"]').click();
+    ok('ps_dyn_hides_old_quadrants', document.querySelectorAll('.quadrant-card').length === 0, 'quads=' + document.querySelectorAll('.quadrant-card').length);
     const ta0 = document.querySelector('.ag-panel-textarea[data-idx="0"]');
     const beforeTxt = ta0.value;
     document.querySelector('.ag-p-lock[data-idx="0"]').click();
@@ -106,9 +108,11 @@ def main():
     const api = window.AfterglowEngine.getStudio('salon');
     api.setOutputType('collage');
     api.goSection('finish', false);
+    ok('sl_pack_no_dup_dynamic_cards', document.querySelectorAll('.ag-panel-card').length === 0, 'dup cards=' + document.querySelectorAll('.ag-panel-card').length);
     document.querySelector('.salon-grid-layout-btn[data-grid="hero_insets"]').click();
     ok('sl_hero_wireframe_4_tiles', document.querySelectorAll('.ag-wf-tile').length === 4, 'tiles=' + document.querySelectorAll('.ag-wf-tile').length);
     document.querySelector('.ag-cm-btn[data-cm="dynamic"]').click();
+    ok('sl_dyn_hides_old_quadrants', document.querySelectorAll('.quadrant-card').length === 0, 'quads=' + document.querySelectorAll('.quadrant-card').length);
     const pTxt = document.getElementById('prompt').value;
     ok('sl_prompt_has_hero_main', pTxt.includes('Hero Main') && pTxt.includes('Inset 3'), 'missing Hero Main / Inset 3');
     '''

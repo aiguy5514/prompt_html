@@ -1507,6 +1507,8 @@
       panels = [],
       packKey = '',
       liveCtx = null,
+      hidePanelCards = false,
+      hideToolbarInPack = false,
       onUpdate,
       onToast
     } = opts;
@@ -1539,17 +1541,18 @@
           <button type="button" class="seg-btn ag-cm-btn ${collageMode === 'custom' ? 'active' : ''}" data-cm="custom">✎ Custom Mix</button>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-secondary btn-small ag-dyn-shuffle">🎲 Shuffle Unlocked</button>
+          ${!(hideToolbarInPack && collageMode === 'pack') ? `<button type="button" class="btn btn-secondary btn-small ag-dyn-shuffle">🎲 Shuffle Unlocked</button>` : ''}
           <button type="button" class="btn btn-secondary btn-small ag-dyn-save-mix">💾 Save Mix</button>
         </div>
       </div>
+      ${!(hideToolbarInPack && collageMode === 'pack') ? `
       <div class="ag-dynamic-toolbar">
         <select class="ag-dyn-arc-sel" aria-label="Dynamic arc style">
           ${ARC_STYLES.map(a => `<option value="${escapeHtml(a.id)}" ${arcStyle === a.id ? 'selected' : ''}>${escapeHtml(a.label)}</option>`).join('')}
         </select>
         <input type="text" class="ag-dyn-vibe-inp" placeholder="Optional vibe / theme to forge ${count} live panels…" value="${escapeHtml(vibe)}">
         <button type="button" class="btn btn-primary btn-small ag-dyn-generate">⚡ Generate ${count} Panels</button>
-      </div>
+      </div>` : ''}
       <div class="ag-collage-wireframe-wrap">
         <div class="ag-collage-wireframe wf-${escapeHtml(gridLayout)}" role="group" aria-label="Layout wireframe preview">
           ${currentPanels.map((p, idx) => `
@@ -1576,7 +1579,8 @@
           `).join('')}
         </div>
       ` : ''}
-      <div class="ag-panel-editor-grid">
+      ${!hidePanelCards ? `
+      <div class="ag-panel-editor-grid grid-${escapeHtml(gridLayout)}">
         ${currentPanels.map((p, idx) => {
           const src = p?.source || 'pack';
           const srcLbl = src === 'dynamic' ? 'Dynamic' : (src === 'forged' ? 'Forged' : (src === 'edited' ? 'Edited' : 'Recipe'));
@@ -1600,7 +1604,7 @@
             </div>
           `;
         }).join('')}
-      </div>
+      </div>` : ''}
     `;
 
     // Wire mode switches
@@ -1623,7 +1627,8 @@
         const idx = Number(tile.dataset.wfIdx);
         wrap.querySelectorAll('.ag-wf-tile, .ag-panel-card').forEach(el => el.classList.remove('is-focused'));
         tile.classList.add('is-focused');
-        const target = wrap.querySelector(`.ag-panel-card[data-panel-idx="${idx}"]`);
+        const target = wrap.querySelector(`.ag-panel-card[data-panel-idx="${idx}"]`)
+          || wrap.parentElement?.parentElement?.querySelector(`.quadrant-card[data-panel-idx="${idx}"]`);
         if (target) {
           target.classList.add('is-focused');
           target.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
