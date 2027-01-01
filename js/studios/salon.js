@@ -2373,6 +2373,10 @@
   let salonCollageGridLayout = '2x2';
   let salonPresetCat = 'all';
   let salonQuickSlice = 'all';
+  let salonSingleCat = 'all';
+  let salonSingleSlice = 'all';
+  let salonSinglePack = 'sls_cut_french_bob';
+  let salonSingleNote = '';
   let salonStylistGender = 'all_male'; // 'all_male' | 'unisex'
   let salonCustomVibe = '';
   let salonForgedPanels = null;
@@ -2587,6 +2591,7 @@
     const sGridBar = document.createElement('div');
     sGridBar.style.cssText = 'display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;';
     sGridBar.innerHTML = [
+      { id: 'single', label: '🖼️ Single Image (1)' },
       { id: '2x2', label: '2×2 Grid (4 Panels)' },
       { id: '2x3', label: '2×3 Sheet (6 Panels)' },
       { id: 'triptych', label: '1×3 Triptych (3 Panels)' },
@@ -2598,6 +2603,122 @@
       renderSalonCollageDirector(wrap, ctx);
       ctx.buildPrompt();
     }));
+
+    if (salonCollageGridLayout === 'single') {
+      const sLib = root.AfterglowSinglePacks?.salon || { groups: [], packs: {} };
+      const allSKeys = Object.keys(sLib.packs);
+      if (!sLib.packs[salonSinglePack] && allSKeys.length) salonSinglePack = allSKeys[0];
+      const curSCat = sLib.groups.some(g => g.id === salonSingleCat) ? salonSingleCat : 'all';
+      if (salonSingleCat !== curSCat) salonSingleCat = curSCat;
+      const matchesSSlice = (k) => {
+        if (salonSingleSlice === 'all') return true;
+        return sLib.packs[k]?.slice === salonSingleSlice;
+      };
+      const buildSSel = () => {
+        if (curSCat === 'all') {
+          return sLib.groups.map(g => {
+            const opts = g.keys.filter(k => sLib.packs[k] && matchesSSlice(k)).map(k => `<option value="${k}" ${salonSinglePack === k ? 'selected' : ''}>${ctx.escapeHtml(sLib.packs[k].label)}</option>`).join('');
+            return opts ? `<optgroup label="${ctx.escapeHtml(g.label)}">${opts}</optgroup>` : '';
+          }).join('');
+        }
+        const grp = sLib.groups.find(g => g.id === curSCat) || sLib.groups[0];
+        return (grp?.keys || []).filter(k => sLib.packs[k] && matchesSSlice(k)).map(k => `<option value="${k}" ${salonSinglePack === k ? 'selected' : ''}>${ctx.escapeHtml(sLib.packs[k].label)}</option>`).join('');
+      };
+      const sMatchCount = allSKeys.filter(k => {
+        if (curSCat !== 'all') {
+          const grp = sLib.groups.find(g => g.id === curSCat);
+          if (!grp || !grp.keys.includes(k)) return false;
+        }
+        return matchesSSlice(k);
+      }).length;
+      const actSPack = sLib.packs[salonSinglePack];
+      const sCard = document.createElement('div');
+      sCard.className = 'collage-director-card';
+      sCard.id = 'collageDirectorCard';
+      sCard.innerHTML = `
+        <div class="collage-director-header">
+          <div class="collage-director-title-group">
+            <span class="collage-director-badge">🖼️ Single-Image Salon Hero (${allSKeys.length} Packs)</span>
+            <h4 class="collage-director-title">Curated Single-Image Salon &amp; Barbershop Scenes</h4>
+            <p class="collage-director-subtitle">Dedicated single-frame hero shots organized by craft, basin spa, razor/shave, finishing, mood &amp; female barber.</p>
+          </div>
+        </div>
+        <div class="ag-collage-chips" role="group" aria-label="Single-image salon filters">
+          ${[{ id: 'all', lbl: `All (${allSKeys.length})` }, { id: 'chair_craft', lbl: 'Chair Craft' }, { id: 'basin_spa', lbl: 'Basin & Spa' }, { id: 'razor', lbl: 'Razor & Shave' }, { id: 'barber', lbl: 'Female Barber' }, { id: 'reveal_mood', lbl: 'Reveal & Mood' }]
+            .map(c => `<button type="button" class="ag-collage-chip sl-single-slice-chip ${salonSingleSlice === c.id ? 'active' : ''}" data-slice="${c.id}">${c.lbl}</button>`).join('')}
+        </div>
+        <div class="ag-collage-controls">
+          <div class="ag-collage-field">
+            <label for="salonSingleCatSelect">Single-Image Category</label>
+            <div class="select-wrap">
+              <select id="salonSingleCatSelect" class="director-preset-select">
+                <option value="all" ${curSCat === 'all' ? 'selected' : ''}>Show All (${allSKeys.length})</option>
+                ${sLib.groups.map(g => `<option value="${g.id}" ${curSCat === g.id ? 'selected' : ''}>${ctx.escapeHtml(g.label)} (${g.keys.length})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="ag-collage-field">
+            <label for="salonSinglePackSelect"><span>Single-Image Hero Pack</span><span>${sMatchCount} matching · searchable</span></label>
+            <div class="select-wrap"><select id="salonSinglePackSelect" class="director-preset-select">${buildSSel()}</select></div>
+          </div>
+        </div>
+        <div class="quadrant-card" style="margin-top:10px;">
+          <div class="quadrant-header"><span class="quadrant-pin">Single Hero Shot</span><span class="quadrant-pos">${actSPack?.slice === 'barber' ? 'Female Model (Barber)' : 'Full-Bleed Documentary'}</span></div>
+          <div class="quadrant-desc" style="margin-bottom:8px;">${ctx.escapeHtml(actSPack?.desc || '')}</div>
+          <input type="text" class="ag-collage-forge-input" id="salonSingleNoteInput" placeholder="Optional tweak to this single frame (e.g. closer crop, softer steam, warmer lamp glow)…" value="${ctx.escapeHtml(salonSingleNote)}" style="width:100%;">
+        </div>
+      `;
+      wrap.appendChild(sCard);
+      const sBar = document.createElement('div');
+      sBar.className = 'collage-lock-toggles';
+      sBar.style.cssText = 'display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;';
+      sBar.innerHTML = `
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapHairChk" ${salonCollageOverlapHair ? 'checked' : ''}><span>✂️ Override Haircut</span></label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapOutfitChk" ${salonCollageOverlapOutfit ? 'checked' : ''}><span>👗 Override Outfit</span></label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapGlassesChk" ${salonCollageOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageCapeChk" ${!salonCollageNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${salonCollageNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>
+        <span class="ag-collage-posture-seg" style="display:inline-flex;align-items:center;gap:4px;">
+          <button type="button" class="btn btn-small ${salonStation !== 'standing' ? 'btn-primary' : 'btn-secondary'}" id="salonCollageSitBtn" aria-pressed="${salonStation !== 'standing'}">🪑 Sitting</button>
+          <button type="button" class="btn btn-small ${salonStation === 'standing' ? 'btn-primary' : 'btn-secondary'}" id="salonCollageStandBtn" aria-pressed="${salonStation === 'standing'}">🧍 Standing</button>
+        </span>
+      `;
+      wrap.appendChild(sBar);
+      sCard.querySelectorAll('.sl-single-slice-chip').forEach(btn => btn.addEventListener('click', () => {
+        salonSingleSlice = btn.dataset.slice || 'all';
+        salonSingleCat = 'all';
+        renderSalonCollageDirector(wrap, ctx);
+        ctx.save();
+      }));
+      sCard.querySelector('#salonSingleCatSelect')?.addEventListener('change', e => {
+        salonSingleCat = e.target.value;
+        const grp = sLib.groups.find(g => g.id === salonSingleCat);
+        if (salonSingleCat !== 'all' && grp && !grp.keys.includes(salonSinglePack)) salonSinglePack = grp.keys[0];
+        renderSalonCollageDirector(wrap, ctx);
+        ctx.buildPrompt();
+      });
+      sCard.querySelector('#salonSinglePackSelect')?.addEventListener('change', e => {
+        salonSinglePack = e.target.value;
+        renderSalonCollageDirector(wrap, ctx);
+        ctx.buildPrompt();
+      });
+      sCard.querySelector('#salonSingleNoteInput')?.addEventListener('input', e => { salonSingleNote = e.target.value; ctx.buildPrompt(); });
+      sBar.querySelector('#salonCollageOverlapHairChk')?.addEventListener('change', e => { salonCollageOverlapHair = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+      sBar.querySelector('#salonCollageOverlapOutfitChk')?.addEventListener('change', e => { salonCollageOverlapOutfit = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+      sBar.querySelector('#salonCollageOverlapGlassesChk')?.addEventListener('change', e => { salonCollageOverlapGlasses = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+      sBar.querySelector('#salonCollageHideBustChk')?.addEventListener('change', e => { salonCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
+      sBar.querySelector('#salonCollageCapeChk')?.addEventListener('change', e => { salonCollageNoCape = !e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+      const setPost = (toStand) => {
+        if (toStand) { if (salonStation !== 'standing') salonLastSeatedStation = salonStation; salonStation = 'standing'; ctx.setPostureMode?.('standing'); }
+        else { salonStation = salonLastSeatedStation === 'stool' ? 'stool' : 'chair'; ctx.setPostureMode?.('sitting'); }
+        syncSalonStageWithSeatingMode(ctx);
+        renderSalonCollageDirector(wrap, ctx);
+        ctx.buildPrompt();
+      };
+      sBar.querySelector('#salonCollageSitBtn')?.addEventListener('click', () => setPost(false));
+      sBar.querySelector('#salonCollageStandBtn')?.addEventListener('click', () => setPost(true));
+      return;
+    }
 
     const cats = [];
     const catMap = {};
@@ -2959,7 +3080,7 @@
       outputFormats: [
         { value: 'single', label: 'One final image' },
         { value: 'free_series', label: 'Multi-Frame Set in 1 Image (2–6 · Model decides)' },
-        { value: 'collage', label: 'Collage / Multi-Panel Grid' }
+        { value: 'collage', label: 'Collage & Pack Director (Single / 2×2 / 1×3 / 2×3)' }
       ]
     },
     roleToggle: {
@@ -3271,6 +3392,10 @@
       salonCollageGlassesKey = 'clear_frames';
       salonPresetCat = 'all';
       salonQuickSlice = 'all';
+      salonSingleCat = 'all';
+      salonSingleSlice = 'all';
+      salonSinglePack = 'sls_cut_french_bob';
+      salonSingleNote = '';
       salonStylistGender = 'all_male';
       salonCustomVibe = '';
       salonForgedPanels = null;
@@ -3303,7 +3428,11 @@
       scgl: salonCollageGridLayout,
       ssg: salonStylistGender,
       spc: salonPresetCat,
-      sqs: salonQuickSlice
+      sqs: salonQuickSlice,
+      ssic: salonSingleCat,
+      ssis: salonSingleSlice,
+      ssip: salonSinglePack,
+      ssin: salonSingleNote
     }),
 
     deserializeState(raw, ctx) {
@@ -3338,6 +3467,10 @@
       if (raw.ssg === 'unisex' || raw.ssg === 'all_male') salonStylistGender = raw.ssg;
       if (typeof raw.spc === 'string') salonPresetCat = raw.spc;
       if (['all', '2x2', 'triptych', '2x3', 'barber', 'color_spa', 'razor'].includes(raw.sqs)) salonQuickSlice = raw.sqs;
+      if (typeof raw.ssic === 'string') salonSingleCat = raw.ssic;
+      if (['all', 'chair_craft', 'basin_spa', 'razor', 'barber', 'reveal_mood'].includes(raw.ssis)) salonSingleSlice = raw.ssis;
+      if (typeof raw.ssip === 'string') salonSinglePack = raw.ssip;
+      if (typeof raw.ssin === 'string') salonSingleNote = raw.ssin;
       syncSalonStageWithSeatingMode(ctx);
     },
 
@@ -3709,6 +3842,7 @@
         lines.push('FACE CONCEALMENT & OCCLUSION:', '• The subject is turned sideways looking away from the camera with her face not visible to the lens.', '');
       }
 
+      const isSalonSinglePackMode = (outputType === 'collage' && salonCollageGridLayout === 'single');
       const freeSeriesToolLabel = cleanUiLabel(stageLabelVal || activeTool) || activeTool;
       const collageLayoutDesc = salonCollageGridLayout === '2x3'
         ? 'one single high-resolution 2×3 contact sheet with six distinct, non-identical candid 35mm documentary frames'
@@ -3720,7 +3854,7 @@
       const outputText = {
         single: 'Create one finished photorealistic image.',
         free_series: `Generate one single composite image containing ${freeSeriesCount} distinct, non-identical candid 35mm documentary frames of the salon scene separated by thin clean dark divider borders. Keep the same subject(s), outfit, grounded authentic room architecture, and ${freeSeriesToolLabel} across all ${freeSeriesCount} frames while varying camera angle, crop distance, and stroke moment.`,
-        collage: `Generate ${collageLayoutDesc}${salonCollageGridLayout === 'set' ? '.' : ' separated by thin clean dark divider borders.'}`
+        collage: isSalonSinglePackMode ? 'Create one finished full-bleed photorealistic salon photograph (single hero frame, zero collage borders or split panels).' : `Generate ${collageLayoutDesc}${salonCollageGridLayout === 'set' ? '.' : ' separated by thin clean dark divider borders.'}`
       };
       lines.push('CREATIVE INTENT');
       const salonIntentLead = isAiFace
@@ -3901,7 +4035,32 @@
       if (val('makeup') || val('accessories')) lines.push(`Styling & details: Makeup: ${val('makeup')}. Accessories: ${salonOv.glassesDesc || val('accessories')}.`);
       lines.push('');
 
-      if (outputType === 'collage') {
+      if (isSalonSinglePackMode) {
+        const spObj = root.AfterglowSinglePacks?.salon?.packs?.[salonSinglePack];
+        if (spObj) {
+          lines.push('SINGLE-IMAGE HERO SALON SCENE');
+          const activeHairLbl = salonOv.hairLabel || (isSalonRefHaircut ? 'reference haircut' : (values.salonHaircut?.label || 'selected haircut'));
+          const activeHairDesc = salonOv.hairDesc || (isSalonRefHaircut ? '' : haircutText);
+          let dirText = spObj.desc || '';
+          if (isFemaleModelBarber) dirText = sanitizeGrooming(dirText);
+          if (isSoloClient) dirText = sanitizeSoloClientCamera(dirText);
+          if (checkState.noMirror) dirText = sanitizeMirrorProse(dirText);
+          if (isCollageNoCape && root.AfterglowCollages?.stripCapeProse) dirText = root.AfterglowCollages.stripCapeProse(dirText);
+          dirText = isStanding ? sanitizeStanding(dirText) : (isStool ? sanitizeStool(dirText) : dirText);
+          const cutMech = root.AfterglowCollages?.getCuttingMechanicsDetail?.(`${spObj.label} ${dirText}`, { noCape: isCollageNoCape, moisture: salonHairMoisture, isSolo: isSoloClient, panelIdx: 0, panelTotal: 1, haircutLabel: activeHairLbl, haircutDesc: activeHairDesc, packLabel: spObj.label, standing: isStanding }) || '';
+          lines.push(`Selected Hero Scene: ${spObj.label}`);
+          lines.push([dirText, cutMech].filter(Boolean).join(' '));
+          if (salonSingleNote.trim()) lines.push(`Custom Single-Frame Refinement: ${salonSingleNote.trim()}`);
+          if (root.AfterglowCollages?.getOverlapLookClause) {
+            const ov = root.AfterglowCollages.getOverlapLookClause({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey);
+            if (ov) lines.push(ov);
+          }
+          if (!isSoloClient && root.AfterglowCollages?.getCuttingRealismRule) lines.push(root.AfterglowCollages.getCuttingRealismRule(isCollageNoCape, activeHairLbl, activeHairDesc, isStanding));
+          if (root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(salonCollageHideBust));
+          if (root.AfterglowCollages?.getPostureClause) lines.push(root.AfterglowCollages.getPostureClause(isStanding));
+          lines.push('');
+        }
+      } else if (outputType === 'collage') {
         const sLayoutTitle = salonCollageGridLayout === '2x3' ? '6-FRAME 2×3 SALON CONTACT SHEET' : (salonCollageGridLayout === 'triptych' ? '3-PANEL SALON TRIPTYCH' : (salonCollageGridLayout === 'set' ? '4-IMAGE SALON EDITORIAL SET' : '2×2 EDITORIAL COLLAGE COMPOSITION & PANEL BLUEPRINT'));
         lines.push(sLayoutTitle);
         const fIds = [values.salonCollageFrame1?.text || 'consultation_chair', values.salonCollageFrame2?.text || 'scissor_blunt_perimeter', values.salonCollageFrame3?.text || 'side_profile_check', values.salonCollageFrame4?.text || 'front_mirror_admire', values.salonCollageFrame5?.text || 'side_profile_check', values.salonCollageFrame6?.text || 'front_mirror_admire'];
@@ -3967,7 +4126,7 @@
       const practitionerLabelDesc = isFemaleModelBarber ? 'adult female model (barber)' : `male barber (${stylistLabel})`;
       const salonFrameCnt = (outputType === 'free_series') ? freeSeriesCount : (outputType === 'collage' ? (salonCollageGridLayout === '2x3' ? 6 : (salonCollageGridLayout === 'triptych' ? 3 : 4)) : 4);
 
-      const isMultiFrame = (outputType === 'collage' || outputType === 'free_series');
+      const isMultiFrame = ((outputType === 'collage' && !isSalonSinglePackMode) || outputType === 'free_series');
       if (isMultiFrame && root.AfterglowRealism?.getMultiFrameRealismBullet) {
         lines.push('MULTI-FRAME OPTICAL & PER-PANEL DISCIPLINE');
         lines.push(root.AfterglowRealism.getMultiFrameRealismBullet({ frameCount: salonFrameCnt, isSalon: true, sameToolLock: outputType === 'free_series', toolLabel: freeSeriesToolLabel, surfaceMode: salonSurfaceMode }), '');

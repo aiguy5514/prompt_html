@@ -1307,6 +1307,18 @@
   let preserveHairTexture = true;
   let styleRef = null;
   let transferToggles = { hair: true, outfit: false, palette: false, scene: false };
+  // --- Merge External Extra Collage Packs (224 packs across 10 curated categories) ---
+  const PS_EXTRA_GROUPS = [];
+  if (root.AfterglowPsExtraCollages?.packs && root.AfterglowPsExtraCollages?.groups) {
+    Object.entries(root.AfterglowPsExtraCollages.packs).forEach(([k, v]) => {
+      COLLAGE_POSE_PACKS[k] = v;
+    });
+    root.AfterglowPsExtraCollages.groups.forEach(g => {
+      PS_MATRIX_KEY_MAP[g.id] = g.keys;
+      PS_EXTRA_GROUPS.push(g);
+    });
+  }
+
   let freeSeriesCount = 4;
   let psCollagePack = 'auto';
   let psCollageLockHair = true;
@@ -1325,6 +1337,10 @@
   let psQuickSlice = 'all';
   let psCustomStyleNote = '';
   let psForgedPanels = null;
+  let psSingleCat = 'all';
+  let psSingleSlice = 'all';
+  let psSinglePack = 'pss_ed_plaster_beam';
+  let psSingleNote = '';
   let lastShotTabsSig = '';
   let lookbookShots = { all: '', '1': '', '2': '', '3': '', '4': '' };
 
@@ -1776,6 +1792,114 @@
       return;
     }
     wrap.style.display = '';
+    const isSingleMode = psCollageGridLayout === 'single';
+    const psSingleLib = root.AfterglowSinglePacks?.photoshoot || { groups: [], packs: {} };
+    if (isSingleMode) {
+      const allKeys = Object.keys(psSingleLib.packs);
+      if (!psSingleLib.packs[psSinglePack] && allKeys.length) psSinglePack = allKeys[0];
+      const curSingleCat = psSingleLib.groups.some(g => g.id === psSingleCat) ? psSingleCat : 'all';
+      if (psSingleCat !== curSingleCat) psSingleCat = curSingleCat;
+      const matchesSingleSlice = (k) => {
+        if (psSingleSlice === 'all') return true;
+        const p = psSingleLib.packs[k];
+        if (!p) return false;
+        if (psSingleSlice === 'duo') return !!p.twoPerson;
+        return p.slice === psSingleSlice;
+      };
+      const buildSingleOpts = () => {
+        if (curSingleCat === 'all') {
+          return psSingleLib.groups.map(g => {
+            const opts = g.keys.filter(k => psSingleLib.packs[k] && matchesSingleSlice(k)).map(k => `<option value="${k}" ${psSinglePack === k ? 'selected' : ''}>${ctx.escapeHtml(psSingleLib.packs[k].label)}</option>`).join('');
+            return opts ? `<optgroup label="${ctx.escapeHtml(g.label)}">${opts}</optgroup>` : '';
+          }).join('');
+        }
+        const grp = psSingleLib.groups.find(g => g.id === curSingleCat) || psSingleLib.groups[0];
+        return (grp?.keys || []).filter(k => psSingleLib.packs[k] && matchesSingleSlice(k)).map(k => `<option value="${k}" ${psSinglePack === k ? 'selected' : ''}>${ctx.escapeHtml(psSingleLib.packs[k].label)}</option>`).join('');
+      };
+      const singleMatchCount = allKeys.filter(k => {
+        if (curSingleCat !== 'all') {
+          const grp = psSingleLib.groups.find(g => g.id === curSingleCat);
+          if (!grp || !grp.keys.includes(k)) return false;
+        }
+        return matchesSingleSlice(k);
+      }).length;
+      const activeSingle = psSingleLib.packs[psSinglePack];
+      const card = document.createElement('div');
+      card.className = 'collage-director-card';
+      card.innerHTML = `
+        <div class="collage-director-header">
+          <div class="collage-director-title-group">
+            <span class="collage-director-badge">🖼️ Single-Image Hero Pack (${allKeys.length} Packs)</span>
+            <h4 class="collage-director-title">Curated Single-Image Photoshoot Scenes</h4>
+            <p class="collage-director-subtitle">Dedicated single-frame hero packs organized by mood, editorial style, hair focus, and duo portraits.</p>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+          ${[{ id: 'single', label: '🖼️ Single Image (1)' }, { id: '2x2', label: '2×2 Grid (4)' }, { id: '2x3', label: '2×3 Sheet (6)' }, { id: 'triptych', label: '1×3 Triptych (3)' }, { id: 'set', label: '4 Separate' }]
+            .map(g => `<button type="button" class="btn btn-small ${psCollageGridLayout === g.id ? 'btn-primary' : 'btn-secondary'} ps-grid-layout-btn" data-grid="${g.id}">${g.label}</button>`).join('')}
+        </div>
+        <div class="ag-collage-chips" role="group" aria-label="Single-image pack filters">
+          ${[{ id: 'all', lbl: `All (${allKeys.length})` }, { id: 'editorial', lbl: 'Editorial' }, { id: 'solo', lbl: 'Solo Mood' }, { id: 'lifestyle', lbl: 'Lifestyle' }, { id: 'hair', lbl: 'Hair Focus' }, { id: 'duo', lbl: '2-Person' }]
+            .map(c => `<button type="button" class="ag-collage-chip ps-single-slice-chip ${psSingleSlice === c.id ? 'active' : ''}" data-slice="${c.id}">${c.lbl}</button>`).join('')}
+        </div>
+        <div class="ag-collage-controls">
+          <div class="ag-collage-field">
+            <label for="psSingleCatSelect">Single-Image Category</label>
+            <div class="select-wrap">
+              <select id="psSingleCatSelect" class="director-preset-select" aria-label="Single-Image Category Filter">
+                <option value="all" ${curSingleCat === 'all' ? 'selected' : ''}>Show All (${allKeys.length})</option>
+                ${psSingleLib.groups.map(g => `<option value="${g.id}" ${curSingleCat === g.id ? 'selected' : ''}>${ctx.escapeHtml(g.label)} (${g.keys.length})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+          <div class="ag-collage-field">
+            <label for="psSinglePackSelect"><span>Hero Scene Pack</span><span>${singleMatchCount} matching · searchable</span></label>
+            <div class="select-wrap"><select id="psSinglePackSelect" class="director-preset-select" aria-label="Single-Image Hero Pack">${buildSingleOpts()}</select></div>
+          </div>
+        </div>
+        <div class="quadrant-card" style="margin-top:10px;">
+          <div class="quadrant-header"><span class="quadrant-pin">Single Hero Frame</span><span class="quadrant-pos">${activeSingle?.twoPerson ? '2-Person Duo' : 'Full-Bleed Portrait'}</span></div>
+          <div class="quadrant-desc" style="margin-bottom:8px;">${ctx.escapeHtml(activeSingle?.desc || '')}</div>
+          <input type="text" class="ag-collage-forge-input" id="psSingleNoteInput" placeholder="Optional tweak to this single frame (e.g. softer light, tighter crop, warmer smile)…" value="${ctx.escapeHtml(psSingleNote)}" style="width:100%;">
+        </div>
+        <div class="collage-lock-toggles" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageOverlapHairChk" ${psCollageOverlapHair ? 'checked' : ''}><span>✂️ Override Haircut</span></label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageOverlapOutfitChk" ${psCollageOverlapOutfit ? 'checked' : ''}><span>👗 Override Outfit</span></label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageOverlapGlassesChk" ${psCollageOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageHideBustChk" ${psCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
+        </div>
+      `;
+      wrap.appendChild(card);
+      card.querySelectorAll('.ps-grid-layout-btn').forEach(btn => btn.addEventListener('click', () => {
+        psCollageGridLayout = btn.dataset.grid;
+        renderPsCollageDirector(wrap, ctx);
+        ctx.buildPrompt();
+      }));
+      card.querySelectorAll('.ps-single-slice-chip').forEach(btn => btn.addEventListener('click', () => {
+        psSingleSlice = btn.dataset.slice || 'all';
+        psSingleCat = 'all';
+        renderPsCollageDirector(wrap, ctx);
+        ctx.save();
+      }));
+      card.querySelector('#psSingleCatSelect')?.addEventListener('change', e => {
+        psSingleCat = e.target.value;
+        const grp = psSingleLib.groups.find(g => g.id === psSingleCat);
+        if (psSingleCat !== 'all' && grp && !grp.keys.includes(psSinglePack)) psSinglePack = grp.keys[0];
+        renderPsCollageDirector(wrap, ctx);
+        ctx.buildPrompt();
+      });
+      card.querySelector('#psSinglePackSelect')?.addEventListener('change', e => {
+        psSinglePack = e.target.value;
+        renderPsCollageDirector(wrap, ctx);
+        ctx.buildPrompt();
+      });
+      card.querySelector('#psSingleNoteInput')?.addEventListener('input', e => { psSingleNote = e.target.value; ctx.buildPrompt(); });
+      card.querySelector('#psCollageOverlapHairChk')?.addEventListener('change', e => { psCollageOverlapHair = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+      card.querySelector('#psCollageOverlapOutfitChk')?.addEventListener('change', e => { psCollageOverlapOutfit = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+      card.querySelector('#psCollageOverlapGlassesChk')?.addEventListener('change', e => { psCollageOverlapGlasses = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+      card.querySelector('#psCollageHideBustChk')?.addEventListener('change', e => { psCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
+      return;
+    }
     const panelCount = psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4);
     const panelPositions = psCollageGridLayout === '2x3'
       ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right']
@@ -1819,7 +1943,8 @@
       { id: 'seasons_holidays_2x2', label: '🌤️ Seasons, Weather & Hours (2×2)', keys: PS_MATRIX_KEY_MAP.seasons_holidays_2x2 || [] },
       { id: 'camera_film_styles_2x2', label: '📷 Camera, Lens & Film Stocks (2×2)', keys: PS_MATRIX_KEY_MAP.camera_film_styles_2x2 || [] },
       { id: 'more_duo_stories_2x2', label: '👥 2-Person: More Couple Stories (2×2)', keys: PS_MATRIX_KEY_MAP.more_duo_stories_2x2 || [] },
-      { id: 'more_trips_and_six', label: '🎞️ Mega Triptych & 6-Panel Library', keys: PS_MATRIX_KEY_MAP.more_trips_and_six || [] }
+      { id: 'more_trips_and_six', label: '🎞️ Mega Triptych & 6-Panel Library', keys: PS_MATRIX_KEY_MAP.more_trips_and_six || [] },
+      ...PS_EXTRA_GROUPS
     ];
     const curCatId = packGroups.some(g => g.id === psCollageCat) ? psCollageCat : 'all';
     if (psCollageCat !== curCatId) psCollageCat = curCatId;
@@ -1926,7 +2051,7 @@
       </div>
       ${savedMixesHtml}
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
-        ${[{ id: '2x2', label: '2×2 Grid (4)' }, { id: '2x3', label: '2×3 Sheet (6)' }, { id: 'triptych', label: '1×3 Triptych (3)' }, { id: 'set', label: '4 Separate' }]
+        ${[{ id: 'single', label: '🖼️ Single Image (1)' }, { id: '2x2', label: '2×2 Grid (4)' }, { id: '2x3', label: '2×3 Sheet (6)' }, { id: 'triptych', label: '1×3 Triptych (3)' }, { id: 'set', label: '4 Separate' }]
           .map(g => `<button type="button" class="btn btn-small ${psCollageGridLayout === g.id ? 'btn-primary' : 'btn-secondary'} ps-grid-layout-btn" data-grid="${g.id}">${g.label}</button>`).join('')}
       </div>
       <div class="ag-collage-forge">
@@ -2232,7 +2357,7 @@
       outputFormats: [
         { value: 'single', label: 'One final image' },
         { value: 'free_series', label: 'Multi-Frame Set in 1 Image (2–6 · Model decides)' },
-        { value: 'collage', label: 'Collage / Multi-Panel Grid' }
+        { value: 'collage', label: 'Collage & Pack Director (Single / 2×2 / 1×3 / 2×3)' }
       ]
     },
     finishChecks: [
@@ -2672,6 +2797,10 @@
       psQuickSlice = 'all';
       psCustomStyleNote = '';
       psForgedPanels = null;
+      psSingleCat = 'all';
+      psSingleSlice = 'all';
+      psSinglePack = 'pss_ed_plaster_beam';
+      psSingleNote = '';
       lastShotTabsSig = '';
       Object.assign(transferToggles, { hair: true, outfit: false, palette: false, scene: false });
       ctx.setLookbookMode(false, 'all');
@@ -2703,7 +2832,11 @@
       pcst: psCollageStanding,
       pcph: psCollagePresetHairKey,
       pcpo: psCollagePresetOutfitKey,
-      pcpg: psCollagePresetGlassesKey
+      pcpg: psCollagePresetGlassesKey,
+      pssc: psSingleCat,
+      psss: psSingleSlice,
+      pssp: psSinglePack,
+      pssn: psSingleNote
     }),
 
     deserializeState(raw, ctx) {
@@ -2727,6 +2860,10 @@
       if (raw.pcph) psCollagePresetHairKey = raw.pcph;
       if (raw.pcpo) psCollagePresetOutfitKey = raw.pcpo;
       if (raw.pcpg) psCollagePresetGlassesKey = raw.pcpg;
+      if (typeof raw.pssc === 'string') psSingleCat = raw.pssc;
+      if (['all', 'editorial', 'solo', 'lifestyle', 'hair', 'duo'].includes(raw.psss)) psSingleSlice = raw.psss;
+      if (typeof raw.pssp === 'string') psSinglePack = raw.pssp;
+      if (typeof raw.pssn === 'string') psSingleNote = raw.pssn;
       syncLookbookUi(ctx);
     },
 
@@ -2813,7 +2950,8 @@
       if (checkState.candid) checks.push('Keep body language and expression candid, natural and spontaneous rather than stiffly staged.');
 
       const mode = val('mode');
-      const effectiveOutputFormat = (outputType === 'collage') ? (psCollageGridLayout === '2x3' ? 'contact' : (psCollageGridLayout === 'triptych' ? 'triptych' : (psCollageGridLayout === 'set' ? 'set' : 'collage'))) : outputType;
+      const isPsSinglePackMode = (outputType === 'collage' && psCollageGridLayout === 'single');
+      const effectiveOutputFormat = (outputType === 'collage') ? (isPsSinglePackMode ? 'single' : (psCollageGridLayout === '2x3' ? 'contact' : (psCollageGridLayout === 'triptych' ? 'triptych' : (psCollageGridLayout === 'set' ? 'set' : 'collage')))) : outputType;
       const collageKeepNouns = [isPsAiFace ? 'newly synthesized female model' : 'same single woman'];
       if (psCollageLockHair) collageKeepNouns.push('haircut');
       if (psCollageLockOutfit) collageKeepNouns.push('outfit');
@@ -2992,7 +3130,19 @@
       const poseCleaned = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(S(val('pose'))) : S(val('pose')), hideEyes, psTier, psObfuscMode);
       const maleInterSafe = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(S(val('maleInteraction'))) : S(val('maleInteraction')), hideEyes, psTier, psObfuscMode);
 
-      if (outputType === 'collage' && psCollagePack !== 'auto') {
+      if (isPsSinglePackMode) {
+        const spObj = root.AfterglowSinglePacks?.photoshoot?.packs?.[psSinglePack];
+        if (spObj) {
+          const psSelHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
+          lines.push('', 'SINGLE-IMAGE HERO SCENE DIRECTION');
+          if (spObj.twoPerson) lines.push('TWO-PERSON PORTRAIT LOCK: Frame the exact same adult female model with her male partner in authentic natural chemistry (solitary female model rule).');
+          lines.push(`Selected Single-Image Pack: ${spObj.label}`);
+          lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(spObj.desc) : spObj.desc, hideEyes, psTier, psObfuscMode));
+          lines.push(`Haircut Lock: Strictly render ${psSelHairName}.`);
+          if (psSingleNote.trim()) lines.push(`Custom Single-Frame Refinement: ${psSingleNote.trim()}`);
+          if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(true));
+        }
+      } else if (outputType === 'collage' && psCollagePack !== 'auto') {
         lines.push('POSE AND EXPRESSION', 'Pose & Expression: Controlled individually per panel in COLLAGE PANEL CHOREOGRAPHY below.');
       } else if (isRefPose) {
         lines.push('POSE AND EXPRESSION', `Pose: ${root.AfterglowRefPicker?.getInheritedFieldText('pose') || poseCleaned}. Expression: ${exprCleaned}. Keep body language open and relaxed.`);
@@ -3040,7 +3190,7 @@
       if (extraLines.length) lines.push('ADDITIONAL CREATIVE DETAILS', extraLines.join('\n'), '');
 
       lines.push('IDENTITY AND REALISM CHECKLIST');
-      if (outputType !== 'single' && root.AfterglowRealism?.getMultiFrameRealismBullet) {
+      if (effectiveOutputFormat !== 'single' && root.AfterglowRealism?.getMultiFrameRealismBullet) {
         const mfCount = (outputType === 'free_series') ? freeSeriesCount : (outputType === 'collage' ? (psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4)) : 4);
         lines.push([...checks, root.AfterglowRealism.getMultiFrameRealismBullet({ frameCount: mfCount, isSalon: false })].map(x => '• ' + x).join('\n'));
       } else {
@@ -3074,13 +3224,13 @@
       if (checkState.noText) negatives.push('text overlays, logos and watermarks');
       if (outputType === 'collage' && psCollageHideBust && root.AfterglowCollages?.getBustNegatives) negatives.push(...root.AfterglowCollages.getBustNegatives(true));
       const psActivePackObj = COLLAGE_POSE_PACKS[psCollagePack];
-      const isPsHairCutCollage = outputType === 'collage' && !!(root.AfterglowCollages?.isHairCuttingText?.([
+      const isPsHairCutCollage = outputType === 'collage' && !isPsSinglePackMode && !!(root.AfterglowCollages?.isHairCuttingText?.([
         psCollagePack, psActivePackObj?.label || '', ...(psActivePackObj?.panels || []), ...(psForgedPanels || [])
       ].join(' ')) || isFemaleGroomingMen);
       const applyPsNoCape = isPsHairCutCollage && psCollageNoCape;
       if (applyPsNoCape && root.AfterglowCollages?.getCapeToggleNegatives) negatives.push(...root.AfterglowCollages.getCapeToggleNegatives(true));
       if (isPsHairCutCollage && root.AfterglowCollages?.getPostureNegatives) negatives.push(...root.AfterglowCollages.getPostureNegatives(psCollageStanding));
-      if (outputType !== 'single' && root.AfterglowRealism?.getMultiFrameNegatives) negatives.push(...root.AfterglowRealism.getMultiFrameNegatives({ isSalon: false }));
+      if (effectiveOutputFormat !== 'single' && root.AfterglowRealism?.getMultiFrameNegatives) negatives.push(...root.AfterglowRealism.getMultiFrameNegatives({ isSalon: false }));
       if (extraNegative.trim()) negatives.push(extraNegative.trim());
       const dedupedNegs = dedupeNegatives(negatives);
       lines.push('', 'AVOID / NEGATIVE GUIDANCE', dedupedNegs.map(x => '• ' + x).join('\n'));
@@ -3094,7 +3244,19 @@
         lines.push('', 'OUTPUT', finalOutputText);
       }
 
-      if (outputType === 'collage' && psCollagePack !== 'auto') {
+      if (isPsSinglePackMode) {
+        const spObj = root.AfterglowSinglePacks?.photoshoot?.packs?.[psSinglePack];
+        if (spObj) {
+          const psSelHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
+          lines.push('', 'SINGLE-IMAGE HERO SCENE DIRECTION');
+          if (spObj.twoPerson) lines.push('TWO-PERSON PORTRAIT LOCK: Frame the exact same adult female model with her male partner in authentic natural chemistry (solitary female model rule).');
+          lines.push(`Selected Single-Image Pack: ${spObj.label}`);
+          lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(spObj.desc) : spObj.desc, hideEyes, psTier, psObfuscMode));
+          lines.push(`Haircut Lock: Strictly render ${psSelHairName}.`);
+          if (psSingleNote.trim()) lines.push(`Custom Single-Frame Refinement: ${psSingleNote.trim()}`);
+          if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(true));
+        }
+      } else if (outputType === 'collage' && psCollagePack !== 'auto') {
         const pack = COLLAGE_POSE_PACKS[psCollagePack];
         const panelCount = psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4);
         const panelPositions = psCollageGridLayout === '2x3' ? ['Top-Left', 'Top-Center', 'Top-Right', 'Bottom-Left', 'Bottom-Center', 'Bottom-Right'] : (psCollageGridLayout === 'triptych' ? ['Left Panel', 'Center Panel', 'Right Panel'] : ['Top-Left', 'Top-Right', 'Bottom-Left', 'Bottom-Right']);
@@ -3147,7 +3309,19 @@
         ? ['hair', 'hairFaceCoverage', ...wIds, 'background']
         : (hasMalePresence ? ['hair', 'hairFaceCoverage', ...wIds, 'malePresence', 'maleInteraction', 'background'] : ['hair', 'hairFaceCoverage', ...wIds, 'pose', 'expression', 'background']);
       const summaryTags = sumIds.filter(id => ctx.fields[id] && values[id]).map(id => ({ label: ctx.fields[id].label, value: values[id].label }));
-      if (outputType === 'collage' && psCollagePack !== 'auto') {
+      if (isPsSinglePackMode) {
+        const spObj = root.AfterglowSinglePacks?.photoshoot?.packs?.[psSinglePack];
+        if (spObj) {
+          const psSelHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
+          lines.push('', 'SINGLE-IMAGE HERO SCENE DIRECTION');
+          if (spObj.twoPerson) lines.push('TWO-PERSON PORTRAIT LOCK: Frame the exact same adult female model with her male partner in authentic natural chemistry (solitary female model rule).');
+          lines.push(`Selected Single-Image Pack: ${spObj.label}`);
+          lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(spObj.desc) : spObj.desc, hideEyes, psTier, psObfuscMode));
+          lines.push(`Haircut Lock: Strictly render ${psSelHairName}.`);
+          if (psSingleNote.trim()) lines.push(`Custom Single-Frame Refinement: ${psSingleNote.trim()}`);
+          if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(true));
+        }
+      } else if (outputType === 'collage' && psCollagePack !== 'auto') {
         summaryTags.push({ label: 'Collage Pack', value: COLLAGE_POSE_PACKS[psCollagePack]?.label || psCollagePack });
       }
       summaryTags.splice(2, 0, { label: 'Moisture', value: psMoistLabels[photoHairMoisture] || 'Dry' });
@@ -3160,7 +3334,19 @@
       } else {
         ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
       }
-      if (outputType === 'collage' && psCollagePack !== 'auto') {
+      if (isPsSinglePackMode) {
+        const spObj = root.AfterglowSinglePacks?.photoshoot?.packs?.[psSinglePack];
+        if (spObj) {
+          const psSelHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
+          lines.push('', 'SINGLE-IMAGE HERO SCENE DIRECTION');
+          if (spObj.twoPerson) lines.push('TWO-PERSON PORTRAIT LOCK: Frame the exact same adult female model with her male partner in authentic natural chemistry (solitary female model rule).');
+          lines.push(`Selected Single-Image Pack: ${spObj.label}`);
+          lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(spObj.desc) : spObj.desc, hideEyes, psTier, psObfuscMode));
+          lines.push(`Haircut Lock: Strictly render ${psSelHairName}.`);
+          if (psSingleNote.trim()) lines.push(`Custom Single-Frame Refinement: ${psSingleNote.trim()}`);
+          if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(true));
+        }
+      } else if (outputType === 'collage' && psCollagePack !== 'auto') {
         mark('pose', 'overridden', 'Controlled per panel by Collage Pose Pack', 'collage');
         mark('expression', 'overridden', 'Controlled per panel by Collage Pose Pack', 'collage');
       }
