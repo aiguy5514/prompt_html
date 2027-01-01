@@ -534,6 +534,7 @@
       }
       syncRatioChips();
       syncPrivacyWarningBanner();
+      syncMonoWarningBanner();
       lastFieldStatus = (typeof res === 'object' && res?.fieldStatus && typeof res.fieldStatus === 'object') ? res.fieldStatus : {};
       if (!buildPrompt._skipSave) {
         save();
@@ -1890,6 +1891,13 @@
     }
 
     const HIDDEN_FACE_RE = /shield\w*.*face|conceal\w*.*face|face\s+(?:is\s+)?(?:naturally\s+)?(?:hidden|concealed|shielded|obscured|turned away|not visible)|face.*hidden|hid\w*.*face|touching temple|zero\s+(?:direct\s+)?(?:frontal\s+)?face\s+view|zero facial exposure|looking away into shop|turned\s+(?:sideways\s+)?(?:facing\s+)?away\s+from\s+(?:the\s+)?(?:camera|lens)|face turned away/i;
+    const MONO_FIELD_RE = /(?:quality|film|grade|stylelook)$/i;
+    const MONO_OPT_RE = /black[- ]and[- ]white|b&w|monochrome|grayscale|greyscale|silver[- ]gelatin|tri-?x|ilford|double-x/i;
+
+    function isMonoOpt(id, opt) {
+      if (!opt || !MONO_FIELD_RE.test(id)) return false;
+      return opt.cat === 'mono' || MONO_OPT_RE.test((opt.label || '') + ' ' + (opt.text || ''));
+    }
 
     function getActivePrivacyReasons() {
       const reasons = [];
@@ -1951,6 +1959,49 @@
       });
     }
 
+    function syncMonoWarningBanner() {
+      const promptEl = el('prompt');
+      if (!promptEl || !promptEl.parentNode) return;
+      const monoHits = [];
+      Object.entries(fields).forEach(([id, f]) => {
+        if (!f || !Array.isArray(f.opts) || !values[id]) return;
+        if (isMonoOpt(id, values[id])) {
+          monoHits.push({ id, label: String(values[id].label || '').replace(/^[^·]*·\s*/, '').trim() });
+        }
+      });
+      let banner = el('agMonoBanner');
+      if (!monoHits.length) {
+        if (banner) banner.remove();
+        return;
+      }
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.id = 'agMonoBanner';
+        banner.className = 'ag-privacy-banner';
+        banner.setAttribute('role', 'status');
+        promptEl.parentNode.insertBefore(banner, promptEl);
+      }
+      banner.innerHTML = `
+        <div class="ag-privacy-banner-text">
+          <strong>🖤 Black &amp; White mode is ON:</strong>
+          <span>${monoHits.map(m => escapeHtml(m.label)).join(' · ')}</span>
+        </div>
+        <button type="button" class="btn btn-small btn-secondary ag-privacy-clear-btn" id="agClearMonoBtn">Switch to Color</button>
+      `;
+      banner.querySelector('#agClearMonoBtn')?.addEventListener('click', () => {
+        pushUndoSnapshot();
+        monoHits.forEach(({ id }) => {
+          const f = fields[id];
+          if (!f || !Array.isArray(f.opts) || !f.opts.length) return;
+          const safe = f.opts[f.def || 0];
+          values[id] = (safe && !isMonoOpt(id, safe)) ? safe : (f.opts.find(o => !isMonoOpt(id, o)) || f.opts[0]);
+        });
+        renderFields();
+        buildPrompt();
+        toast('🎨 Switched back to natural color.');
+      });
+    }
+
     function randomize() {
       pushUndoSnapshot();
       recordHistory();
@@ -1963,7 +2014,7 @@
           if (/(?:FaceCoverage|ObfuscMode|sbVeil)$/i.test(id)) return;
           const rawOpts = getVisibleOpts(id);
           if (!rawOpts.length) return;
-          const safeOpts = rawOpts.filter(o => !/concealed/i.test(o?.cat || '') && !(/pose|posture|stage|cam/i.test(id) && HIDDEN_FACE_RE.test((o?.label || '') + ' ' + (o?.text || ''))));
+          const safeOpts = rawOpts.filter(o => !/concealed/i.test(o?.cat || '') && !(/pose|posture|stage|cam/i.test(id) && HIDDEN_FACE_RE.test((o?.label || '') + ' ' + (o?.text || ''))) && !isMonoOpt(id, o));
           const opts = safeOpts.length ? safeOpts : rawOpts;
           values[id] = opts[Math.floor(Math.random() * opts.length)];
         });
