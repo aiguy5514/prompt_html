@@ -1944,6 +1944,166 @@
       ['sxs_t_mirrorless_1x3', '1×3 Mirrorless Studio Study', ['mood_mirrorless_studio', 'scissor_face_framing', 'side_profile_check']]
     ] }
   ];
+
+  // --- MEGA EXPANSION: SALON (+255 packs across 6 curated libraries using verified scene IDs) ---
+  (() => {
+    const mkCutTrios = [
+      ['french_bob', 'French Bob', 'cut_french_bob_chin', 'blowout_curved_ends'],
+      ['italian_bob', 'Italian Bob', 'cut_italian_bob_curve', 'flat_iron_c_bevel'],
+      ['bixie', 'Tapered Bixie', 'cut_bixie_nape', 'feathering_razor_ends'],
+      ['wolf', 'Wolf Shag', 'cut_wolf_faceframe', 'diffuser_volume'],
+      ['butterfly', 'Butterfly Layers', 'cut_butterfly_wings', 'blowout_round_brush'],
+      ['hime', 'Sharp Hime', 'cut_hime_slice', 'cut_silk_press'],
+      ['pixie', 'Pixie Crop', 'cut_pixie_crown', 'talcum_neck_duster'],
+      ['micro', 'Micro Bangs', 'cut_micro_bangs', 'side_profile_check'],
+      ['birkin', 'Birkin Fringe', 'cut_birkin_bangs', 'flirt_mirror_bangs_check'],
+      ['curtain', 'Curtain Bangs', 'scissor_curtain_bangs', 'blowout_curved_ends'],
+      ['ucut', 'U-Cut Layers', 'cut_ucut_back', 'nape_double_mirror_reveal'],
+      ['vcut', 'V-Cut Cascade', 'cut_vcut_back', 'nape_double_mirror_reveal'],
+      ['silk', 'Silk Press', 'cut_silk_press', 'flat_iron_c_bevel'],
+      ['curl', 'Curl Diffuser', 'cut_curl_diffuser', 'dry_curl_carving'],
+      ['braid', 'Festive Braid', 'cut_festive_braid', 'bridal_festive_pinset']
+    ];
+    SL_TYPE_GROUPS.push({
+      id: 'sl_iconic_cuts_pro',
+      label: '💇‍♀️ Iconic Cuts Complete Library (45 Arcs)',
+      items: mkCutTrios.flatMap(([s, name, mid, fin]) => [
+        [`slcp_${s}_2x2`, `${name} Full Session 2×2`, ['tool_cape_snap', 'spray_misting', mid, fin]],
+        [`slcp_${s}_1x3`, `1×3 ${name}: Prep → Cut → Reveal`, ['spray_misting', mid, 'front_mirror_admire']],
+        [`slcp_${s}_2x3`, `6-Panel ${name} Story 2×3`, ['consultation_chair', 'sectioning_clips', 'spray_misting', mid, fin, 'postcut_playful_wink']]
+      ])
+    });
+
+    const mkColor = [
+      ['balayage', 'Balayage Foil', 'color_foil_balayage', 'color_foil_check'],
+      ['root', 'Root Touch-Up', 'color_root_touchup', 'color_basin_gloss'],
+      ['gloss', 'Mirror Gloss', 'color_basin_gloss', 'color_gloss_inspect'],
+      ['keratin', 'Keratin Glass', 'color_keratin_seal', 'flat_iron_c_bevel'],
+      ['steamer', 'Hooded Steamer', 'color_steamer_hood', 'spa_bond_mask'],
+      ['detox', 'Scalp Detox', 'spa_scalp_detox', 'scalp_massage_rinse'],
+      ['champi', 'Champi Oil', 'spa_champi_oil', 'spa_steam_infusion'],
+      ['bond', 'Bond Repair', 'spa_bond_mask', 'spa_cold_rinse'],
+      ['turban', 'Steam Turban', 'spa_towel_turban', 'active_flirt_steam_unwrap'],
+      ['rinse', 'Cold Cuticle Seal', 'scalp_massage_rinse', 'spa_cold_rinse'],
+      ['paddle', 'Paddle Reset', 'spa_paddle_brush', 'spa_champi_oil'],
+      ['basin', 'Basin Glow', 'flirt_basin_gaze', 'color_basin_gloss'],
+      ['towel', 'Hot Towel Spa', 'nape_hot_towel_press', 'steam_towel_nape']
+    ];
+    SL_TYPE_GROUPS.push({
+      id: 'sl_color_chemistry_pro',
+      label: '🎨 Color, Gloss & Spa Complete Library (39 Arcs)',
+      items: mkColor.flatMap(([s, name, a, b]) => [
+        [`slcc_${s}_2x2`, `${name} Ritual 2×2`, ['consultation_chair', a, b, 'front_mirror_admire']],
+        [`slcc_${s}_1x3`, `1×3 ${name}: Prep → Care → Shine`, [a, b, 'color_gloss_inspect']],
+        [`slcc_${s}_2x3`, `6-Panel ${name} Arc 2×3`, ['consultation_chair', 'shampoo_basin', a, b, 'blowout_round_brush', 'postcut_playful_wink']]
+      ])
+    });
+
+    const mkBarber = [
+      ['razor', 'Straight Razor', 'tool_leather_strop', 'barber_nape_razor_glide'],
+      ['lather', 'Scuttle Lather', 'tool_scuttle_lather', 'barber_nape_lather_brush'],
+      ['balm', 'Shave & Balm', 'barber_nape_shave_balm', 'post_shave_balm'],
+      ['alum', 'Alum Cool Finish', 'barber_alum_towel_finish', 'nape_hot_towel_press'],
+      ['fade', 'Skin Fade Blend', 'cut_fade_blend_sight', 'active_flirt_clipper_nape'],
+      ['guard', 'Clipper Guard', 'active_flirt_clipper_guard', 'active_flirt_clipper_comb'],
+      ['undercut', 'Undercut Buzz', 'active_flirt_undercut_buzz', 'nape_triangle_carve'],
+      ['foil', 'Foil Jawline', 'active_flirt_foil_jaw', 'active_flirt_clipper_brushoff'],
+      ['ear', 'Ear Trimmer Line', 'active_flirt_trimmer_ear', 'barber_nape_behind_ear_razor'],
+      ['sideburn', 'Sideburn Crisp', 'active_flirt_trimmer_sideburn', 'side_profile_check'],
+      ['brow', 'Brow Shavette', 'groom_brow_shavette', 'talcum_neck_duster'],
+      ['beard', 'Beard Tint Brush', 'barber_beard_tint_brush', 'active_flirt_razor_collarbone'],
+      ['overcomb', 'Scissor-Over-Comb', 'scissor_over_comb', 'carbon_comb_parting'],
+      ['perim', 'Nape Perimeter', 'razor_perimeter_nape', 'nape_double_mirror_reveal'],
+      ['shave', 'Hot Towel Shave', 'steam_towel_nape', 'active_flirt_razor_collarbone']
+    ];
+    SL_TYPE_GROUPS.push({
+      id: 'sl_barber_fade_razor_pro',
+      label: '🪒 Master Barber, Fade & Razor Pro (45 Arcs)',
+      items: mkBarber.flatMap(([s, name, a, b]) => [
+        [`slbr_${s}_2x2`, `${name} Craft 2×2`, ['tool_cape_snap', a, b, 'talcum_neck_duster']],
+        [`slbr_${s}_1x3`, `1×3 ${name}: Prep → Craft → Finish`, [a, b, 'handheld_mirror_reveal']],
+        [`slbr_${s}_2x3`, `6-Panel ${name} Session 2×3`, ['consultation_chair', 'tool_cape_snap', a, b, 'talcum_neck_duster', 'barber_satisfied_finish']]
+      ])
+    });
+
+    const mkIntimate = [
+      ['stool', 'Low Stool Lean', 'stool_barber_leaning', 'postcut_stool_lean'],
+      ['stool_cut', 'Stool Close Cut', 'stool_scissor_close', 'stool_nape_intimate'],
+      ['whisper', 'Chair Whisper', 'flirt_chair_whisper', 'flirt_ear_tuck'],
+      ['chin', 'Chin-Tilt Trim', 'flirt_chin_tilt_trim', 'postcut_mirror_lipbite'],
+      ['collar', 'Cape Collarbone', 'flirt_cape_collarbone', 'flirt_collar_brush'],
+      ['unfasten', 'Cape Unfasten', 'flirt_cape_unfasten', 'postcut_collarbone_sweep'],
+      ['clip', 'High Clip Lift', 'flirt_cape_clip_adjust', 'nape_finger_velvet_trace'],
+      ['lash', 'Lash Mirror Peek', 'postcut_mirror_lash_peek', 'postcut_playful_wink'],
+      ['lip', 'Bangs & Lip-Bite', 'postcut_bangs_finger_lips', 'postcut_mirror_lipbite'],
+      ['smirk', 'Leaning Smirk', 'postcut_leaning_smirk', 'postcut_coy_turn'],
+      ['laugh', 'Blowout Laugh', 'flirt_blowout_laugh', 'flirt_dryer_breeze'],
+      ['arm', 'Post-Cut Stretch', 'postcut_arm_lift', 'postcut_collarbone_sweep'],
+      ['mist', 'Mist Gaze', 'active_flirt_mist_gaze', 'active_flirt_cape_lean'],
+      ['towel_s', 'Damp Towel Slip', 'postcut_towel_slip', 'flirt_mirror_fingers'],
+      ['duster_s', 'Duster Shoulder', 'active_flirt_duster_shoulder', 'active_flirt_rear_mirror_smirk']
+    ];
+    SL_TYPE_GROUPS.push({
+      id: 'sl_intimacy_reactions_pro',
+      label: '🔥 Intimate Proximity & Client Reactions Pro (45 Arcs)',
+      items: mkIntimate.flatMap(([s, name, a, b]) => [
+        [`slir_${s}_2x2`, `${name} Moment 2×2`, ['consultation_chair', a, b, 'postcut_playful_wink']],
+        [`slir_${s}_1x3`, `1×3 ${name} Trio`, [a, b, 'front_mirror_admire']],
+        [`slir_${s}_2x3`, `6-Panel ${name} Roll 2×3`, ['tool_cape_snap', 'spray_misting', a, b, 'over_shoulder_mirror', 'postcut_playful_wink']]
+      ])
+    });
+
+    const mkEras = [
+      ['c1950', '1950s Chrome', 'era_1950s_chrome'],
+      ['c1970', '1970s Teak', 'era_1970s_teak'],
+      ['paris', 'Parisian Molding', 'era_parisian_molding'],
+      ['tokyo', 'Tokyo Minimal', 'era_tokyo_minimal'],
+      ['monsoon', 'Monsoon Chai', 'mood_monsoon_chai'],
+      ['neon', 'Neon After-Hours', 'mood_neon_afterhours'],
+      ['court', 'Golden Courtyard', 'mood_courtyard_golden'],
+      ['bw', 'B&W Barbershop', 'mood_bw_barbershop'],
+      ['pent', 'Penthouse Blowout', 'mood_penthouse_blowout'],
+      ['mless', 'Mirrorless Studio', 'mood_mirrorless_studio'],
+      ['stage', 'Backstage Prep', 'mood_backstage_prep'],
+      ['bustle', 'Busy Classic Shop', 'wide_shop_bustle'],
+      ['bridal', 'Festive Bridal Suite', 'bridal_festive_pinset']
+    ];
+    SL_TYPE_GROUPS.push({
+      id: 'sl_shop_eras_moods_pro',
+      label: '🌍 Eras, Atmospheres & Shop Vibes Pro (39 Arcs)',
+      items: mkEras.flatMap(([s, name, env]) => [
+        [`slem_${s}_2x2`, `${name} Cut 2×2`, [env, 'spray_misting', 'scissor_face_framing', 'front_mirror_admire']],
+        [`slem_${s}_1x3`, `1×3 ${name} Study`, [env, 'scissor_point_cutting', 'postcut_coy_turn']],
+        [`slem_${s}_2x3`, `6-Panel ${name} Story 2×3`, [env, 'tool_cape_snap', 'spray_misting', 'scissor_blunt_perimeter', 'blowout_round_brush', 'handheld_mirror_reveal']]
+      ])
+    });
+
+    const mkFB = [
+      ['shear', 'FB Shear Taper', 'scissor_over_comb', 'scissor_point_cutting'],
+      ['razor', 'FB Straight Razor', 'tool_leather_strop', 'active_flirt_razor_collarbone'],
+      ['lather', 'FB Scuttle Lather', 'tool_scuttle_lather', 'barber_nape_lather_brush'],
+      ['fade', 'FB Clipper Fade', 'active_flirt_clipper_guard', 'cut_fade_blend_sight'],
+      ['nape', 'FB Nape Undercut', 'active_flirt_undercut_buzz', 'barber_nape_behind_ear_razor'],
+      ['foil', 'FB Foil Lineup', 'active_flirt_foil_jaw', 'active_flirt_clipper_brushoff'],
+      ['ear', 'FB Ear Detail', 'active_flirt_trimmer_ear', 'active_flirt_trimmer_sideburn'],
+      ['brow', 'FB Brow Shavette', 'groom_brow_shavette', 'talcum_neck_duster'],
+      ['beard', 'FB Beard Tint', 'barber_beard_tint_brush', 'barber_alum_towel_finish'],
+      ['towel', 'FB Hot Towel', 'nape_hot_towel_press', 'active_flirt_steam_unwrap'],
+      ['mist', 'FB Backlit Mist', 'active_flirt_mist_gaze', 'carbon_comb_parting'],
+      ['duster', 'FB Duster Finish', 'active_flirt_duster_shoulder', 'active_flirt_rear_mirror_smirk'],
+      ['cape', 'FB Cape & Lean', 'active_flirt_cape_lean', 'tool_cape_snap'],
+      ['balm', 'FB Balm & Spin', 'post_shave_balm', 'tool_chair_spin_reveal']
+    ];
+    SL_TYPE_GROUPS.push({
+      id: 'sl_female_barber_pro',
+      label: '👩🏻‍🔧 Female Model as Barber Pro Library (42 Arcs)',
+      items: mkFB.flatMap(([s, name, a, b]) => [
+        [`slfb_${s}_2x2`, `${name} 2×2`, ['consultation_chair', a, b, 'barber_satisfied_finish']],
+        [`slfb_${s}_1x3`, `1×3 ${name}`, [a, b, 'barber_satisfied_finish']],
+        [`slfb_${s}_2x3`, `6-Panel ${name} 2×3`, ['consultation_chair', 'tool_cape_snap', a, b, 'talcum_neck_duster', 'barber_satisfied_finish']]
+      ])
+    });
+  })();
   SL_MATRIX_GROUPS.push(...SL_TYPE_GROUPS);
 
   SL_MATRIX_GROUPS.forEach(grp => {
