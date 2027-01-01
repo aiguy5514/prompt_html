@@ -108,7 +108,7 @@
   ];
 
   const col = {
-    gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false,
+    gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false,
     lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false,
     overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames'
   };
@@ -254,10 +254,15 @@
     if (isCollage && window.AfterglowCollages) {
       const panels = window.AfterglowCollages.getResolvedPanels('transformation', col.packKey, col.gridLayout) || [];
       lines.push('', `TRANSFORMATION COLLAGE PANELS (${col.gridLayout.toUpperCase()}):`);
-      panels.forEach(pl => lines.push('• ' + cleanAi(pl)));
+      panels.forEach(pl => {
+        const cleaned = (col.noCape && window.AfterglowCollages.stripCapeProse) ? window.AfterglowCollages.stripCapeProse(cleanAi(pl)) : cleanAi(pl);
+        lines.push('• ' + cleaned);
+      });
       const ovC = window.AfterglowCollages.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
       if (ovC) lines.push(ovC);
       if (window.AfterglowCollages.getContinuityLockClause) lines.push(window.AfterglowCollages.getContinuityLockClause(col.lockHair, col.lockOutfit));
+      const capeC = window.AfterglowCollages.getCapeToggleClause?.(!!col.noCape, afterOutfitText);
+      if (capeC) lines.push(capeC);
       const bustC = window.AfterglowCollages.getBustFramingClause?.(col.hideBust);
       if (bustC) lines.push(bustC);
     } else {
@@ -286,6 +291,7 @@
     if (isCollage && col.overlapGlasses && col.glassesKey === 'none') negs.push('eyeglasses, sunglasses, glasses, spectacles');
     if (R.getMultiFrameNegatives) negs.push(...R.getMultiFrameNegatives({ isSalon: false }));
     if (isCollage && window.AfterglowCollages?.getBustNegatives) negs.push(...window.AfterglowCollages.getBustNegatives(col.hideBust));
+    if (isCollage && col.noCape && window.AfterglowCollages?.getCapeToggleNegatives) negs.push(...window.AfterglowCollages.getCapeToggleNegatives(true));
     if (getExtraNegative().trim()) negs.push(getExtraNegative().trim());
 
     lines.push('', 'AVOID / NEGATIVE GUIDANCE:');
@@ -376,7 +382,7 @@
     rerenderFieldIds: new Set(['numImages']),
     serializeState: () => ({ col }),
     deserializeState: (o) => { if (o.col) Object.assign(col, o.col); },
-    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
+    onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
     renderSpecialSection: (secId, host, ctx) => {
       if (secId === 'finish') mountCollageIfNeeded(host, ctx);
     },

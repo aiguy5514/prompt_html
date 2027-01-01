@@ -284,6 +284,7 @@
   let frameCount = 4;
   let outputMode = 'pack';
   let sbHideBust = false;
+  let sbNoCape = false;
   let sbLockHair = true;
   let sbLockOutfit = true;
   let sbOverlapHair = false;
@@ -692,6 +693,7 @@
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridOverlapOutfitChk" ${sbOverlapOutfit ? 'checked' : ''}><span>👗 Override Outfit</span></label>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridOverlapGlassesChk" ${sbOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
               <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridHideBustChk" ${sbHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
+              <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="sbGridCapeChk" ${!sbNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${sbNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>
             </div>
             ${(sbOverlapHair || sbOverlapOutfit || sbOverlapGlasses) && root.AfterglowCollages ? `
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
@@ -715,6 +717,7 @@
         gridCard.querySelector('#sbGridUploadedOutfitSel')?.addEventListener('change', e => { sbOutfitKey = e.target.value; ctx.buildPrompt(); });
         gridCard.querySelector('#sbGridUploadedGlassesSel')?.addEventListener('change', e => { sbGlassesKey = e.target.value; ctx.buildPrompt(); });
         gridCard.querySelector('#sbGridHideBustChk')?.addEventListener('change', e => { sbHideBust = !!e.target.checked; ctx.buildPrompt(); });
+        gridCard.querySelector('#sbGridCapeChk')?.addEventListener('change', e => { sbNoCape = !e.target.checked; ctx.renderFields(); ctx.buildPrompt(); });
         sp.appendChild(gridCard);
 
         const sceneHost = document.createElement('div');
@@ -733,6 +736,7 @@
       if (p.outputMode === 'pack' || p.outputMode === 'grid') outputMode = p.outputMode;
       if (p.col) {
         if (p.col.hb !== undefined) sbHideBust = !!p.col.hb;
+        if (p.col.nc !== undefined) sbNoCape = !!p.col.nc;
         if (p.col.lh !== undefined) sbLockHair = !!p.col.lh;
         if (p.col.lo !== undefined) sbLockOutfit = !!p.col.lo;
         if (p.col.oh !== undefined) sbOverlapHair = !!p.col.oh;
@@ -769,6 +773,7 @@
       outputMode = 'pack';
       activeShotTab = 'all';
       sbHideBust = false;
+      sbNoCape = false;
       sbLockHair = true;
       sbLockOutfit = true;
       sbOverlapHair = false;
@@ -791,7 +796,7 @@
 
     serializeState: () => ({
       fc: frameCount, om: outputMode, ast: activeShotTab, cs: sbChecks, fr: frames,
-      col: { hb: sbHideBust, lh: sbLockHair, lo: sbLockOutfit, oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses, hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey }
+      col: { hb: sbHideBust, nc: sbNoCape, lh: sbLockHair, lo: sbLockOutfit, oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses, hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey }
     }),
 
     deserializeState(raw) {
@@ -818,6 +823,7 @@
       }
       if (raw.col) {
         if (raw.col.hb !== undefined) sbHideBust = !!raw.col.hb;
+        if (raw.col.nc !== undefined) sbNoCape = !!raw.col.nc;
         if (raw.col.lh !== undefined) sbLockHair = !!raw.col.lh;
         if (raw.col.lo !== undefined) sbLockOutfit = !!raw.col.lo;
         if (raw.col.oh !== undefined) sbOverlapHair = !!raw.col.oh;
@@ -834,7 +840,7 @@
       frameCount,
       outputMode,
       frames: frames.slice(0, frameCount).map(f => ({ ...f })),
-      col: { hb: sbHideBust, lh: sbLockHair, lo: sbLockOutfit, oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses, hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey },
+      col: { hb: sbHideBust, nc: sbNoCape, lh: sbLockHair, lo: sbLockOutfit, oh: sbOverlapHair, oo: sbOverlapOutfit, og: sbOverlapGlasses, hk: sbHairKey, ok: sbOutfitKey, gk: sbGlassesKey },
       global: { wardrobeMode: ctx.getWardrobeMode(), sbHairMoisture: ctx.getMoisture() }
     }),
 
@@ -856,7 +862,8 @@
       const baseWardrobe = (wardrobeMode === 'separates')
         ? `a modern two-piece separates outfit featuring ${val('topPiece')} with ${val('bottomPiece')} (${val('midriffStyling')})`
         : val('sbOutfit');
-      const wardrobeFull = capeWrap ? `${baseWardrobe}, layered with ${capeWrap}` : baseWardrobe;
+      const isSbGridNoCape = (outputMode === 'grid' && sbNoCape);
+      const wardrobeFull = (capeWrap && !isSbGridNoCape) ? `${baseWardrobe}, layered with ${capeWrap}` : baseWardrobe;
 
       const sbGlobalVeilTier = parseVeilTier(values.sbVeil?.label || '');
       const sbGlobalObfuscMode = values.sbFaceObfuscMode?.text || 'none';
@@ -949,8 +956,11 @@
         }
         if (root.AfterglowCollages?.getContinuityLockClause) sbGridClauses.push(root.AfterglowCollages.getContinuityLockClause(sbLockHair, sbLockOutfit));
         if (root.AfterglowCollages?.getBustFramingClause) sbGridClauses.push(root.AfterglowCollages.getBustFramingClause(sbHideBust));
+        if (isSbGridNoCape && root.AfterglowCollages?.getCapeToggleClause) sbGridClauses.push(root.AfterglowCollages.getCapeToggleClause(true, rawEffSbWardrobe));
       }
-      const sbBustNegs = (outputMode === 'grid' && root.AfterglowCollages?.getBustNegatives) ? root.AfterglowCollages.getBustNegatives(sbHideBust) : [];
+      const sbBustNegs = (outputMode === 'grid' && root.AfterglowCollages)
+        ? [...(root.AfterglowCollages.getBustNegatives?.(sbHideBust) || []), ...(isSbGridNoCape ? (root.AfterglowCollages.getCapeToggleNegatives?.(true) || []) : [])]
+        : [];
 
       const globalCtx = { hairText, hairLabel, hairStr: effSbHair, hairCol: effSbHairCol, venue: effSbVenue, grade: effSbGrade, aspect: aspectText, wardrobeFull: effSbWardrobe, glassesDesc: sbOv.glassesDesc || '', sbEx, gridClauses: sbGridClauses, bustNegs: sbBustNegs, checks, customDir: customDirection.trim(), getNegatives };
 
@@ -982,11 +992,12 @@
           'PANEL-BY-PANEL PROGRESSION:'
         ];
         resolved.forEach(d => {
-          const pAct = isAiFace ? sanitizeForAiFace(d.cleanAct) : d.cleanAct;
+          const stripSbCape = (s) => (isSbGridNoCape && root.AfterglowCollages?.stripCapeProse) ? root.AfterglowCollages.stripCapeProse(s) : s;
+          const pAct = stripSbCape(isAiFace ? sanitizeForAiFace(d.cleanAct) : d.cleanAct);
           const pCrop = d.isConcealed ? sanitizeHiddenFaceText(d.crop.text, true, d.veilTier, sbGlobalObfuscMode) : d.crop.text;
           const pAngle = d.isConcealed ? sanitizeHiddenFaceText(d.angle.text, true, d.veilTier, sbGlobalObfuscMode) : d.angle.text;
           const pLight = d.isConcealed ? sanitizeHiddenFaceText(d.lightText, true, d.veilTier, sbGlobalObfuscMode) : d.lightText;
-          const pNote = d.note ? (isAiFace ? sanitizeForAiFace(d.note) : d.note) : '';
+          const pNote = d.note ? stripSbCape(isAiFace ? sanitizeForAiFace(d.note) : d.note) : '';
           const cleanPanelAct = (d.action.label.split(':')[0] || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
           gLines.push(`• PANEL 0${d.idx} (${cleanPanelAct}): ${pCrop}, ${pAngle}, ${d.lensText}. ${pAct}. Moisture: ${d.moistStr}.${d.veilRuleObj?.strict ? ' VEIL LOCK: ' + d.veilRuleObj.strict : ''} Lighting: ${pLight}.${pNote ? ' Note: ' + pNote : ''}`);
         });

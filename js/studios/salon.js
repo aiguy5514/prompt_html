@@ -2353,6 +2353,7 @@
   const transferToggles = { hair: true, outfit: true, background: true, pose: false };
   let freeSeriesCount = 4;
   let salonCollageHideBust = false;
+  let salonCollageNoCape = false;
   let salonCollageLockHair = true;
   let salonCollageLockOutfit = true;
   let salonCollageOverlapHair = false;
@@ -2732,6 +2733,7 @@
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapOutfitChk" ${salonCollageOverlapOutfit ? 'checked' : ''}><span>👗 Override Outfit</span></label>
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageOverlapGlassesChk" ${salonCollageOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
       <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageHideBustChk" ${salonCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
+      <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="salonCollageCapeChk" ${!salonCollageNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${salonCollageNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>
     `;
     wrap.appendChild(bustBar);
 
@@ -2886,6 +2888,7 @@
     bustBar.querySelector('#salonCollageOverlapOutfitChk')?.addEventListener('change', e => { salonCollageOverlapOutfit = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageOverlapGlassesChk')?.addEventListener('change', e => { salonCollageOverlapGlasses = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageHideBustChk')?.addEventListener('change', e => { salonCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
+    bustBar.querySelector('#salonCollageCapeChk')?.addEventListener('change', e => { salonCollageNoCape = !e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
   }
 
   const studioConfig = {
@@ -3235,6 +3238,7 @@
       freeSeriesCount = 4;
       salonCollageGridLayout = '2x2';
       salonCollageHideBust = false;
+      salonCollageNoCape = false;
       salonCollageLockHair = true;
       salonCollageLockOutfit = true;
       salonCollageOverlapHair = false;
@@ -3265,6 +3269,7 @@
       tt: transferToggles,
       fsc: freeSeriesCount,
       sch: salonCollageHideBust,
+      scnc: salonCollageNoCape,
       sclh: salonCollageLockHair,
       sclo: salonCollageLockOutfit,
       scoh: salonCollageOverlapHair,
@@ -3298,6 +3303,7 @@
       if (raw.tt) Object.assign(transferToggles, raw.tt);
       if (raw.fsc >= 2 && raw.fsc <= 6) freeSeriesCount = Number(raw.fsc);
       if (raw.sch !== undefined) salonCollageHideBust = !!raw.sch;
+      if (raw.scnc !== undefined) salonCollageNoCape = !!raw.scnc;
       if (raw.sclh !== undefined) salonCollageLockHair = !!raw.sclh;
       if (raw.sclo !== undefined) salonCollageLockOutfit = !!raw.sclo;
       if (raw.scoh !== undefined) salonCollageOverlapHair = !!raw.scoh;
@@ -3801,32 +3807,45 @@
         lines.push('BARBER LOTIONS, TONICS & SKIN TREATMENT', `• Barber treatment: ${isAiFace ? neutralizeHeritageForAiFace(salonLotionVal) : salonLotionVal}.`, '');
       }
 
+      const isCollageNoCape = (outputType === 'collage' && salonCollageNoCape);
+      const selectedClothesDesc = salonOv.outfitDesc
+        ? salonOv.outfitDesc
+        : (wardrobeMode === 'separates'
+          ? `${val('topPiece') || 'cropped ribbed top'} paired with ${val('bottomPiece') || 'high-waisted denim shorts'} (Midriff: ${val('midriffStyling')}. Fit: ${val('outfitFit')})`
+          : `${val('outfit')} (Fit: ${val('outfitFit')})`);
       const rawCapeVal = val('salonCape') || '';
-      const isNoCapeOrStandingSpecial = /no barber cape|no-cape|shoulder towel|unsnapped open-collar|barber smock|half-length standing stylist apron/i.test(rawCapeVal + ' ' + (values.salonCape?.label || ''));
-      let capeText = sanitizeStation(sanitizeCapeText(S(rawCapeVal), isFemaleModelBarber, salonStation));
+      const isNoCapeOrStandingSpecial = isCollageNoCape || /no barber cape|no-cape|shoulder towel|unsnapped open-collar|barber smock|half-length standing stylist apron/i.test(rawCapeVal + ' ' + (values.salonCape?.label || ''));
+      let capeText = isCollageNoCape
+        ? 'her selected clothes directly (NO cutting cape, NO paper neck strip) with freshly cut hair clippings accumulating across shoulders, chest, and lap'
+        : sanitizeStation(sanitizeCapeText(S(rawCapeVal), isFemaleModelBarber, salonStation));
       const isNonClippingStage = isBladeShaveOnly || ['wash', 'prep', 'champi', 'steam', 'coloring'].includes(values.salonStage?.cat || '');
-      if (isNonClippingStage) {
+      if (isNonClippingStage && !isCollageNoCape) {
         capeText = capeText.replace(/,?\s*(?:contrasting sharply with|sprinkled with|dusted with|covered with)[^.;,]*clippings[^.;,]*/gi, '').trim();
       }
       if (isStanding && !isNoCapeOrStandingSpecial && !/while standing|hanging straight down/i.test(capeText)) {
         capeText = `${capeText.replace(/\.?\s*$/, '')}, draped cleanly hanging straight down past the waist/knees while standing`;
       }
-      lines.push('CUTTING CAPE & SALON DETAILS');
-      lines.push(isFemaleModelBarber
-        ? `Draped cape on male client: ${capeText}.`
-        : `Draped cape: ${capeText}.`, '');
+      if (isCollageNoCape && root.AfterglowCollages?.getCapeToggleClause) {
+        lines.push('CUTTING CAPE OFF — HAIR ON SELECTED CLOTHES');
+        lines.push(root.AfterglowCollages.getCapeToggleClause(true, selectedClothesDesc), '');
+      } else {
+        lines.push('CUTTING CAPE & SALON DETAILS');
+        lines.push(isFemaleModelBarber
+          ? `Draped cape on male client: ${capeText}.`
+          : `Draped cape: ${capeText}.`, '');
+      }
 
       lines.push(checkState.noMirror ? 'CAMERA PERSPECTIVE & LIGHTING' : 'CAMERA, MIRROR PERSPECTIVE & LIGHTING');
       lines.push(hasSalonObfusc
         ? `Camera framing: deferred to active Face Privacy & Concealment directive above. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`
         : `MANDATORY CAMERA OVERRIDE (re-shoot from this exact new camera position): Camera angle: ${cameraText}. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`, '');
 
-      lines.push(isFemaleModelBarber ? 'MODEL BARBER WARDROBE & STYLING' : 'CLIENT UNDER-CAPE WARDROBE & STYLING');
-      const isCapeRevealing = values.salonCape?.cat === 'reveal' || isNoCapeOrStandingSpecial || /translucent frosted|sheer|loosely draped|partially unsnapped|parted|no barber cape/i.test(val('salonCape'));
+      lines.push(isFemaleModelBarber ? 'MODEL BARBER WARDROBE & STYLING' : (isCollageNoCape ? 'CLIENT WARDROBE & STYLING (NO CAPE — EXPOSED)' : 'CLIENT UNDER-CAPE WARDROBE & STYLING'));
+      const isCapeRevealing = isCollageNoCape || values.salonCape?.cat === 'reveal' || isNoCapeOrStandingSpecial || /translucent frosted|sheer|loosely draped|partially unsnapped|parted|no barber cape/i.test(val('salonCape'));
       if (salonOv.outfitDesc) lines.push(`${isFemaleModelBarber ? 'Model barber attire' : 'Client wardrobe'}: Wearing ${salonOv.outfitDesc}.`);
       else if (!isFemaleModelBarber && !isCapeRevealing) lines.push('Client under-cape coverage: Completely covered from the sealed neck strip past the knees by the closed cutting cape.');
-      else if (wardrobeMode === 'separates') lines.push(`${isFemaleModelBarber ? 'Model barber attire' : 'Client under-cape wardrobe'}: ${val('topPiece') || 'cropped ribbed top'} paired with ${val('bottomPiece') || 'high-waisted denim shorts'}. Midriff: ${val('midriffStyling')}. Fit: ${val('outfitFit')}.`);
-      else lines.push(`${isFemaleModelBarber ? 'Model barber attire' : 'Client under-cape wardrobe'}: ${val('outfit')}. Fit: ${val('outfitFit')}.`);
+      else if (wardrobeMode === 'separates') lines.push(`${isFemaleModelBarber ? 'Model barber attire' : (isCollageNoCape ? 'Client wardrobe (uncovered)' : 'Client under-cape wardrobe')}: ${val('topPiece') || 'cropped ribbed top'} paired with ${val('bottomPiece') || 'high-waisted denim shorts'}. Midriff: ${val('midriffStyling')}. Fit: ${val('outfitFit')}.`);
+      else lines.push(`${isFemaleModelBarber ? 'Model barber attire' : (isCollageNoCape ? 'Client wardrobe (uncovered)' : 'Client under-cape wardrobe')}: ${val('outfit')}. Fit: ${val('outfitFit')}.`);
       if (val('makeup') || val('accessories')) lines.push(`Styling & details: Makeup: ${val('makeup')}. Accessories: ${salonOv.glassesDesc || val('accessories')}.`);
       lines.push('');
 
@@ -3842,7 +3861,7 @@
         haircutText: detailLevel === 'full' ? haircutText : (values.salonHaircut?.label || 'selected cut'),
         moistureText: detailLevel === 'full' ? moistureDescriptions[salonHairMoisture] : salonHairMoisture,
         hairMoisture: salonHairMoisture,
-        capeText: detailLevel === 'full' ? capeText : 'matching cape',
+        capeText: isCollageNoCape ? 'her selected clothes directly (no cape, cut hair accumulating on shoulders & chest)' : (detailLevel === 'full' ? capeText : 'matching cape'),
         cameraText,
         lightingText: detailLevel === 'full' ? lightingText : 'matching lighting',
         stationProps: rawProps, noMirror: !!checkState.noMirror, isSoloClient, veilTier: salonVeilTier, veilLabel: salonFaceCovLabel
@@ -3852,6 +3871,7 @@
           if (isFemaleModelBarber) r = sanitizeGrooming(r);
           if (isSoloClient) r = sanitizeSoloClientCamera(r);
           if (checkState.noMirror) r = sanitizeMirrorProse(r);
+          if (isCollageNoCape && root.AfterglowCollages?.stripCapeProse) r = root.AfterglowCollages.stripCapeProse(r);
           return isStanding ? sanitizeStanding(r) : (isStool ? sanitizeStool(r) : r);
         };
         const panelCnt = salonCollageGridLayout === 'triptych' ? 3 : (salonCollageGridLayout === '2x3' ? 6 : 4);
@@ -3885,7 +3905,9 @@
 
       lines.push('HAIRCUT TOOL & ACTION ERGONOMICS');
       if (isSoloClient) {
-        lines.push(`Solo client composition: the female client sits calmly alone draped in ${capeText} with zero barbers touching her hair.`);
+        lines.push(isCollageNoCape
+          ? `Solo client composition: the female client sits calmly alone wearing ${selectedClothesDesc} (no cape, with cut hair clippings resting on the fabric) with zero barbers touching her hair.`
+          : `Solo client composition: the female client sits calmly alone draped in ${capeText} with zero barbers touching her hair.`);
       } else {
         lines.push(`${isFemaleModelBarber ? 'Active Practitioner Posture' : 'Practitioner Bimanual Mechanics'} (${practitionerLabelDesc}): Natural connected wrist and forearm posture performing the selected salon work on ${effCutText}.`);
         if (isOverComb) lines.push(`Mandatory 3-Layer Over-Comb Visibility: Frame cleanly where BOTH hands, ONE bright ivory-white flat-top comb (${practitionerPronoun} left hand), and ONE separate ${overCombToolName} (${practitionerPronoun} right hand) are 100% unobstructed—never fused.`);
@@ -3945,6 +3967,7 @@
       }
       if (isOverComb) salonNegatives.push('clipper fused with comb, scissors fused with comb, two tools in one hand, melted comb teeth');
       if (!isFemaleModelBarber && !isCapeRevealing && !salonOv.outfitDesc) salonNegatives.push('exposed shirt under closed cape, visible crop top or denim shorts under closed cape');
+      if (isCollageNoCape && root.AfterglowCollages?.getCapeToggleNegatives) salonNegatives.push(...root.AfterglowCollages.getCapeToggleNegatives(true));
       if (outputType === 'collage' && salonCollageOverlapGlasses && salonCollageGlassesKey === 'none') salonNegatives.push('eyeglasses, sunglasses, glasses, spectacles');
       if (outputType === 'collage' && salonCollageHideBust && root.AfterglowCollages?.getBustNegatives) salonNegatives.push(...root.AfterglowCollages.getBustNegatives(true));
       if (isSoloClient) salonNegatives.push('barber standing beside chair, hair stylist hands touching hair');
@@ -4007,6 +4030,7 @@
         mark('salonBarberPose', 'ignored', 'Client role active', 'mode');
         mark('salonBarberStoolProximity', 'ignored', 'Client role active', 'mode');
       }
+      if (isCollageNoCape) mark('salonCape', 'ignored', 'Cutting Cape OFF in Collage Director', 'mode');
       if (isFaceHidden || salonVeilTier === '95_100' || salonVeilTier === '80_85') {
         mark('salonExpression', 'ignored', isFaceHidden ? 'Face concealed' : `Occluded by ${salonVeilTier.replace('_', '–')}% Hair Veil`, 'veil');
       }

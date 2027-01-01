@@ -1046,6 +1046,38 @@
       : [];
   }
 
+  const HAIR_COLLAGE_RE = /\b(?:haircut|hair|salon|barber|cape|clipper|scissor|shears|razor|shave|bangs|fringe|bob|pixie|fade|undercut|taper|blowout)\b/i;
+
+  function isHairRelatedPack(studio, packKey) {
+    if (studio === 'salon' || studio === 'photoshoot' || studio === 'transformation' || studio === 'storyboard') return true;
+    const pack = STUDIO_COLLAGE_PACKS[studio]?.[packKey];
+    if (!pack) return false;
+    return HAIR_COLLAGE_RE.test([pack.cat, pack.label, ...(pack.panels || [])].join(' '));
+  }
+
+  function stripCapeProse(text) {
+    if (!text) return text;
+    return String(text)
+      .replace(/,?\s*(?:draped|wrapped|shielded)\s+(?:in|under|beneath|with)\s+(?:a|an|the)?\s*[^,.;]*\b(?:cape|drape|bib|apron|paper\s+(?:collar|neck)\s+strip)\b[^,.;]*/gi, '')
+      .replace(/,?\s*(?:over|above|with)\s+(?:a|an|the)?\s*(?:crisp\s+)?(?:white\s+)?(?:sanitary\s+)?(?:cr[eê]pe\s+)?paper\s+(?:collar|neck)\s+strip/gi, '')
+      .replace(/\b(?:clean|closed|snapped|fastened|silky|black|charcoal|pinstriped|vintage|frosted|translucent)?\s*(?:salon|barber|cutting|shampoo|vinyl|nylon|hair\s*prep)?\s*cape\b(?:\s+shoulders?)?/gi, 'selected clothes')
+      .replace(/\s{2,}/g, ' ')
+      .replace(/\s+([,.;:])/g, '$1')
+      .trim();
+  }
+
+  function getCapeToggleClause(noCape, outfitDesc) {
+    if (!noCape) return '';
+    const clothes = String(outfitDesc || 'her chosen outfit').trim().replace(/\.$/, '');
+    return `CUTTING CAPE OFF — CUT HAIR ON SELECTED CLOTHES: Strictly ZERO cutting cape, salon gown, barber drape, protective bib, shoulder towel shield, or paper neck strip anywhere in frame. The subject wears her selected clothes directly and completely uncovered (${clothes}). Freshly cut hair clippings, snipped ends, and fine fallen strands visibly accumulate and cling realistically across the shoulders, upper chest, collar/neckline, sleeves, front torso, and lap folds of the selected clothes, building up naturally as cutting progresses.`;
+  }
+
+  function getCapeToggleNegatives(noCape) {
+    return noCape
+      ? ['cutting cape', 'salon cape', 'barber cape', 'shampoo cape', 'vinyl cape', 'nylon cape', 'plastic cape', 'paper neck strip', 'sanitary neck strip', 'protective bib', 'drape sheet over shoulders', 'clean hair-free clothes', 'spotless shoulders with zero cut hair']
+      : [];
+  }
+
   function getContinuityLockClause(lockHair = true, lockOutfit = true) {
     const lockParts = ['exact same subject identity, body size, weight, build, height, and proportions'];
     if (lockHair) lockParts.push('exact same selected haircut across all panels');
@@ -1358,6 +1390,7 @@
       gridLayout = '2x2',
       packKey,
       hideBust = false,
+      noCape = false,
       lockHair = true,
       lockOutfit = true,
       overlapLook = false,
@@ -1474,6 +1507,11 @@
           <input type="checkbox" id="studioCollageHideBustChk" ${hideBust ? 'checked' : ''}>
           <span>🚫 Hide Bust / Modest Above-Collarbone Crop</span>
         </label>
+        ${isHairRelatedPack(studio, activePackKey) ? `
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+          <input type="checkbox" id="studioCollageCapeChk" ${!noCape ? 'checked' : ''}>
+          <span>💈 Cutting Cape (${noCape ? 'OFF — Hair on Clothes' : 'ON'})</span>
+        </label>` : ''}
       </div>
       ${anyOverlap ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px;margin-top:8px;">
@@ -1519,6 +1557,7 @@
           gridLayout,
           packKey: activePackKey,
           hideBust,
+          noCape,
           lockHair,
           lockOutfit,
           overlapHair: useOverlapHair,
@@ -1642,6 +1681,7 @@
     card.querySelector('#studioCollageUploadedOutfitSel')?.addEventListener('change', e => emitChange({ outfitKey: e.target.value }));
     card.querySelector('#studioCollageUploadedGlassesSel')?.addEventListener('change', e => emitChange({ glassesKey: e.target.value }));
     card.querySelector('#studioCollageHideBustChk')?.addEventListener('change', e => emitChange({ hideBust: !!e.target.checked }));
+    card.querySelector('#studioCollageCapeChk')?.addEventListener('change', e => emitChange({ noCape: !e.target.checked }));
     return card;
   }
 
@@ -1653,6 +1693,10 @@
     COLLAGE_UPLOADED_GLASSES,
     getBustFramingClause,
     getBustNegatives,
+    isHairRelatedPack,
+    stripCapeProse,
+    getCapeToggleClause,
+    getCapeToggleNegatives,
     getContinuityLockClause,
     getOverlapLookClause,
     getOverlapOverrides,
