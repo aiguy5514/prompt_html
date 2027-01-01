@@ -2951,6 +2951,7 @@
 
       const mode = val('mode');
       const isPsSinglePackMode = (outputType === 'collage' && psCollageGridLayout === 'single');
+      const isPsMultiPanel = (outputType === 'collage' && !isPsSinglePackMode) || outputType === 'free_series';
       const effectiveOutputFormat = (outputType === 'collage') ? (isPsSinglePackMode ? 'single' : (psCollageGridLayout === '2x3' ? 'contact' : (psCollageGridLayout === 'triptych' ? 'triptych' : (psCollageGridLayout === 'set' ? 'set' : 'collage')))) : outputType;
       const collageKeepNouns = [isPsAiFace ? 'newly synthesized female model' : 'same single woman'];
       if (psCollageLockHair) collageKeepNouns.push('haircut');
@@ -3001,7 +3002,11 @@
       const psCamFront = [val('framing'), val('angle')].filter(Boolean).join(', ');
       if (psCamFront && !hasPsObfusc) {
         const psCamHairNote = overlapHairObj?.hairLabel || (root.AfterglowRefPicker?.isFeatureInherited('haircut') ? 'from reference photo' : (values.hair?.label || 'selected hairstyle'));
-        lines.push(`[CAMERA & COMPOSITION OVERRIDE: Re-shoot this scene from a brand-new camera position: ${psCamFront}. Strictly IGNORE and DISCARD the reference photo's original camera angle, crop, and sideways body/shoulder orientation, while strictly applying the selected hairstyle (${psCamHairNote}) and requested styling in this new camera perspective.]`);
+        if (isPsMultiPanel) {
+          lines.push(`[MULTI-PANEL CAMERA BASELINE: Use ${psCamFront} as the overall visual/lens baseline, discarding the reference photo's original crop — each panel below independently sets its own camera angle, side, and framing while applying the selected hairstyle (${psCamHairNote}).]`);
+        } else {
+          lines.push(`[CAMERA & COMPOSITION OVERRIDE: Re-shoot this scene from a brand-new camera position: ${psCamFront}. Strictly IGNORE and DISCARD the reference photo's original camera angle, crop, and sideways body/shoulder orientation, while strictly applying the selected hairstyle (${psCamHairNote}) and requested styling in this new camera perspective.]`);
+        }
       }
       lines.push('');
 
@@ -3131,17 +3136,7 @@
       const maleInterSafe = sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(S(val('maleInteraction'))) : S(val('maleInteraction')), hideEyes, psTier, psObfuscMode);
 
       if (isPsSinglePackMode) {
-        const spObj = root.AfterglowSinglePacks?.photoshoot?.packs?.[psSinglePack];
-        if (spObj) {
-          const psSelHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
-          lines.push('', 'SINGLE-IMAGE HERO SCENE DIRECTION');
-          if (spObj.twoPerson) lines.push('TWO-PERSON PORTRAIT LOCK: Frame the exact same adult female model with her male partner in authentic natural chemistry (solitary female model rule).');
-          lines.push(`Selected Single-Image Pack: ${spObj.label}`);
-          lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(spObj.desc) : spObj.desc, hideEyes, psTier, psObfuscMode));
-          lines.push(`Haircut Lock: Strictly render ${psSelHairName}.`);
-          if (psSingleNote.trim()) lines.push(`Custom Single-Frame Refinement: ${psSingleNote.trim()}`);
-          if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(true));
-        }
+        lines.push('POSE AND EXPRESSION', 'Pose & Expression: Controlled by Single-Image Hero Scene Pack below.');
       } else if (outputType === 'collage' && psCollagePack !== 'auto') {
         lines.push('POSE AND EXPRESSION', 'Pose & Expression: Controlled individually per panel in COLLAGE PANEL CHOREOGRAPHY below.');
       } else if (isRefPose) {
@@ -3159,7 +3154,9 @@
       lines.push('CAMERA AND FRAMING');
       lines.push(hasPsObfusc
         ? `Camera framing: deferred to active Face Privacy & Concealment directive above. Lens / perspective: ${val('lens')}. Composition: ${val('composition')}. Aspect ratio: ${val('aspect')}.`
-        : `MANDATORY CAMERA & FRAMING OVERRIDE (re-shoot from this exact new camera position): Framing: ${val('framing')}.${val('angle') ? ' Camera angle: ' + val('angle') + '.' : ''} Lens / perspective: ${val('lens')}. Composition: ${val('composition')}. Aspect ratio: ${val('aspect')}.`);
+        : (isPsMultiPanel
+          ? `Baseline framing & camera (each panel below varies camera side, angle & crop naturally): Framing: ${val('framing')}.${val('angle') ? ' Camera angle: ' + val('angle') + '.' : ''} Lens / perspective: ${val('lens')}. Composition: ${val('composition')}. Aspect ratio: ${val('aspect')}.`
+          : `MANDATORY CAMERA & FRAMING OVERRIDE (re-shoot from this exact new camera position): Framing: ${val('framing')}.${val('angle') ? ' Camera angle: ' + val('angle') + '.' : ''} Lens / perspective: ${val('lens')}. Composition: ${val('composition')}. Aspect ratio: ${val('aspect')}.`));
       lines.push('', 'SCENE, LIGHT AND FINISH');
       if (isRefBg) lines.push(`Location: ${root.AfterglowRefPicker.getInheritedFieldText('background')} Lighting: ${val('lighting')}. Photography style: ${val('style')}. Color grade: ${val('grade')}. Image quality: ${val('quality')}.`);
       else {
@@ -3311,16 +3308,7 @@
       const summaryTags = sumIds.filter(id => ctx.fields[id] && values[id]).map(id => ({ label: ctx.fields[id].label, value: values[id].label }));
       if (isPsSinglePackMode) {
         const spObj = root.AfterglowSinglePacks?.photoshoot?.packs?.[psSinglePack];
-        if (spObj) {
-          const psSelHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
-          lines.push('', 'SINGLE-IMAGE HERO SCENE DIRECTION');
-          if (spObj.twoPerson) lines.push('TWO-PERSON PORTRAIT LOCK: Frame the exact same adult female model with her male partner in authentic natural chemistry (solitary female model rule).');
-          lines.push(`Selected Single-Image Pack: ${spObj.label}`);
-          lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(spObj.desc) : spObj.desc, hideEyes, psTier, psObfuscMode));
-          lines.push(`Haircut Lock: Strictly render ${psSelHairName}.`);
-          if (psSingleNote.trim()) lines.push(`Custom Single-Frame Refinement: ${psSingleNote.trim()}`);
-          if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(true));
-        }
+        if (spObj) summaryTags.push({ label: 'Single Hero Pack', value: spObj.label });
       } else if (outputType === 'collage' && psCollagePack !== 'auto') {
         summaryTags.push({ label: 'Collage Pack', value: COLLAGE_POSE_PACKS[psCollagePack]?.label || psCollagePack });
       }
@@ -3335,17 +3323,8 @@
         ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
       }
       if (isPsSinglePackMode) {
-        const spObj = root.AfterglowSinglePacks?.photoshoot?.packs?.[psSinglePack];
-        if (spObj) {
-          const psSelHairName = overlapHairObj?.hairLabel || (isRefHaircut ? 'the reference haircut' : (values.hair?.label || 'the selected haircut'));
-          lines.push('', 'SINGLE-IMAGE HERO SCENE DIRECTION');
-          if (spObj.twoPerson) lines.push('TWO-PERSON PORTRAIT LOCK: Frame the exact same adult female model with her male partner in authentic natural chemistry (solitary female model rule).');
-          lines.push(`Selected Single-Image Pack: ${spObj.label}`);
-          lines.push(sanitizeHiddenFaceText(isPsAiFace ? sanitizeForAiFace(spObj.desc) : spObj.desc, hideEyes, psTier, psObfuscMode));
-          lines.push(`Haircut Lock: Strictly render ${psSelHairName}.`);
-          if (psSingleNote.trim()) lines.push(`Custom Single-Frame Refinement: ${psSingleNote.trim()}`);
-          if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push(root.AfterglowCollages.getBustFramingClause(true));
-        }
+        mark('pose', 'overridden', 'Controlled by Single-Image Hero Scene Pack', 'single_pack');
+        mark('expression', 'overridden', 'Controlled by Single-Image Hero Scene Pack', 'single_pack');
       } else if (outputType === 'collage' && psCollagePack !== 'auto') {
         mark('pose', 'overridden', 'Controlled per panel by Collage Pose Pack', 'collage');
         mark('expression', 'overridden', 'Controlled per panel by Collage Pose Pack', 'collage');

@@ -3744,10 +3744,16 @@
       const salonOv = (outputType === 'collage' && root.AfterglowCollages?.getOverlapOverrides)
         ? root.AfterglowCollages.getOverlapOverrides({ hair: salonCollageOverlapHair, outfit: salonCollageOverlapOutfit, glasses: salonCollageOverlapGlasses }, salonCollageHairKey, salonCollageOutfitKey, salonCollageGlassesKey)
         : {};
+      const isSalonSinglePackMode = (outputType === 'collage' && salonCollageGridLayout === 'single');
+      const isSalonMultiPanel = (outputType === 'collage' && !isSalonSinglePackMode) || outputType === 'free_series';
       const salonCamPreview = sanitizeHiddenFaceText(S(val('salonCamera')), hideEyes, salonVeilTier, salonObfuscMode);
       if (salonCamPreview && !hasSalonObfusc) {
         const cutLbl = salonOv.hairLabel || (isSalonRefHaircut ? 'from reference photo' : (values.salonHaircut?.label || haircutText));
-        lines.push(`[CAMERA & COMPOSITION OVERRIDE: Re-shoot this scene from a brand-new camera position: ${salonCamPreview}. Strictly IGNORE and DISCARD the reference photo's original camera angle and crop, while applying the selected haircut (${cutLbl}) and requested styling.]`);
+        if (isSalonMultiPanel) {
+          lines.push(`[MULTI-PANEL CAMERA BASELINE: Use ${salonCamPreview} as the overall visual/lens baseline, discarding the reference photo's original crop — each panel below independently sets its own camera angle, side, and framing while applying the selected haircut (${cutLbl}).]`);
+        } else {
+          lines.push(`[CAMERA & COMPOSITION OVERRIDE: Re-shoot this scene from a brand-new camera position: ${salonCamPreview}. Strictly IGNORE and DISCARD the reference photo's original camera angle and crop, while applying the selected haircut (${cutLbl}) and requested styling.]`);
+        }
       }
       lines.push('');
 
@@ -3842,7 +3848,6 @@
         lines.push('FACE CONCEALMENT & OCCLUSION:', '• The subject is turned sideways looking away from the camera with her face not visible to the lens.', '');
       }
 
-      const isSalonSinglePackMode = (outputType === 'collage' && salonCollageGridLayout === 'single');
       const freeSeriesToolLabel = cleanUiLabel(stageLabelVal || activeTool) || activeTool;
       const collageLayoutDesc = salonCollageGridLayout === '2x3'
         ? 'one single high-resolution 2×3 contact sheet with six distinct, non-identical candid 35mm documentary frames'
@@ -4021,7 +4026,7 @@
       lines.push(checkState.noMirror ? 'CAMERA PERSPECTIVE & LIGHTING' : 'CAMERA, MIRROR PERSPECTIVE & LIGHTING');
       lines.push(hasSalonObfusc
         ? `Camera framing: deferred to active Face Privacy & Concealment directive above. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`
-        : (outputType === 'collage'
+        : (isSalonMultiPanel
           ? `Baseline camera & lighting (each panel below varies camera side & head angle naturally): ${cameraText}. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`
           : `MANDATORY CAMERA OVERRIDE (re-shoot from this exact new camera position): Camera angle: ${cameraText}. Lighting: ${lightingText}. Quality: ${qualityText}. Aspect ratio: ${val('aspect')}.`), '');
 
