@@ -869,7 +869,9 @@
         clearBtn.type = 'button';
         clearBtn.className = 'btn-clear-cat-filter';
         clearBtn.textContent = `✕ Show all (${totalOptsCount})`;
-        clearBtn.title = `Clear ${fields[catFieldId]?.label || 'category'} filter and show all ${totalOptsCount} options`;
+        const catFld = fields[catFieldId];
+        const catFldLabel = typeof catFld?.label === 'function' ? catFld.label(ctx) : catFld?.label;
+        clearBtn.title = `Clear ${catFldLabel || 'category'} filter and show all ${totalOptsCount} options`;
         clearBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           const catField = fields[catFieldId];

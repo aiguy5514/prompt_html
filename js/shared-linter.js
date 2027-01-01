@@ -517,7 +517,10 @@
           const allFids = [].concat(sec.fields || [], sec.fineTuneFields || []);
           const matchedFid = allFids.find(fid => {
             const def = fieldDefs[fid];
-            const lbl = (def && def.label ? def.label : fid).toLowerCase();
+            const rawLbl = typeof def?.label === 'function'
+              ? (() => { try { return def.label(studioApi?.ctx); } catch (_) { return ''; } })()
+              : def?.label;
+            const lbl = String(rawLbl || fid).toLowerCase();
             return lbl.includes(h);
           });
           if (matchedFid) {

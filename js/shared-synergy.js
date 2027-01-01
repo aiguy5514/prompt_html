@@ -13,6 +13,14 @@
   'use strict';
 
   const escapeHtml = (s) => root.AfterglowUtils.escapeHtml(s);
+  const resolveFieldLabel = (fieldObj, fid, ctx) => {
+    const raw = fieldObj?.label;
+    if (typeof raw === 'function') {
+      const c = ctx || root.AfterglowEngine?.getActive?.()?.ctx;
+      try { return String(raw(c) || fid || ''); } catch (_) { return String(fid || ''); }
+    }
+    return String(raw || fid || '');
+  };
   const escSel = (v) => {
     const s = String(v ?? '');
     return (typeof CSS !== 'undefined' && typeof CSS.escape === 'function')
@@ -148,7 +156,7 @@
 
   function inferFieldRole(fieldId, fieldObj) {
     const fid = String(fieldId || '').toLowerCase();
-    const s = `${fid} ${fieldObj?.label || ''} ${fieldObj?.section || ''}`.toLowerCase();
+    const s = `${fid} ${resolveFieldLabel(fieldObj, fid)} ${fieldObj?.section || ''}`.toLowerCase();
     if (/category|family|filter|numimages|aspect|output|preset|grid/.test(fid) || (/mode\b/.test(fid) && !/faceobfusc|helmetmode|outfitfit|midriff/.test(fid))) {
       return 'meta';
     }
@@ -897,7 +905,7 @@
           bestRule = {
             id: 'shared_harmony',
             short: sharedTones.length ? `${sharedTones[0]} harmony` : 'Cohesive vibe',
-            reason: `Harmonizes ${fields[tgtFieldId]?.label || tgtFieldId} (${sharedTones[0] || tgtRole}) with your ${(srcOpt.label || srcOpt.text || 'selected').split(/[·—]/)[0].trim()} choice`
+            reason: `Harmonizes ${resolveFieldLabel(fields[tgtFieldId], tgtFieldId)} (${sharedTones[0] || tgtRole}) with your ${(srcOpt.label || srcOpt.text || 'selected').split(/[·—]/)[0].trim()} choice`
           };
         }
       }
@@ -920,7 +928,7 @@
       if (!prevBest || totalScore > prevBest.score) {
         candidatesByField.set(tgtFieldId, {
           targetFieldId: tgtFieldId,
-          targetFieldLabel: fields[tgtFieldId]?.label || (tgtFieldId === '__moisture__' ? 'Hair Moisture State' : tgtFieldId),
+          targetFieldLabel: tgtFieldId === '__moisture__' ? 'Hair Moisture State' : resolveFieldLabel(fields[tgtFieldId], tgtFieldId),
           option: tgtOpt,
           score: totalScore,
           sameSection,
@@ -1209,7 +1217,7 @@
     const undoFieldNames = lastBatch
       ? [...new Set(lastBatch.filter(e => !e.skipCategorySync).map(e => {
           const fid = e.targetFieldId;
-          return fid === '__moisture__' ? 'Hair Moisture State' : (adapter.fields[fid]?.label || fid);
+          return fid === '__moisture__' ? 'Hair Moisture State' : resolveFieldLabel(adapter.fields[fid], fid);
         }))]
       : [];
     const undoTitle = undoFieldNames.length
@@ -1459,7 +1467,7 @@
     const lbl = fld?.querySelector('.label-row label, .field-label > span, :scope > label')?.textContent?.trim();
     const adapter = resolveAdapter();
     if (lbl && adapter) {
-      const matched = Object.keys(adapter.fields).find(k => adapter.fields[k]?.label === lbl);
+      const matched = Object.keys(adapter.fields).find(k => resolveFieldLabel(adapter.fields[k], k) === lbl);
       if (matched) return matched;
     }
     return '';
