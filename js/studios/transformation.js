@@ -147,12 +147,12 @@
   };
 
   const sections = [
-    { id: 'tfBeforeSec', label: 'Before & Story', icon: '⏳', title: '1 · Before State & Story', desc: 'Set the starting bare appearance, unstyled hair state, and neutral studio setting.', fields: ['tfStoryArc', 'tfBeforeAppearance', 'tfBeforeHairState', 'tfVenue'] },
-    { id: 'tfAfterHairSec', label: 'After Haircut', icon: '✂️', title: '2 · After Haircut & Moisture', desc: 'Choose the dramatic After haircut silhouette, moisture physics, and identity lock.', fields: ['tfHairCategory', 'tfAfterHair', 'tfHairFaceCoverage', 'tfFaceObfuscMode'], fineTuneFields: ['tfFaceObfuscMode'] },
-    { id: 'tfAfterGlamSec', label: 'After Glam & Look', icon: '💄', title: '3 · After Glam & Wardrobe', desc: 'Style her finished ensemble or custom separates, plus luminous After makeup.', fields: ['tfOutfitCategory', 'tfAfterOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'tfAfterMakeup', 'tfAfterGlow'], fineTuneFields: ['tfAfterMakeup'] },
-    { id: 'tfRevealSec', label: 'Reveal Beat', icon: '✨', title: '4 · Reveal Choreography', desc: 'Lock bone-structure continuity across Before and After panels.', fields: ['tfRevealPose', 'tfContinuityAnchor', 'tfExpressionShift'] },
-    { id: 'tfCameraSec', label: 'Optics & Grid', icon: '📷', title: '5 · Lighting & Split Optics', desc: 'Configure studio lighting, lens compression, and multi-panel transformation director.', fields: ['tfLighting', 'tfFraming', 'tfAngle', 'tfLens', 'aspect'], fineTuneFields: ['tfAngle', 'tfLens', 'aspect'] },
-    { id: 'finish', label: 'Finish & Collage', icon: '✦', title: '6 · Finish & Panel Layout', desc: 'Switch between 2×2 Multi-Panel Collage and 2×1 Side-by-Side Split.', fields: [] }
+    { id: 'tfBeforeSec', label: 'Before & Story', icon: '⏳', title: 'Before State & Story', desc: 'Set the starting bare appearance, unstyled hair state, and neutral studio setting.', fields: ['tfStoryArc', 'tfBeforeAppearance', 'tfBeforeHairState', 'tfVenue'] },
+    { id: 'tfAfterHairSec', label: 'After Haircut', icon: '✂️', title: 'After Haircut & Moisture', desc: 'Choose the dramatic After haircut silhouette, moisture physics, and identity lock.', fields: ['tfHairCategory', 'tfAfterHair', 'tfHairFaceCoverage', 'tfFaceObfuscMode'], fineTuneFields: ['tfFaceObfuscMode'] },
+    { id: 'tfAfterGlamSec', label: 'After Glam & Look', icon: '💄', title: 'After Glam & Wardrobe', desc: 'Style her finished ensemble or custom separates, plus luminous After makeup.', fields: ['tfOutfitCategory', 'tfAfterOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'tfAfterMakeup', 'tfAfterGlow'], fineTuneFields: ['tfAfterMakeup'] },
+    { id: 'tfRevealSec', label: 'Reveal Beat', icon: '✨', title: 'Reveal Choreography', desc: 'Lock bone-structure continuity across Before and After panels.', fields: ['tfRevealPose', 'tfContinuityAnchor', 'tfExpressionShift'] },
+    { id: 'tfCameraSec', label: 'Optics & Grid', icon: '📷', title: 'Lighting & Split Optics', desc: 'Configure studio lighting, lens compression, and multi-panel transformation director.', fields: ['tfLighting', 'tfFraming', 'tfAngle', 'tfLens', 'aspect'], fineTuneFields: ['tfAngle', 'tfLens', 'aspect'] },
+    { id: 'finish', label: 'Finish & Collage', icon: '✦', title: 'Finish & Panel Layout', desc: 'Switch between 2×2 Multi-Panel Collage and 2×1 Side-by-Side Split.', fields: [] }
   ];
 
   const starterPresets = [

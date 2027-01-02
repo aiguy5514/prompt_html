@@ -718,7 +718,10 @@
       });
 
       if (!items.length) {
-        listEl.innerHTML = `<div class="ag-vault-empty">No saved prompts match your filter yet. Save any studio prompt with <strong>⭐ Save Current Prompt</strong> above.</div>`;
+        const canSaveHere = !!document.getElementById('prompt');
+        listEl.innerHTML = canSaveHere
+          ? `<div class="ag-vault-empty">No saved prompts match your filter yet. Save any studio prompt with <strong>⭐ Save Current Prompt</strong> above.</div>`
+          : `<div class="ag-vault-empty">No saved prompts yet. Open any studio, build a prompt, and click <strong>⭐ Vault</strong> → <strong>Save Current Prompt</strong>.</div>`;
         return;
       }
 

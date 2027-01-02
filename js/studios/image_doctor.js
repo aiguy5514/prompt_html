@@ -729,9 +729,9 @@
       }
       lines.push('');
 
-      lines.push('--------------------------------------------------------------------------------');
+      lines.push('--------------------------------------------');
       lines.push('MANDATORY PRESERVATION LOCKS (DO NOT MODIFY UNTOUCHED ATTRIBUTES):');
-      lines.push('--------------------------------------------------------------------------------');
+      lines.push('--------------------------------------------');
 
       const activeLocks = PRESERVE_LOCKS.filter(l => lockState[l.id]);
       if (activeLocks.length === 0) {
@@ -750,9 +750,9 @@
       }
       lines.push('');
 
-      lines.push('--------------------------------------------------------------------------------');
+      lines.push('--------------------------------------------');
       lines.push('SURGICALLY DESIGNATED TRANSFORMATIONS (MODIFY THESE SPECIFIC FEATURES):');
-      lines.push('--------------------------------------------------------------------------------');
+      lines.push('--------------------------------------------');
 
       if (edits.length === 0) {
         lines.push('• No active feature edits selected. The prompt operates in 100% preservation & fidelity restoration mode.');
@@ -836,9 +836,9 @@
         lines.push('');
       }
 
-      lines.push('--------------------------------------------------------------------------------');
+      lines.push('--------------------------------------------');
       lines.push('INPAINT MASKING & COMPOSITING RULES:');
-      lines.push('--------------------------------------------------------------------------------');
+      lines.push('--------------------------------------------');
       let maskZone = values.inpaintMaskTarget?.text || 'auto';
       const MASK_LABELS = {
         face_features: 'Facial Features Mask (Eyes, Nose, Mouth, Cheeks)',

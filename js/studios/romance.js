@@ -98,7 +98,7 @@
     romanceStoryCategory: { label: 'Story Mood Filter', kind: 'cat', target: 'romanceDynamic', opts: storyCategoryOpts, rerenderOnChange: true },
     romancePartner: { label: 'Partner Styling & Presence', opts: partnerOpts },
     romanceDynamic: { label: 'Couple Chemistry & Moment', opts: dynamicOpts, hasCats: true, categoryField: 'romanceStoryCategory' },
-    romanceTouch: { label: 'Physical Touch & Body Language', opts: partnerTouchOpts, hasCats: true },
+    romanceTouch: { label: 'Physical Touch & Body Language', opts: partnerTouchOpts, hasCats: true, def: Math.max(0, partnerTouchOpts.findIndex(o => /embrace from behind|arms wrapped/i.test(o.label))) },
     romanceExpression: { label: 'Her Gaze & Expression', opts: expression, hasCats: true },
 
     romanceOutfitCategory: { label: 'Outfit Family', kind: 'cat', target: 'romanceOutfit', opts: OUTFIT_FAMILIES, rerenderOnChange: true },
@@ -126,11 +126,11 @@
   };
 
   const sections = [
-    { id: 'romanceCoupleSec', label: 'Couple & Chemistry', icon: '💕', title: '1 · Couple & Chemistry', desc: 'Define partner styling, shared moment, physical touch, and candid chemistry.', fields: ['romanceStoryCategory', 'romancePartner', 'romanceDynamic', 'romanceTouch', 'romanceExpression'] },
-    { id: 'romanceWardrobeSec', label: 'Her Wardrobe & Makeup', icon: '👗', title: '2 · Her Wardrobe & Makeup', desc: 'Choose full ensembles or custom separates, plus subtle evening or daylight makeup.', fields: ['romanceOutfitCategory', 'romanceOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'romanceMakeup'], fineTuneFields: ['romanceMakeup'] },
-    { id: 'romanceHairSec', label: 'Her Hair, Moisture & Privacy', icon: '✂', title: '3 · Her Hair, Moisture & Privacy', desc: 'Style her hair silhouette, windblown moisture, helmet continuity, or privacy framing.', fields: ['romanceHairCategory', 'romanceHair', 'romanceHairFaceCoverage', 'romanceHelmetMode', 'romanceFaceObfuscMode'], fineTuneFields: ['romanceFaceObfuscMode'] },
-    { id: 'romanceSceneSec', label: 'Setting, Lighting & Optics', icon: '🌅', title: '4 · Setting, Lighting & Optics', desc: 'Pick scenic motorcycle stops, monsoon streets, candlelit bistros, and 35mm film optics.', fields: ['romanceSceneType', 'romanceSetting', 'romanceLighting', 'romanceFraming', 'romanceAngle', 'romanceLens', 'aspect'], fineTuneFields: ['romanceAngle', 'romanceLens', 'aspect'] },
-    { id: 'finish', label: 'Finish & Safeguards', icon: '✦', title: '5 · Finish & Safeguards', desc: 'Switch between Single shot, 2×2 Couple Collage, or 2-Shot Video Reel, and inspect safeguards.', fields: [] }
+    { id: 'romanceCoupleSec', label: 'Couple & Chemistry', icon: '💕', title: 'Couple & Chemistry', desc: 'Define partner styling, shared moment, physical touch, and candid chemistry.', fields: ['romanceStoryCategory', 'romancePartner', 'romanceDynamic', 'romanceTouch', 'romanceExpression'] },
+    { id: 'romanceWardrobeSec', label: 'Her Wardrobe & Makeup', icon: '👗', title: 'Her Wardrobe & Makeup', desc: 'Choose full ensembles or custom separates, plus subtle evening or daylight makeup.', fields: ['romanceOutfitCategory', 'romanceOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'romanceMakeup'], fineTuneFields: ['romanceMakeup'] },
+    { id: 'romanceHairSec', label: 'Her Hair, Moisture & Privacy', icon: '✂', title: 'Her Hair, Moisture & Privacy', desc: 'Style her hair silhouette, windblown moisture, helmet continuity, or privacy framing.', fields: ['romanceHairCategory', 'romanceHair', 'romanceHairFaceCoverage', 'romanceHelmetMode', 'romanceFaceObfuscMode'], fineTuneFields: ['romanceFaceObfuscMode'] },
+    { id: 'romanceSceneSec', label: 'Setting, Lighting & Optics', icon: '🌅', title: 'Setting, Lighting & Optics', desc: 'Pick scenic motorcycle stops, monsoon streets, candlelit bistros, and 35mm film optics.', fields: ['romanceSceneType', 'romanceSetting', 'romanceLighting', 'romanceFraming', 'romanceAngle', 'romanceLens', 'aspect'], fineTuneFields: ['romanceAngle', 'romanceLens', 'aspect'] },
+    { id: 'finish', label: 'Finish & Safeguards', icon: '✦', title: 'Finish & Safeguards', desc: 'Switch between Single shot, 2×2 Couple Collage, or 2-Shot Video Reel, and inspect safeguards.', fields: [] }
   ];
 
   const starterPresets = [

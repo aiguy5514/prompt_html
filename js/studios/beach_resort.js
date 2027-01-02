@@ -202,12 +202,12 @@
   };
 
   const sections = [
-    { id: 'beachVenueSec', label: 'Coast & Pool', icon: '🏝️', title: '1 · Beach, Pool & Yacht Setting', desc: 'Select Mediterranean cliffside pools, tropical coves, black-sand beaches, or yachts.', fields: ['beachVenueCategory', 'beachVenue', 'beachTime'] },
-    { id: 'beachActionSec', label: 'Pose & Mood', icon: '🌊', title: '2 · Action, Gaze & Vibes', desc: 'Set natural emerging-from-water motion, poolside lounging, and sunlit mood.', fields: ['beachAction', 'beachExpression', 'beachVibe'] },
-    { id: 'beachPhysiqueSec', label: 'Hair & Water', icon: '💧', title: '3 · Hair Moisture & Sunlit Skin', desc: 'Control salt-mist or pool-soaked wet hair physics, droplets, and privacy framing.', fields: ['beachHairCategory', 'beachHair', 'beachHairFaceCoverage', 'beachSkinState', 'beachFaceObfuscMode'], fineTuneFields: ['beachFaceObfuscMode'] },
-    { id: 'beachWardrobeSec', label: 'Swim & Resort', icon: '👙', title: '4 · Swimwear & Resort Separates', desc: 'Pick 38 sculpted swim & resort looks or pair coastal two-piece separates.', fields: ['beachOutfitCategory', 'beachOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'beachAccessory'], fineTuneFields: ['beachAccessory'] },
-    { id: 'beachCameraSec', label: 'Light & Optics', icon: '📷', title: '5 · Sun Reflections & Film Optics', desc: 'Fine-tune sunlight bounce, water sparkle, camera lens, and 2×2 resort layout.', fields: ['beachLighting', 'beachFraming', 'beachAngle', 'beachLens', 'aspect'], fineTuneFields: ['beachAngle', 'beachLens', 'aspect'] },
-    { id: 'finish', label: 'Finish & Collage', icon: '✦', title: '6 · Finish & Safeguards', desc: 'Toggle Single shot vs 2×2 Resort Series collage and review realism checks.', fields: [] }
+    { id: 'beachVenueSec', label: 'Coast & Pool', icon: '🏝️', title: 'Beach, Pool & Yacht Setting', desc: 'Select Mediterranean cliffside pools, tropical coves, black-sand beaches, or yachts.', fields: ['beachVenueCategory', 'beachVenue', 'beachTime'] },
+    { id: 'beachActionSec', label: 'Pose & Mood', icon: '🌊', title: 'Action, Gaze & Vibes', desc: 'Set natural emerging-from-water motion, poolside lounging, and sunlit mood.', fields: ['beachAction', 'beachExpression', 'beachVibe'] },
+    { id: 'beachPhysiqueSec', label: 'Hair & Water', icon: '💧', title: 'Hair Moisture & Sunlit Skin', desc: 'Control salt-mist or pool-soaked wet hair physics, droplets, and privacy framing.', fields: ['beachHairCategory', 'beachHair', 'beachHairFaceCoverage', 'beachSkinState', 'beachFaceObfuscMode'], fineTuneFields: ['beachFaceObfuscMode'] },
+    { id: 'beachWardrobeSec', label: 'Swim & Resort', icon: '👙', title: 'Swimwear & Resort Separates', desc: 'Pick 38 sculpted swim & resort looks or pair coastal two-piece separates.', fields: ['beachOutfitCategory', 'beachOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'beachAccessory'], fineTuneFields: ['beachAccessory'] },
+    { id: 'beachCameraSec', label: 'Light & Optics', icon: '📷', title: 'Sun Reflections & Film Optics', desc: 'Fine-tune sunlight bounce, water sparkle, camera lens, and 2×2 resort layout.', fields: ['beachLighting', 'beachFraming', 'beachAngle', 'beachLens', 'aspect'], fineTuneFields: ['beachAngle', 'beachLens', 'aspect'] },
+    { id: 'finish', label: 'Finish & Collage', icon: '✦', title: 'Finish & Safeguards', desc: 'Toggle Single shot vs 2×2 Resort Series collage and review realism checks.', fields: [] }
   ];
 
   const starterPresets = [

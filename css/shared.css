@@ -315,6 +315,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   color: var(--ink);
   transition: background 0.14s, border-color 0.14s, transform 0.12s;
   white-space: nowrap;
+  text-decoration: none;
 }
 .btn:hover { background: var(--surface-2); border-color: var(--border-strong); }
 .btn:active { transform: translateY(1px); }
@@ -634,6 +635,13 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 }
 
 .select-wrap { position: relative; min-width: 0; max-width: 100%; }
+.select-wrap > select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 34px !important;
+  text-overflow: ellipsis;
+}
+.select-wrap > select::-ms-expand { display: none; }
 .select-wrap:after {
   content: "⌄";
   position: absolute;
@@ -1302,13 +1310,23 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 }
 .ag-director-toolbar select {
   min-height: 30px;
-  padding: 4px 24px 4px 8px;
+  padding: 4px 26px 4px 8px;
   font-size: 11.5px;
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
-  background: var(--surface-2);
+  background-color: var(--surface-2);
   color: var(--ink);
   width: auto;
+}
+.ag-director-toolbar select,
+.ag-collage-forge-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888894' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 12px 12px;
 }
 @media (max-width: 720px) {
   .ag-collage-forge-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
@@ -2035,6 +2053,22 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   color: var(--accent-text);
   border: 1px solid var(--accent-border);
   background: var(--accent-soft);
+}
+@media (max-width: 900px) {
+  .atelier-cmd-left #afterglowFaceStatusPill {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    overflow: hidden;
+  }
+  .atelier-cmd-left #afterglowFaceStatusPill .ag-face-pill-label {
+    display: none;
+  }
 }
 @media (max-width: 560px) {
   .ag-ob-jump-label { display: none; }
@@ -2943,6 +2977,22 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   border-color: var(--green);
 }
 
+@media (max-width: 900px) {
+  .atelier-cmd-left #afterglowFaceStatusPill {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    overflow: hidden;
+  }
+  .atelier-cmd-left #afterglowFaceStatusPill .ag-face-pill-label {
+    display: none;
+  }
+}
 @media (max-width: 560px) {
   .ag-synergy-item {
     flex-direction: column;
@@ -3725,6 +3775,22 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   border-color: rgba(239, 68, 68, 0.35);
 }
 
+@media (max-width: 900px) {
+  .atelier-cmd-left #afterglowFaceStatusPill {
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1;
+    overflow: hidden;
+  }
+  .atelier-cmd-left #afterglowFaceStatusPill .ag-face-pill-label {
+    display: none;
+  }
+}
 @media (max-width: 560px) {
   .hub-topbar {
     position: static;
@@ -4347,11 +4413,12 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   border-radius: 999px;
   letter-spacing: 0.02em;
   vertical-align: middle;
-  white-space: nowrap;
-  flex-shrink: 0;
+  white-space: normal;
+  line-height: 1.25;
+  flex: 0 1 auto;
+  min-width: 0;
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: break-word;
 }
 .ag-ignored-badge.is-override {
   background: var(--amber-soft);
@@ -4944,6 +5011,14 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
     border-top: 1px solid var(--border);
     box-shadow: 0 -6px 14px -8px rgba(0, 0, 0, 0.14);
   }
+  .preview.drawer-open .preview-buttons:has(.ag-more-actions[open]) {
+    position: static;
+    box-shadow: none;
+  }
+  .preview.drawer-open .ag-more-actions[open] .ag-more-actions-grid {
+    max-height: 36dvh;
+    overflow-y: auto;
+  }
   .step-head {
     flex-direction: column;
     align-items: stretch;
@@ -5146,19 +5221,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .atelier-mobile-tab.active { color: var(--accent-text); font-weight: 750; }
 }
 
-@media (max-width: 560px) {
-  .atelier-cmdbar { padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); gap: 4px; }
-  .atelier-cmd-left { gap: 4px; min-width: 0; flex: 1 1 0%; overflow: hidden; }
-  .atelier-brand-link { padding: 4px; }
-  .atelier-studio-switcher-wrap { min-width: 0; max-width: 100%; overflow: hidden; flex: 0 1 auto; }
-  .atelier-studio-btn { max-width: 100%; overflow: hidden; padding: 5px 7px; font-size: 11.5px; gap: 4px; }
-  .atelier-studio-btn > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .atelier-search-trigger { flex: 0 0 36px; width: 36px; height: 36px; padding: 0; }
-  .atelier-cmd-right { gap: 3px; flex-shrink: 0; }
-  .atelier-cmd-right .btn,
-  .atelier-cmd-right .btn-small { padding: 5px 6px; font-size: 12px; gap: 2px; }
-  .atelier-cmd-right #atelierPresetsBtn,
-  .atelier-cmd-right #atelierUiModeBtn { display: none; }
+@media (max-width: 900px) {
   .atelier-cmd-left #afterglowFaceStatusPill {
     flex: 0 0 28px;
     width: 28px;
@@ -5173,6 +5236,20 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .atelier-cmd-left #afterglowFaceStatusPill .ag-face-pill-label {
     display: none;
   }
+}
+@media (max-width: 560px) {
+  .atelier-cmdbar { padding: env(safe-area-inset-top, 0px) max(8px, env(safe-area-inset-right, 0px)) 0 max(8px, env(safe-area-inset-left, 0px)); gap: 4px; }
+  .atelier-cmd-left { gap: 4px; min-width: 0; flex: 1 1 0%; overflow: hidden; }
+  .atelier-brand-link { padding: 4px; }
+  .atelier-studio-switcher-wrap { min-width: 0; max-width: 100%; overflow: hidden; flex: 0 1 auto; }
+  .atelier-studio-btn { max-width: 100%; overflow: hidden; padding: 5px 7px; font-size: 11.5px; gap: 4px; }
+  .atelier-studio-btn > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .atelier-search-trigger { flex: 0 0 36px; width: 36px; height: 36px; padding: 0; }
+  .atelier-cmd-right { gap: 3px; flex-shrink: 0; }
+  .atelier-cmd-right .btn,
+  .atelier-cmd-right .btn-small { padding: 5px 6px; font-size: 12px; gap: 2px; }
+  .atelier-cmd-right #atelierPresetsBtn,
+  .atelier-cmd-right #atelierUiModeBtn { display: none; }
   .moisture-pills {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));

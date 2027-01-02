@@ -206,7 +206,7 @@
     gymFootwear: { label: 'Footwear / Grippy Socks', opts: gymFootwearOpts },
 
     gymLighting: { label: 'Lighting Direction', opts: lighting, hasCats: true },
-    gymFraming: { label: 'Shot Framing', opts: framing, hasCats: true },
+    gymFraming: { label: 'Shot Framing', opts: framing, hasCats: true, def: Math.max(0, framing.findIndex(f => /full-body/i.test(f.label))) },
     gymAngle: { label: 'Camera Angle', opts: angle, fineTune: true },
     gymLens: { label: 'Optical Lens', opts: lens, fineTune: true },
     aspect: { label: 'Aspect Ratio', opts: aspect, fineTune: true },
@@ -214,12 +214,12 @@
   };
 
   const sections = [
-    { id: 'gymVenueSec', label: 'Venue & Space', icon: '🏋️', title: '1 · Gym Venue & Space', desc: 'Choose barbell clubs, sunlit Pilates rooms, boxing rings, or rooftop sprint tracks.', fields: ['gymVenueCategory', 'gymVenue', 'gymAtmosphere', 'gymArchitecture'] },
-    { id: 'gymWorkoutSec', label: 'Action & Gear', icon: '⚡', title: '2 · Workout Action & Equipment', desc: 'Set exercise phase, athletic form, equipment details, and candid intensity.', fields: ['gymPhase', 'gymMovement', 'gymEquipment', 'gymExpression'] },
-    { id: 'gymPhysiqueSec', label: 'Hair, Sweat & Privacy', icon: '💧', title: '3 · Hair, Sweat & Privacy', desc: 'Configure haircut locks, workout sweat realism, moisture physics, and privacy modes.', fields: ['gymHairCategory', 'gymHair', 'gymHairRestraint', 'gymHairFaceCoverage', 'gymSweatState', 'gymFaceObfuscMode'], fineTuneFields: ['gymFaceObfuscMode'] },
-    { id: 'gymWardrobeSec', label: 'Activewear', icon: '👟', title: '4 · Activewear & Footwear', desc: 'Pick matching sculpted activewear sets or build athletic two-piece separates.', fields: ['gymOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'gymFootwear'] },
-    { id: 'gymCameraSec', label: 'Optics & Light', icon: '📷', title: '5 · Lighting & Optics', desc: 'Dial directional natural light, lens compression, camera angle, and aspect ratio.', fields: ['gymLighting', 'gymFraming', 'gymAngle', 'gymLens', 'aspect'], fineTuneFields: ['gymAngle', 'gymLens', 'aspect'] },
-    { id: 'finish', label: 'Finish & Collage', icon: '✦', title: '6 · Finish & Safeguards', desc: 'Switch between Single shot and 2×2 Workout Series collage, and verify realism rules.', fields: [] }
+    { id: 'gymVenueSec', label: 'Venue & Space', icon: '🏋️', title: 'Gym Venue & Space', desc: 'Choose barbell clubs, sunlit Pilates rooms, boxing rings, or rooftop sprint tracks.', fields: ['gymVenueCategory', 'gymVenue', 'gymAtmosphere', 'gymArchitecture'] },
+    { id: 'gymWorkoutSec', label: 'Action & Gear', icon: '⚡', title: 'Workout Action & Equipment', desc: 'Set exercise phase, athletic form, equipment details, and candid intensity.', fields: ['gymPhase', 'gymMovement', 'gymEquipment', 'gymExpression'] },
+    { id: 'gymPhysiqueSec', label: 'Hair, Sweat & Privacy', icon: '💧', title: 'Hair, Sweat & Privacy', desc: 'Configure haircut locks, workout sweat realism, moisture physics, and privacy modes.', fields: ['gymHairCategory', 'gymHair', 'gymHairRestraint', 'gymHairFaceCoverage', 'gymSweatState', 'gymFaceObfuscMode'], fineTuneFields: ['gymFaceObfuscMode'] },
+    { id: 'gymWardrobeSec', label: 'Activewear', icon: '👟', title: 'Activewear & Footwear', desc: 'Pick matching sculpted activewear sets or build athletic two-piece separates.', fields: ['gymOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'gymFootwear'] },
+    { id: 'gymCameraSec', label: 'Optics & Light', icon: '📷', title: 'Lighting & Optics', desc: 'Dial directional natural light, lens compression, camera angle, and aspect ratio.', fields: ['gymLighting', 'gymFraming', 'gymAngle', 'gymLens', 'aspect'], fineTuneFields: ['gymAngle', 'gymLens', 'aspect'] },
+    { id: 'finish', label: 'Finish & Collage', icon: '✦', title: 'Finish & Safeguards', desc: 'Switch between Single shot and 2×2 Workout Series collage, and verify realism rules.', fields: [] }
   ];
 
   const starterPresets = [
