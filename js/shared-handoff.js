@@ -19,7 +19,7 @@
     { file: 'romance.html', label: '💕 Romance' },
     { file: 'gym.html', label: '🏋️ Gym & Fitness' },
     { file: 'beach_resort.html', label: '🏖️ Beach & Resort' },
-    { file: 'transformation.html', label: '🪞 Before / After' },
+    { file: 'transformation.html', label: '🔄 Before / After' },
     { file: 'image_doctor.html', label: '🔬 Image Doctor' }
   ];
 

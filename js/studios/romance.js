@@ -82,11 +82,23 @@
     overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames'
   };
 
+  const partnerOpts = malePresenceOpts.filter(o => o.text !== 'solo');
+  const partnerTouchOpts = maleInteractionOpts.filter(o => o.text !== 'none');
+  const PARTNER_PROSE = {
+    romantic: 'a well-groomed handsome male partner sharing authentic romantic chemistry',
+    romantic_bike: 'a handsome male rider in a tailored riding jacket sharing the motorcycle journey',
+    romantic_date: 'a stylish, sharply groomed male date in relaxed evening attire',
+    candid_colleague: 'a friendly, well-dressed male colleague in candid natural proximity',
+    crew_prep: 'a professional male stylist or creative crew member assisting smoothly in frame',
+    bts_shaving: 'a male partner seated in an intimate behind-the-scenes grooming moment',
+    female_grooming_men: 'a relaxed male partner being attentively groomed and styled'
+  };
+
   const fields = {
     romanceStoryCategory: { label: 'Story Mood Filter', kind: 'cat', target: 'romanceDynamic', opts: storyCategoryOpts, rerenderOnChange: true },
-    romancePartner: { label: 'Partner Styling & Presence', opts: malePresenceOpts },
+    romancePartner: { label: 'Partner Styling & Presence', opts: partnerOpts },
     romanceDynamic: { label: 'Couple Chemistry & Moment', opts: dynamicOpts, hasCats: true, categoryField: 'romanceStoryCategory' },
-    romanceTouch: { label: 'Physical Touch & Body Language', opts: maleInteractionOpts, hasCats: true },
+    romanceTouch: { label: 'Physical Touch & Body Language', opts: partnerTouchOpts, hasCats: true },
     romanceExpression: { label: 'Her Gaze & Expression', opts: expression, hasCats: true },
 
     romanceOutfitCategory: { label: 'Outfit Family', kind: 'cat', target: 'romanceOutfit', opts: OUTFIT_FAMILIES, rerenderOnChange: true },
@@ -185,7 +197,8 @@
         ? 'calm composed natural closeness with soft neutral lips and unforced gaze'
         : cleanAi(rp?.resolveEffectiveExpression ? rp.resolveEffectiveExpression(values.romanceExpression?.text || '') : (values.romanceExpression?.text || 'warm relaxed expression')));
 
-    const partnerT = hideWrap(cleanAi(values.romancePartner?.text || 'a well-groomed handsome man in tailored casual attire'));
+    const rawPartner = values.romancePartner?.text || 'romantic';
+    const partnerT = hideWrap(cleanAi(PARTNER_PROSE[rawPartner] || (values.romancePartner?.label || 'a well-groomed handsome man in tailored casual attire')));
     const dynamicT = hideWrap(cleanAi(values.romanceDynamic?.text || 'standing close in easy unscripted conversation'));
     const touchT = hideWrap(cleanAi(values.romanceTouch?.text || 'relaxed affectionate hand placement'));
     const settingT = hideWrap(cleanAi(values.romanceSetting?.text || 'warm atmospheric evening backdrop'));
@@ -405,12 +418,15 @@
           bar = document.createElement('div');
           bar.id = 'romFinishOutputBtns';
           bar.className = 'collage-director-card';
-          bar.innerHTML = `<div class="collage-director-header"><div class="collage-director-title-group"><span class="collage-director-badge">Single · Collage · Reel</span><h4 class="collage-director-title">Output Format</h4></div></div><div class="seg-control" style="margin-top:8px"><button type="button" class="seg-btn" id="finBtnSingle">Single photo shot</button><button type="button" class="seg-btn" id="finBtnCollage">🧩 Couple collage</button><button type="button" class="seg-btn btn-primary btn-romance" id="finBtnReel">🎬 2-Shot couple reel</button></div>`;
+          bar.innerHTML = `<div class="collage-director-header"><div class="collage-director-title-group"><span class="collage-director-badge">Single · Collage · Reel</span><h4 class="collage-director-title">Output Format</h4></div></div><div class="seg-control" style="margin-top:8px"><button type="button" class="seg-btn" id="finBtnSingle">Single photo shot</button><button type="button" class="seg-btn" id="finBtnCollage">🧩 Couple collage</button><button type="button" class="seg-btn" id="finBtnReel">🎬 2-Shot couple reel</button></div>`;
           host.prepend(bar);
           bar.querySelector('#finBtnSingle').addEventListener('click', () => { reelMode = false; romCollageMode = false; ctx.renderFields(); ctx.buildPrompt(); });
           bar.querySelector('#finBtnCollage').addEventListener('click', () => { reelMode = false; romCollageMode = true; ctx.renderFields(); ctx.buildPrompt(); });
           bar.querySelector('#finBtnReel').addEventListener('click', () => { reelMode = true; romCollageMode = false; ctx.renderFields(); ctx.buildPrompt(); });
         }
+        bar.querySelector('#finBtnSingle')?.classList.toggle('active', !reelMode && !romCollageMode);
+        bar.querySelector('#finBtnCollage')?.classList.toggle('active', romCollageMode && !reelMode);
+        bar.querySelector('#finBtnReel')?.classList.toggle('active', reelMode);
         if (romCollageMode && window.AfterglowCollages) {
           const slot = ctx.el('finishCollageDirectorWrap') || host;
           slot.appendChild(window.AfterglowCollages.renderStudioCollageCard({

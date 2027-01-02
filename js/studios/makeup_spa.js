@@ -7,7 +7,7 @@
   const { parseVeilTier, detectHairArchitecture, getVeilRule, sanitizeMakeupForVeil, sanitizeHiddenFaceText, dedupeNegatives, buildObfuscClause, getObfuscNegatives, sanitizeForAiFace, neutralizeHeritageForAiFace } = V;
 
   const CATS = {
-    vanity: '🪞 Vanity & Bulbs', macro: '🔍 Macro & Close-Up', portrait: '👤 Eye-Level & Portraits', spa: '🧖 Spa Table & Reclining', wide: '🎬 Wide & Backstage',
+    vanity: '✨ Vanity & Bulbs', macro: '🔍 Macro & Close-Up', portrait: '👤 Eye-Level & Portraits', spa: '🧖 Spa Table & Reclining', wide: '🎬 Wide & Backstage',
     mua: '💄 MUA Application', skincare: '✨ Skincare & Serums', spa_ritual: '🧖 Spa Rituals & Steam', hair_prep: '✂️ Hair Prep & Blowout', artist: '🖌️ Artist Touch', solo: '💄 Solo Vanity',
     ritual: '🧘 Mindful Ritual', hustle: '⚡ Backstage Energy', steam: '🧖 Steam Sanctuary', crisp: '✨ Crisp Clarity', plume: '💨 Facial Mist Plumes', dense: '☁️ Dense Mist Sanctuary',
     clip: '📎 Sectioning Clips', band: '🎀 Headbands & Wraps', wrap: '🧖 Spa Turban / Wraps', natural: '✨ Natural Uncovered', robe: '👘 Silk Robes', lounge: '🧶 Loungewear & Slips',
@@ -70,7 +70,7 @@
     ['☁️ Steam Sanctuary · Dense Steam Sanctuary / Condensation', 'warm, deeply humid spa steam atmosphere with soft mist haze diffusing the background and subtle condensation droplets on polished marble surfaces', 'dense'],
     ['🌿 Herbal Vapor · Aromatic Eucalyptus Steam Ribbon', 'curling ribbons of soft herbal vapor rising gently past warm brass bowls and jawline contours', 'plume'],
     ['💧 Fresh Dew · Fine Backlit Atomizer Spritz Cloud', 'a crisp burst of micro-droplet hydrosol mist suspended momentarily in directional morning light', 'plume'],
-    ['🪞 Fogged Glass · Softly Misted Mirror Edge & Clear Face', 'subtle condensation halo blooming along the outer mirror frame while skin pores and eyes stay razor-sharp', 'dense']
+    ['✨ Fogged Glass · Softly Misted Mirror Edge & Clear Face', 'subtle condensation halo blooming along the outer mirror frame while skin pores and eyes stay razor-sharp', 'dense']
   ]);
 
   const prepHairHolds = expandOpts([
@@ -170,7 +170,7 @@
     ['💆 Spa Facial · Cooling ice-globe massage gliding under cheekbones', 'the aesthetician gliding chilled frosted glass facial globes smoothly beneath her cheekbones and jawline for crisp lymphatic glow', 'spa_ritual'],
     ['🧖 Spa Facial · Peeling off glossy hydrogel gold eye patches', 'gently lifting shimmering gold hydrogel under-eye patches away from fresh dewy skin in soft morning vanity light', 'spa_ritual'],
     ['💨 Hair Prep · Diffusing damp natural curls with warm low-speed airflow', 'cupping damp natural curls upward in a wide bowl diffuser attachment to set bouncy, frizz-free spirals', 'hair_prep'],
-    ['🪞 Solo Vanity · Testing velvet blush warmth on back of hand before dabbing cheeks', 'seated before the warm vanity bulbs tapping cream blush lightly from the back of her hand onto apples of cheeks', 'solo'],
+    ['✨ Solo Vanity · Testing velvet blush warmth on back of hand before dabbing cheeks', 'seated before the warm vanity bulbs tapping cream blush lightly from the back of her hand onto apples of cheeks', 'solo'],
     ['💄 Model as Artist · Female model (MUA) applying matte grooming powder to male client', 'makeup artist role: the adult female model stands attentively beside the vanity chair acting as the skilled MUA, holding one soft wooden-handle powder brush in her right hand to lightly dust translucent anti-shine powder along the seated male client\'s cheekbone with natural focus and effortless beauty', 'mua'],
     ['♨️ Model as Facialist · Female model (aesthetician) pressing steaming herbal towel on male client', 'spa facialist role: the adult female model leans calmly beside the facial bed cradling a steaming folded white cotton herbal towel gently against the seated male client\'s jawline and cheeks while gentle steam wisps rise into soft warm daylight', 'spa_ritual'],
     ['💆 Model as Facialist · Female model (practitioner) performing relaxing champi scalp massage on male client', 'holistic spa role: the adult female model stands poised behind the seated male client performing a soothing warm Ayurvedic champi scalp and temple massage with relaxed rhythmic fingertips and a gentle serene smile', 'spa_ritual'],
@@ -237,11 +237,11 @@
   ]);
 
   const prepCameras = expandOpts([
-    ['🪞 Vanity POV · Direct Reflection Framed by Edison Bulbs', 'photographed squarely into the illuminated vanity mirror, framing the client evenly between warm bulb fixtures with soft optical depth', 'vanity'],
-    ['🪞 Vanity POV · Split-Diopter Model Eyes & Makeup Brushes', 'a split-diopter optical framing keeping both the soft makeup brushes in the extreme foreground and the model\'s expressive eyes in the vanity mirror tack-sharp', 'vanity'],
-    ['🪞 Vanity Profile · 45° Angle Capturing Profile & Glass', 'a dynamic 45-degree angle capturing both her direct side profile and her serene reflection in the illuminated mirror simultaneously', 'vanity'],
-    ['🪞 Vanity Angle · Symmetrical Ring-Light Eye Catchlights', 'a centered symmetrical beauty framing shot through a circular ring-light with luminous halo catchlights in her eyes', 'vanity'],
-    ['🪞 Vanity POV · Over-the-Shoulder Past Vanity Counter', 'an intimate over-the-shoulder perspective looking cleanly past her draped robe shoulder toward the glowing vanity mirror and skincare bottles', 'vanity'],
+    ['✨ Vanity POV · Direct Reflection Framed by Edison Bulbs', 'photographed squarely into the illuminated vanity mirror, framing the client evenly between warm bulb fixtures with soft optical depth', 'vanity'],
+    ['✨ Vanity POV · Split-Diopter Model Eyes & Makeup Brushes', 'a split-diopter optical framing keeping both the soft makeup brushes in the extreme foreground and the model\'s expressive eyes in the vanity mirror tack-sharp', 'vanity'],
+    ['✨ Vanity Profile · 45° Angle Capturing Profile & Glass', 'a dynamic 45-degree angle capturing both her direct side profile and her serene reflection in the illuminated mirror simultaneously', 'vanity'],
+    ['✨ Vanity Angle · Symmetrical Ring-Light Eye Catchlights', 'a centered symmetrical beauty framing shot through a circular ring-light with luminous halo catchlights in her eyes', 'vanity'],
+    ['✨ Vanity POV · Over-the-Shoulder Past Vanity Counter', 'an intimate over-the-shoulder perspective looking cleanly past her draped robe shoulder toward the glowing vanity mirror and skincare bottles', 'vanity'],
     ['🔍 Macro · 100mm f/2.8 Extreme Eye, Lash & Spoolie Detail', 'an intimate 100mm f/2.8 macro beauty framing tightly cropped on cheekbone sheen, fine mascara spoolie, and natural iris/lash clarity', 'macro'],
     ['🔍 Macro · Dewy Hydrating Lip Balm & Gloss Application', 'an ultra-close macro detail focused on her plump parted lips as glistening peptide lip balm catches soft studio catchlights', 'macro'],
     ['🔍 Macro · Glistening Facial Serum Bead & Micro-Pores', 'a tight macro close-up capturing a single crystal-clear botanical serum bead trickling down the glowing ridge of her cheekbone over natural skin pores', 'macro'],
@@ -264,7 +264,7 @@
   ]);
 
   const prepLightings = expandOpts([
-    ['🪞 Hollywood Vanity · Warm Edison Hollywood vanity bulbs mixed with cool daylight', 'warm amber tungsten glow from frosted vanity bulbs balanced subtly against cool ambient morning window fill', 'vanity'],
+    ['✨ Hollywood Vanity · Warm Edison Hollywood vanity bulbs mixed with cool daylight', 'warm amber tungsten glow from frosted vanity bulbs balanced subtly against cool ambient morning window fill', 'vanity'],
     ['☀️ Natural Window · Pure soft diffused north window light catching dewy droplets', 'clean, directional diffused morning daylight streaming across the skin to illuminate tiny hydrosol mist droplets and natural micro-pores', 'daylight'],
     ['🕯️ Candlelit Twilight · Intimate amber candlelit spa twilight with subtle rim light', 'warm flickering candlelit amber ambience paired with delicate cool-blue twilight rim separation along hair contours', 'candle'],
     ['📸 Studio Beauty · Focused beauty-dish key sculpt with natural shadow falloff', 'controlled soft beauty-dish key lighting modeling cheekbones and collarbones without flattening authentic skin texture', 'studio'],
@@ -435,7 +435,7 @@
   ];
 
   const sections = [
-    { id: 'prepVenueSec', name: 'Vanity & Spa Suite', short: 'VENUE', icon: '🪞', desc: 'Set the backstage vanity table, candlelit facial treatment cabin, or sunlit suite.', fields: ['prepLocationCategory', 'prepLocation'], fineTuneFields: ['prepAtmosphere', 'prepSteamDensity'] },
+    { id: 'prepVenueSec', name: 'Vanity & Spa Suite', short: 'VENUE', icon: '🕯️', desc: 'Set the backstage vanity table, candlelit facial treatment cabin, or sunlit suite.', fields: ['prepLocationCategory', 'prepLocation'], fineTuneFields: ['prepAtmosphere', 'prepSteamDensity'] },
     { id: 'prepHairWardrobeSec', name: 'Hair Prep & Apparel', short: 'PREP', icon: '🧖‍♀️', desc: 'Restrain or release hair with clips, adjust moisture, veil %, robes, or separates.', fields: ['prepHairCategory', 'prepHair', 'prepHairHold', 'prepHairFaceCoverage', 'prepOutfitCategory', 'prepOutfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling'], fineTuneFields: ['prepFaceObfuscMode'] },
     { id: 'prepRitualSec', name: 'Skincare & Makeup Action', short: 'RITUAL', icon: '💄', desc: 'Direct live liner/powder strokes, cryo gua sha, hydrosol misting, or steam rituals.', fields: ['prepDiscipline', 'prepActiveAction', 'prepPractitioner'], fineTuneFields: ['prepPhase'] },
     { id: 'prepGlamSec', name: 'Pose & Glam Detail', short: 'GLAM', icon: '✨', desc: 'Fine-tune chin tilt, serene expression, skin finish, lip balm/tint, and eye prep.', fields: ['prepPose', 'prepExpression', 'prepSkinFinish'], fineTuneFields: ['prepLipLook', 'prepEyeDetail'] },

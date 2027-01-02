@@ -231,8 +231,8 @@
     ['glass_coffee', 'Iced Coffee Glass Table', 'sunlit balcony tabletop', 'sharp caustic light patterns', 'fresh casual'],
     ['crystal_chandelier', 'Chandelier Prism Bokeh', 'grand warm ballroom corner', 'sparkling golden highlights', 'opulent dreamy']
   ];
-  addGroup('mirror_reflections', '🪞 Mirror, Glass & Reflections (2×2)', MIRRORS.map(([s, t, st, lt, tn]) =>
-    [`psec_mir_${s}`, `🪞 ${t} (2×2)`, arc4(st, lt, tn)]
+  addGroup('mirror_reflections', '✨ Mirror, Glass & Reflections (2×2)', MIRRORS.map(([s, t, st, lt, tn]) =>
+    [`psec_mir_${s}`, `✨ ${t} (2×2)`, arc4(st, lt, tn)]
   ));
 
   // 7. Signature Haircut Triptychs (1x3) — 24 packs

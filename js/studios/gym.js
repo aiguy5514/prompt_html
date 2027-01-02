@@ -16,7 +16,7 @@
 
   const CATS = {
     all: '✦ All Venues', strength: '🏋️ Iron & Strength Clubs', pilates: '🧘 Pilates & Barre Studios',
-    combat: '🥊 Boxing & Turf', outdoor: '🌅 Rooftop & Track', mirror: '🪞 Locker & Mirror Nooks',
+    combat: '🥊 Boxing & Turf', outdoor: '🌅 Rooftop & Track', mirror: '✨ Locker & Mirror Nooks',
     warmup: '⚡ Warm-Up & Mobility', peak: '🔥 Peak Set & Lift', recovery: '💧 Cooldown & Stretch'
   };
 
@@ -26,7 +26,7 @@
     O('🧘 Pilates & Barre Studios (5 options)', 'pilates'),
     O('🥊 Boxing & Turf Arenas (4 options)', 'combat'),
     O('🌅 Rooftop & Outdoor Tracks (4 options)', 'outdoor'),
-    O('🪞 Locker Rooms & Recovery Lounges (3 options)', 'mirror')
+    O('✨ Locker Rooms & Recovery Lounges (3 options)', 'mirror')
   ];
 
   const gymVenues = expandOpts([

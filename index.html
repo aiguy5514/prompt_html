@@ -23,7 +23,7 @@
     </label>
     <a href="photoshoot.html" class="btn btn-primary btn-small hidden" id="hubResumeBtn">Resume Last Studio →</a>
     <button type="button" class="btn btn-secondary btn-small" id="hubVaultBtn" title="Open Cross-Studio Prompt Vault">⭐ Vault <span class="ag-vault-count"></span></button>
-    <button type="button" class="btn btn-quiet btn-small" id="hubThemeBtn" title="Toggle Daylight / Dark theme" aria-label="Toggle Daylight or Dark theme">☾</button>
+    <button type="button" class="btn btn-quiet btn-small ag-theme-btn" id="hubThemeBtn" title="Toggle Daylight / Dark theme" aria-label="Toggle Daylight or Dark theme"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></button>
   </div>
 </header>
 
@@ -32,7 +32,7 @@
     <h1>Afterglow <span>Atelier</span> Directory</h1>
     <p>Put your model into realistic, candid scenarios—as the subject <em>or</em> the skilled practitioner—with selectable mood &amp; proximity across all 11 studios.</p>
     <div class="hub-finder-wrap">
-      <input type="search" class="hub-finder" id="hubFinderInput" placeholder="🔍 Find a studio… (e.g. collage, haircut, tattoo, video, pilates)" aria-label="Filter studios">
+      <input type="search" class="hub-finder" id="hubFinderInput" placeholder="🔍 Find a studio… (haircut, tattoo, video)" aria-label="Filter studios">
     </div>
   </section>
 
@@ -116,7 +116,7 @@
         </a>
 
         <a href="transformation.html" class="portal-card" data-studio="transformation" data-keywords="transformation before after split makeover glow up haircut collage">
-          <div class="portal-card-head"><span class="portal-icon">🪞</span><span class="portal-badge">Makeover</span></div>
+          <div class="portal-card-head"><span class="portal-icon">🔄</span><span class="portal-badge">Makeover</span></div>
           <h3 class="portal-title">Before / After Transformation</h3>
           <p class="portal-desc">Side-by-side 2×1 splits and 2×2 / 2×3 makeover collages locking identity and room across panels.</p>
           <div class="portal-cta"><span>Launch Before / After</span><span class="portal-cta-arrow">→</span></div>
@@ -138,7 +138,9 @@
     document.documentElement.setAttribute('data-theme', mode);
     try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
     const b = document.getElementById('hubThemeBtn');
-    if (b) b.textContent = mode === 'dark' ? '☀' : '☾';
+    if (b) b.innerHTML = mode === 'dark'
+      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', mode === 'dark' ? '#0c0d10' : '#f6f5f1');
   };

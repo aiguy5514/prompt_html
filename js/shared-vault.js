@@ -116,7 +116,7 @@
     'romance.html': '💕 Romance',
     'gym.html': '🏋️ Gym & Fitness',
     'beach_resort.html': '🏖️ Beach & Resort',
-    'transformation.html': '🪞 Before / After',
+    'transformation.html': '🔄 Before / After',
     'image_doctor.html': '🔬 Image Doctor'
   };
 

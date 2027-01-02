@@ -258,15 +258,15 @@
     pill.style.color = '';
 
     if (isHairOnly) {
-      pill.innerHTML = '✨ Hair-Only Transfer · Face Decoupled';
+      pill.innerHTML = '<span class="ag-face-pill-icon" aria-hidden="true">✨</span><span class="ag-face-pill-label"> Hair-Only Transfer · Face Decoupled</span>';
       pill.classList.add('ag-face-pill-ai');
       pill.title = 'AI Fresh Face mode active with hair attributes only. Reference face is completely decoupled with zero identity retention.';
     } else if (isAi) {
-      pill.innerHTML = `✨ AI Fresh Face Active (${activeFeats.length} ref item${activeFeats.length === 1 ? '' : 's'})`;
+      pill.innerHTML = `<span class="ag-face-pill-icon" aria-hidden="true">✨</span><span class="ag-face-pill-label"> AI Fresh Face Active (${activeFeats.length} ref item${activeFeats.length === 1 ? '' : 's'})</span>`;
       pill.classList.add('ag-face-pill-ai');
       pill.title = 'AI Fresh Face mode active. Face and identity are newly synthesized autonomously.';
     } else {
-      pill.innerHTML = '👤 Reference Face Active';
+      pill.innerHTML = '<span class="ag-face-pill-icon" aria-hidden="true">👤</span><span class="ag-face-pill-label"> Reference Face Active</span>';
       pill.classList.add('ag-face-pill-ref');
       pill.title = 'Reference Face mode active. Preserves facial identity from reference image.';
     }

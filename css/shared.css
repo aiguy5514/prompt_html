@@ -1028,11 +1028,23 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 .summary {
   display: flex;
   gap: 5px;
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: none;
+  flex-wrap: wrap;
+  align-items: center;
+  max-height: 50px;
+  overflow-y: auto;
+  scrollbar-width: thin;
   margin-top: 8px;
   padding-bottom: 2px;
+}
+.summary .pill {
+  flex: 0 0 auto;
+  max-width: 100%;
+  border-radius: 5px;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .summary::-webkit-scrollbar { display: none; }
 .summary-tag {
@@ -1096,15 +1108,37 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 }
 .ratio-chip.active { background: var(--accent-soft); color: var(--accent-text); border-color: var(--accent-border); font-weight: 700; }
 
-.shot-tabs { display: flex; gap: 4px; flex-wrap: wrap; }
+.ag-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 0 6px;
+}
+.ag-theme-btn svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+}
+.shot-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 4px;
+}
 .shot-tab {
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--ink-2);
   border-radius: 4px;
-  padding: 4px 8px;
+  padding: 4px 6px;
   font-size: 11px;
   font-weight: 650;
+  text-align: center;
+  white-space: nowrap;
+}
+.shot-tab[data-shot="all"] {
+  grid-column: 1 / -1;
 }
 .shot-tab.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
@@ -4744,7 +4778,13 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   white-space: nowrap;
 }
 .ref-picker-card.is-collapsed .ref-card-icon { font-size: 14px; flex-shrink: 0; }
-@media (max-width: 1120px) {
+@media (min-width: 961px) {
+  .step-head .step-head-right {
+    flex-wrap: nowrap !important;
+    flex-shrink: 0;
+  }
+}
+@media (max-width: 1360px) {
   .ref-picker-card.is-collapsed .ref-active-badge { display: none; }
 }
 .ref-collapse-btn {
@@ -5120,15 +5160,31 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .atelier-cmd-right #atelierPresetsBtn,
   .atelier-cmd-right #atelierUiModeBtn { display: none; }
   .atelier-cmd-left #afterglowFaceStatusPill {
-    flex: 0 0 26px;
-    width: 26px;
-    height: 26px;
-    padding: 0 0 0 5px;
-    justify-content: flex-start;
-    font-size: 12px;
+    flex: 0 0 28px;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    gap: 0;
+    justify-content: center;
+    font-size: 13px;
     line-height: 1;
     overflow: hidden;
-    text-overflow: clip;
+  }
+  .atelier-cmd-left #afterglowFaceStatusPill .ag-face-pill-label {
+    display: none;
+  }
+  .moisture-pills {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .moisture-pills .moisture-pill {
+    padding: 6px 4px;
+    font-size: 10.5px;
+    line-height: 1.2;
+    text-align: center;
+    justify-content: center;
+    white-space: normal;
   }
   .atelier-overflow-mobile-only { display: flex; }
   .atelier-overflow-sep.atelier-overflow-mobile-only { display: block; }

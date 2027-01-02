@@ -20,12 +20,14 @@
     }
   }
 
+  const THEME_SUN_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+  const THEME_MOON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
   function applyTheme(theme) {
     const t = theme === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
     try { localStorage.setItem(THEME_KEY, t); } catch (e) {}
     const btn = document.getElementById('atelierThemeBtn');
-    if (btn) btn.textContent = t === 'dark' ? '☀' : '☾';
+    if (btn) btn.innerHTML = t === 'dark' ? THEME_SUN_SVG : THEME_MOON_SVG;
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', t === 'dark' ? '#0c0d10' : '#f6f5f1');
   }
@@ -88,7 +90,7 @@
     { file: 'romance.html', label: '💕 Romance' },
     { file: 'gym.html', label: '🏋️ Gym & Fitness' },
     { file: 'beach_resort.html', label: '🏖️ Beach & Resort' },
-    { file: 'transformation.html', label: '🪞 Before / After' },
+    { file: 'transformation.html', label: '🔄 Before / After' },
     { file: 'image_doctor.html', label: '🔬 Image Doctor' }
   ];
 
@@ -160,7 +162,7 @@
         ${window.AfterglowVault ? `<button type="button" class="btn btn-secondary btn-small" id="atelierVaultBtn" title="Open Cross-Studio Prompt Vault">⭐ <span class="btn-label-hide-mobile">Vault</span> <span class="ag-vault-count"></span></button>` : ''}
         ${hasPresets ? `<button type="button" class="btn btn-secondary btn-small" id="atelierPresetsBtn" aria-expanded="false" aria-controls="presetStrip" title="Browse starter presets &amp; saved looks">🎨 <span class="btn-label-hide-mobile">Presets</span></button>` : ''}
         <button type="button" class="btn btn-secondary btn-small atelier-uimode-btn ${getSavedUiMode() === 'pro' ? 'active' : ''}" id="atelierUiModeBtn" aria-pressed="${getSavedUiMode() === 'pro'}" title="${getSavedUiMode() === 'pro' ? 'Pro Mode active — click to switch to Simple Mode' : 'Switch to Pro Mode (Drafts, Adapters, Weights, Creative Controls)'}">⚙ <span class="btn-label-hide-mobile">${getSavedUiMode() === 'pro' ? 'Pro' : 'Simple'}</span></button>
-        <button type="button" class="btn btn-quiet btn-small" id="atelierThemeBtn" title="Toggle Daylight / Dark theme" aria-label="Toggle Daylight / Dark theme">${getSavedTheme() === 'dark' ? '☀' : '☾'}</button>
+        <button type="button" class="btn btn-quiet btn-small ag-theme-btn" id="atelierThemeBtn" title="Toggle Daylight / Dark theme" aria-label="Toggle Daylight / Dark theme">${getSavedTheme() === 'dark' ? THEME_SUN_SVG : THEME_MOON_SVG}</button>
         <div class="atelier-overflow-wrap">
           <button type="button" class="btn btn-quiet btn-small" id="atelierOverflowBtn" aria-expanded="false" aria-label="More studio actions" title="More actions">⋯</button>
           <div class="atelier-overflow-popover" id="atelierOverflowPopover" role="menu">

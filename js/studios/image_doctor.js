@@ -711,9 +711,9 @@
       const moisture = ctx.getMoisture();
       const lines = [];
 
-      lines.push('================================================================================');
-      lines.push('IMAGE DOCTOR · SURGICAL REFERENCE EDIT & INPAINT SPECIFICATION');
-      lines.push('================================================================================');
+      lines.push('============================================');
+      lines.push('IMAGE DOCTOR · SURGICAL REFERENCE EDIT');
+      lines.push('============================================');
       lines.push('');
 
       if (mode === 'inpaint') {
