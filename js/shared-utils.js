@@ -27,7 +27,7 @@
       let trailingStart = -1;
       if (headerEnd !== -1) {
         const afterHeader = negPart.slice(headerEnd);
-        const trailMatch = /\r?\n[ \t]*(?:OUTPUT INSTRUCTIONS\b|COLOR HARMONY\b|FINAL FACE-NOVELTY CHECK\s*:|Shot\s+\d+\b)/i.exec(afterHeader);
+        const trailMatch = /\r?\n[ \t]*(?:OUTPUT INSTRUCTIONS\b|COLOR HARMONY\b|FINAL FACE-NOVELTY CHECK\s*:|Shot\s+\d+\b|-{10,}|(?:REFERENCE-IMAGE EDIT|AI-GENERATED FACE[^\n]*)\s*—\s*STORYBOARD SHOT\s+\d+)/i.exec(afterHeader);
         if (trailMatch) {
           trailingStart = matchIdx + headerEnd + trailMatch.index;
         }

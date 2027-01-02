@@ -273,6 +273,7 @@
 
   function flattenProse(text) {
     return String(text || '')
+      .replace(/^[ \t]*[=\-_*]{4,}[ \t]*$/gm, '')
       .replace(/^[ \t]*[•\-*]\s+/gm, '')
       .replace(/^[ \t]*[A-Z][A-Z0-9 /&\-]{3,}:\s*/gm, '')
       .replace(/\s*\n+\s*/g, ' ')

@@ -449,6 +449,8 @@
       .replace(/over-the-shoulder perspective looking cleanly past her shoulder toward the illuminated vanity reflection/gi, 'direct un-reflected vanity station framing looking cleanly past her shoulder')
       .replace(/illuminated frameless halo mirror panel/gi, 'illuminated frameless LED backlit vanity wall panel')
       .replace(/antique inlaid vanity mirror frame/gi, 'antique inlaid vanity wooden frame')
+      .replace(/illuminated vanity mirror/gi, 'illuminated vanity wall panel')
+      .replace(/vanity mirror/gi, 'vanity wall panel')
       .replace(/steamed mirror/gi, 'steamed travertine vanity ledge')
       .replace(/mirror/gi, 'vanity panel');
   }
@@ -510,7 +512,7 @@
     } else {
       lines.push('• Strictly preserve the adult woman from the reference image as the solitary female model / protagonist in the scene.');
       if (!ov.hairDesc && window.AfterglowRefPicker?.isFeatureInherited('haircut')) lines.push('• Hairstyle & Silhouette (From Reference Photo): Strictly replicate and sculpt the exact hairstyle, haircut, length, and silhouette from the reference image.');
-      const obfClause = buildObfuscClause(obfMode, hairArch);
+      const obfClause = buildObfuscClause(obfMode, hairArch, { hasPartner: isPrepArtist || !isSolo || (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('makeup_spa', col.packKey)) });
       if (obfClause) lines.push('• ' + obfClause);
       if (isFaceHidden) lines.push('• Maintain her authentic Indian heritage features, warm skin tone, natural hair texture, and silhouette while respecting that her face is turned sideways looking away and concealed from the lens.');
       else if (tier === '95_100') lines.push('• Maintain her authentic Indian heritage features, warm skin tone, natural hair density, and lower silhouette while keeping 95–100% of her face frontally veiled behind a continuous, sleek, fine-tooth-combed glossy hair veil matched strictly to her haircut length + chin-tucked poise (ZERO visible eyes, ZERO eyebrows, ZERO nose, ZERO mouth).');
@@ -532,11 +534,12 @@
 
     const isTwoP = isPrepArtist || (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('makeup_spa', col.packKey));
     if (isPrepArtist) {
+      const isStandingMode = ctx.getPostureMode?.() === 'standing';
       const rn = (ctx.getRoleNote?.() || '').trim();
       lines.push(
         'DUAL-ROLE SCENE — MODEL AS MUA / FACIALIST (DEDICATED BLUEPRINT):',
-        '• Practitioner Subject (Star of Frame): Our adult female model is the skilled makeup artist / holistic facialist attending attentively to a seated or reclined adult male client; keep her face, natural beauty, hair, hands, and warm focused expression clearly featured as the visual star of the shot.',
-        '• Client Subject: An adult male client seated in the vanity chair or reclined on the spa bed receiving care (secondary framing, natural scale, zero female makeup applied unless subtle grooming matte finish).',
+        `• Practitioner Subject (Star of Frame): Our adult female model is the skilled makeup artist / holistic facialist attending attentively to a ${isStandingMode ? 'standing' : 'seated or reclined'} adult male client; keep her face, natural beauty, hair, hands, and warm focused expression clearly featured as the visual star of the shot.`,
+        `• Client Subject: An adult male client ${isStandingMode ? 'standing upright beside the station' : 'seated in the vanity chair or reclined on the spa bed'} receiving care (secondary framing, natural scale, zero female makeup applied unless subtle grooming matte finish).`,
         rn ? `• Male Client Note: ${rn}` : '',
         '• Strictly zero secondary women in frame.',
         ''
@@ -555,7 +558,10 @@
           ? `Create one three-frame horizontal triptych tracing the connected three-step studio sequence (${effAction}) across panels with strict identity and room continuity:`
           : `Create one three-frame horizontal triptych tracing hair clip prep, active serum/makeup stroke (${effAction}), and finished luminous skin glow across panels:`);
       } else lines.push('FOUR-IMAGE BEAUTY PREP SET:', 'Create four separate cohesive beauty-prep photographs with strict identity and vanity continuity:');
-      (window.AfterglowCollages?.getResolvedPanels('makeup_spa', col.packKey, col.gridLayout) || []).forEach(pl => lines.push('• ' + pl));
+      (window.AfterglowCollages?.getResolvedPanels('makeup_spa', col.packKey, col.gridLayout) || []).forEach(pl => {
+        const cleanPl = ['65_70', '80_85', '95_100'].includes(tier) ? sanitizeMakeupForVeil(S(pl), tier) : S(pl);
+        lines.push('• ' + cleanPl);
+      });
       const ovC = window.AfterglowCollages?.getOverlapLookClause?.({ hair: col.overlapHair, outfit: col.overlapOutfit, glasses: col.overlapGlasses }, col.hairKey, col.outfitKey, col.glassesKey);
       if (ovC) lines.push(ovC);
       if (window.AfterglowCollages?.getContinuityLockClause) lines.push(window.AfterglowCollages.getContinuityLockClause(col.lockHair, col.lockOutfit));
@@ -564,12 +570,14 @@
     lines.push('');
 
     const isRefBg = window.AfterglowRefPicker?.isFeatureInherited('background'), isRefHair = window.AfterglowRefPicker?.isFeatureInherited('haircut'), isRefWard = window.AfterglowRefPicker?.isFeatureInherited('wardrobe'), isRefMk = window.AfterglowRefPicker?.isFeatureInherited('makeup'), isRefPose = window.AfterglowRefPicker?.isFeatureInherited('pose');
-    const effLoc = isRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `${safeLoc}. Atmosphere: ${atmo}. Room humidity: ${steam}.`;
+    const veilSafePrep = (s) => ['65_70', '80_85', '95_100'].includes(tier) ? sanitizeMakeupForVeil(s, tier) : s;
+    const postureSafePrep = (s) => ctx.getPostureMode?.() === 'standing' ? String(s || '').replace(/\breclined male client\b/gi, 'standing male client') : s;
+    const effLoc = isRefBg ? window.AfterglowRefPicker.getInheritedFieldText('background') : `${veilSafePrep(safeLoc)}. Atmosphere: ${atmo}. Room humidity: ${steam}.`;
     const effHair = ov.hairDesc ? `${ov.hairLabel} (${ov.hairDesc})` : (isRefHair ? window.AfterglowRefPicker.getInheritedFieldText('haircut') : `${hairText}; styled with ${hairHold}`);
     const effWardrobe = ov.outfitDesc ? `Wearing ${ov.outfitDesc}` : (isRefWard ? window.AfterglowRefPicker.getInheritedFieldText('wardrobe') : `Wearing ${apparelText}`);
     const effMakeup = isRefMk ? window.AfterglowRefPicker.getInheritedFieldText('makeup') : `${skinFinishText}.${(!isPrepArtist && lipText) ? ' Lip finish: ' + lipText + '.' : ''}${(!isPrepArtist && !hideEyes) ? ' Eye detail: ' + eyeText + '.' : ''}`;
     const effPose = isRefPose ? window.AfterglowRefPicker.getInheritedFieldText('pose') : safePose;
-    const safePrepAct = numMode === 'collage' ? 'multi-panel beauty and spa preparation sequence as depicted in the collage panels below' : ((isTwoP && /seated comfortably alone|solo skincare/i.test(effAction)) ? 'intimate two-person vanity and spa preparation session as depicted in the collage panels' : effAction);
+    const safePrepAct = numMode === 'collage' ? 'multi-panel beauty and spa preparation sequence as depicted in the collage panels below' : postureSafePrep(veilSafePrep((isTwoP && /seated comfortably alone|solo skincare/i.test(effAction)) ? 'intimate two-person vanity and spa preparation session as depicted in the collage panels' : effAction));
 
     lines.push('VANITY / SPA SETTING & ACTION', `Environment: ${effLoc}`, `Treatment Phase: ${phase}. Active Prep Moment: ${safePrepAct}.`, '');
     const moistNote = hairMoisture === 'wet' ? ' Hair moisture: thoroughly water-soaked wet ribbons gleaming cleanly.' : (hairMoisture === 'damp' ? ' Hair moisture: lightly misted damp strands with fine droplets.' : (!isExplicitWetCut ? ' Hair moisture: completely dry, natural airy strands with zero wetness.' : ''));

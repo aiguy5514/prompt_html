@@ -524,6 +524,7 @@
       if ((postureMode === 'standing' || postureMode === 'sitting') && root.AfterglowCollages?.applyPostureToPrompt) {
         text = root.AfterglowCollages.applyPostureToPrompt(text, postureMode);
       }
+      text = text.replace(/\.,(?=\s|$)/g, ',').replace(/(?<!\.)\.\.(?!\.)/g, '.');
       const promptEl = el('prompt');
       if (promptEl) {
         promptEl.value = text;
@@ -2348,9 +2349,20 @@
     buildPrompt();
 
     if (root.AfterglowRefPicker) {
-      if (root.AfterglowRefPicker.getFaceMode() === 'ai_generated' && 'identity' in checkState) checkState.identity = false;
+      let identityAutoClearedByAi = false;
+      if (root.AfterglowRefPicker.getFaceMode() === 'ai_generated' && 'identity' in checkState) {
+        if (checkState.identity) identityAutoClearedByAi = true;
+        checkState.identity = false;
+      }
       root.AfterglowRefPicker.addListener?.(st => {
-        if (st?.faceMode === 'ai_generated' && 'identity' in checkState) checkState.identity = false;
+        if (!('identity' in checkState)) return;
+        if (st?.faceMode === 'ai_generated') {
+          if (checkState.identity) identityAutoClearedByAi = true;
+          checkState.identity = false;
+        } else if (st?.faceMode === 'reference' && identityAutoClearedByAi) {
+          checkState.identity = true;
+          identityAutoClearedByAi = false;
+        }
       });
     }
 

@@ -409,7 +409,7 @@
     deserializeState: (o) => { if (o.col) Object.assign(col, o.col); },
     onPostureChange: (m) => {
       if (m === 'standing') col.standing = true;
-      else if (m === 'sitting') col.standing = false;
+      else col.standing = false;
     },
     onReset: () => Object.assign(col, { gridLayout: '2x2', packKey: 'trans_solo_long_to_bob_2x2', hideBust: false, noCape: false, standing: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }),
     renderSpecialSection: (secId, host, ctx) => {

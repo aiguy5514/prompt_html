@@ -155,8 +155,8 @@
     if (toast && isError) {
       toast.textContent = msg;
       toast.classList.add('show');
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => toast.classList.remove('show'), 2600);
+      clearTimeout(toast._agT);
+      toast._agT = setTimeout(() => toast.classList.remove('show'), 2600);
     }
   }
 
@@ -220,6 +220,11 @@
       createdAt: Date.now()
     };
     const items = loadAll();
+    const starredCount = items.reduce((n, x) => n + (x && x.starred ? 1 : 0), 0);
+    if (starredCount >= 200) {
+      showVaultNotice('Vault already has 200+ starred prompts. Unstar or delete one before saving an unstarred prompt.', true);
+      return null;
+    }
     items.unshift(entry);
     if (!saveAll(trimVault(items))) {
       showVaultNotice('Storage is full — could not save prompt to Vault.', true);
@@ -231,8 +236,12 @@
 
   function removeEntry(id) {
     const items = loadAll().filter(x => x.id !== id);
-    saveAll(items);
+    if (!saveAll(items)) {
+      showVaultNotice('Storage error — could not remove prompt from Vault.', true);
+      return false;
+    }
     updateVaultBadge();
+    return true;
   }
 
   function toggleStar(id) {
@@ -240,8 +249,12 @@
     const target = items.find(x => x.id === id);
     if (target) {
       target.starred = !target.starred;
-      saveAll(items);
+      if (!saveAll(items)) {
+        showVaultNotice('Storage is full — could not update star status.', true);
+        return false;
+      }
     }
+    return true;
   }
 
   function exportJson() {
@@ -283,7 +296,10 @@
     return { newCount, dupCount, boardCount: incomingBoards.length };
   }
 
+  let lastImportSummary = { prompts: 0, boards: 0, mixes: 0 };
+
   function importJsonData(parsed) {
+    lastImportSummary = { prompts: 0, boards: 0, mixes: 0 };
     const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
     const incomingBoards = Array.isArray(parsed?.boards) ? parsed.boards : [];
     const incomingMixes = Array.isArray(parsed?.poseMixes) ? parsed.poseMixes : [];
@@ -335,6 +351,7 @@
       const boards = loadBoards();
       const bNames = new Set(boards.map(b => String(b?.name || '').toLowerCase()));
       let boardsChanged = false;
+  let boardsAdded = 0;
       incomingBoards.forEach(b => {
         if (!b || !b.name || !Array.isArray(b.shots)) return;
         const bKey = String(b.name).toLowerCase();
@@ -354,27 +371,31 @@
           });
           bNames.add(bKey);
           boardsChanged = true;
+          boardsAdded++;
         }
       });
       if (boardsChanged && !saveBoards(boards)) {
         showVaultNotice('Storage quota exceeded while importing Campaign Boards.', true);
+      } else if (boardsChanged) {
+        lastImportSummary.boards = boardsAdded;
       }
     }
     if (incomingMixes.length) {
       const existingMixes = loadPoseMixes();
       const mixNames = new Set(existingMixes.map(m => String(m?.name || '').toLowerCase()));
-      let mixesChanged = false;
+      let mixesAdded = 0;
       incomingMixes.forEach(m => {
         if (!m || !m.name || !Array.isArray(m.panels)) return;
         const k = String(m.name).toLowerCase();
         if (!mixNames.has(k)) {
           existingMixes.push({ name: String(m.name).slice(0, 60), grid: ['2x2', '2x3', 'triptych', 'set'].includes(m.grid) ? m.grid : '2x2', panels: m.panels });
           mixNames.add(k);
-          mixesChanged = true;
+          mixesAdded++;
         }
       });
-      if (mixesChanged) savePoseMixes(existingMixes);
+      if (mixesAdded && savePoseMixes(existingMixes)) lastImportSummary.mixes = mixesAdded;
     }
+    lastImportSummary.prompts = added;
     updateVaultBadge();
     return added;
   }
@@ -801,6 +822,14 @@
       renderList(false);
     });
 
+    const formatImportResult = (added) => {
+      const parts = [];
+      if (added) parts.push(`${added} prompt(s)`);
+      if (lastImportSummary.boards) parts.push(`${lastImportSummary.boards} board(s)`);
+      if (lastImportSummary.mixes) parts.push(`${lastImportSummary.mixes} pose mix(es)`);
+      return parts.length ? `Imported ${parts.join(', ')}.` : 'No new prompts, boards, or mixes found to import.';
+    };
+
     modal.querySelector('#agVaultExportBtn').addEventListener('click', exportJson);
     const impInput = modal.querySelector('#agVaultImportInput');
     modal.querySelector('#agVaultImportBtn').addEventListener('click', () => impInput.click());
@@ -829,7 +858,7 @@
             importPreviewEl.classList.remove('hidden');
           } else {
             const added = importJsonData(parsed);
-            showVaultNotice(added ? `Imported ${added} prompt(s).` : 'No new prompts found to import.', false);
+            showVaultNotice(formatImportResult(added), false);
             renderList(true);
           }
         } catch (err) {
@@ -846,7 +875,7 @@
         const added = importJsonData(pendingImportData);
         pendingImportData = null;
         importPreviewEl.classList.add('hidden');
-        showVaultNotice(added ? `Imported ${added} prompt(s).` : 'No new prompts found to import.', false);
+        showVaultNotice(formatImportResult(added), false);
         renderList(true);
         if (activeVaultTab === 'boards') renderBoards();
       } else if (e.target.id === 'agVaultCancelImport') {

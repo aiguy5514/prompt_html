@@ -3317,7 +3317,7 @@
         if (salonStation !== 'standing') salonLastSeatedStation = salonStation;
         salonStation = 'standing';
         syncSalonStageWithSeatingMode(ctx);
-      } else if (m === 'sitting' && salonStation === 'standing') {
+      } else if ((m === 'sitting' || m === 'auto') && salonStation === 'standing') {
         salonStation = salonLastSeatedStation === 'stool' ? 'stool' : 'chair';
         syncSalonStageWithSeatingMode(ctx);
       }
@@ -3509,11 +3509,13 @@
           .replace(/hydraulic\s+pump\s+lever|stool\s+frame|stool\s+rim/gi, 'open standing floor space')
           .replace(/chair\s+back|back\s+of\s+the\s+chair|open\s+stool\s+perimeter/gi, 'open standing perimeter')
           .replace(/tufted Belmont leather headrest|padded leather headrest|crescent headrest|headrest/gi, 'open air behind the neck')
-          .replace(/chrome leather armrests|chrome armrests|chair armrest|leather armrest|armrests?/gi, 'the open standing space')
+          .replace(/chrome leather armrests|chrome armrests|chair armrest|leather armrest|chrome backrest rim|armrests?/gi, 'the open standing space')
           .replace(/as he reclines(?:\s+calmly|\s+comfortably)?/gi, 'as he stands calmly')
           .replace(/\breclines(?:\s+calmly|\s+comfortably)?/gi, 'stands calmly')
-          .replace(/seated male client/gi, 'standing male client')
-          .replace(/seated female client/gi, 'standing female client')
+          .replace(/\breclined\s+(?:serenely|comfortably|calmly)?\s*at\s+the\s+(?:porcelain|ceramic)\s+shampoo\s+bowl\b/gi, 'standing leaning slightly back at the elevated shampoo bowl')
+          .replace(/\breclined male client\b/gi, 'standing male client')
+          .replace(/\bseated male client\b/gi, 'standing male client')
+          .replace(/\bseated female client\b/gi, 'standing female client')
           .replace(/\b(?:seated|sitting|perched)\s+(?:calmly\s+|comfortably\s+|upright\s+|squarely\s+)?(?:in|on)\s+(?:the\s+|a\s+)?(?:low\s+backless\s+(?:salon\s+)?(?:cutting\s+)?stool|rubber\s+anti-fatigue\s+barber\s+mat|open\s+standing\s+floor\s+space[^,.;]*|barber\s+chair|hydraulic\s+chair|styling\s+chair|chair|stool)/gi, 'standing upright beside the station')
           .replace(/\b(?:seated|sitting|perched)\s+alone\b/gi, 'standing alone')
           .replace(/\bseated\s+in\s+chair\b/gi, 'standing upright beside the station')
@@ -3625,7 +3627,19 @@
       if (!isSalonPony) {
         rawStageText = rawStageText.replace(/rear ponytail and nape silhouette/gi, 'rear haircut perimeter and nape silhouette').replace(/ponytail tail ends/gi, 'tapered hair ends');
       }
-      const stageText = sanitizeHiddenFaceText(sanitizeStation(sanitizeGrooming(rawStageText)), hideEyes, salonVeilTier, salonObfuscMode);
+      let stageTextRaw = sanitizeHiddenFaceText(sanitizeStation(sanitizeGrooming(rawStageText)), hideEyes, salonVeilTier, salonObfuscMode);
+      if (root.AfterglowRefPicker?.getFaceMode?.() === 'ai_generated') {
+        stageTextRaw = neutralizeHeritageForAiFace(stageTextRaw);
+      }
+      if (salonHairMoisture === 'wet') {
+        stageTextRaw = stageTextRaw
+          .replace(/\bdry freehand detailing:\s*on finished dry hair\b/gi, 'damp precision detailing: on freshly washed damp hair')
+          .replace(/\blightly combing through dry hair\b/gi, 'lightly combing through wet hair');
+      }
+      if (salonVeilTier === '95_100') {
+        stageTextRaw = stageTextRaw.replace(/\b(?:pink-red\s+)?lip\s+tint\b/gi, 'subtle finish (veiled behind hair)');
+      }
+      const stageText = stageTextRaw;
       const cleanUiLabel = (lbl) => String(lbl || '').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').replace(/^[^·\n]+?\s*·\s*/, '').trim();
       const activeSalonFrames = [values.salonCollageFrame1?.text, values.salonCollageFrame2?.text, values.salonCollageFrame3?.text, values.salonCollageFrame4?.text];
       if (salonCollageGridLayout === '2x3') activeSalonFrames.push(values.salonCollageFrame5?.text, values.salonCollageFrame6?.text);
@@ -3770,7 +3784,7 @@
       };
 
       lines.push(isAiFace ? 'PRIMARY SUBJECT & AI-GENERATED FACE:' : 'PRIMARY SUBJECT (REFERENCE IMAGE):');
-      const salonObfuscClause = buildObfuscClause(salonObfuscMode, salonHairArch, { hasPartner: isFemaleModelBarber });
+      const salonObfuscClause = buildObfuscClause(salonObfuscMode, salonHairArch, { hasPartner: isFemaleModelBarber || !/solo client/i.test(values.salonStylist?.label || '') });
       if (salonObfuscClause) lines.push('• ' + salonObfuscClause);
       if (isAiFace) {
         refDirectives.primaryBullets.forEach(b => lines.push(b));
@@ -3820,7 +3834,7 @@
       lines.push('');
 
       const rawStylistLabel = values.salonStylist?.label || 'Male barber';
-      const stylistLabel = S(cleanUiLabel(rawStylistLabel)) || 'Male barber';
+      const stylistLabel = S(isAiFace ? neutralizeHeritageForAiFace(cleanUiLabel(rawStylistLabel)) : cleanUiLabel(rawStylistLabel)) || 'Male barber';
       const curSalonFlow = values.salonCollageFlow?.text || '';
       const isActive2pPreset = SALON_PRESET_GROUPS.some(g => (g.id === 'active_2p' || g.id === 'sexy_2p' || g.id === 'shaving_barber') && g.items.some(([v]) => v === curSalonFlow));
       const twoPersonRe = /^(flirt_|active_flirt_|stool_|barber_satisfied_finish|spray_misting|carbon_comb_parting|sectioning_clips|scissor_|thinning_shears_bulk|razor_|feathering_razor_ends|blowout_|diffuser_volume|talcum_|cape_|shampoo_basin|scalp_massage_rinse|handheld_mirror_reveal|foil_nape_shave|armpit_shave|chest_hair_shave|body_hair_shave|post_shave_balm|comb_through_dry|chair_hydraulic|paddle_cape_sweep|macro_hands_tools|over_shoulder_mirror|wide_shop_bustle|nape_triangle_carve|nape_hot_towel_press|barber_nape_)/;
@@ -3910,7 +3924,7 @@
         .replace(/\bfeminine confidence\b/gi, 'composed masculine confidence')
         .replace(/\bherself\b/gi, 'himself')
         .replace(/\bhers\b/gi, 'his')
-        .replace(/\b(with|to|for|at|behind|beside|facing|near|around|over|into|from|on|by|toward|towards|past|against|above|beneath|under|alongside)\s+her\b/gi, '$1 him')
+        .replace(/\b(with|to|for|at|behind|beside|facing|near|around|over|into|from|on|by|toward|towards|past|against|above|beneath|under|alongside)\s+her(?=$|[,.;:!?)\]]|\s+(?:and|or|but|while|as|when|if|so|to|for|with|from|into|onto|until|before|after|because|without|in|on|at|by|who|that|which|quietly|calmly|softly|gently|closely|directly|slowly|lightly|firmly|steadily)\b)/gi, '$1 him')
         .replace(/\bher\b/gi, 'his')
         .replace(/\bshe\b/gi, 'he');
       const maleClientExpr = toMalePronouns(cleanSalonExpr);
@@ -3954,7 +3968,8 @@
       } else {
         lines.push('HAIRCUT STAGE & ACTIVE ACTION');
         lines.push(isSoloClient ? 'Haircut progress: the female client sits calmly as a solo subject.' : `Haircut progress: ${stageText}.`);
-        const cPose = root.AfterglowRefPicker?.isFeatureInherited('pose') ? root.AfterglowRefPicker.getInheritedFieldText('pose') : sanitizeHiddenFaceText(S(val('salonChairPose')), hideEyes, salonVeilTier, salonObfuscMode);
+        const rawCPose = root.AfterglowRefPicker?.isFeatureInherited('pose') ? root.AfterglowRefPicker.getInheritedFieldText('pose') : sanitizeHiddenFaceText(S(val('salonChairPose')), hideEyes, salonVeilTier, salonObfuscMode);
+        const cPose = (outputType === 'collage' && salonCollageNoCape && root.AfterglowCollages?.stripCapeProse) ? root.AfterglowCollages.stripCapeProse(rawCPose) : rawCPose;
         if (cPose) lines.push(outputType === 'collage'
           ? `Baseline client chair posture (individual panels adjust head angle & gaze naturally): ${cPose}.`
           : `Client chair pose & body posture: ${cPose}.`);
@@ -4109,7 +4124,7 @@
         } else {
           for (let i = 0; i < panelCnt; i++) {
             const fid = fIds[i] || (i === 4 ? 'side_profile_check' : 'front_mirror_admire');
-            const flbl = cleanUiLabel(fLbls[i] || (i === 4 ? 'Side Profile Check' : 'Mirror Reveal')).toUpperCase();
+            const flbl = S(cleanUiLabel(fLbls[i] || (i === 4 ? 'Side Profile Check' : 'Mirror Reveal'))).toUpperCase();
             const dirText = cleanDir(fid);
             lines.push(`• FRAME ${i + 1} — ${flbl}:\n${appendSalonDetails(dirText, i, flbl, fid)}`, '');
           }
@@ -4128,7 +4143,7 @@
       }
 
       const practitionerPronoun = isFemaleModelBarber ? 'her' : 'his';
-      const practitionerLabelDesc = isFemaleModelBarber ? 'adult female model (barber)' : `male barber (${stylistLabel})`;
+      const practitionerLabelDesc = isFemaleModelBarber ? 'adult female model (barber)' : (/^male barber$/i.test(stylistLabel.trim()) ? 'male barber' : `male barber — ${stylistLabel.replace(/\s*\([^)]*\)/g, '').trim()}`);
       const salonFrameCnt = (outputType === 'free_series') ? freeSeriesCount : (outputType === 'collage' ? (salonCollageGridLayout === '2x3' ? 6 : (salonCollageGridLayout === 'triptych' ? 3 : 4)) : 4);
 
       const isMultiFrame = ((outputType === 'collage' && !isSalonSinglePackMode) || outputType === 'free_series');
@@ -4145,7 +4160,7 @@
       } else {
         lines.push(`${isFemaleModelBarber ? 'Active Practitioner Posture' : 'Practitioner Bimanual Mechanics'} (${practitionerLabelDesc}): Natural connected wrist and forearm posture performing the selected salon work on ${effCutText}.`);
         if (isOverComb) lines.push(`Mandatory 3-Layer Over-Comb Visibility: Frame cleanly where BOTH hands, ONE bright ivory-white flat-top comb (${practitionerPronoun} left hand), and ONE separate ${overCombToolName} (${practitionerPronoun} right hand) are 100% unobstructed—never fused.`);
-        activeToolList.map(t => root.AfterglowRealism?.getBimanualToolSpec ? root.AfterglowRealism.getBimanualToolSpec(t, { pronoun: practitionerPronoun }) : '').filter(Boolean).forEach(sp => lines.push(`• ${sp}`));
+        activeToolList.filter(t => !(salonVeilTier === '95_100' && t === 'lip_brush')).map(t => root.AfterglowRealism?.getBimanualToolSpec ? root.AfterglowRealism.getBimanualToolSpec(t, { pronoun: practitionerPronoun }) : '').filter(Boolean).forEach(sp => lines.push(`• ${sp}`));
       }
       if (!isSoloClient && isBladeShaveOnly) lines.push('Lather & Blade Cleanliness: Warm white shaving cream stays localized on the shaved area—zero scattered long haircut clippings across the cape.');
       lines.push('');
@@ -4164,7 +4179,9 @@
       if (checkState.skinTone && detailLevel === 'full') checks.push(isAiFace ? '• Believable Skin Tone: Natural skin undertones with authentic warmth and realistic texture under venue lighting (rendered on this newly synthesized model).' : '• Consistent Skin Tone: Authentic skin undertones under venue ambient lighting.');
       if (checkState.hairStrands && detailLevel !== 'compact') checks.push(salonHairMoisture === 'wet' && !isExplicitDryStage ? '• Soaked Hair Strand Physics: Heavy saturated wet strand separation and water-clumped ribbons.' : '• Fine Hair Strand Physics: Distinct individual hair strands emerging organically from the scalp parting.');
       if (checkState.hairTexturePreserve || preserveHairTexture) checks.push("• Hair Texture Integrity: Maintain the subject's authentic natural hair fiber, density, and organic behavior.");
-      if (checkState.fabric && detailLevel === 'full') checks.push('• Realistic Cape & Fabric Behavior: Authentic draping folds of the cutting cape and crisp crêpe paper neck strip.');
+      if (checkState.fabric && detailLevel === 'full') checks.push(isCollageNoCape
+        ? '• Realistic Fabric Behavior: Authentic natural drape and texture of the selected clothes with freshly cut hair clinging naturally (zero cutting cape or neck strip).'
+        : '• Realistic Cape & Fabric Behavior: Authentic draping folds of the cutting cape and crisp crêpe paper neck strip.');
       if (checkState.hands) checks.push(isSoloClient ? '• Solo Client Anatomy: Relaxed hand posture with zero third-party hands.' : `• ${isFemaleModelBarber ? 'Female' : 'Professional'} Barber Tool Ergonomics & Anatomy: Hands connect cleanly to visible wrists and forearms.`);
       if (checkState.lightingReal && detailLevel === 'full') checks.push('• Believable Salon Lighting Physics: Coherent illumination and soft shadow falloff.');
       if (checkState.waterReal && salonHairMoisture !== 'dry') checks.push('• Aquatic & Wet Physics: Authentic water droplets, saturated wet hair clumping, and damp cape weight.');

@@ -459,6 +459,7 @@
     { id: 'sinuous-snake-scapula', title: 'Sinuous Serpent Scapula', sub: 'Textured bixie cut on brutalist concrete terrace', icon: '🐍', wardrobeMode: 'separates', values: { tattooPlacement: tattooPlacements[6], tattooMotif: tattooMotifs[35], topPiece: topPieces.find(x => /backless|tank/i.test(x.label)) || topPieces[0], tattooPose: tattooModelPoses[4], tattooHair: hair.find(x => /bixie/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[34], tattooCamera: tattooCameras[2] } },
     { id: 'fluid-wave-ankle', title: 'Fluid Wave Ankle Wrap', sub: 'Wet-look comb-back & monokini by travertine pool', icon: '🌊', wardrobeMode: 'ensemble', values: { tattooPlacement: tattooPlacements[14], tattooMotif: tattooMotifs[34], tattooFreshness: tattooFreshnesses[3], outfit: outfit.find(x => /monokini/i.test(x.label)) || outfit[0], tattooPose: tattooModelPoses[1], tattooHair: hair.find(x => /comb-back/i.test(x.label)) || hair[0], tattooLocation: tattooLocations[16] } }
   ];
+  let activeTattooPresets = tattooPresets;
 
   const sections = [
     { id: 'tattooSubjectSec', name: 'Model & Haircut', short: 'MODEL', icon: '✂', desc: 'Reference identity, model posture, haircut, and revealing wardrobe styling.', fields: ['tattooPose', 'tattooExpression', 'outfitCategory', 'outfit', 'topCategory', 'topPiece', 'bottomCategory', 'bottomPiece', 'midriffStyling', 'tattooHairCategory', 'tattooHair', 'tattooHairFaceCoverage'], fineTuneFields: ['tattooFaceObfuscMode'] },
@@ -515,7 +516,7 @@
     } else {
       lines.push('• Strictly preserve the adult woman from the reference image as the sole female model in the frame.');
       if (!ov.hairDesc && window.AfterglowRefPicker?.isFeatureInherited('haircut')) lines.push('• Hairstyle & Silhouette (From Reference Photo): Strictly replicate and sculpt the exact hairstyle, haircut, length, and silhouette from the reference image.');
-      const obfClause = buildObfuscClause(obfMode, hairArch);
+      const obfClause = buildObfuscClause(obfMode, hairArch, { hasPartner: tattooRoleMode === 'artist' || (numMode === 'collage' && window.AfterglowCollages?.isTwoPersonPack?.('tattoo', col.packKey)) });
       if (obfClause) lines.push('• ' + obfClause);
       if (isFaceHidden) lines.push('• Maintain her authentic Indian heritage features, warm skin tone, natural hair texture, and silhouette while respecting that her face is turned sideways looking away and not visible to the lens.');
       else if (tier === '95_100') lines.push('• Maintain her authentic Indian heritage features, warm skin tone, natural hair density, and silhouette while keeping 95–100% of her face frontally veiled behind a continuous, sleek, fine-tooth-combed glossy hair veil matched strictly to her haircut length + chin-tucked poise (ZERO visible eyes, ZERO eyebrows, ZERO nose, ZERO mouth).');
@@ -582,10 +583,11 @@
     const effActBase = (isTwoP && !isArtistRole && /solitary female model is alone/i.test(act)) ? 'close two-person tattoo studio session with the female model and male tattoo artist / partner as depicted in the collage panels' : act;
     const effAct = cleanAi(hideEyes ? sanitizeHiddenFaceText(effActBase, true, tier, obfMode) : effActBase);
     if (isArtistRole) {
+      const isStandingMode = ctx.getPostureMode?.() === 'standing';
       lines.push(
         'DUAL-ROLE SCENE — MODEL AS TATTOO ARTIST (DEDICATED BLUEPRINT):',
         '• Practitioner Subject (Star of Frame): Our adult female model is the skilled tattoo artist leading the session, wearing sterile black nitrile gloves and studio-ready attire with her hair clear of the needle zone. Keep her face, hair, natural skin texture, and focused authentic expression clearly featured.',
-        '• Client Subject (Canvas): A seated or reclined adult male client occupies the tattoo chair/bed presenting the requested placement area (forearm, shoulder, upper arm, or back); keep him secondary and naturally scaled relative to her.',
+        `• Client Subject (Canvas): A ${isStandingMode ? 'standing' : 'seated or reclined'} adult male client ${isStandingMode ? 'standing comfortably' : 'occupies the tattoo chair/bed'} presenting the requested placement area (forearm, shoulder, upper arm, or back); keep him secondary and naturally scaled relative to her.`,
         `• Male Client Placement & Ink Brief: ${(values.tattooPlacement?.label || 'forearm/shoulder').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').trim()} — ${(values.tattooMotif?.label || 'fine-line botanical motif').replace(/^[\u{1F300}-\u{1FAFF}\u2600-\u27BF\uFE0F\u200D\s]+/u, '').trim()}.`
       );
       const rn = (ctx.getRoleNote?.() || '').trim();
@@ -713,7 +715,7 @@
     sections,
     fields,
     formatCat: (c) => CATS[c] || (c.charAt(0).toUpperCase() + c.slice(1)),
-    starterPresets: tattooPresets,
+    starterPresets: () => activeTattooPresets,
     finishChecks: [
       { id: 'identity', label: 'Preserve Reference Model Identity', checked: true },
       { id: 'skin', label: 'Authentic Skin Pores & Micro-Texture', checked: true },
@@ -741,7 +743,16 @@
       if (src.tattooLocation && !src.tattooLocationCategory && !ctx.lockedFields.has('tattooLocationCategory')) ctx.values.tattooLocationCategory = ctx.fields.tattooLocationCategory.opts[0];
     },
     onReset: () => { tattooRoleMode = 'client'; Object.assign(col, { gridLayout: '2x2', packKey: 'tattoo_macro_context', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' }); },
-    onShufflePresets: (ctx) => { ctx.renderPresets(); ctx.toast('✦ Curated ink looks refreshed.'); },
+    onShufflePresets: (ctx) => {
+      const shuffled = tattooPresets.slice();
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      activeTattooPresets = shuffled;
+      ctx.renderPresets();
+      ctx.toast('↻ Shuffled tattoo looks.');
+    },
     renderBeforeFields: (secId, slot, ctx) => {
       if (secId === 'tattooSessionSec') {
         syncTattooInteractionWithRole(ctx);

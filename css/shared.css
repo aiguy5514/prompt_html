@@ -30,8 +30,6 @@
   --danger: #b91c1c;
   --romance-rose: #be123c;
   --romance-rose-ink: #ffffff;
-  --romance-rose-soft: rgba(190, 18, 60, 0.10);
-  --romance-rose-border: rgba(190, 18, 60, 0.34);
   --shadow-sm: 0 1px 2px rgba(20, 20, 19, 0.05);
   --shadow-md: 0 8px 24px rgba(20, 20, 19, 0.08);
   --shadow-lg: 0 20px 50px rgba(20, 20, 19, 0.14);
@@ -39,6 +37,7 @@
   --radius-sm: 6px;
   --radius-lg: 14px;
   --backdrop: rgba(20, 20, 19, 0.45);
+  --z-hub-topbar: 60;
   --z-cmdbar: 100;
   --z-drawer-backdrop: 103;
   --z-drawer: 104;
@@ -58,16 +57,8 @@
 
   /* Compatibility aliases for inline styles in standalone studios */
   --panel: var(--surface);
-  --panel2: var(--surface-2);
-  --panel3: var(--surface-3);
-  --card: var(--surface);
   --text: var(--ink);
-  --text-muted: var(--muted);
   --line: var(--border);
-  --pink: var(--accent);
-  --pink2: var(--accent);
-  --cream: var(--ink);
-  --yellow: var(--amber);
 }
 
 [data-theme="dark"] {
@@ -97,8 +88,6 @@
   --danger: #f87171;
   --romance-rose: #fb7185;
   --romance-rose-ink: #14161b;
-  --romance-rose-soft: rgba(251, 113, 133, 0.14);
-  --romance-rose-border: rgba(251, 113, 133, 0.36);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.65);
@@ -346,8 +335,8 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 390px;
-  min-height: calc(100vh - 54px);
-  min-height: calc(100dvh - 54px);
+  min-height: calc(100vh - 54px - env(safe-area-inset-top, 0px));
+  min-height: calc(100dvh - 54px - env(safe-area-inset-top, 0px));
   align-items: start;
 }
 .layout.atelier-has-rail {
@@ -357,9 +346,9 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 /* Left Vertical Outline Rail */
 .atelier-rail {
   position: sticky;
-  top: 54px;
-  height: calc(100vh - 54px);
-  height: calc(100dvh - 54px);
+  top: calc(54px + env(safe-area-inset-top, 0px));
+  height: calc(100vh - 54px - env(safe-area-inset-top, 0px));
+  height: calc(100dvh - 54px - env(safe-area-inset-top, 0px));
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--border-strong) transparent;
@@ -473,12 +462,12 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 .preset-strip.atelier-presets-open {
   display: block;
   position: fixed;
-  top: 64px;
+  top: calc(64px + env(safe-area-inset-top, 0px));
   left: 50%;
   transform: translateX(-50%);
   width: min(860px, calc(100vw - 28px));
-  max-height: calc(100vh - 96px);
-  max-height: calc(100dvh - 96px);
+  max-height: calc(100vh - 96px - env(safe-area-inset-top, 0px));
+  max-height: calc(100dvh - 96px - env(safe-area-inset-top, 0px));
   overflow-y: auto;
   z-index: var(--z-presets);
   background: var(--surface);
@@ -1000,9 +989,9 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
    ========================================================================== */
 .preview {
   position: sticky;
-  top: 54px;
-  height: calc(100vh - 54px);
-  height: calc(100dvh - 54px);
+  top: calc(54px + env(safe-area-inset-top, 0px));
+  height: calc(100vh - 54px - env(safe-area-inset-top, 0px));
+  height: calc(100dvh - 54px - env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -1457,9 +1446,9 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   gap: 4px;
   font-size: 10.5px;
   font-weight: 700;
-  color: #fbbf24;
-  background: rgba(251, 191, 36, 0.12);
-  border: 1px solid rgba(251, 191, 36, 0.35);
+  color: var(--amber);
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
   padding: 2px 6px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -3523,7 +3512,7 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 .hub-topbar {
   position: sticky;
   top: 0;
-  z-index: 60;
+  z-index: var(--z-hub-topbar);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
   padding: calc(10px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 10px max(20px, env(safe-area-inset-left, 0px));
@@ -4324,7 +4313,6 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .ag-ignored-badge.is-override {
   background: var(--amber-soft);
@@ -4729,7 +4717,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
 @media (max-width: 960px) {
   html { scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
   .ag-diff-grid, .ag-shortcuts-grid { grid-template-columns: 1fr; }
-  /* Never overlap the existing bottom .atelier-mobile-tabs bar or push #closeDrawer off-screen */
+  /* Never overlap the existing bottom .atelier-mobile-nav bar or push #closeDrawer off-screen */
   .ag-mobile-dock { display: none !important; }
   .ag-undo-group { display: none !important; }
   .preview-top-actions { flex-wrap: wrap; max-width: 100%; }
@@ -4741,10 +4729,13 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .preview .ag-adapter-pills { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
   .preview .ag-adapter-pill { white-space: nowrap; flex: 0 0 auto; }
   .preview.drawer-open .preview-buttons {
-    position: static;
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
     background: var(--surface);
-    padding: 6px 0 4px;
-    border-top: none;
+    padding: 8px 0 8px;
+    border-top: 1px solid var(--border);
+    box-shadow: 0 -6px 14px -8px rgba(0, 0, 0, 0.14);
   }
   .step-head {
     flex-direction: column;
@@ -4773,7 +4764,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .atelier-rail.mobile-open {
     display: flex;
     position: fixed;
-    top: 54px;
+    top: calc(54px + env(safe-area-inset-top, 0px));
     left: 0;
     bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     width: min(280px, 82vw);
@@ -4784,13 +4775,13 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .close-sheet { display: inline-flex; align-items: center; }
   .preview {
     position: fixed;
-    top: 54px;
+    top: calc(54px + env(safe-area-inset-top, 0px));
     left: 0;
     right: 0;
     bottom: calc(58px + env(safe-area-inset-bottom, 0px));
     height: auto;
-    max-height: calc(100vh - 54px - 58px - env(safe-area-inset-bottom, 0px));
-    max-height: calc(100dvh - 54px - 58px - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100vh - 54px - 58px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: calc(100dvh - 54px - 58px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
     z-index: var(--z-drawer);
     border-left: none;
     display: none;
@@ -4799,7 +4790,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   }
   .preview.drawer-open {
     display: flex;
-    padding-bottom: 12px;
+    padding-bottom: 0;
   }
   .preview.drawer-open .preview-head {
     padding: 8px 12px 6px;
@@ -4858,8 +4849,8 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
     margin-bottom: 3px;
   }
   .preview.drawer-open .prompt-area {
-    min-height: 160px;
-    height: clamp(160px, 30dvh, 280px);
+    min-height: 140px;
+    height: clamp(140px, 26dvh, 260px);
     flex: 0 0 auto;
     padding: 8px 10px;
     font-size: 11.5px;
@@ -4960,7 +4951,17 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .atelier-cmd-right .btn-small { padding: 5px 6px; font-size: 12px; gap: 2px; }
   .atelier-cmd-right #atelierPresetsBtn,
   .atelier-cmd-right #atelierUiModeBtn { display: none; }
-  .atelier-cmd-left #afterglowFaceStatusPill { display: none; }
+  .atelier-cmd-left #afterglowFaceStatusPill {
+    flex: 0 0 26px;
+    width: 26px;
+    height: 26px;
+    padding: 0 0 0 5px;
+    justify-content: flex-start;
+    font-size: 12px;
+    line-height: 1;
+    overflow: hidden;
+    text-overflow: clip;
+  }
   .atelier-overflow-mobile-only { display: flex; }
   .atelier-overflow-sep.atelier-overflow-mobile-only { display: block; }
   .atelier-studio-popover,

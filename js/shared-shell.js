@@ -264,7 +264,11 @@
           const openOut = key === 'output';
           previewEl.classList.toggle('drawer-open', openOut);
           document.getElementById('drawerBackdrop')?.classList.toggle('active', openOut);
-          document.body.style.overflow = openOut ? 'hidden' : '';
+          if (openOut) {
+            document.body.style.overflow = 'hidden';
+          } else if (!window.AfterglowUtils?.hasOpenModal?.()) {
+            document.body.style.overflow = '';
+          }
         }
         if (key === 'search') {
           openSearch();
@@ -520,11 +524,11 @@
           window.AfterglowUtils.toast('Nothing to export — prompt is empty.');
           return;
         }
-        const panelMatches = txt.match(/^(?:PANEL \d+|• FRAME \d+|SHOT \d+)[\s\S]*?(?=^(?:PANEL \d+|• FRAME \d+|SHOT \d+|CONTINUITY LOCK|COLOR HARMONY)|(?![\s\S]))/gm);
+        const panelMatches = txt.match(/^(?:•\s*PANEL \d+|PANEL \d+|•\s*FRAME \d+|SHOT \d+|(?:REFERENCE-IMAGE EDIT|AI-GENERATED FACE[^\n]*)\s*—\s*STORYBOARD SHOT \d+)[\s\S]*?(?=^(?:•\s*PANEL \d+|PANEL \d+|•\s*FRAME \d+|SHOT \d+|(?:REFERENCE-IMAGE EDIT|AI-GENERATED FACE[^\n]*)\s*—\s*STORYBOARD SHOT \d+|CONTINUITY LOCK|CONTINUITY & REALISM SAFEGUARDS|COLOR HARMONY|AVOID \/ NEGATIVE GUIDANCE|OUTPUT INSTRUCTIONS|FINAL FACE-NOVELTY CHECK|-{10,})|(?![\s\S]))/gm);
         let out = txt;
         if (panelMatches && panelMatches.length > 1) {
-          const baseHeader = txt.split(/COLLAGE PANEL CHOREOGRAPHY|2×2 EDITORIAL COLLAGE/)[0]
-            .replace(/^(?:Create|Generate)[^\n]*(?:2×2 collage|contact sheet|triptych|four separate)[^\n]*/gim, 'Create one single standalone photorealistic frame matching the shared subject, haircut, outfit, and scene continuity.')
+          const baseHeader = txt.split(/COLLAGE PANEL CHOREOGRAPHY|4-SHOT EDITORIAL SET CHOREOGRAPHY|2×2 EDITORIAL COLLAGE(?: COMPOSITION & PANEL BLUEPRINT)?|6-FRAME 2×3 SALON CONTACT SHEET|3-PANEL SALON TRIPTYCH|4-IMAGE SALON EDITORIAL SET|PANEL-BY-PANEL PROGRESSION/)[0]
+            .replace(/^(?:Create|Generate)[^\n]*(?:2×2 collage|contact sheet|triptych|four separate|composite sheet)[^\n]*/gim, 'Create one single standalone photorealistic frame matching the shared subject, haircut, outfit, and scene continuity.')
             .trim();
           out = panelMatches.map((p, idx) => `================ SHOT ${idx + 1} ================\n${baseHeader}\n\nACTIVE SHOT:\n${p.trim()}\n`).join('\n');
         }
@@ -693,7 +697,9 @@
           if (rail) rail.classList.remove('mobile-open');
           document.querySelector('.preview.drawer-open')?.classList.remove('drawer-open');
           document.getElementById('drawerBackdrop')?.classList.remove('active');
-          document.body.style.overflow = '';
+          if (!window.AfterglowUtils?.hasOpenModal?.('#atelierSearchModal')) {
+            document.body.style.overflow = '';
+          }
           if (typeof setMobileTab === 'function') setMobileTab('build');
           closeSearch();
           if (kind === 'studio' && hits.studios[idx]) {
@@ -824,10 +830,16 @@
         if (previewEl) previewEl.classList.remove('drawer-open');
         document.getElementById('drawerBackdrop')?.classList.remove('active');
         syncBackdrop();
-        document.body.style.overflow = '';
+        if (!window.AfterglowUtils?.hasOpenModal?.()) {
+          document.body.style.overflow = '';
+        }
         syncMobileNavTab();
       }
     });
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
   }
 
   window.AfterglowShell = {

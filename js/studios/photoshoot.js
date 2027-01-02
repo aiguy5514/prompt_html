@@ -3225,21 +3225,6 @@
         psCollagePack, psActivePackObj?.label || '', ...(psActivePackObj?.panels || []), ...(psForgedPanels || [])
       ].join(' ')) || isFemaleGroomingMen);
       const applyPsNoCape = isPsHairCutCollage && psCollageNoCape;
-      if (applyPsNoCape && root.AfterglowCollages?.getCapeToggleNegatives) negatives.push(...root.AfterglowCollages.getCapeToggleNegatives(true));
-      if (isPsHairCutCollage && root.AfterglowCollages?.getPostureNegatives) negatives.push(...root.AfterglowCollages.getPostureNegatives(psCollageStanding));
-      if (effectiveOutputFormat !== 'single' && root.AfterglowRealism?.getMultiFrameNegatives) negatives.push(...root.AfterglowRealism.getMultiFrameNegatives({ isSalon: false }));
-      if (extraNegative.trim()) negatives.push(extraNegative.trim());
-      const dedupedNegs = dedupeNegatives(negatives);
-      lines.push('', 'AVOID / NEGATIVE GUIDANCE', dedupedNegs.map(x => '• ' + x).join('\n'));
-
-      if (detailLevel === 'full') {
-        const focusClause = hideEyes ? 'Keep the hairstyle silhouette, draped hair veil, and photographic textures in clear focus' : 'Keep the face and hairstyle in clear focus, with photographic detail and natural imperfections';
-        const qStr = val('quality') || '';
-        const qCap = qStr ? qStr.charAt(0).toUpperCase() + qStr.slice(1) + '.' : '';
-        lines.push('', 'OUTPUT INSTRUCTIONS', [finalOutputText, qCap, focusClause + '.'].filter(Boolean).join(' '));
-      } else {
-        lines.push('', 'OUTPUT', finalOutputText);
-      }
 
       if (isPsSinglePackMode) {
         const spObj = root.AfterglowSinglePacks?.photoshoot?.packs?.[psSinglePack];
@@ -3291,6 +3276,22 @@
         const psEffClothes = overlapOutfitObj?.outfitDesc || (isRefWardrobe ? (root.AfterglowRefPicker.getInheritedFieldText?.('wardrobe') || 'the exact outfit and clothing from the reference photo') : outfitSummary);
         if (applyPsNoCape && root.AfterglowCollages?.getCapeToggleClause) lines.push('', root.AfterglowCollages.getCapeToggleClause(true, psEffClothes, psCollageStanding));
         if (psCollageHideBust && root.AfterglowCollages?.getBustFramingClause) lines.push('', root.AfterglowCollages.getBustFramingClause(psCollageHideBust));
+      }
+
+      if (applyPsNoCape && root.AfterglowCollages?.getCapeToggleNegatives) negatives.push(...root.AfterglowCollages.getCapeToggleNegatives(true));
+      if (isPsHairCutCollage && root.AfterglowCollages?.getPostureNegatives) negatives.push(...root.AfterglowCollages.getPostureNegatives(psCollageStanding));
+      if (effectiveOutputFormat !== 'single' && root.AfterglowRealism?.getMultiFrameNegatives) negatives.push(...root.AfterglowRealism.getMultiFrameNegatives({ isSalon: false }));
+      if (extraNegative.trim()) negatives.push(extraNegative.trim());
+      const dedupedNegs = dedupeNegatives(negatives);
+      lines.push('', 'AVOID / NEGATIVE GUIDANCE', dedupedNegs.map(x => '• ' + x).join('\n'));
+
+      if (detailLevel === 'full') {
+        const focusClause = hideEyes ? 'Keep the hairstyle silhouette, draped hair veil, and photographic textures in clear focus' : 'Keep the face and hairstyle in clear focus, with photographic detail and natural imperfections';
+        const qStr = val('quality') || '';
+        const qCap = qStr ? qStr.charAt(0).toUpperCase() + qStr.slice(1) + '.' : '';
+        lines.push('', 'OUTPUT INSTRUCTIONS', [finalOutputText, qCap, focusClause + '.'].filter(Boolean).join(' '));
+      } else {
+        lines.push('', 'OUTPUT', finalOutputText);
       }
 
       const lookbookMode = ctx.getLookbookMode();

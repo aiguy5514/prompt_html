@@ -522,7 +522,8 @@
       const beatEnd = val('vidBeatEnd');
       const vidObfuscMode = values.vidFaceObfuscMode?.text || 'none';
       const hasVidObfusc = (vidObfuscMode !== 'none' && vidObfuscMode !== 'hair_veil');
-      const vidObfuscClause = buildObfuscClause(vidObfuscMode, hairArch);
+      const hasVidPartner = /partner|barber|artist|stylist|coach|client|hands?\s+entering/i.test(`${beatStart} ${beatMid} ${beatEnd}`);
+      const vidObfuscClause = buildObfuscClause(vidObfuscMode, hairArch, { hasPartner: hasVidPartner });
 
       const isVidDeepVeil = ['65_70', '80_85', '95_100'].includes(veilTier);
       const isVidHideEyes = isVidDeepVeil || hasVidObfusc || /shield|conceal/i.test(`${beatStart} ${beatMid} ${beatEnd}`);

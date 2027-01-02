@@ -313,15 +313,15 @@
     const HAIR_FIELD_IDS = ['hair', 'haircut', 'salonHaircut', 'tattooHair', 'prepHair', 'vidHair', 'sbHair', 'gymHair', 'beachHair', 'tfAfterHair', 'romanceHair'];
     const CROSS_STUDIO_GROUPS = [
       HAIR_FIELD_IDS,
-      ['hairColor', 'salonHairColor', 'tfAfterHairColor'],
+      ['hairColor', 'sbHairColor'],
       ['hairTexture', 'salonHairTexture'],
-      ['hairLength', 'salonHairLength'],
-      ['lighting', 'salonLighting', 'gymLighting', 'beachLighting', 'prepLighting', 'tattooLighting'],
-      ['makeup', 'salonMakeup', 'tfAfterMakeup', 'romanceMakeup'],
-      ['accessories', 'salonAccessories', 'tfAfterAccessories'],
-      ['outfit', 'salonOutfit', 'tfAfterOutfit'],
-      ['expression', 'salonExpression', 'prepExpression', 'romanceExpression'],
-      ['hairFaceCoverage', 'salonFaceHairCoverage', 'prepFaceHairCoverage', 'gymFaceHairCoverage', 'beachFaceHairCoverage', 'romanceFaceHairCoverage', 'tattooFaceHairCoverage']
+      ['hairLength'],
+      ['lighting', 'salonLighting', 'gymLighting', 'beachLighting', 'prepLighting', 'tattooLighting', 'tfLighting', 'romanceLighting', 'sbGlobalLight', 'vidLightingShift'],
+      ['makeup', 'tfAfterMakeup', 'romanceMakeup'],
+      ['accessories', 'beachAccessory'],
+      ['outfit', 'tfAfterOutfit', 'beachOutfit', 'gymOutfit', 'prepOutfit', 'romanceOutfit', 'sbOutfit', 'vidOutfit'],
+      ['expression', 'salonExpression', 'prepExpression', 'romanceExpression', 'beachExpression', 'gymExpression', 'tattooExpression', 'tfExpressionShift'],
+      ['hairFaceCoverage', 'salonFaceHairCoverage', 'prepHairFaceCoverage', 'gymHairFaceCoverage', 'beachHairFaceCoverage', 'romanceHairFaceCoverage', 'tattooHairFaceCoverage', 'sbVeil', 'tfHairFaceCoverage', 'vidHairFaceCoverage']
     ];
     const findEngineFieldMatch = (kLow) => {
       if (!engineCandidateFids.length) return null;
@@ -461,6 +461,12 @@
         document.querySelector(`.ratio-chip[data-ratio="${escSel(prevRatio)}"]`)?.click();
       } else {
         document.querySelectorAll('.ratio-chip.active').forEach(c => c.classList.remove('active'));
+        if (activeApi?.ctx?.cfg?.onRatioChange) {
+          try { activeApi.ctx.cfg.onRatioChange('', activeApi.ctx); } catch (e) {}
+        }
+        if (prevEngineValues && Object.prototype.hasOwnProperty.call(prevEngineValues, 'aspect') && typeof activeApi?.setValues === 'function') {
+          activeApi.setValues({ aspect: prevEngineValues.aspect });
+        }
       }
     });
   }

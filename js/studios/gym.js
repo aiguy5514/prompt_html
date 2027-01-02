@@ -299,7 +299,7 @@
 
     const hairArch = detectHairArchitecture(values.gymHair, hairText);
     const veilRule = getVeilRule(veilTier, hairArch);
-    const obfClause = buildObfuscClause(obfuscMode, hairArch, {});
+    const obfClause = buildObfuscClause(obfuscMode, hairArch, { hasPartner: isCoachRole });
 
     const lines = [];
     if (numMode === 'collage') {
