@@ -347,7 +347,7 @@
   const col = { gridLayout: '2x2', packKey: 'prep_vanity_arc', hideBust: false, lockHair: true, lockOutfit: true, overlapHair: false, overlapOutfit: false, overlapGlasses: false, hairKey: 'butterfly', outfitKey: 'charcoal_zip', glassesKey: 'clear_frames' };
 
   const fields = {
-    prepLocationCategory: { label: 'Suite Category Filter', opts: prepLocationCategories, def: 0, section: 'prepVenueSec', group: 'Setting & Environment', rerenderOnChange: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = prepLocations.find(x => x.cat === o.text); if (m) ctx.values.prepLocation = m; } } },
+    prepLocationCategory: { label: 'Suite Category Filter', opts: prepLocationCategories, def: 0, section: 'prepVenueSec', group: 'Setting & Environment', rerenderOnChange: true, fullWidth: true, onChange: (o, ctx) => { if (o.text !== 'all') { const m = prepLocations.find(x => x.cat === o.text); if (m) ctx.values.prepLocation = m; } } },
     prepLocation: { label: 'Vanity / Spa Location', opts: prepLocations, def: 0, section: 'prepVenueSec', group: 'Setting & Environment', categoryField: 'prepLocationCategory', fullWidth: true },
     prepAtmosphere: { label: 'Room Atmosphere & Rhythm', opts: prepAtmospheres, def: 0, section: 'prepVenueSec', group: 'Setting & Environment', fineTune: true },
     prepSteamDensity: { label: 'Room Humidity & Mist Density', opts: prepSteamDensities, def: 0, section: 'prepVenueSec', group: 'Setting & Environment', fineTune: true },
@@ -422,7 +422,7 @@
     prepFilmFeel: { label: 'Film Grade & Texture', opts: prepFilms, def: 0, section: 'prepCameraSec', group: 'Optics & Vanity Lighting', fineTune: true },
     aspect: { label: 'Image Aspect Ratio', opts: prepAspects, def: 0, section: 'prepCameraSec', group: 'Optics & Vanity Lighting', fineTune: true },
 
-    numImages: { label: 'Image Output Format', opts: prepOutputFormats, def: 0, section: 'finish', group: 'Output Format', rerenderOnChange: true }
+    numImages: { label: 'Image Output Format', opts: prepOutputFormats, def: 0, section: 'finish', group: 'Output Format', rerenderOnChange: true, fullWidth: true }
   };
 
   const starterPresets = [

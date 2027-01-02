@@ -2580,6 +2580,7 @@
   }
   let activeSalonStarterPresets = generateSalonPresets();
 
+  let _salonSceneOptsHtml = null;
   function renderSalonCollageDirector(wrap, ctx) {
     wrap.innerHTML = '';
     if (ctx.getOutputType() !== 'collage') {
@@ -2728,9 +2729,11 @@
       if (!catMap[c]) { catMap[c] = []; cats.push(c); }
       catMap[c].push(s);
     });
-    const buildOptionsHtml = (selVal) => cats.map(c =>
-      `<optgroup label="${ctx.escapeHtml(c)}">${catMap[c].map(it => `<option value="${ctx.escapeHtml(it.text)}" ${it.text === selVal ? 'selected' : ''}>${ctx.escapeHtml(it.label)}</option>`).join('')}</optgroup>`
-    ).join('');
+    if (!_salonSceneOptsHtml) {
+      _salonSceneOptsHtml = cats.map(c =>
+        `<optgroup label="${ctx.escapeHtml(c)}">${catMap[c].map(it => `<option value="${ctx.escapeHtml(it.text)}">${ctx.escapeHtml(it.label)}</option>`).join('')}</optgroup>`
+      ).join('');
+    }
 
     const curPreset = ctx.values.salonCollageFlow?.text || 'journey';
     const curCatId = SALON_PRESET_GROUPS.some(g => g.id === salonPresetCat) ? salonPresetCat : 'all';
@@ -2847,13 +2850,17 @@
         ${panelPositions.map((pos, idx) => `
           <div class="quadrant-card">
             <div class="quadrant-header"><span class="quadrant-pin">Panel ${idx + 1}</span><span class="quadrant-pos">${pos}</span></div>
-            <div class="select-wrap"><select id="selectCollageFrame${idx + 1}" class="quadrant-select">${buildOptionsHtml(fVals[idx])}</select></div>
+            <div class="select-wrap"><select id="selectCollageFrame${idx + 1}" class="quadrant-select">${_salonSceneOptsHtml}</select></div>
             <div class="quadrant-desc" id="descCollageFrame${idx + 1}">${ctx.escapeHtml(getSnippet(fVals[idx]))}</div>
           </div>
         `).join('')}
       </div>
     `;
     wrap.appendChild(card);
+    panelPositions.forEach((_, idx) => {
+      const elF = card.querySelector(`#selectCollageFrame${idx + 1}`);
+      if (elF && fVals[idx]) elF.value = fVals[idx];
+    });
 
     const bustBar = document.createElement('div');
     bustBar.className = 'collage-lock-toggles';

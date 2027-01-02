@@ -1785,6 +1785,11 @@
   }
   let activeStarterPresets = generateStarterPresets();
 
+  let _psPoseOptsHtml = null;
+  let _psExprOptsHtml = null;
+  const _psPackOptsCache = new Map();
+  let _psPackCountCache = new Map();
+
   function renderPsCollageDirector(wrap, ctx) {
     wrap.innerHTML = '';
     if (ctx.getOutputType() !== 'collage') {
@@ -1967,26 +1972,30 @@
     const curCatId = packGroups.some(g => g.id === psCollageCat) ? psCollageCat : 'all';
     if (psCollageCat !== curCatId) psCollageCat = curCatId;
 
-    const categorizeOpt = (arr, groups, classifyFn, selIdx) => {
+    const categorizeOpt = (arr, groups, classifyFn) => {
       const buckets = groups.map(g => ({ label: g, items: [] }));
       arr.forEach((o, idx) => { (buckets[classifyFn(o, idx)] || buckets[buckets.length - 1]).items.push({ o, idx }); });
       return buckets.filter(b => b.items.length > 0).map(b =>
-        `<optgroup label="${ctx.escapeHtml(b.label)}">${b.items.map(({ o, idx }) => `<option value="${idx}" ${idx === selIdx ? 'selected' : ''}>${ctx.escapeHtml(o.label)}</option>`).join('')}</optgroup>`
+        `<optgroup label="${ctx.escapeHtml(b.label)}">${b.items.map(({ o, idx }) => `<option value="${idx}">${ctx.escapeHtml(o.label)}</option>`).join('')}</optgroup>`
       ).join('');
     };
-    const buildPoseOpts = (selIdx) => categorizeOpt(pose, ['🔥 Casual Seductive & Candid', '💇‍♀️ Hair & Face Framing', '🪑 Seated & Leaning', '✨ Editorial, Standing & Motion'], (o) => {
-      const s = (o.label || '').toLowerCase();
-      if (/collarbone|knuckles|nudged forward|wink|arch|3\/4 sideways|leaning slightly forward|lip|teas|flirt|sultry|coy|smirk|strap|playful/.test(s)) return 0;
-      if (/hair|chin|earring|neckline|collar|bracelet|tuck|temple|neck|shoulder glance/.test(s)) return 1;
-      if (/seat|sit|stool|chair|lean|wall|table|window|floor|couch|sofa|bed|kneel|crouch/.test(s)) return 2;
-      return 3;
-    }, selIdx);
-    const buildExprOpts = (selIdx) => categorizeOpt(expression, ['🔥 Flirty, Sultry & Playful', '😊 Warm, Candid & Smiling', '✨ Editorial, Poised & Dreamy'], (o) => {
-      const s = (o.label || '').toLowerCase();
-      if (/wink|coy|sultry|alluring|lip-bite|flirty|pout|smirk|mischievous|eyebrow|playful|enigmatic|half-lidded/.test(s)) return 0;
-      if (/smile|laugh|grin|happiness|warm|shy amused/.test(s)) return 1;
-      return 2;
-    }, selIdx);
+    if (!_psPoseOptsHtml) {
+      _psPoseOptsHtml = categorizeOpt(pose, ['🔥 Casual Seductive & Candid', '💇‍♀️ Hair & Face Framing', '🪑 Seated & Leaning', '✨ Editorial, Standing & Motion'], (o) => {
+        const s = (o.label || '').toLowerCase();
+        if (/collarbone|knuckles|nudged forward|wink|arch|3\/4 sideways|leaning slightly forward|lip|teas|flirt|sultry|coy|smirk|strap|playful/.test(s)) return 0;
+        if (/hair|chin|earring|neckline|collar|bracelet|tuck|temple|neck|shoulder glance/.test(s)) return 1;
+        if (/seat|sit|stool|chair|lean|wall|table|window|floor|couch|sofa|bed|kneel|crouch/.test(s)) return 2;
+        return 3;
+      });
+    }
+    if (!_psExprOptsHtml) {
+      _psExprOptsHtml = categorizeOpt(expression, ['🔥 Flirty, Sultry & Playful', '😊 Warm, Candid & Smiling', '✨ Editorial, Poised & Dreamy'], (o) => {
+        const s = (o.label || '').toLowerCase();
+        if (/wink|coy|sultry|alluring|lip-bite|flirty|pout|smirk|mischievous|eyebrow|playful|enigmatic|half-lidded/.test(s)) return 0;
+        if (/smile|laugh|grin|happiness|warm|shy amused/.test(s)) return 1;
+        return 2;
+      });
+    }
 
     const cleanCatLabel = (lbl) => String(lbl || '').replace(/\s*\(\d+\s*(?:Arcs?|Panels?)\)\s*$/i, '').replace(/\s*\((?:2×2|2×3|1×3|3 Panels|4 Panels|6 Panels)\)\s*$/i, '').trim();
     const matchesSlice = (k) => {
@@ -2001,29 +2010,37 @@
       if (psQuickSlice === 'solo') return !p.twoPerson && k !== 'auto' && k !== 'custom';
       return true;
     };
-    const buildPackSelectOpts = () => {
+    const packCacheKey = `${curCatId}|${psQuickSlice}`;
+    const getPackSelectOpts = () => {
+      if (_psPackOptsCache.has(packCacheKey)) return _psPackOptsCache.get(packCacheKey);
+      let html = '';
+      let count = 0;
       if (curCatId === 'all') {
         const used = new Set();
-        const html = packGroups.map(g => {
-          const opts = g.keys.filter(k => COLLAGE_POSE_PACKS[k] && matchesSlice(k)).map(k => {
+        html = packGroups.map(g => {
+          const keys = g.keys.filter(k => COLLAGE_POSE_PACKS[k] && matchesSlice(k));
+          count += keys.length;
+          const opts = keys.map(k => {
             used.add(k);
-            return `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`;
+            return `<option value="${k}">${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`;
           }).join('');
           return opts ? `<optgroup label="${ctx.escapeHtml(cleanCatLabel(g.label))}">${opts}</optgroup>` : '';
         }).join('');
         const rest = Object.keys(COLLAGE_POSE_PACKS).filter(k => !used.has(k) && matchesSlice(k));
-        return html + (rest.length ? `<optgroup label="More Packs">${rest.map(k => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label)}</option>`).join('')}</optgroup>` : '');
+        count += rest.length;
+        html += rest.length ? `<optgroup label="More Packs">${rest.map(k => `<option value="${k}">${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label)}</option>`).join('')}</optgroup>` : '';
+      } else {
+        const grp = packGroups.find(g => g.id === curCatId) || packGroups[0];
+        const keys = grp.keys.filter(k => COLLAGE_POSE_PACKS[k] && matchesSlice(k));
+        count = keys.length;
+        html = keys.map(k => `<option value="${k}">${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`).join('');
       }
-      const grp = packGroups.find(g => g.id === curCatId) || packGroups[0];
-      return grp.keys.filter(k => COLLAGE_POSE_PACKS[k] && matchesSlice(k)).map(k => `<option value="${k}" ${psCollagePack === k ? 'selected' : ''}>${ctx.escapeHtml(COLLAGE_POSE_PACKS[k].label.replace(/\s*\([^)]*→[^)]*\)\s*/g, '').trim())}</option>`).join('');
+      _psPackOptsCache.set(packCacheKey, html);
+      _psPackCountCache.set(packCacheKey, count);
+      return html;
     };
-    const sliceCount = Object.keys(COLLAGE_POSE_PACKS).filter(k => {
-      if (curCatId !== 'all') {
-        const grp = packGroups.find(g => g.id === curCatId);
-        if (!grp || !grp.keys.includes(k)) return false;
-      }
-      return matchesSlice(k);
-    }).length;
+    const packSelectHtml = getPackSelectOpts();
+    const sliceCount = _psPackCountCache.get(packCacheKey) || 0;
 
     const readMixes = () => {
       if (root.AfterglowVault?.getPoseMixes) return root.AfterglowVault.getPoseMixes();
@@ -2104,7 +2121,7 @@
         </div>
         <div class="ag-collage-field">
           <label for="psCollagePackSelect"><span>Pose Pack</span><span>${sliceCount} matching · searchable</span></label>
-          <div class="select-wrap"><select id="psCollagePackSelect" class="director-preset-select" aria-label="Collage Pose Pack">${buildPackSelectOpts()}</select></div>
+          <div class="select-wrap"><select id="psCollagePackSelect" class="director-preset-select" aria-label="Collage Pose Pack">${packSelectHtml}</select></div>
         </div>
       </div>
       <div class="collage-lock-toggles" style="display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:12px;">
@@ -2137,12 +2154,23 @@
       ${psCollagePack !== 'auto' ? `
         <div class="collage-quadrants-grid" style="margin-top:12px;">
           ${Array.from({ length: panelCount }, (_, i) => {
-            const pState = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
-            return `<div class="quadrant-card"><div class="quadrant-header"><span class="quadrant-pin">Panel ${i + 1}</span><span class="quadrant-pos">${panelPositions[i] || ''}</span></div><div class="select-wrap" style="margin-bottom:6px;"><select id="psPanelPose${i}" class="quadrant-select ps-panel-pose" data-panel="${i}">${buildPoseOpts(pState.poseIdx)}</select></div><div class="select-wrap"><select id="psPanelExpr${i}" class="quadrant-select ps-panel-expr" data-panel="${i}">${buildExprOpts(pState.exprIdx)}</select></div></div>`;
+            return `<div class="quadrant-card"><div class="quadrant-header"><span class="quadrant-pin">Panel ${i + 1}</span><span class="quadrant-pos">${panelPositions[i] || ''}</span></div><div class="select-wrap" style="margin-bottom:6px;"><select id="psPanelPose${i}" class="quadrant-select ps-panel-pose" data-panel="${i}">${_psPoseOptsHtml}</select></div><div class="select-wrap"><select id="psPanelExpr${i}" class="quadrant-select ps-panel-expr" data-panel="${i}">${_psExprOptsHtml}</select></div></div>`;
           }).join('')}
         </div>` : '<div class="quadrant-desc" style="margin-top:8px;">Using the single Pose &amp; Expression selected in <strong>Pose &amp; attitude</strong> across the grid. Choose a Pose Pack or ✦ Custom above to mix &amp; match per panel.</div>'}
     `;
     wrap.appendChild(card);
+
+    const _mountedPackSel = card.querySelector('#psCollagePackSelect');
+    if (_mountedPackSel) _mountedPackSel.value = psCollagePack;
+    if (psCollagePack !== 'auto') {
+      for (let i = 0; i < panelCount; i++) {
+        const pState = psCustomPanels[i] || { poseIdx: 0, exprIdx: 0 };
+        const psEl = card.querySelector(`#psPanelPose${i}`);
+        if (psEl) psEl.value = String(pState.poseIdx);
+        const exEl = card.querySelector(`#psPanelExpr${i}`);
+        if (exEl) exEl.value = String(pState.exprIdx);
+      }
+    }
 
     card.querySelector('#psCollageCatSelect')?.addEventListener('change', e => {
       const nextCat = e.target.value;
@@ -2769,8 +2797,6 @@
         psCollagePack = (psCollageGridLayout === '2x3') ? 'six_panel_flirty_mix' : (psCollageGridLayout === 'triptych' ? 'ps_trip_solo_glance' : 'casual_seductive');
         syncPsCustomPanelsFromPack(psCollagePack);
       }
-      const dirWrap = document.getElementById('finishCollageDirectorWrap');
-      if (dirWrap) renderPsCollageDirector(dirWrap, ctx);
     },
 
     onPostureChange(m) {
