@@ -3798,10 +3798,19 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   .hub-topbar {
     position: static;
     flex-wrap: wrap;
-    padding: calc(10px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 0px)) 10px max(14px, env(safe-area-inset-left, 0px));
-    gap: 8px;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 8px max(12px, env(safe-area-inset-left, 0px));
+    gap: 6px 8px;
   }
-  .hub-topbar-actions { width: 100%; justify-content: flex-end; }
+  .hub-topbar-actions {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .hub-topbar-actions .btn-small {
+    padding: 5px 9px;
+    font-size: 11.5px;
+  }
+  .hub-autoresume-label { font-size: 11.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5289,4 +5298,135 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .step-foot { flex-direction: column; align-items: stretch; }
   .step-buttons { width: 100%; }
   .step-buttons .btn { flex: 1; }
+}
+
+/* ==========================================================================
+   FINAL POLISH LAYER — Tactile Feedback, Scroll Containment, Typography & Selects
+   ========================================================================== */
+button,
+a,
+summary,
+.chip,
+.tab,
+.ratio-chip,
+.posture-chip,
+.moisture-pill,
+.seg-btn,
+.shot-tab,
+.portal-card,
+.ag-role-btn,
+.ag-ov-pill-x,
+.ag-collage-chip {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.chip:active,
+.ratio-chip:active,
+.posture-chip:active,
+.moisture-pill:active,
+.seg-btn:active,
+.shot-tab:active,
+.portal-card:active,
+.ag-collage-chip:active {
+  transform: translateY(1px);
+}
+
+.field,
+.step-card {
+  scroll-margin-top: 72px;
+}
+
+.atelier-rail,
+.preview.drawer-open,
+.ag-ob-list,
+.ag-vault-body,
+.atelier-studio-popover,
+.atelier-overflow-popover {
+  overscroll-behavior: contain;
+}
+
+.atelier-rail,
+.ag-vault-body,
+.ag-ob-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+.hub-hero h1,
+.step-head h2,
+.portal-title {
+  text-wrap: balance;
+}
+
+.hub-hero p,
+.step-head p,
+.portal-desc {
+  text-wrap: pretty;
+}
+
+.step-count,
+.prompt-meta,
+.ag-vault-count,
+.atelier-kbd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Consistent bespoke dropdown chevron across Storyboard, Vault & Budget selects */
+.sb-select,
+.ag-vault-select,
+.ag-shot-status,
+.ag-budget-select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  padding-right: 28px !important;
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 9px center !important;
+  background-size: 12px 12px !important;
+  cursor: pointer;
+}
+.sb-select::-ms-expand,
+.ag-vault-select::-ms-expand,
+.ag-shot-status::-ms-expand,
+.ag-budget-select::-ms-expand {
+  display: none;
+}
+
+/* Subtle glass finish on sticky command bars where supported */
+@supports (backdrop-filter: blur(8px)) {
+  .atelier-cmdbar,
+  .hub-topbar {
+    background: color-mix(in srgb, var(--surface) 92%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+  }
+}
+
+/* Smooth focus & hover polish on interactive cards */
+.portal-card:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-md);
+}
+.quadrant-card,
+.check,
+.ag-vault-card {
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+.quadrant-card:hover {
+  border-color: var(--border-strong);
+}
+
+/* Tighter compact typography & safe scrolling on very narrow phones */
+@media (max-width: 400px) {
+  .portal-container { padding: 20px 12px calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .portal-card { padding: 14px; }
+  .step-card { padding: 12px; }
+  .atelier-cmdbar { gap: 3px; }
+  .atelier-studio-btn { font-size: 11px; padding: 5px 6px; }
+  .atelier-cmd-right .btn-small { padding: 5px; }
 }
