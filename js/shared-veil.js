@@ -496,7 +496,7 @@ function analyzeHideFaceContext(text, opts = {}){
               : /\b(?:book|magazine|journal|sketchbook)\b/i.test(t)
                 ? 'an open book or magazine held casually up'
                 : /\b(?:camera|rangefinder)\b/i.test(t)
-                  ? 'a vintage camera raised naturally'
+                  ? 'a vintage camera'
                   : /\b(?:bouquet|flower|peon)/i.test(t)
                     ? 'a lush bouquet held naturally high'
                     : /\b(?:sunglasses|glasses)\b/i.test(t)
@@ -520,7 +520,8 @@ function analyzeHideFaceContext(text, opts = {}){
     isMultiPanel,
     hairArch,
     subjectRef,
-    propHint
+    propHint,
+    manualObfuscMode: String(opts.manualObfuscMode || 'none')
   };
 }
 
@@ -703,9 +704,9 @@ function sanitizeLineForHideFace(line, ctx){
   if (/^\s*•?\s*The\s+finished\s+face\s+must\s+be\s+a\s+brand-new\s+person/i.test(line)) {
     return '• Face Concealment Harmony: Do not display a recognizable face — keep the model\'s face fully concealed per Hide Face of Model.';
   }
-  // Skip AI Fresh Face detailed facial-feature specs so we don't produce mangled anatomy nouns
-  if (/\b(?:brow\s+thickness|mouth\s+width|lip\s+fullness|cupid'?s\s+bow|nose\s+bridge\s+width|iris\s+pigmentation|eyelid\s+crease|jawline\s+taper)\b/i.test(line) && !/\b(?:camera|mirror|framing)\b/i.test(line)) {
-    return '• Facial Feature Detail: Concealed by Hide Face of Model — rely on head angle, hair silhouette, skin tone, and body proportions instead.';
+  // Skip AI Fresh Face detailed facial-feature specs so we don't produce mangled anatomy nouns or unmasked synthesis
+  if (/\b(?:brow\s+thickness|mouth\s+width|lip\s+fullness|cupid'?s\s+bow|nose\s+bridge\s+width|iris\s+pigmentation|eyelid\s+crease|jawline\s+taper|piercing\s+almond\s+eyes|sculpted\s+facial\s+anatomy)\b/i.test(line) && !/\b(?:camera|mirror|framing)\b/i.test(line)) {
+    return '• Subject Feature Continuity: Consistent body build, skin tone, and hair texture while keeping her face completely concealed (zero frontal facial features visible).';
   }
 
   // Rewrite full identity/expression/safeguard/Image-Doctor lock lines cleanly across all 11 studios
@@ -722,7 +723,16 @@ function sanitizeLineForHideFace(line, ctx){
     return '• Real-Camera Optical Rendering: Render skin, hair, fabric, and lighting natively on a 35mm DSLR optical sensor under authentic ambient light while keeping her face naturally concealed.';
   }
   if (/^\s*•?\s*Expression Direction:/i.test(out)) {
+    if (ctx?.manualObfuscMode === 'minimalist_censor_bar') {
+      return '• Expression & Privacy Bar: Keep a crisp opaque privacy bar over the eye-line so the model stays completely unrecognizable.';
+    }
     return '• Expression & Head Angle: Override the reference photo\'s frontal expression and gaze — keep her head turned naturally away or occluded so no eyes, nose, or mouth are visible.';
+  }
+  if (/^\s*(?:•\s*)?(?:Model\s+expression\s*&\s*attitude|Expression):/i.test(out) && /\b(?:contemplative|serene|tranquil|gaze|eyes\s+resting|parted|soft\s+natural\s+facial)\b/i.test(out)) {
+    return out.match(/^\s*•?\s*[^:]+:/)[0] + ' calm, relaxed posture with her head angled naturally away so her face stays completely concealed.';
+  }
+  if (/^\s*•?\s*Facial\s+rhythm:/i.test(out)) {
+    return '• Natural Breathing & Posture: subtle rhythmic collarbone and shoulder breathing movement while keeping her face completely concealed.';
   }
   if (/^\s*•?\s*Identity Continuity Mandate:/i.test(out)) {
     return 'Identity Continuity Mandate: strict continuity across every panel — exact same woman by body build, skin tone, hair texture, and proportions while keeping her face completely concealed in every panel.';
@@ -764,6 +774,37 @@ function sanitizeLineForHideFace(line, ctx){
 
   // Targeted studio-wide framing / camera-override / contradiction rewrites
   out = out
+    .replace(/\bkeep\s+her\s+face,\s*natural\s+beauty,\s*hair,\s*hands,\s*and\s*warm\s*focused\s*expression\s*clearly\s*featured\s*as\s*the\s*visual\s*star\s*of\s*the\s*shot/gi, 'keep her hair, hands, and focused styling craft clearly featured while keeping her face completely concealed')
+    .replace(/\bwatching\s+her\s+hair\s+transformation\s+in\s+the\s+mirror\s+with\s+quiet\s+satisfaction[^.\n]*/gi, 'keeping her face turned naturally away from the mirror sightline while showing only the back/side silhouette of her hair')
+    .replace(/\blooking\s+forward\s+with\s+quiet\s+poise\s+and\s+calm\s+confidence\b/gi, 'angled naturally away from the camera with calm concealed poise')
+    .replace(/\bfacing\s+the\s+illuminated\s+station\s+mirror\b/gi, 'angled obliquely beside the illuminated station mirror with her face turned away from the glass')
+    .replace(/\bwith\s+her\s+chin\s+raised\s+slightly\s+toward\s+the\s+key\s+light\b/gi, 'with her head angled naturally away from the lens')
+    .replace(/\bclean\s+winged\s+liner\s*\/\s*(?:natural\s+concealed\s+poise|lip\s+tint)\s+detail\b/gi, 'careful beauty prep with her face concealed')
+    .replace(/\bplayful\s+wink\s+with\s+a\s+warm\s+calm\s+concealed\s+(?:smile|stillness|poise)\b/gi, 'calm concealed poise')
+    .replace(/\bdistinct\s+poses\s+and\s+expressions\s+across\s+all\s+four\s+panels\b/gi, 'distinct body angles and concealed poses across all four panels')
+    .replace(/\bvarying\s+her\s+posture,\s*camera\s+framing,\s*and\s+natural\s+expression\s+per\s+frame\b/gi, 'varying her posture and camera framing per frame while keeping her face concealed')
+    .replace(/\bheavy-lidded\s+magnetic\s+concealed\s+poise\b/gi, 'calm concealed poise')
+    .replace(/\bframed\s+straight\s+through\s+an\s+illuminated\s+vanity\s+mirror\b/gi, 'angled obliquely beside an illuminated vanity mirror so only her hair silhouette appears in the reflection')
+    .replace(/\bShe\s+looks\s+calmly\s+toward\s+the\s+lens\b/gi, 'She stays turned naturally away from the lens')
+    .replace(/\bKeep\s+body\s+language\s+and\s+expression\b/gi, 'Keep body language and posture')
+    .replace(/\block\s+cleanly\s+over\s+one\s+eye\b/gi, 'conceal the side of her face cleanly')
+    .replace(/\bCamera\s+slowly\s+arcs\s+from\s+3\/4\s+side\s+profile\s+to\s+front\s+as\s+the\s+woman\s+smoothly\s+pivots\s+her\s+head\b/gi, 'Camera tracks cleanly behind/beside the woman in rear three-quarter profile as she keeps her head turned naturally away')
+    .replace(/\bdirect\s+lens\s+concealed\s+poise\b/gi, 'calm concealed posture')
+    .replace(/\b3\/4-front\s+eye-level\s+camera\s+side[^.;\n]*neutral\s+closed-lip\s+composure/gi, 'rear three-quarter angle facing away from the camera with calm concealed posture')
+    .replace(/\battentive\s+candid\s+gaze\s+drifting\s+subtly\s+sideways\s+toward\s+the\s+mirror\s+or\s+blade\s+work\b/gi, 'head angled downward focused on the work, keeping her face concealed')
+    .replace(/\bcrisp\s+60[–-]90°\s*side-profile\s+angle\s+tracing\s+jawline,\s*cheek,\s*and\s+cut\s+perimeter\s+cleanly,\s*relaxed\s+mouth,\s*serene\s+focused\s+poise\b/gi, 'rear three-quarter profile showcasing the cut perimeter cleanly with her face turned away and concealed')
+    .replace(/\bnatural\s+3\/4-front\s+mirror\/lens\s+reveal,\s*chin\s+lifted\s*~10°,[^)]*\)/gi, 'rear three-quarter silhouette reveal keeping her face turned away and concealed')
+    .replace(/\bdo\s+not\s+lock\s+one\s+static\s+mugshot\s+pose,\s*repeat\s+the\s+exact\s+same\s+pose\s+across\s+panels\s*—/gi, 'do not repeat the exact same pose across panels —')
+    .replace(/\beye-line,\s*and\s+candid\s+micro-expression\b/gi, 'body angle, and concealed posture')
+    .replace(/\banchored\s+squarely\s+in\s+a\s+warm\s+heritage\s+barbershop\s+mirror\s+reflection\.\s*Draped\s+beneath\s+charcoal\s+cape,\s*calm\s+client\s+watches\s+steadily\b/gi, 'angled obliquely beside a warm heritage barbershop mirror showing only her hair silhouette in reflection')
+    .replace(/\bsultry\s+gaze\b/gi, 'calm concealed poise')
+    .replace(/\bLeaning\s+toward\s+the\s+lens\s+with\s+a\s+sun-kissed\s+calm\s+concealed\s+poise\b/gi, 'Angled naturally away from the lens in warm sunlight')
+    .replace(/\bsharing\s+a\s+quiet\s+laugh\s+beside\s+the\s+parked\s+bike\b/gi, 'standing close beside the parked bike with her face angled away')
+    .replace(/\brealistic\s+facial\s+asymmetry\b/gi, 'natural organic body and skin texture')
+    .replace(/\band\s+subtle\s+nearby\s+gaze\b/gi, 'while keeping her face naturally concealed')
+    .replace(/\bpoised\s+confident\s+calm\s+concealed\s+poise\b/gi, 'calm concealed poise')
+    .replace(/\bQuiet\s+calm\s+concealed\s+stillness\b/gi, 'Calm concealed stillness')
+    .replace(/\bprivate\s+calm\s+hidden\s+stillness\b/gi, 'calm hidden stillness')
     .replace(/\bLip\s+finish:\s*[^.\n]+/gi, 'Lip finish: concealed by Hide Face of Model')
     .replace(/\bEye\s+detail:\s*[^.\n]+/gi, 'Eye detail: concealed by Hide Face of Model')
     .replace(/\bpreserving\s+100%\s+of\s+the\s+subject\s+face,\s*haircut\s+silhouette,\s*wardrobe,\s*and\s*environment\s+already\s+visible\s+in\s+the\s+initial\s+frame/gi, 'preserving haircut silhouette, wardrobe, and environment already visible in the initial frame while keeping her face completely concealed')
@@ -787,7 +828,7 @@ function sanitizeLineForHideFace(line, ctx){
     .replace(/\bturning\s+over\s+her\s+shoulder\s+to\s+give\s+the\s+camera\s+a\s+confident,\s*daring\s+glance\b/gi, 'turned in rear three-quarter profile looking naturally away from the camera')
     .replace(/\bgracefully\s+turning\s+her\s+head\s+with\s+a\s+relaxed\s+candid\s+expression\b/gi, 'keeping her head turned naturally away with calm concealed poise')
     .replace(/\bpreserving\s+100%\s+of\s+the\s+subject\s+face\b/gi, 'preserving hair, outfit, and scene continuity while keeping her face completely concealed')
-    .replace(/\bkeep\s+the\s+face\s+and\s+hairstyle\s+in\s+clear\s+focus\b/gi, 'keep the hairstyle, posture, and outfit in clear focus while keeping her face concealed')
+    .replace(/\bkeep\s+the\s+face\s+and\s+hairstyle\s+in\s+clear\s+focus\b/gi, 'Keep the hairstyle, posture, and outfit in clear focus while keeping her face concealed')
     .replace(/\bveil\s+one\s+eye\b/gi, 'conceal her face cleanly')
     .replace(/\bQuiet\s+knowing\s+closed-lip\s+smirk\b/gi, 'Quiet calm concealed stillness')
     .replace(/\b(?:confident\s+|soft\s+|alluring\s+|coy\s+)?parted[- ]lip\s+expression\b/gi, 'calm concealed poise')
@@ -836,6 +877,7 @@ function sanitizeLineForHideFace(line, ctx){
   return out
     .replace(/\bprivate\s+calm\s+concealed\s+stillness\b/gi, 'calm concealed stillness')
     .replace(/\bcalm\s+concealed\s+stillness(?:\s*(?:,|and)\s*(?:calm\s+concealed\s+stillness|veiled\s+stillness))+\b/gi, 'calm concealed stillness')
+    .replace(/\bconcealed\s+concealed\s+poise\b/gi, 'concealed poise')
     .replace(/\bcalm\s+concealed\s+poise(?:\s*(?:,|and)\s*calm\s+concealed\s+poise)+\b/gi, 'calm concealed poise')
     .replace(/\bconcealed\s+lower\s+face(?:\s*(?:,|and)\s*concealed\s+lower\s+face)+\b/gi, 'concealed lower face')
     .replace(/,\s*,+/g, ',')
@@ -888,7 +930,7 @@ function applySmartHideFace(fullText, opts = {}){
   let negBuf = [];
   let lockAdded = false;
   const panelStrategies = [];
-  let lastPanelStratId = '';
+  const recentPanelStratIds = [];
   const panelNegSet = new Set();
   const isStoryboardPack = /^[ \t]*(?:===+\s*SHOT\s+\d+|REFERENCE-IMAGE EDIT\s*—\s*STORYBOARD SHOT\s+\d+)/im.test(text);
   let activeShotStrat = primaryStrategy;
@@ -984,9 +1026,9 @@ function applySmartHideFace(fullText, opts = {}){
           ...opts,
           hasPartner: primaryCtx.hasPartner,
           isDualRole: primaryCtx.isDualRole,
-          avoidIds: (override === 'auto' && lastPanelStratId) ? [lastPanelStratId] : []
+          avoidIds: (override === 'auto' && recentPanelStratIds.length) ? recentPanelStratIds.slice(-3) : []
         });
-        lastPanelStratId = pStrat.id;
+        recentPanelStratIds.push(pStrat.id);
         if (!isStoryboardPack) {
           panelStrategies.push({ id: pStrat.id, shortLabel: pStrat.shortLabel, reason: pStrat.shortReason });
         }
