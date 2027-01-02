@@ -546,10 +546,25 @@
           value: sceneApplied.active.label
         });
       }
+      lastFieldStatus = (typeof res === 'object' && res?.fieldStatus && typeof res.fieldStatus === 'object') ? res.fieldStatus : {};
       if (summaryEl && Array.isArray(tags)) {
+        const findOverrideForTag = (lbl) => {
+          const low = String(lbl || '').toLowerCase();
+          for (const [fid, st] of Object.entries(lastFieldStatus)) {
+            if (!st || !st.effectiveValue || st.status !== 'overridden') continue;
+            if ((/hair/.test(low) && /hair/.test(fid)) || (/outfit|wardrobe/.test(low) && /outfit/.test(fid)) || (/cape/.test(low) && /cape/i.test(fid))) {
+              return st;
+            }
+          }
+          return null;
+        };
         summaryEl.innerHTML = tags.map(t => {
           if (t && typeof t === 'object') {
             if (t.pill) return `<span class="pill ${escapeHtml(t.cls || '')}">${escapeHtml(t.pill)}</span>`;
+            const ovSt = findOverrideForTag(t.label);
+            if (ovSt) {
+              return `<span class="summary-tag is-overridden" title="Overrides tab choice (${escapeHtml(t.value ?? '')}) — ${escapeHtml(ovSt.reason || '')}">⚡ ${escapeHtml(t.label ?? '')}: <strong>${escapeHtml(ovSt.effectiveValue)}</strong></span>`;
+            }
             return `<span class="summary-tag">${escapeHtml(t.label ?? '')}: <strong>${escapeHtml(t.value ?? '')}</strong></span>`;
           }
           return `<span class="summary-tag">${escapeHtml(String(t ?? ''))}</span>`;
@@ -559,7 +574,6 @@
       syncPostureChips();
       syncPrivacyWarningBanner();
       syncMonoWarningBanner();
-      lastFieldStatus = (typeof res === 'object' && res?.fieldStatus && typeof res.fieldStatus === 'object') ? res.fieldStatus : {};
       if (!buildPrompt._skipSave) {
         save();
         document.dispatchEvent(new CustomEvent('afterglow:prompt-built', { detail: { rawText: text, studioId: cfg.id, fieldStatus: lastFieldStatus } }));

@@ -650,15 +650,30 @@
       { label: 'Lighting', value: values.prepLighting?.label || '' }
     ];
     const fieldStatus = {};
-    const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
+    const mark = (id, status, reason, source, extra) => { if (ctx.fields?.[id]) fieldStatus[id] = extra ? { status, reason, source, ...extra } : { status, reason, source }; };
     if (wardrobeMode === 'separates') {
       mark('prepOutfit', 'ignored', 'Separates mode active', 'wardrobe');
       mark('prepOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
     } else {
       ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
     }
-    if (hairMoisture === 'wet') mark('prepHair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
-    else if (hairMoisture === 'damp') mark('prepHair', 'rewritten', 'Damp misted texture applied', 'moisture');
+    if (isCollage) {
+      mark('prepActiveAction', 'rewritten', 'Panel-driven in Collage Director', 'collage', { targetSection: 'finish' });
+      mark('prepPose', 'rewritten', 'Panel-driven in Collage Director', 'collage', { targetSection: 'finish' });
+      if (col.overlapHair && col.hairKey !== 'keep') {
+        const effLbl = ov.hairLabel || window.AfterglowCollages?.COLLAGE_UPLOADED_HAIRS?.[col.hairKey]?.label || col.hairKey;
+        ['prepHair', 'prepHairCategory'].forEach(id => mark(id, 'overridden', 'Overridden by Collage Haircut selector', 'collage', { effectiveValue: effLbl, targetSection: 'finish' }));
+      }
+      if (col.overlapOutfit && col.outfitKey !== 'keep') {
+        const effLbl = window.AfterglowCollages?.COLLAGE_UPLOADED_OUTFITS?.[col.outfitKey]?.label || col.outfitKey;
+        ['prepOutfit', 'prepOutfitCategory', 'topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'overridden', 'Overridden by Collage Outfit selector', 'collage', { effectiveValue: effLbl, targetSection: 'finish' }));
+      }
+      if (col.hideBust) mark('prepCamera', 'rewritten', 'Modest above-collarbone crop (Hide Bust)', 'collage', { targetSection: 'finish' });
+    }
+    if (fieldStatus.prepHair?.status !== 'overridden') {
+      if (hairMoisture === 'wet') mark('prepHair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+      else if (hairMoisture === 'damp') mark('prepHair', 'rewritten', 'Damp misted texture applied', 'moisture');
+    }
     if (isFaceHidden) {
       mark('prepSkinFinish', 'ignored', 'Face concealed', 'veil');
       mark('prepLipLook', 'ignored', 'Face concealed', 'veil');

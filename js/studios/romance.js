@@ -304,15 +304,28 @@
       { label: 'Helmet', value: helmetObj.label }
     ];
     const fieldStatus = {};
-    const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
+    const mark = (id, status, reason, source, extra) => { if (ctx.fields?.[id]) fieldStatus[id] = extra ? { status, reason, source, ...extra } : { status, reason, source }; };
     if (wardrobeMode === 'separates') {
       mark('romanceOutfit', 'ignored', 'Separates mode active', 'wardrobe');
       mark('romanceOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
     } else {
       ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
     }
-    if (hairMoisture === 'wet') mark('romanceHair', 'rewritten', 'Wet hair physics applied', 'moisture');
-    else if (hairMoisture === 'damp') mark('romanceHair', 'rewritten', 'Damp texture applied', 'moisture');
+    if (romCollageMode) {
+      if (col.overlapHair && col.hairKey !== 'keep') {
+        const effLbl = ov.hairLabel || window.AfterglowCollages?.COLLAGE_UPLOADED_HAIRS?.[col.hairKey]?.label || col.hairKey;
+        ['romanceHair', 'romanceHairCategory'].forEach(id => mark(id, 'overridden', 'Overridden by Collage Haircut selector', 'collage', { effectiveValue: effLbl, targetSection: 'finish' }));
+      }
+      if (col.overlapOutfit && col.outfitKey !== 'keep') {
+        const effLbl = window.AfterglowCollages?.COLLAGE_UPLOADED_OUTFITS?.[col.outfitKey]?.label || col.outfitKey;
+        ['romanceOutfit', 'romanceOutfitCategory', 'topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'overridden', 'Overridden by Collage Outfit selector', 'collage', { effectiveValue: effLbl, targetSection: 'finish' }));
+      }
+      if (col.hideBust) mark('romanceCamera', 'rewritten', 'Modest above-collarbone crop (Hide Bust)', 'collage', { targetSection: 'finish' });
+    }
+    if (fieldStatus.romanceHair?.status !== 'overridden') {
+      if (hairMoisture === 'wet') mark('romanceHair', 'rewritten', 'Wet hair physics applied', 'moisture');
+      else if (hairMoisture === 'damp') mark('romanceHair', 'rewritten', 'Damp texture applied', 'moisture');
+    }
     if (veilTier === '80_85' || veilTier === '95_100') {
       mark('romanceExpression', 'ignored', `Occluded by ${veilTier.replace('_', '–')}% Hair Veil`, 'veil');
     }

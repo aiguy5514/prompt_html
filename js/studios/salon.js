@@ -2872,6 +2872,36 @@
     `;
     wrap.appendChild(bustBar);
 
+    {
+      const ovPills = [];
+      if (salonCollageOverlapHair && salonCollageHairKey !== 'keep') ovPills.push(`<span class="ag-ov-pill">✂️ Haircut → <strong>${ctx.escapeHtml(COLLAGE_UPLOADED_HAIRS?.[salonCollageHairKey]?.label || salonCollageHairKey)}</strong> <button type="button" class="ag-ov-pill-x" data-sl-clear-ov="hair" aria-label="Turn off Haircut override">✕</button></span>`);
+      if (salonCollageOverlapOutfit && salonCollageOutfitKey !== 'keep') ovPills.push(`<span class="ag-ov-pill">👗 Outfit → <strong>${ctx.escapeHtml(COLLAGE_UPLOADED_OUTFITS?.[salonCollageOutfitKey]?.label || salonCollageOutfitKey)}</strong> <button type="button" class="ag-ov-pill-x" data-sl-clear-ov="outfit" aria-label="Turn off Outfit override">✕</button></span>`);
+      if (salonCollageOverlapGlasses && salonCollageGlassesKey !== 'keep') ovPills.push(`<span class="ag-ov-pill">👓 Glasses → <strong>${ctx.escapeHtml(COLLAGE_UPLOADED_GLASSES?.[salonCollageGlassesKey]?.label || salonCollageGlassesKey)}</strong> <button type="button" class="ag-ov-pill-x" data-sl-clear-ov="glasses" aria-label="Turn off Glasses override">✕</button></span>`);
+      if (salonCollageHideBust) ovPills.push(`<span class="ag-ov-pill">🚫 Hide Bust → <strong>ON</strong> <button type="button" class="ag-ov-pill-x" data-sl-clear-ov="hideBust" aria-label="Turn off Hide Bust">✕</button></span>`);
+      if (salonCollageNoCape) ovPills.push(`<span class="ag-ov-pill">💈 Cape → <strong>OFF</strong> <button type="button" class="ag-ov-pill-x" data-sl-clear-ov="noCape" aria-label="Re-enable Cutting Cape">✕</button></span>`);
+      if (salonStation === 'standing') ovPills.push(`<span class="ag-ov-pill">🧍 Posture → <strong>Standing</strong> <button type="button" class="ag-ov-pill-x" data-sl-clear-ov="standing" aria-label="Switch back to Sitting">✕</button></span>`);
+      ovPills.push(`<span class="ag-ov-pill is-info">🎭 Pose &amp; Expression → <strong>Baseline per panel</strong></span>`);
+      const ovStrip = document.createElement('div');
+      ovStrip.className = 'ag-collage-overrides-strip';
+      ovStrip.setAttribute('role', 'status');
+      ovStrip.innerHTML = `<span class="ag-ov-strip-label">⚡ Overrides earlier tabs:</span>${ovPills.join('')}`;
+      ovStrip.querySelectorAll('.ag-ov-pill-x[data-sl-clear-ov]').forEach(btn => btn.addEventListener('click', () => {
+        const k = btn.dataset.slClearOv;
+        if (k === 'hair') salonCollageOverlapHair = false;
+        else if (k === 'outfit') salonCollageOverlapOutfit = false;
+        else if (k === 'glasses') salonCollageOverlapGlasses = false;
+        else if (k === 'hideBust') salonCollageHideBust = false;
+        else if (k === 'noCape') salonCollageNoCape = false;
+        else if (k === 'standing') {
+          salonStation = salonLastSeatedStation === 'stool' ? 'stool' : 'chair';
+          ctx.setPostureMode?.('sitting');
+        }
+        renderSalonCollageDirector(wrap, ctx);
+        ctx.buildPrompt();
+      }));
+      wrap.appendChild(ovStrip);
+    }
+
     if ((salonCollageOverlapHair || salonCollageOverlapOutfit || salonCollageOverlapGlasses) && COLLAGE_UPLOADED_HAIRS) {
       const ovGrid = document.createElement('div');
       ovGrid.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;';
@@ -3022,7 +3052,7 @@
     bustBar.querySelector('#salonCollageOverlapHairChk')?.addEventListener('change', e => { salonCollageOverlapHair = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageOverlapOutfitChk')?.addEventListener('change', e => { salonCollageOverlapOutfit = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageOverlapGlassesChk')?.addEventListener('change', e => { salonCollageOverlapGlasses = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
-    bustBar.querySelector('#salonCollageHideBustChk')?.addEventListener('change', e => { salonCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
+    bustBar.querySelector('#salonCollageHideBustChk')?.addEventListener('change', e => { salonCollageHideBust = !!e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     bustBar.querySelector('#salonCollageCapeChk')?.addEventListener('change', e => { salonCollageNoCape = !e.target.checked; renderSalonCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     const setSalonCollagePosture = (toStanding) => {
       if (toStanding) {
@@ -4266,7 +4296,7 @@
       summaryTags.splice(Math.min(6, summaryTags.length), 0, { label: 'Moisture', value: mLabels[salonHairMoisture] || 'Damp' });
 
       const fieldStatus = {};
-      const mark = (id, status, reason, source) => { if (ctx.fields[id]) fieldStatus[id] = { status, reason, source }; };
+      const mark = (id, status, reason, source, extra) => { if (ctx.fields[id]) fieldStatus[id] = extra ? { status, reason, source, ...extra } : { status, reason, source }; };
       if (wardrobeMode === 'separates') {
         mark('outfit', 'ignored', 'Separates mode active', 'wardrobe');
         mark('outfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
@@ -4288,13 +4318,39 @@
         mark('salonBarberPose', 'ignored', 'Client role active', 'mode');
         mark('salonBarberStoolProximity', 'ignored', 'Client role active', 'mode');
       }
-      if (isCollageNoCape) mark('salonCape', 'ignored', 'Cutting Cape OFF in Collage Director', 'mode');
+      if (outputType === 'collage') {
+        ['salonChairPose', 'salonBarberPose', 'salonExpression'].forEach(id => {
+          if (!fieldStatus[id]) mark(id, 'rewritten', 'Baseline only — choreographed per panel in Collage', 'collage', { targetSection: 'finish' });
+        });
+        if (salonCollageOverlapHair && salonCollageHairKey !== 'keep') {
+          const effHairLbl = salonOv.hairLabel || root.AfterglowCollages?.COLLAGE_UPLOADED_HAIRS?.[salonCollageHairKey]?.label || salonCollageHairKey;
+          ['salonHaircut', 'salonHairCategory', 'salonHairTexture'].forEach(id =>
+            mark(id, 'overridden', 'Overridden by Collage Haircut selector', 'collage', { effectiveValue: effHairLbl, targetSection: 'finish' })
+          );
+        }
+        if (salonCollageOverlapOutfit && salonCollageOutfitKey !== 'keep') {
+          const effOutLbl = root.AfterglowCollages?.COLLAGE_UPLOADED_OUTFITS?.[salonCollageOutfitKey]?.label || salonCollageOutfitKey;
+          ['outfit', 'outfitCategory', 'topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling', 'outfitFit'].forEach(id =>
+            mark(id, 'overridden', 'Overridden by Collage Outfit selector', 'collage', { effectiveValue: effOutLbl, targetSection: 'finish' })
+          );
+        }
+        if (salonCollageOverlapGlasses && salonCollageGlassesKey !== 'keep') {
+          const effGlLbl = root.AfterglowCollages?.COLLAGE_UPLOADED_GLASSES?.[salonCollageGlassesKey]?.label || salonCollageGlassesKey;
+          mark('accessories', 'rewritten', 'Combined with Collage Glasses selector', 'collage', { effectiveValue: effGlLbl, targetSection: 'finish' });
+        }
+        if (salonCollageHideBust) {
+          mark('salonCamera', 'rewritten', 'Modest above-collarbone crop (Hide Bust)', 'collage', { targetSection: 'finish' });
+        }
+      }
+      if (isCollageNoCape) mark('salonCape', 'ignored', 'Cutting Cape OFF in Collage Director', 'collage', { effectiveValue: 'OFF (Hair on Clothes)', targetSection: 'finish' });
       if (isFaceHidden || salonVeilTier === '95_100' || salonVeilTier === '80_85') {
         mark('salonExpression', 'ignored', isFaceHidden ? 'Face concealed' : `Occluded by ${salonVeilTier.replace('_', '–')}% Hair Veil`, 'veil');
       }
-      if (salonHairMoisture === 'wet') mark('salonHaircut', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
-      else if (salonHairMoisture === 'damp') mark('salonHaircut', 'rewritten', 'Damp misted texture applied', 'moisture');
-      else mark('salonHaircut', 'rewritten', 'Dry blown-out finish applied', 'moisture');
+      if (fieldStatus.salonHaircut?.status !== 'overridden') {
+        if (salonHairMoisture === 'wet') mark('salonHaircut', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+        else if (salonHairMoisture === 'damp') mark('salonHaircut', 'rewritten', 'Damp misted texture applied', 'moisture');
+        else mark('salonHaircut', 'rewritten', 'Dry blown-out finish applied', 'moisture');
+      }
       if (root.AfterglowRefPicker?.isFieldLocked) {
         Object.keys(ctx.fields).forEach(id => {
           if (root.AfterglowRefPicker.isFieldLocked(id)) mark(id, 'overridden', 'Inherited from Ref Photo', 'ref');

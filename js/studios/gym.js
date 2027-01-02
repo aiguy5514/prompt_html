@@ -403,14 +403,28 @@
       { label: 'Mode', value: isCollage ? '2×2 Workout Series' : 'Single Shot' }
     ];
     const fieldStatus = {};
-    const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
+    const mark = (id, status, reason, source, extra) => { if (ctx.fields?.[id]) fieldStatus[id] = extra ? { status, reason, source, ...extra } : { status, reason, source }; };
     if (wardrobeMode === 'separates') {
       mark('gymOutfit', 'ignored', 'Separates mode active', 'wardrobe');
     } else {
       ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
     }
-    if (hairMoisture === 'wet') mark('gymHair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
-    else if (hairMoisture === 'damp') mark('gymHair', 'rewritten', 'Damp sweat-misted texture applied', 'moisture');
+    if (isCollage) {
+      mark('gymMovement', 'rewritten', 'Panel-driven in Collage Director', 'collage', { targetSection: 'finish' });
+      if (col.overlapHair && col.hairKey !== 'keep') {
+        const effLbl = ov.hairLabel || window.AfterglowCollages?.COLLAGE_UPLOADED_HAIRS?.[col.hairKey]?.label || col.hairKey;
+        ['gymHair', 'gymHairCategory'].forEach(id => mark(id, 'overridden', 'Overridden by Collage Haircut selector', 'collage', { effectiveValue: effLbl, targetSection: 'finish' }));
+      }
+      if (col.overlapOutfit && col.outfitKey !== 'keep') {
+        const effLbl = window.AfterglowCollages?.COLLAGE_UPLOADED_OUTFITS?.[col.outfitKey]?.label || col.outfitKey;
+        ['gymOutfit', 'topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'overridden', 'Overridden by Collage Outfit selector', 'collage', { effectiveValue: effLbl, targetSection: 'finish' }));
+      }
+      if (col.hideBust) mark('gymCamera', 'rewritten', 'Modest above-collarbone crop (Hide Bust)', 'collage', { targetSection: 'finish' });
+    }
+    if (fieldStatus.gymHair?.status !== 'overridden') {
+      if (hairMoisture === 'wet') mark('gymHair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+      else if (hairMoisture === 'damp') mark('gymHair', 'rewritten', 'Damp sweat-misted texture applied', 'moisture');
+    }
     if (veilTier === '80_85' || veilTier === '95_100') {
       mark('gymExpression', 'ignored', `Occluded by ${veilTier.replace('_', '–')}% Hair Veil`, 'veil');
     }

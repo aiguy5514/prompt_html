@@ -357,15 +357,33 @@
       { label: 'Mode', value: isCollage ? '2×2 Resort Collage' : 'Single Shot' }
     ];
     const fieldStatus = {};
-    const mark = (id, status, reason, source) => { if (ctx.fields?.[id]) fieldStatus[id] = { status, reason, source }; };
+    const mark = (id, status, reason, source, extra) => { if (ctx.fields?.[id]) fieldStatus[id] = extra ? { status, reason, source, ...extra } : { status, reason, source }; };
     if (wardrobeMode === 'separates') {
       mark('beachOutfit', 'ignored', 'Separates mode active', 'wardrobe');
       mark('beachOutfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
     } else {
       ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
     }
-    if (hairMoisture === 'wet') mark('beachHair', 'rewritten', 'Pool-soaked wet hair physics applied', 'moisture');
-    else if (hairMoisture === 'damp') mark('beachHair', 'rewritten', 'Damp sea-spray texture applied', 'moisture');
+    if (isCollage) {
+      mark('beachAction', 'rewritten', 'Panel-driven in Collage Director', 'collage', { targetSection: 'finish' });
+      if (col.overlapHair && col.hairKey !== 'keep') {
+        const effLbl = ov.hairLabel || window.AfterglowCollages?.COLLAGE_UPLOADED_HAIRS?.[col.hairKey]?.label || col.hairKey;
+        ['beachHair', 'beachHairCategory'].forEach(id => mark(id, 'overridden', 'Overridden by Collage Haircut selector', 'collage', { effectiveValue: effLbl, targetSection: 'finish' }));
+      }
+      if (col.overlapOutfit && col.outfitKey !== 'keep') {
+        const effLbl = window.AfterglowCollages?.COLLAGE_UPLOADED_OUTFITS?.[col.outfitKey]?.label || col.outfitKey;
+        ['beachOutfit', 'beachOutfitCategory', 'topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'overridden', 'Overridden by Collage Outfit selector', 'collage', { effectiveValue: effLbl, targetSection: 'finish' }));
+      }
+      if (col.overlapGlasses && col.glassesKey !== 'keep') {
+        const effLbl = window.AfterglowCollages?.COLLAGE_UPLOADED_GLASSES?.[col.glassesKey]?.label || col.glassesKey;
+        mark('beachAccessory', 'rewritten', 'Combined with Collage Glasses selector', 'collage', { effectiveValue: effLbl, targetSection: 'finish' });
+      }
+      if (col.hideBust) mark('beachCamera', 'rewritten', 'Modest above-collarbone crop (Hide Bust)', 'collage', { targetSection: 'finish' });
+    }
+    if (fieldStatus.beachHair?.status !== 'overridden') {
+      if (hairMoisture === 'wet') mark('beachHair', 'rewritten', 'Pool-soaked wet hair physics applied', 'moisture');
+      else if (hairMoisture === 'damp') mark('beachHair', 'rewritten', 'Damp sea-spray texture applied', 'moisture');
+    }
     if (veilTier === '80_85' || veilTier === '95_100') {
       mark('beachExpression', 'ignored', `Occluded by ${veilTier.replace('_', '–')}% Hair Veil`, 'veil');
     }

@@ -1868,6 +1868,15 @@
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageOverlapGlassesChk" ${psCollageOverlapGlasses ? 'checked' : ''}><span>👓 Override Glasses</span></label>
           <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageHideBustChk" ${psCollageHideBust ? 'checked' : ''}><span>🚫 Hide Bust / Modest Above-Collarbone Crop</span></label>
         </div>
+        ${(() => {
+          const pills = [];
+          if (psCollageOverlapHair && psCollagePresetHairKey !== 'keep') pills.push(`<span class="ag-ov-pill">✂️ Haircut → <strong>${ctx.escapeHtml(COLLAGE_UPLOADED_HAIRS?.[psCollagePresetHairKey]?.label || psCollagePresetHairKey)}</strong> <button type="button" class="ag-ov-pill-x" data-ps-clear-ov="hair" aria-label="Turn off Haircut override">✕</button></span>`);
+          if (psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') pills.push(`<span class="ag-ov-pill">👗 Outfit → <strong>${ctx.escapeHtml(COLLAGE_UPLOADED_OUTFITS?.[psCollagePresetOutfitKey]?.label || psCollagePresetOutfitKey)}</strong> <button type="button" class="ag-ov-pill-x" data-ps-clear-ov="outfit" aria-label="Turn off Outfit override">✕</button></span>`);
+          if (psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') pills.push(`<span class="ag-ov-pill">👓 Glasses → <strong>${ctx.escapeHtml(COLLAGE_UPLOADED_GLASSES?.[psCollagePresetGlassesKey]?.label || psCollagePresetGlassesKey)}</strong> <button type="button" class="ag-ov-pill-x" data-ps-clear-ov="glasses" aria-label="Turn off Glasses override">✕</button></span>`);
+          if (psCollageHideBust) pills.push(`<span class="ag-ov-pill">🚫 Hide Bust → <strong>ON</strong> <button type="button" class="ag-ov-pill-x" data-ps-clear-ov="hideBust" aria-label="Turn off Hide Bust">✕</button></span>`);
+          pills.push(`<span class="ag-ov-pill is-info">🎭 Pose &amp; Expression → <strong>Hero Pack</strong></span>`);
+          return `<div class="ag-collage-overrides-strip" role="status"><span class="ag-ov-strip-label">⚡ Overrides earlier tabs:</span>${pills.join('')}</div>`;
+        })()}
       `;
       wrap.appendChild(card);
       card.querySelectorAll('.ps-grid-layout-btn').forEach(btn => btn.addEventListener('click', () => {
@@ -1897,7 +1906,16 @@
       card.querySelector('#psCollageOverlapHairChk')?.addEventListener('change', e => { psCollageOverlapHair = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
       card.querySelector('#psCollageOverlapOutfitChk')?.addEventListener('change', e => { psCollageOverlapOutfit = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
       card.querySelector('#psCollageOverlapGlassesChk')?.addEventListener('change', e => { psCollageOverlapGlasses = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
-      card.querySelector('#psCollageHideBustChk')?.addEventListener('change', e => { psCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
+      card.querySelector('#psCollageHideBustChk')?.addEventListener('change', e => { psCollageHideBust = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+      card.querySelectorAll('.ag-ov-pill-x[data-ps-clear-ov]').forEach(btn => btn.addEventListener('click', () => {
+        const k = btn.dataset.psClearOv;
+        if (k === 'hair') psCollageOverlapHair = false;
+        else if (k === 'outfit') psCollageOverlapOutfit = false;
+        else if (k === 'glasses') psCollageOverlapGlasses = false;
+        else if (k === 'hideBust') psCollageHideBust = false;
+        renderPsCollageDirector(wrap, ctx);
+        ctx.buildPrompt();
+      }));
       return;
     }
     const panelCount = psCollageGridLayout === '2x3' ? 6 : (psCollageGridLayout === 'triptych' ? 3 : 4);
@@ -2099,6 +2117,17 @@
         ${showPsCapeToggle ? `<label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="psCollageCapeChk" ${!psCollageNoCape ? 'checked' : ''}><span>💈 Cutting Cape (${psCollageNoCape ? 'OFF — Hair on Clothes' : 'ON'})</span></label>` : ''}
         ${showPsCapeToggle ? `<span class="ag-collage-posture-seg" style="display:inline-flex;align-items:center;gap:4px;"><button type="button" class="btn btn-small ${!psCollageStanding ? 'btn-primary' : 'btn-secondary'}" id="psCollageSitBtn" aria-pressed="${!psCollageStanding}">🪑 Sitting</button><button type="button" class="btn btn-small ${psCollageStanding ? 'btn-primary' : 'btn-secondary'}" id="psCollageStandBtn" aria-pressed="${psCollageStanding}">🧍 Standing</button></span>` : ''}
       </div>
+      ${(() => {
+        const pills = [];
+        if (psCollageOverlapHair && psCollagePresetHairKey !== 'keep') pills.push(`<span class="ag-ov-pill">✂️ Haircut → <strong>${ctx.escapeHtml(COLLAGE_UPLOADED_HAIRS?.[psCollagePresetHairKey]?.label || psCollagePresetHairKey)}</strong> <button type="button" class="ag-ov-pill-x" data-ps-clear-ov="hair" aria-label="Turn off Haircut override">✕</button></span>`);
+        if (psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') pills.push(`<span class="ag-ov-pill">👗 Outfit → <strong>${ctx.escapeHtml(COLLAGE_UPLOADED_OUTFITS?.[psCollagePresetOutfitKey]?.label || psCollagePresetOutfitKey)}</strong> <button type="button" class="ag-ov-pill-x" data-ps-clear-ov="outfit" aria-label="Turn off Outfit override">✕</button></span>`);
+        if (psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') pills.push(`<span class="ag-ov-pill">👓 Glasses → <strong>${ctx.escapeHtml(COLLAGE_UPLOADED_GLASSES?.[psCollagePresetGlassesKey]?.label || psCollagePresetGlassesKey)}</strong> <button type="button" class="ag-ov-pill-x" data-ps-clear-ov="glasses" aria-label="Turn off Glasses override">✕</button></span>`);
+        if (psCollageHideBust) pills.push(`<span class="ag-ov-pill">🚫 Hide Bust → <strong>ON</strong> <button type="button" class="ag-ov-pill-x" data-ps-clear-ov="hideBust" aria-label="Turn off Hide Bust">✕</button></span>`);
+        if (showPsCapeToggle && psCollageNoCape) pills.push(`<span class="ag-ov-pill">💈 Cape → <strong>OFF</strong> <button type="button" class="ag-ov-pill-x" data-ps-clear-ov="noCape" aria-label="Re-enable Cutting Cape">✕</button></span>`);
+        if (showPsCapeToggle && psCollageStanding) pills.push(`<span class="ag-ov-pill">🧍 Posture → <strong>Standing</strong> <button type="button" class="ag-ov-pill-x" data-ps-clear-ov="standing" aria-label="Switch back to Sitting">✕</button></span>`);
+        if (psCollagePack !== 'auto') pills.push(`<span class="ag-ov-pill is-info">🎭 Pose &amp; Expression → <strong>Panel-driven</strong></span>`);
+        return pills.length ? `<div class="ag-collage-overrides-strip" role="status"><span class="ag-ov-strip-label">⚡ Overrides earlier tabs:</span>${pills.join('')}</div>` : '';
+      })()}
       ${(psCollageOverlapHair || psCollageOverlapOutfit || psCollageOverlapGlasses) && COLLAGE_UPLOADED_HAIRS ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px;">
           ${psCollageOverlapHair ? `<div><label for="psCollageUploadedHairSelect" class="sb-label">Uploaded Haircut:</label><div class="select-wrap"><select id="psCollageUploadedHairSelect" class="director-preset-select">${Object.entries(COLLAGE_UPLOADED_HAIRS).map(([k, v]) => `<option value="${k}" ${psCollagePresetHairKey === k ? 'selected' : ''}>${ctx.escapeHtml(v.label)}</option>`).join('')}</select></div></div>` : ''}
@@ -2186,13 +2215,24 @@
     card.querySelector('#psCollageOverlapHairChk')?.addEventListener('change', e => { psCollageOverlapHair = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageOverlapOutfitChk')?.addEventListener('change', e => { psCollageOverlapOutfit = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageOverlapGlassesChk')?.addEventListener('change', e => { psCollageOverlapGlasses = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
-    card.querySelector('#psCollageHideBustChk')?.addEventListener('change', e => { psCollageHideBust = !!e.target.checked; ctx.buildPrompt(); });
+    card.querySelector('#psCollageHideBustChk')?.addEventListener('change', e => { psCollageHideBust = !!e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageCapeChk')?.addEventListener('change', e => { psCollageNoCape = !e.target.checked; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageSitBtn')?.addEventListener('click', () => { psCollageStanding = false; ctx.setPostureMode?.('sitting'); renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
     card.querySelector('#psCollageStandBtn')?.addEventListener('click', () => { psCollageStanding = true; ctx.setPostureMode?.('standing'); renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
-    card.querySelector('#psCollageUploadedHairSelect')?.addEventListener('change', e => { psCollagePresetHairKey = e.target.value; ctx.buildPrompt(); });
-    card.querySelector('#psCollageUploadedOutfitSelect')?.addEventListener('change', e => { psCollagePresetOutfitKey = e.target.value; ctx.buildPrompt(); });
-    card.querySelector('#psCollageUploadedGlassesSelect')?.addEventListener('change', e => { psCollagePresetGlassesKey = e.target.value; ctx.buildPrompt(); });
+    card.querySelector('#psCollageUploadedHairSelect')?.addEventListener('change', e => { psCollagePresetHairKey = e.target.value; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+    card.querySelector('#psCollageUploadedOutfitSelect')?.addEventListener('change', e => { psCollagePresetOutfitKey = e.target.value; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+    card.querySelector('#psCollageUploadedGlassesSelect')?.addEventListener('change', e => { psCollagePresetGlassesKey = e.target.value; renderPsCollageDirector(wrap, ctx); ctx.buildPrompt(); });
+    card.querySelectorAll('.ag-ov-pill-x[data-ps-clear-ov]').forEach(btn => btn.addEventListener('click', () => {
+      const k = btn.dataset.psClearOv;
+      if (k === 'hair') psCollageOverlapHair = false;
+      else if (k === 'outfit') psCollageOverlapOutfit = false;
+      else if (k === 'glasses') psCollageOverlapGlasses = false;
+      else if (k === 'hideBust') psCollageHideBust = false;
+      else if (k === 'noCape') psCollageNoCape = false;
+      else if (k === 'standing') { psCollageStanding = false; ctx.setPostureMode?.('sitting'); }
+      renderPsCollageDirector(wrap, ctx);
+      ctx.buildPrompt();
+    }));
     card.querySelector('#btnPsSmartArc')?.addEventListener('click', () => {
       const moodVal = card.querySelector('#psSmartArcMood')?.value || 'any';
       const moodPoseRe = {
@@ -3316,7 +3356,7 @@
       summaryTags.splice(2, 0, { label: 'Moisture', value: psMoistLabels[photoHairMoisture] || 'Dry' });
 
       const fieldStatus = {};
-      const mark = (id, status, reason, source) => { if (ctx.fields[id]) fieldStatus[id] = { status, reason, source }; };
+      const mark = (id, status, reason, source, extra) => { if (ctx.fields[id]) fieldStatus[id] = extra ? { status, reason, source, ...extra } : { status, reason, source }; };
       if (wardrobeMode === 'separates') {
         mark('outfit', 'ignored', 'Separates mode active', 'wardrobe');
         mark('outfitCategory', 'ignored', 'Separates mode active', 'wardrobe');
@@ -3324,16 +3364,34 @@
         ['topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling'].forEach(id => mark(id, 'ignored', 'Full Ensemble mode active', 'wardrobe'));
       }
       if (isPsSinglePackMode) {
-        mark('pose', 'overridden', 'Controlled by Single-Image Hero Scene Pack', 'single_pack');
-        mark('expression', 'overridden', 'Controlled by Single-Image Hero Scene Pack', 'single_pack');
+        mark('pose', 'overridden', 'Controlled by Single-Image Hero Scene Pack', 'single_pack', { targetSection: 'finish' });
+        mark('expression', 'overridden', 'Controlled by Single-Image Hero Scene Pack', 'single_pack', { targetSection: 'finish' });
       } else if (outputType === 'collage' && psCollagePack !== 'auto') {
-        mark('pose', 'overridden', 'Controlled per panel by Collage Pose Pack', 'collage');
-        mark('expression', 'overridden', 'Controlled per panel by Collage Pose Pack', 'collage');
+        mark('pose', 'overridden', 'Controlled per panel by Collage Pose Pack', 'collage', { targetSection: 'finish' });
+        mark('expression', 'overridden', 'Controlled per panel by Collage Pose Pack', 'collage', { targetSection: 'finish' });
       }
       if (outputType === 'collage') {
-        if (psCollageOverlapHair && psCollagePresetHairKey !== 'keep') mark('hair', 'overridden', 'Overridden by Collage Haircut selector', 'collage');
-        if (psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') mark('outfit', 'overridden', 'Overridden by Collage Outfit selector', 'collage');
-        if (psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') mark('accessories', 'rewritten', 'Combined with Collage Glasses selector', 'collage');
+        if (psCollageOverlapHair && psCollagePresetHairKey !== 'keep') {
+          const effHairLbl = overlapHairObj?.hairLabel || root.AfterglowCollages?.COLLAGE_UPLOADED_HAIRS?.[psCollagePresetHairKey]?.label || psCollagePresetHairKey;
+          ['hair', 'hairCategory', 'hairLength', 'hairColor', 'hairTexture', 'hairFinish'].forEach(id =>
+            mark(id, 'overridden', 'Overridden by Collage Haircut selector', 'collage', { effectiveValue: effHairLbl, targetSection: 'finish' })
+          );
+        }
+        if (psCollageOverlapOutfit && psCollagePresetOutfitKey !== 'keep') {
+          const effOutLbl = root.AfterglowCollages?.COLLAGE_UPLOADED_OUTFITS?.[psCollagePresetOutfitKey]?.label || psCollagePresetOutfitKey;
+          ['outfit', 'outfitCategory', 'topPiece', 'bottomPiece', 'topCategory', 'bottomCategory', 'midriffStyling', 'outfitFit'].forEach(id =>
+            mark(id, 'overridden', 'Overridden by Collage Outfit selector', 'collage', { effectiveValue: effOutLbl, targetSection: 'finish' })
+          );
+        }
+        if (psCollageOverlapGlasses && psCollagePresetGlassesKey !== 'keep') {
+          const effGlLbl = root.AfterglowCollages?.COLLAGE_UPLOADED_GLASSES?.[psCollagePresetGlassesKey]?.label || psCollagePresetGlassesKey;
+          mark('accessories', 'rewritten', 'Combined with Collage Glasses selector', 'collage', { effectiveValue: effGlLbl, targetSection: 'finish' });
+        }
+        if (psCollageHideBust) {
+          ['framing', 'neckline'].forEach(id =>
+            mark(id, 'rewritten', 'Modest above-collarbone crop (Hide Bust)', 'collage', { targetSection: 'finish' })
+          );
+        }
       }
       if (styleRef && transferToggles?.hair) mark('hair', 'overridden', 'Transferred from Image 2 style ref', 'ref');
       if (isTightFraming) mark('footwear', 'ignored', 'Out of frame in tight crop', 'framing');
@@ -3347,8 +3405,10 @@
       if (psTier === '95_100' || psObfuscMode === 'turned_away' || psObfuscMode === 'chiaroscuro_shadow') {
         mark('lipLook', 'ignored', 'Hidden by veil/obfuscation', 'veil');
       }
-      if (photoHairMoisture === 'wet') mark('hair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
-      else if (photoHairMoisture === 'damp') mark('hair', 'rewritten', 'Damp misted texture applied', 'moisture');
+      if (fieldStatus.hair?.status !== 'overridden') {
+        if (photoHairMoisture === 'wet') mark('hair', 'rewritten', 'Soaked wet hair physics applied', 'moisture');
+        else if (photoHairMoisture === 'damp') mark('hair', 'rewritten', 'Damp misted texture applied', 'moisture');
+      }
       if (isPsAiFace && !(isFaceHidden || isFullVeil)) mark('expression', 'rewritten', 'Autonomous AI face synthesis', 'ref');
       if (root.AfterglowRefPicker?.isFieldLocked) {
         Object.keys(ctx.fields).forEach(id => {

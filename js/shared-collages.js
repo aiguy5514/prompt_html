@@ -2038,6 +2038,17 @@
           <button type="button" class="btn btn-small ${standing ? 'btn-primary' : 'btn-secondary'}" id="studioCollageStandBtn" aria-pressed="${standing}">🧍 Standing</button>
         </span>` : ''}
       </div>
+      ${(() => {
+        const pills = [];
+        if (useOverlapHair && hairKey !== 'keep') pills.push(`<span class="ag-ov-pill">✂️ Haircut → <strong>${escapeHtml(COLLAGE_UPLOADED_HAIRS[hairKey]?.label || hairKey)}</strong> <button type="button" class="ag-ov-pill-x" data-clear-ov="hair" aria-label="Turn off Haircut override" title="Revert to earlier-tab haircut">✕</button></span>`);
+        if (useOverlapOutfit && outfitKey !== 'keep') pills.push(`<span class="ag-ov-pill">👗 Outfit → <strong>${escapeHtml(COLLAGE_UPLOADED_OUTFITS[outfitKey]?.label || outfitKey)}</strong> <button type="button" class="ag-ov-pill-x" data-clear-ov="outfit" aria-label="Turn off Outfit override" title="Revert to earlier-tab outfit">✕</button></span>`);
+        if (useOverlapGlasses && glassesKey !== 'keep') pills.push(`<span class="ag-ov-pill">👓 Glasses → <strong>${escapeHtml(COLLAGE_UPLOADED_GLASSES[glassesKey]?.label || glassesKey)}</strong> <button type="button" class="ag-ov-pill-x" data-clear-ov="glasses" aria-label="Turn off Glasses override" title="Revert to earlier-tab accessories">✕</button></span>`);
+        if (hideBust) pills.push(`<span class="ag-ov-pill">🚫 Hide Bust → <strong>ON</strong> <button type="button" class="ag-ov-pill-x" data-clear-ov="hideBust" aria-label="Turn off Hide Bust" title="Allow normal framing">✕</button></span>`);
+        if (isHairRelatedPack(studio, activePackKey) && noCape) pills.push(`<span class="ag-ov-pill">💈 Cape → <strong>OFF</strong> <button type="button" class="ag-ov-pill-x" data-clear-ov="noCape" aria-label="Re-enable Cutting Cape" title="Re-enable cutting cape">✕</button></span>`);
+        if (isHairRelatedPack(studio, activePackKey) && standing) pills.push(`<span class="ag-ov-pill">🧍 Posture → <strong>Standing</strong> <button type="button" class="ag-ov-pill-x" data-clear-ov="standing" aria-label="Switch back to Sitting" title="Switch back to sitting">✕</button></span>`);
+        if (studio !== 'romance' && studio !== 'transformation') pills.push(`<span class="ag-ov-pill is-info">🎭 Pose &amp; Action → <strong>Panel-driven</strong></span>`);
+        return pills.length ? `<div class="ag-collage-overrides-strip" role="status"><span class="ag-ov-strip-label">⚡ Overrides earlier tabs:</span>${pills.join('')}</div>` : '';
+      })()}
       ${anyOverlap ? `
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:8px;margin-top:8px;">
           ${useOverlapHair ? `
@@ -2210,6 +2221,17 @@
     card.querySelector('#studioCollageCapeChk')?.addEventListener('change', e => emitChange({ noCape: !e.target.checked }));
     card.querySelector('#studioCollageSitBtn')?.addEventListener('click', () => emitChange({ standing: false }));
     card.querySelector('#studioCollageStandBtn')?.addEventListener('click', () => emitChange({ standing: true }));
+    card.querySelectorAll('.ag-ov-pill-x[data-clear-ov]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.clearOv;
+        if (k === 'hair') emitChange({ overlapHair: false });
+        else if (k === 'outfit') emitChange({ overlapOutfit: false });
+        else if (k === 'glasses') emitChange({ overlapGlasses: false });
+        else if (k === 'hideBust') emitChange({ hideBust: false });
+        else if (k === 'noCape') emitChange({ noCape: false });
+        else if (k === 'standing') emitChange({ standing: false });
+      });
+    });
     return card;
   }
 

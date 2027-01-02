@@ -1186,17 +1186,97 @@
     const studioStatus = (api?.getFieldStatus && api.getFieldStatus()) || {};
 
     // Remove previous badges
-    document.querySelectorAll('.ag-ignored-badge').forEach(el => el.remove());
+    document.querySelectorAll('.ag-ignored-badge, .ag-field-override-note, .tab-override-pill, .fine-tune-override-badge').forEach(el => el.remove());
     document.querySelectorAll('.ag-field-ignored, .ag-field-rewritten').forEach(el => {
       el.classList.remove('ag-field-ignored', 'ag-field-rewritten');
     });
     document.getElementById('agSecOverrideBanner')?.remove();
+    document.getElementById('agModeContextBar')?.remove();
 
     const hasFormatPicker = Array.isArray(api?.ctx?.cfg?.finishConfig?.outputFormats) && api.ctx.cfg.finishConfig.outputFormats.length > 0;
     const sceneApplies = !!(activeScene && (!hasFormatPicker || api?.getOutputType?.() === 'premade_scene'));
     const secIssues = [];
 
+    // 0. Build cross-section counts & update left-rail #tabs badges
+    const allSections = (typeof api?.getSections === 'function' ? api.getSections() : []) || [];
+    const totalCounts = { ignored: 0, overridden: 0, rewritten: 0 };
+    const seenGlobalIds = new Set();
+    allSections.forEach(sec => {
+      const fids = []
+        .concat(Array.isArray(sec.fields) ? sec.fields : [])
+        .concat(Array.isArray(sec.fineTuneFields) ? sec.fineTuneFields : []);
+      let sIgn = 0, sOv = 0, sRw = 0;
+      const hitNames = [];
+      fids.forEach(fid => {
+        const entry = studioStatus[fid];
+        const fDef = api?.getFields?.()?.[fid];
+        const fLbl = (typeof fDef?.label === 'function' ? '' : fDef?.label) || fid;
+        const cat = classifyFieldCategory(fid, fLbl);
+        const sceneHit = !!(sceneApplies && ov && cat && ov[cat]);
+        const effStatus = entry?.status || (sceneHit ? 'overridden' : '');
+        if (!effStatus) return;
+        // Skip ensemble/separates inactive wardrobe noise from tab badge unless explicitly overridden by Collage/Scene/Ref/Veil
+        if (entry?.source === 'wardrobe') return;
+        if (effStatus === 'ignored') { sIgn++; if (!seenGlobalIds.has(fid)) { seenGlobalIds.add(fid); totalCounts.ignored++; } }
+        else if (effStatus === 'overridden') { sOv++; if (!seenGlobalIds.has(fid)) { seenGlobalIds.add(fid); totalCounts.overridden++; } }
+        else if (effStatus === 'rewritten') { sRw++; if (!seenGlobalIds.has(fid)) { seenGlobalIds.add(fid); totalCounts.rewritten++; } }
+        hitNames.push(`${fLbl}: ${entry?.reason || `Overridden by Scene (${cat})`}`);
+      });
+      if (sIgn + sOv + sRw > 0) {
+        const tabBtn = Array.from(document.querySelectorAll('#tabs .tab')).find(t =>
+          (t.dataset.section || t.dataset.sec || '') === sec.id
+        );
+        if (tabBtn) {
+          const pill = document.createElement('span');
+          const hard = sIgn + sOv;
+          pill.className = 'tab-override-pill ' + (sIgn > 0 ? 'is-ignored' : (sOv > 0 ? 'is-overridden' : 'is-rewritten'));
+          pill.textContent = hard > 0 ? `⚡${hard}` : `↻${sRw}`;
+          pill.title = hitNames.join('\n');
+          pill.setAttribute('aria-label', `${hard > 0 ? hard + ' overridden/ignored' : sRw + ' rewritten'} in this section`);
+          tabBtn.appendChild(pill);
+        }
+      }
+    });
+
+    // 0b. Persistent Active Mode Context Bar (visible in BOTH Simple & Pro Modes)
+    const activeModes = [];
+    const curOutType = api?.getOutputType?.() || '';
+    if (curOutType === 'collage') activeModes.push({ label: '🧩 Collage Mode', target: 'finish' });
+    else if (curOutType === 'single_pack') activeModes.push({ label: '🖼 Single Hero Pack', target: 'finish' });
+    if (sceneApplies && activeScene?.label) activeModes.push({ label: `🎬 Scene: ${activeScene.label}`, target: 'finish' });
+    if (root.AfterglowRefPicker?.getFaceMode?.() === 'ai_generated') activeModes.push({ label: '✨ AI Fresh Face', target: '' });
+    if (api?.getPostureMode?.() === 'standing') activeModes.push({ label: '🧍 Standing Lock', target: '' });
+    if (isFlux) activeModes.push({ label: '⚠ Flux (no negatives)', target: '' });
+
+    const stepCardEl = document.getElementById('stepCard');
+    const fieldsHost = document.getElementById('fields');
+    if (stepCardEl && fieldsHost && (activeModes.length > 0 && (totalCounts.overridden + totalCounts.ignored + totalCounts.rewritten > 0))) {
+      const ctxBar = document.createElement('div');
+      ctxBar.id = 'agModeContextBar';
+      ctxBar.className = 'ag-mode-context-bar';
+      ctxBar.setAttribute('role', 'status');
+      const parts = [
+        totalCounts.overridden ? `${totalCounts.overridden} overridden` : '',
+        totalCounts.ignored ? `${totalCounts.ignored} ignored` : '',
+        totalCounts.rewritten ? `${totalCounts.rewritten} rewritten` : ''
+      ].filter(Boolean).join(' · ');
+      const jumpTarget = activeModes.find(m => m.target)?.target || '';
+      const activeSecId = api?.ctx?.getActiveSection?.() || '';
+      ctxBar.innerHTML =
+        `<div class="ag-mode-ctx-main">` +
+        `<span class="ag-mode-ctx-chips">${activeModes.map(m => `<span class="ag-mode-ctx-chip">${escapeHtml(m.label)}</span>`).join('')}</span>` +
+        `<span class="ag-mode-ctx-counts">${escapeHtml(parts)}</span>` +
+        `</div>` +
+        (jumpTarget && activeSecId !== jumpTarget ? `<button type="button" class="btn btn-quiet btn-small ag-mode-ctx-jump" data-jump-sec="${escapeHtml(jumpTarget)}">Review Overrides →</button>` : '');
+      ctxBar.querySelector('.ag-mode-ctx-jump')?.addEventListener('click', () => {
+        api?.goSection?.(jumpTarget);
+        setTimeout(syncIgnoredOptionIndicators, 40);
+      });
+      fieldsHost.parentElement.insertBefore(ctxBar, fieldsHost);
+    }
+
     // 1. Mark fields in the active step-card (authoritative studio fieldStatus first, then outer layers)
+    let hiddenFtCount = 0;
     document.querySelectorAll('#fields .field, .fine-tune-grid .field').forEach(wrap => {
       const fid = wrap.dataset.fieldId || '';
       const lblEl = wrap.querySelector('.label-row label');
@@ -1210,13 +1290,15 @@
         badges.push({
           status: exact.status,
           text: exact.status === 'ignored' ? `⊘ ${exact.reason || 'Ignored'}` : (exact.status === 'overridden' ? `⚡ ${exact.reason || 'Overridden'}` : `↻ ${exact.reason || 'Rewritten'}`),
-          reason: exact.reason || exact.status
+          reason: exact.reason || exact.status,
+          effectiveValue: exact.effectiveValue || '',
+          targetSection: exact.targetSection || ''
         });
       }
 
       if (sceneApplies && ov && cat && ov[cat]) {
         const msg = `Overridden by Scene (${cat})`;
-        badges.push({ status: 'overridden', text: `⚡ ${msg}`, reason: msg });
+        badges.push({ status: 'overridden', text: `⚡ ${msg}`, reason: msg, effectiveValue: '', targetSection: 'finish' });
       }
       if (locked.has(fid)) {
         badges.push({ status: 'locked', text: '🔒 Locked', reason: 'Locked (kept when applying presets)' });
@@ -1233,19 +1315,46 @@
             titleWrap.appendChild(b);
           });
         }
+        const effBadge = badges.find(x => x.effectiveValue && (x.status === 'overridden' || x.status === 'ignored' || x.status === 'rewritten'));
+        if (effBadge) {
+          const note = document.createElement('div');
+          note.className = 'ag-field-override-note';
+          note.innerHTML = `<span>↳ Using: <strong>${escapeHtml(effBadge.effectiveValue)}</strong></span>` +
+            (effBadge.targetSection ? ` <button type="button" class="ag-note-jump-btn" data-jump-sec="${escapeHtml(effBadge.targetSection)}">Edit</button>` : '');
+          note.querySelector('.ag-note-jump-btn')?.addEventListener('click', () => {
+            api?.goSection?.(effBadge.targetSection);
+            setTimeout(syncIgnoredOptionIndicators, 40);
+          });
+          const lblRow = wrap.querySelector('.label-row');
+          if (lblRow && lblRow.nextSibling) wrap.insertBefore(note, lblRow.nextSibling);
+          else wrap.appendChild(note);
+        }
         const hasDrop = badges.some(x => x.status === 'ignored' || x.status === 'overridden');
         const hasRewrite = badges.some(x => x.status === 'rewritten');
         if (hasDrop) {
           wrap.classList.add('ag-field-ignored');
           secIssues.push({ label: lblText, badge: badges.find(x => x.status === 'ignored' || x.status === 'overridden') });
+          if (wrap.closest('.fine-tune-grid')) hiddenFtCount++;
         } else if (hasRewrite) {
           wrap.classList.add('ag-field-rewritten');
           secIssues.push({ label: lblText, badge: badges.find(x => x.status === 'rewritten') });
+          if (wrap.closest('.fine-tune-grid')) hiddenFtCount++;
         }
       }
     });
 
-    // 2. Section-level summary banner listing exact status & reasons on this tab
+    // 1b. Fine-tune drawer summary badge if overridden/ignored fields sit inside it
+    if (hiddenFtCount > 0) {
+      const ftSum = document.querySelector('.fine-tune-drawer .fine-tune-summary');
+      if (ftSum) {
+        const fb = document.createElement('span');
+        fb.className = 'fine-tune-override-badge';
+        fb.textContent = `⚡ ${hiddenFtCount} affected inside`;
+        ftSum.appendChild(fb);
+      }
+    }
+
+    // 2. Section-level summary banner (auto-opened when fields are ignored or overridden!)
     if (secIssues.length > 0) {
       const stepCard = document.getElementById('stepCard');
       const fieldsEl = document.getElementById('fields');
@@ -1261,8 +1370,9 @@
         const banner = document.createElement('details');
         banner.id = 'agSecOverrideBanner';
         banner.className = 'ag-sec-override-banner';
-        banner.innerHTML = `<summary>⚡ <strong>${summary}</strong> in this section <small>(click for exact reasons)</small></summary>` +
-          `<div class="ag-sec-ov-list">${secIssues.map(x => `<div><strong>${escapeHtml(x.label)}</strong>: ${escapeHtml(x.badge.reason)}</div>`).join('')}</div>`;
+        if (nIgn + nOv > 0) banner.open = true;
+        banner.innerHTML = `<summary>⚡ <strong>${summary}</strong> in this section <small>(toggle details)</small></summary>` +
+          `<div class="ag-sec-ov-list">${secIssues.map(x => `<div><strong>${escapeHtml(x.label)}</strong>: ${escapeHtml(x.badge.reason)}${x.badge.effectiveValue ? ` → <em>${escapeHtml(x.badge.effectiveValue)}</em>` : ''}</div>`).join('')}</div>`;
         fieldsEl.parentElement.insertBefore(banner, fieldsEl);
       }
     }
