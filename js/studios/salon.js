@@ -2511,6 +2511,8 @@
   };
 
   function syncRoleSubToggleUI() {
+    const qb = document.getElementById('btnQuickGrooming');
+    if (qb) qb.textContent = salonRole === 'barber' ? '💇 Switch to Client' : '✂️ Model Grooming Men';
     const subRow = document.getElementById('agRoleSubRow');
     if (!subRow) return;
     const lblText = salonRole === 'barber' ? 'Session station:' : 'Client station:';

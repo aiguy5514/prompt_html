@@ -366,8 +366,8 @@
           ctx.setMoisture?.(next.hairMoisture);
           ctx.cfg?.onMoistureChange?.(next.hairMoisture, ctx);
         }
-        if (typeof next.hideFaceModel === 'boolean') {
-          ctx.setHideFaceModel?.(next.hideFaceModel, typeof next.hideFaceStrategy === 'string' ? next.hideFaceStrategy : 'auto');
+        if (typeof next.hideFaceModel === 'boolean' || Object.prototype.hasOwnProperty.call(next, 'vals')) {
+          ctx.setHideFaceModel?.(next.hideFaceModel === true, typeof next.hideFaceStrategy === 'string' ? next.hideFaceStrategy : 'auto');
         }
         if (next.wardrobeMode === 'ensemble' || next.wardrobeMode === 'separates') {
           ctx.setWardrobeMode?.(next.wardrobeMode);

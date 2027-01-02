@@ -79,6 +79,17 @@
       }]
     }),
     pairRule({
+      id: 'hide-face-vs-facial-edit',
+      severity: 'warn',
+      title: 'Hide Face active while editing facial features',
+      detail: 'Hide face of model is enabled alongside a surgical lip, brow, or eye edit — turn Hide Face off if you want to see the facial edit.',
+      fieldHints: ['hide face', 'lips', 'eyebrows', 'eyes'],
+      pairs: [{
+        sideA: [/\bHIDE\s+FACE\s+OF\s+MODEL\b/i],
+        sideB: [/\bSURGICAL\s+EDIT\s+OVERRIDDEN\s+BY\s+HIDE\s+FACE\b|\b(?:refine|reshape|alter)\s+(?:lips|eyebrows|eye\s+shape|nose|cupid'?s\s+bow)\b/i]
+      }]
+    }),
+    pairRule({
       id: 'veil-vs-direct-gaze',
       severity: 'warn',
       title: 'Heavy face veil/concealment vs. clear gaze or lip detail',
