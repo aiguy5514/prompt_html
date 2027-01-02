@@ -674,9 +674,15 @@ function sanitizeLineForHideFace(line, ctx){
       .replace(/\b(?:SMIL(?:E|ING)|SMIRK(?:ING)?|GRIN(?:NING)?|LAUGH(?:ING)?|EYE\s+CONTACT|DIRECT\s+GAZE|GLANCE)\b/gi, 'HIDDEN POISE')
       .replace(/ {2,}/g, ' ');
   }
-  // Clean Romance Reel / Shot headings mentioning Glance
-  if (/^[ \t]*(?:[•\-*]\s*)?SHOT\s+\d+\s*[—-]/i.test(line)) {
-    return line.replace(/\bGlance\b/gi, 'Concealed Angle');
+  let out = String(line);
+
+  // Clean Romance Reel / Shot headings mentioning Glance (do NOT early-return so closeup cues still get rewritten!)
+  if (/^[ \t]*(?:[•\-*]\s*)?SHOT\s+\d+\s*[—-]/i.test(out)) {
+    out = out.replace(/\bGlance\b/gi, 'Concealed Angle');
+  }
+  // Annotate Image Doctor surgical target header
+  if (/^[ \t]*▶?\s*\[TARGET\s+ZONE:\s*FACIAL\s+ANATOMY\s+SURGERY\]/i.test(out)) {
+    return out.trim() + ' [OVERRIDDEN BY HIDE FACE OF MODEL]';
   }
   // Preserve male-client ergonomic lines in Barber dual-role mode without mutating the male client's mouth/chin
   if (ctx?.isDualRole && /\bmale\s+client\b/i.test(line) && /\bbelow\s+the\s+mouth\b/i.test(line)) {
@@ -701,8 +707,6 @@ function sanitizeLineForHideFace(line, ctx){
   if (/\b(?:brow\s+thickness|mouth\s+width|lip\s+fullness|cupid'?s\s+bow|nose\s+bridge\s+width|iris\s+pigmentation|eyelid\s+crease|jawline\s+taper)\b/i.test(line) && !/\b(?:camera|mirror|framing)\b/i.test(line)) {
     return '• Facial Feature Detail: Concealed by Hide Face of Model — rely on head angle, hair silhouette, skin tone, and body proportions instead.';
   }
-
-  let out = String(line);
 
   // Rewrite full identity/expression/safeguard/Image-Doctor lock lines cleanly across all 11 studios
   if (/^\s*•?\s*(?:Identity\s+(?:Rule|Preservation)|Preserve\s+the\s+same\s+adult\s+woman|Strictly\s+preserve\s+(?:identical\s+facial\s+features|the\s+recognizable\s+adult\s+woman)|Keep\s+exact\s+facial\s+identity)/i.test(out)) {
@@ -761,6 +765,11 @@ function sanitizeLineForHideFace(line, ctx){
   // Targeted studio-wide framing / camera-override / contradiction rewrites
   out = out
     .replace(/\bLip\s+finish:\s*[^.\n]+/gi, 'Lip finish: concealed by Hide Face of Model')
+    .replace(/\bEye\s+detail:\s*[^.\n]+/gi, 'Eye detail: concealed by Hide Face of Model')
+    .replace(/\bpreserving\s+100%\s+of\s+the\s+subject\s+face,\s*haircut\s+silhouette,\s*wardrobe,\s*and\s*environment\s+already\s+visible\s+in\s+the\s+initial\s+frame/gi, 'preserving haircut silhouette, wardrobe, and environment already visible in the initial frame while keeping her face completely concealed')
+    .replace(/\bdrawing\s+a\s+razor-fine\s+jet-black\s+winged\s+eyeliner\s+stroke\s+with\s+a\s+fine\s+angled\s+sable\s+brush/gi, 'performing careful beauty prep with a fine angled sable brush while her head stays angled naturally away and her face remains concealed')
+    .replace(/\bdraped\s+hair\s+veil\b/gi, 'natural concealment')
+    .replace(/\bserene,\s*peaceful\s+atmosphere\s+serene\s+quiet\s+shop\b/gi, 'serene, peaceful atmosphere')
     .replace(/\bKeep\s+her\s+face,\s*hair,\s*natural\s+skin\s+texture,\s*and\s+focused\s+authentic\s+expression\s+clearly\s+featured\b/gi, 'Keep her hair, hands, tattoo work, and posture clearly featured while keeping her face completely concealed')
     .replace(/\bFacial\s+bone\s+structure,\s*skin\s+tone,\s*and\s+micro-pores\s+remain\s+100%\s+locked[^.\n]*/gi, 'Body proportions, skin tone, hair texture, and lighting remain 100% locked continuously while her face stays concealed')
     .replace(/\brepeat\s+the\s+same\s+expression\s+across\s+panels,\s*or\s+turn\s+her\s+face\s+away\s+unnecessarily\b/gi, 'repeat the exact same pose across panels — keep her face naturally turned away and concealed in every frame')

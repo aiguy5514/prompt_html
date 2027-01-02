@@ -3572,6 +3572,7 @@
         const maleClientNoun = isStanding ? 'standing male client' : (isStool ? 'male client on the low stool' : 'seated male client');
         return text
           .replace(/to the female client in the chair/gi, `to the ${maleClientNoun}${isChair ? ' in the chair' : ''}`)
+          .replace(/serene,\s*peaceful\s+atmosphere\s+where\s+the\s+female\s+model\s+is\s+the\s+sole\s+client\s+in\s+the\s+room/gi, 'serene, peaceful atmosphere with zero waiting crowd')
           .replace(/where the female model is the sole client in the room/gi, 'serene quiet shop with zero waiting crowd')
           .replace(/female model is the sole client/gi, 'female model is the practitioner attending to her male client')
           .replace(/Indian male barber shop/gi, 'Indian barbershop')

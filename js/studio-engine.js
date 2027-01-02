@@ -669,6 +669,16 @@
         });
       }
       if (Array.isArray(tags) && hideFaceModel && hideFaceInfo) {
+        for (let ti = 0; ti < tags.length; ti++) {
+          const t = tags[ti];
+          if (t && typeof t === 'object' && !t.pill) {
+            if (/\bexpression\b/i.test(String(t.label || '').trim())) {
+              tags[ti] = { ...t, value: 'Hidden' };
+            } else if (/veil\s+one\s+eye/i.test(String(t.value || ''))) {
+              tags[ti] = { ...t, value: String(t.value).replace(/veil\s+one\s+eye/gi, 'face concealed') };
+            }
+          }
+        }
         tags.unshift({
           label: 'Face',
           value: `Hidden (${hideFaceInfo.strategy?.shortLabel || 'Auto'})`
@@ -2152,10 +2162,11 @@
         banner.setAttribute('role', 'status');
         promptEl.parentNode.insertBefore(banner, promptEl);
       }
+      const cleanReasons = reasons.map(r => String(r.text || '').trim()).filter(Boolean);
       banner.innerHTML = `
         <div class="ag-privacy-banner-text">
-          <strong>🙈 Face is hidden by active setting${reasons.length > 1 ? 's' : ''}:</strong>
-          <span>${reasons.map(r => escapeHtml(r.text)).join(' · ')}</span>
+          <strong>🙈 Face is hidden by active setting${cleanReasons.length > 1 ? 's' : ''}:</strong>
+          <span>${cleanReasons.map(t => escapeHtml(t)).join(' · ')}</span>
         </div>
         <button type="button" class="btn btn-small btn-secondary ag-privacy-clear-btn" id="agClearPrivacyBtn">Show Face</button>
       `;
