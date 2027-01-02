@@ -315,6 +315,8 @@
       roleNote: ctx?.getRoleNote?.() || '',
       checkState: ctx?.checkState && typeof ctx.checkState === 'object' ? { ...ctx.checkState } : {},
       hairMoisture: ctx?.getMoisture?.() || 'dry',
+      hideFaceModel: !!(ctx?.getHideFaceModel?.()),
+      hideFaceStrategy: ctx?.getHideFaceStrategy?.() || 'auto',
       wardrobeMode: ctx?.getWardrobeMode?.() || 'ensemble',
       outputType: ctx?.getOutputType?.() || 'single',
       detailLevel: ctx?.getDetailLevel?.() || 'full',
@@ -363,6 +365,9 @@
         if (typeof next.hairMoisture === 'string') {
           ctx.setMoisture?.(next.hairMoisture);
           ctx.cfg?.onMoistureChange?.(next.hairMoisture, ctx);
+        }
+        if (typeof next.hideFaceModel === 'boolean') {
+          ctx.setHideFaceModel?.(next.hideFaceModel, typeof next.hideFaceStrategy === 'string' ? next.hideFaceStrategy : 'auto');
         }
         if (next.wardrobeMode === 'ensemble' || next.wardrobeMode === 'separates') {
           ctx.setWardrobeMode?.(next.wardrobeMode);

@@ -338,6 +338,654 @@ function neutralizeHeritageForAiFace(text){
     .trim();
 }
 
+/* ==========================================================================
+   SMART CONTEXT-AWARE "HIDE FACE OF MODEL" ENGINE
+   Analyzes prompt context (studio, dual-role, mirror, partner, lighting,
+   action, hair architecture, multi-panel, video, inpaint) and conceals the
+   female model's face in the most natural, photographically believable way.
+   ========================================================================== */
+const HIDE_FACE_STRATEGIES = {
+  auto: {
+    id: 'auto',
+    label: 'Auto (Smart — matches scene & varies per panel)',
+    shortLabel: 'Smart Auto'
+  },
+  back_view_turned_away: {
+    id: 'back_view_turned_away',
+    label: 'Back / Turned-Away View',
+    shortLabel: 'Turned Away',
+    negatives: [
+      'head turned back toward camera',
+      'face visible over shoulder',
+      'direct frontal face view',
+      'recognizable facial profile'
+    ]
+  },
+  mirror_safe_turn: {
+    id: 'mirror_safe_turn',
+    label: 'Mirror-Safe Angle (Hides Direct + Reflection)',
+    shortLabel: 'Mirror-Safe',
+    negatives: [
+      'face visible in mirror reflection',
+      'clear eyes in mirror glass',
+      'direct eye contact through mirror',
+      'identifiable reflection face'
+    ]
+  },
+  over_shoulder_focus: {
+    id: 'over_shoulder_focus',
+    label: 'Over-the-Shoulder / Foreground Occlusion',
+    shortLabel: 'Over-Shoulder',
+    negatives: [
+      'unoccluded frontal face view',
+      'camera facing straight into face',
+      'clear eyes peeking past foreground'
+    ]
+  },
+  looking_down_craft: {
+    id: 'looking_down_craft',
+    label: 'Looking Down / Absorbed in Craft',
+    shortLabel: 'Looking Down',
+    negatives: [
+      'chin lifted facing camera',
+      'upward gaze toward lens',
+      'visible eyes under brows'
+    ]
+  },
+  partner_occlusion: {
+    id: 'partner_occlusion',
+    label: 'Partner / Shoulder Occlusion',
+    shortLabel: 'Partner-Shielded',
+    negatives: [
+      'female model face turned toward camera',
+      'both faces fully visible simultaneously',
+      'clear frontal portrait of female model'
+    ]
+  },
+  natural_prop_hand_shield: {
+    id: 'natural_prop_hand_shield',
+    label: 'Natural Prop / Hand Shield',
+    shortLabel: 'Prop / Hand Shield',
+    negatives: [
+      'unshielded open face',
+      'prop held away from face',
+      'hands down exposing eyes'
+    ]
+  },
+  hair_drape_side_profile: {
+    id: 'hair_drape_side_profile',
+    label: 'Hair Drape / Concealed Side Profile',
+    shortLabel: 'Hair Drape',
+    negatives: [
+      'hair tucked behind ears exposing full face',
+      'eyes visible through thin wispy bangs',
+      'sadako unkempt horror hair'
+    ]
+  },
+  backlit_shadow_silhouette: {
+    id: 'backlit_shadow_silhouette',
+    label: 'Backlit Shadow Silhouette',
+    shortLabel: 'Shadow Silhouette',
+    negatives: [
+      'front flash illuminating face',
+      'brightly lit facial features',
+      'clear eyes or nose highlights in shadow'
+    ]
+  },
+  neck_down_framing: {
+    id: 'neck_down_framing',
+    label: 'Neck-Down / Hero Detail Crop',
+    shortLabel: 'Neck-Down Crop',
+    negatives: [
+      'full head portrait with clear face',
+      'zoomed-out framing revealing eyes and face',
+      'identifiable facial features at top of frame'
+    ]
+  },
+  motion_turn_blur: {
+    id: 'motion_turn_blur',
+    label: 'Candid Head-Turn Motion Blur',
+    shortLabel: 'Motion Blur',
+    negatives: [
+      'pin-sharp frozen face',
+      'motionless head facing camera',
+      'sharp recognizable eye pupils'
+    ]
+  }
+};
+
+function getHideFaceStrategyOptions(){
+  return Object.values(HIDE_FACE_STRATEGIES).map(s => ({ id: s.id, label: s.label, shortLabel: s.shortLabel }));
+}
+
+function analyzeHideFaceContext(text, opts = {}){
+  const t = String(text || '');
+  const studioId = String(opts.studioId || '').toLowerCase();
+  const hasMirror = /\b(?:mirror|vanity\s+glass|reflection\s+in\s+the\s+glass|mirror\s+reflection|station\s+glass|full-length\s+mirror|handheld\s+mirror)\b/i.test(t);
+  const isDualRole = opts.isDualRole === true
+    || (opts.isDualRole !== false && /\b(?:adult\s+)?female\s+model\s+(?:is\s+the\s+(?:skilled\s+)?(?:barber|artist|makeup\s+artist|mua|facialist)|acts?\s+as\s+the\s+(?:skilled\s+)?(?:barber|artist|makeup\s+artist|mua|facialist)|acting\s+as\s+the\s+(?:skilled\s+)?(?:barber|artist|makeup\s+artist|mua|facialist))\b/i.test(t));
+  const hasPartner = Boolean(opts.hasPartner) || isDualRole || studioId === 'romance'
+    || /\b(?:male\s+barber|male\s+stylist|male\s+tattoo\s+artist|male\s+makeup\s+artist|male\s+client|male\s+partner|couple|two-person|2-person|partner'?s?\s+shoulder|his\s+shoulder|his\s+chest|his\s+back|pillion|embracing|whisper(?:ing)?\s+near\s+her|holding\s+hands|foreheads?\s+(?:nearly\s+)?touching|therapist|practitioner|holistic\s+aesthetician)\b/i.test(t);
+  const isMoodyOrBacklit = /\b(?:candle(?:light|lit)?|twilight|blue[- ]hour|dusk|chiaroscuro|after[- ]hours|midnight|low[- ]key|dark\s+studio|deep\s+shadow|neon[- ]lit|shadow\s+silhouette|full\s+silhouette|strong\s+backlight|extreme\s+directional\s+backlight|dramatic\s+backlight)\b/i.test(t);
+  const isMotion = /\b(?:mid[- ]stride|walking|stride|hair[- ]toss|spinning|chair\s+spin|running|jogging|sprint(?:ing)?|jumping|mid[- ]motion|briskly|dynamic\s+motion|wind[- ]swept|breeze)\b/i.test(t);
+  const isDetailOrBodyFocus = /\b(?:neck[- ]down|below\s+(?:the\s+)?chin|cropped\s+(?:below|beneath)\s+chin|spine\s+tattoo|bare\s+spine|backless\s+spine|vertical\s+ink\s+architecture|full\s+spine\/scapula|upper[- ]back\s+(?:tattoo|ink)|nape\s+(?:tattoo|ink)|ribcage\s+(?:tattoo|ink)|thigh\s+(?:tattoo|ink)|wrist\s+(?:tattoo|ink)|ankle\s+(?:tattoo|ink)|macro\s+(?:detail|ink|tattoo|linework)|100mm\s+macro\s+(?:focus\s+on\s+)?(?:single-needle|ink|linework|tattoo|skin)|detail\s+focus\s+on\s+(?:hands|ink|tattoo|back|spine))\b/i.test(t);
+  const isSpaOrTowel = /\b(?:steam\s+(?:mist|cloud|room|sanctuary|bath)|spa\s+steam|hot\s+towel|herbal\s+towel|warm\s+towel|towel\s+wrap|sheet[- ]?mask|gua\s+sha|shampoo\s+basin|washbasin|backwash|eye\s+patch(?:es)?|facial\s+(?:mask|treatment|steam|massage|bed|suite|compress)|holistic\s+facialist)\b/i.test(t);
+  const isBeach = studioId === 'beach_resort' || /\b(?:beach|ocean|poolside|infinity\s+pool|cabana|sunhat|straw\s+hat|pareo|lounger|umbrella|horizon)\b/i.test(t);
+  const isGym = studioId === 'gym' || /\b(?:squat|deadlift|barbell|dumbbell|kettlebell|pilates|reformer|yoga|treadmill|weight\s+rack|bench\s+press|gym\s+mat)\b/i.test(t);
+  const isCraft = /\b(?:shears|scissors|clipper|trimmer|straight\s+razor|razor|comb|blowout|round\s+brush|rotary\s+pen|tattoo(?:ing)?|stencil|needle|lip\s+brush|eyeliner|coffee|espresso|mug|tea|book|camera|bouquet|flower|fan|phone)\b/i.test(t);
+  const isVideo = studioId === 'video' || opts.mode === 'reel' || /\b(?:0(?:\.0)?\s*[–-]\s*\d+s|\b\d+fps\b|continuous\s+shot|camera\s+move|video\s+reel|i2v|image-to-video|motion\s+timeline)\b/i.test(t);
+  const isInpaint = studioId === 'image_doctor';
+  const isMultiPanel = /\b(?:panel\s+1|2×2|2x2|2×3|2x3|1×3|1x3|triptych|contact\s+sheet|multi-panel|multi-frame|storyboard\s+shot|===\s*shot\s+1)\b/i.test(t);
+  const hairObj = opts.hairObj || null;
+  const hairArch = detectHairArchitecture(hairObj, opts.hairText || t);
+  const subjectRef = (hasPartner || isDualRole) ? 'the adult female model' : 'the model';
+  const propHint = isSpaOrTowel
+    ? 'a steaming folded cotton spa towel, herbal compress, or billowing spa steam mist'
+    : isBeach
+      ? 'a wide-brimmed woven sunhat tilted low, oversized dark sunglasses, beach umbrella shade, or raised sun-shielding hand'
+      : isGym
+        ? 'a low baseball cap brim, draped gym towel, water bottle, or natural raised arm mid-stretch'
+        : studioId === 'salon'
+          ? 'a handheld mirror edge angled down, draped styling towel, or lifted hair section during styling'
+          : studioId === 'tattoo'
+            ? 'her raised forearm, a flash sketchbook, or her own hand resting naturally across her temple'
+            : studioId === 'makeup_spa'
+              ? 'a steam cloud, wide compact/vanity brush, or silk towel wrap'
+            : /\b(?:coffee|espresso|mug|tea|chai)\b/i.test(t)
+              ? 'her raised ceramic coffee/tea mug'
+              : /\b(?:book|magazine|journal|sketchbook)\b/i.test(t)
+                ? 'an open book or magazine held casually up'
+                : /\b(?:camera|rangefinder)\b/i.test(t)
+                  ? 'a vintage camera raised naturally in front of her eye-line'
+                  : /\b(?:bouquet|flower|peon)/i.test(t)
+                    ? 'a lush bouquet held naturally high'
+                    : /\b(?:sunglasses|glasses)\b/i.test(t)
+                      ? 'oversized dark sunglasses angled downward'
+                      : 'her own raised hand shading eyes or resting naturally across her temple and face';
+
+  return {
+    studioId,
+    hasMirror,
+    isDualRole,
+    hasPartner,
+    isMoodyOrBacklit,
+    isMotion,
+    isDetailOrBodyFocus,
+    isSpaOrTowel,
+    isBeach,
+    isGym,
+    isCraft,
+    isVideo,
+    isInpaint,
+    isMultiPanel,
+    hairArch,
+    subjectRef,
+    propHint
+  };
+}
+
+function getHideFaceStrategyCandidates(ctx){
+  const list = [];
+  const push = (id, reason) => {
+    if (!list.some(x => x.id === id)) list.push({ id, reason });
+  };
+
+  if (ctx.hasMirror) {
+    push('mirror_safe_turn', 'mirror detected — hides both direct view and mirror reflection');
+  }
+  if (ctx.isDualRole) {
+    push('over_shoulder_focus', 'dual-role scene — frames behind female model toward client');
+    push('looking_down_craft', 'dual-role craft — model angled downward focused on her work');
+  } else if (ctx.hasPartner) {
+    push('partner_occlusion', '2-person/couple scene — partner shoulder or turn shields her face');
+    push('back_view_turned_away', '2-person scene — female model turned naturally away');
+  }
+  if (ctx.isDetailOrBodyFocus) {
+    push('neck_down_framing', 'detail/body focus — crops cleanly below chin/jawline');
+  }
+  if (ctx.isMoodyOrBacklit) {
+    push('backlit_shadow_silhouette', 'moody/backlit lighting — places face naturally in shadow silhouette');
+  }
+  if (ctx.isSpaOrTowel) {
+    push('natural_prop_hand_shield', 'spa towel or steam mist naturally shields her face');
+  }
+  if (ctx.isBeach) {
+    push('back_view_turned_away', 'beach/resort horizon — natural rear view facing the ocean/pool');
+    push('natural_prop_hand_shield', 'sunhat, sunglasses, or umbrella shade shields her face');
+  }
+  if (ctx.isGym) {
+    push('looking_down_craft', 'active workout — head angled down focused on form/equipment');
+    push('natural_prop_hand_shield', 'gym cap, towel, or raised arm naturally shields her face');
+    push('back_view_turned_away', 'rear workout angle keeping form visible and face hidden');
+  }
+  if (ctx.isMotion) {
+    push('motion_turn_blur', 'dynamic movement — authentic shutter-drag head-turn blur');
+  }
+  if (ctx.isCraft) {
+    push('looking_down_craft', 'active task/hands — head tilted down focused on activity');
+  }
+  if (ctx.hairArch !== 'buzz_fade' && !ctx.isBeach && !ctx.isGym) {
+    push('hair_drape_side_profile', 'hair silhouette drapes over camera-facing side');
+  }
+  push('back_view_turned_away', 'natural rear/turned-away angle facing away from camera');
+  push('over_shoulder_focus', 'foreground framing naturally occludes facial features');
+  if (ctx.hairArch !== 'buzz_fade') {
+    push('hair_drape_side_profile', 'hair silhouette drapes over camera-facing side');
+  }
+  push('natural_prop_hand_shield', 'candid hand or scene prop shielding the face');
+  return list;
+}
+
+function buildHideFaceStrategyClause(strategyId, ctx, compact = false){
+  const subj = ctx.subjectRef || 'the model';
+  const S = subj.charAt(0).toUpperCase() + subj.slice(1);
+  const partnerNote = ctx.isDualRole
+    ? ` Keep ONLY ${subj}'s face hidden — the male client's framing stays natural.`
+    : (ctx.hasPartner ? ` Hide ${subj}'s face completely while keeping the partner/second person natural.` : '');
+  const hairSafe = ctx.hairArch === 'tied_slick'
+    ? 'Keep the ponytail, bun, braid, or updo neatly secured — rely on head angle and framing rather than loosening hair.'
+    : ctx.hairArch === 'buzz_fade'
+      ? 'Respect the ultra-short buzz/fade geometry — rely on camera angle and shadow rather than inventing long hair.'
+      : ctx.hairArch === 'pixie_crop'
+        ? 'Keep the cropped pixie silhouette true to cut — use head turn and angle rather than growing long strands.'
+        : ctx.hairArch === 'chin_bob'
+          ? 'Keep the chin-length bob hem crisp and true to cut.'
+          : 'Keep the chosen haircut silhouette true to cut.';
+
+  const fullMap = {
+    back_view_turned_away: `${S} faces naturally away from the camera in a rear or sharp rear three-quarter view looking out toward the background/horizon — only the back of the head, haircut silhouette, ear edge, nape, and shoulder line are visible; zero frontal facial features, zero eyes, zero identifiable profile.`,
+    mirror_safe_turn: `MIRROR-SAFE CONCEALMENT: Frame from behind or obliquely beside ${subj} with her head turned away or dipped sharply downward AND angle the mirror sightline past her head so NEITHER the direct camera view NOR the mirror reflection displays her eyes, nose, lips, or recognizable face — the mirror shows only the back/side silhouette of her hair, nape, shoulders, or setting.`,
+    over_shoulder_focus: `Frame cinematically over/past a close foreground shoulder, architectural edge, tool, or subject silhouette so the foreground naturally blocks ${subj}'s facial zone while keeping her haircut, posture, outfit, and key action razor-sharp; zero clear facial exposure.`,
+    looking_down_craft: `${S} keeps her head bowed sharply downward toward her hands, work, prop, or lower foreground so her face tilts completely away from the lens — eyes, brows, nose bridge, and mouth remain hidden by natural downward head geometry and hairline perimeter.`,
+    partner_occlusion: `${S} presses her cheek/face sideways into the partner's shoulder, chest, or back, OR sits tucked cleanly behind the partner's near foreground shoulder/head so her facial features stay 100% shielded from the camera lens by natural intimate framing.`,
+    natural_prop_hand_shield: `Candid natural concealment using ${ctx.propHint} positioned naturally in front of ${subj}'s face — reading as an effortless, unforced real-life moment rather than staged censorship; zero recognizable eyes or facial features visible behind it.`,
+    hair_drape_side_profile: `${S} turns into a steep away-angled profile with the camera-facing side of her face fully shielded by her natural haircut drape/fall; zero visible eyeballs, nose bridge, or identifiable facial profile. ${hairSafe}`,
+    backlit_shadow_silhouette: `Use strong natural directional backlight / golden rim illumination so ${subj}'s entire facial plane drops into deep, clean velvet silhouette shadow — zero visible eyes, pupils, or nose highlights; glowing rim light traces only her hair perimeter and shoulder line.`,
+    neck_down_framing: `Tasteful neck-down / jawline-below framing cropped cleanly beneath the chin to spotlight the outfit, haircut back/ends, tattoo placement, pose, or hands — ${subj}'s face sits naturally out of frame at the top edge with zero facial features visible.`,
+    motion_turn_blur: ctx.isVideo
+      ? `Continuous fluid directional head-turn motion blur as ${subj} turns her head smoothly away in motion, keeping facial features softly dissolved throughout the movement while her torso, outfit, and surroundings stay sharp.`
+      : `Authentic slow-shutter candid capture (~1/15s) as ${subj} turns her head briskly away mid-motion, dissolving facial identity into natural lateral motion blur while her stationary torso, outfit, and surroundings stay sharp.`
+  };
+
+  const compactMap = {
+    back_view_turned_away: `(${subj} turned away from camera — back of head/silhouette only, face hidden)`,
+    mirror_safe_turn: `(mirror-safe angle: ${subj}'s face hidden both directly and in mirror reflection)`,
+    over_shoulder_focus: `(over-the-shoulder/foreground framing blocks ${subj}'s face)`,
+    looking_down_craft: `(${subj}'s head tilted sharply down at her hands/action, face hidden)`,
+    partner_occlusion: `(${subj}'s face tucked against/behind partner's shoulder, zero face visible)`,
+    natural_prop_hand_shield: `(${ctx.propHint} naturally conceals ${subj}'s face)`,
+    hair_drape_side_profile: `(steep away-angled profile with hair draping across ${subj}'s face)`,
+    backlit_shadow_silhouette: `(${subj}'s face in deep backlit shadow silhouette, rim-lit edges only)`,
+    neck_down_framing: `(tasteful neck-down/below-chin crop — ${subj}'s face out of frame)`,
+    motion_turn_blur: `(candid head-turn motion blur dissolving ${subj}'s face)`
+  };
+
+  if (compact) return compactMap[strategyId] || compactMap.back_view_turned_away;
+  const base = fullMap[strategyId] || fullMap.back_view_turned_away;
+  const temporal = ctx.isVideo
+    ? ' TEMPORAL CONCEALMENT LOCK: Maintain this complete facial concealment continuously from 0.0s through the final frame — she MUST NOT rotate her head toward the camera at any point in the clip.'
+    : '';
+  const inpaint = ctx.isInpaint
+    ? ' SURGICAL EDIT RULE: Apply this head-angle, framing, or occlusion adjustment cleanly as the primary edit while preserving lighting, hair texture, body proportions, and garment continuity.'
+    : '';
+  return `${base}${partnerNote}${temporal}${inpaint}`;
+}
+
+function selectHideFaceStrategy(text, opts = {}){
+  const ctx = analyzeHideFaceContext(text, opts);
+  const override = opts.strategyOverride || 'auto';
+  if (override && override !== 'auto' && HIDE_FACE_STRATEGIES[override]) {
+    const def = HIDE_FACE_STRATEGIES[override];
+    return {
+      id: def.id,
+      label: def.label,
+      shortLabel: def.shortLabel,
+      shortReason: 'manual selection',
+      clause: buildHideFaceStrategyClause(def.id, ctx, false),
+      negatives: def.negatives || [],
+      ctx
+    };
+  }
+  const candidates = getHideFaceStrategyCandidates(ctx);
+  const avoid = new Set(Array.isArray(opts.avoidIds) ? opts.avoidIds : []);
+  const pick = candidates.find(c => !avoid.has(c.id)) || candidates[0];
+  const def = HIDE_FACE_STRATEGIES[pick.id] || HIDE_FACE_STRATEGIES.back_view_turned_away;
+  return {
+    id: def.id,
+    label: def.label,
+    shortLabel: def.shortLabel,
+    shortReason: pick.reason,
+    clause: buildHideFaceStrategyClause(def.id, ctx, false),
+    negatives: def.negatives || [],
+    ctx
+  };
+}
+
+function sanitizeLineForHideFace(line, ctx){
+  if (!line || !line.trim()) return line;
+  // Preserve structural headings untouched
+  if (/^[ \t]*(?:HIDE FACE OF MODEL|AVOID \/ NEGATIVE GUIDANCE|Avoid:|OUTPUT INSTRUCTIONS|OUTPUT|FINAL FACE-NOVELTY CHECK:|-{6,})/i.test(line)) {
+    return line;
+  }
+  // Clean uppercase storyboard shot headers containing SMILE/EYES/GAZE
+  if (/^[ \t]*(?:===\s*SHOT\s+\d+|REFERENCE-IMAGE EDIT\s*—\s*STORYBOARD SHOT\s+\d+)/i.test(line)) {
+    return line
+      .replace(/\bCLOSED-LIP\s+SMILE\b/gi, 'CALM HIDDEN STILLNESS')
+      .replace(/\b(?:SMIL(?:E|ING)|SMIRK(?:ING)?|GRIN(?:NING)?|LAUGH(?:ING)?|EYE\s+CONTACT|DIRECT\s+GAZE)\b/gi, 'HIDDEN POISE')
+      .replace(/ {2,}/g, ' ');
+  }
+
+  let out = String(line);
+
+  // Rewrite full identity/expression/Image-Doctor lock lines cleanly instead of mangling words
+  if (/^\s*•?\s*Identity Rule:/i.test(out)) {
+    return '• Identity Continuity: Maintain consistent body proportions, skin tone, and hair texture from the reference while keeping her face completely concealed (zero frontal facial features visible).';
+  }
+  if (/^\s*•?\s*(?:Primary Face\s*&\s*Identity|Facial Identity Preservation):/i.test(out)) {
+    return '• Subject Continuity: Maintain the reference woman\'s consistent body build, skin tone, hair texture, and overall proportions while keeping her face completely concealed (zero recognizable facial features visible).';
+  }
+  if (/^\s*•?\s*Retain\s+her\s+recognizable\s+facial\s+identity/i.test(out)) {
+    return '• Subject Continuity: Maintain the reference woman\'s consistent skin tone, hair texture, and overall body proportions while keeping her face completely concealed (zero recognizable facial features visible).';
+  }
+  if (/^\s*•?\s*Real-Camera Identity Re-Synthesis/i.test(out)) {
+    return '• Real-Camera Optical Rendering: Render skin, hair, fabric, and lighting natively on a 35mm DSLR optical sensor under authentic ambient light while keeping her face naturally concealed.';
+  }
+  if (/^\s*•?\s*Expression Direction:/i.test(out)) {
+    return '• Expression & Head Angle: Override the reference photo\'s frontal expression and gaze — keep her head turned naturally away or occluded so no eyes, nose, or mouth are visible.';
+  }
+  if (/^\s*•?\s*Identity Continuity Mandate:/i.test(out)) {
+    return 'Identity Continuity Mandate: strict continuity across every panel — exact same woman by body build, skin tone, hair texture, and proportions while keeping her face completely concealed in every panel.';
+  }
+  if (/^\s*•?\s*Same-Woman Identity Lock:/i.test(out)) {
+    return '• Same-Woman Continuity Lock: Keep identical skin tone, hair texture, and body build across every stage while keeping her face naturally concealed.';
+  }
+  if (/^\s*•?\s*\[LOCK:\s*MODEL FACIAL IDENTITY/i.test(out)) {
+    return '• [LOCK: BODY & SKIN IDENTITY — FACE CONCEALED]: Preserve skin tone, hair texture, and overall proportions while keeping the subject\'s face completely concealed per Hide Face of Model.';
+  }
+  if (/^\s*•?\s*\[LOCK:\s*BODY POSE,\s*STANCE\s*&\s*HEAD ANGLE\]/i.test(out)) {
+    return '• [LOCK: BODY POSE & STANCE — HEAD ANGLE ADJUSTED]: Preserve overall body posture and limb placement while turning or angling the head naturally so her face stays concealed from the lens.';
+  }
+  if (/^\s*•?\s*\[LOCK:\s*FACIAL EXPRESSION/i.test(out)) {
+    return '• [OVERRIDDEN BY HIDE FACE RULE — HEAD & EXPRESSION]: Do not show the reference facial expression or gaze; keep her face naturally turned away or occluded.';
+  }
+  if (/^\s*•?\s*Micro-Expression\s*&\s*Breathing:/i.test(out)) {
+    return '• Natural Breathing & Posture: subtle rhythmic collarbone and shoulder breathing movement with relaxed, poised stillness while keeping her face hidden.';
+  }
+  if (/^\s*UPPER-TORSO\s*&\s*BUST\s*FRAMING:/i.test(out)) {
+    return out.replace(/\(never tight chin-only crops\)/gi, '(maintaining natural torso proportions while keeping her face concealed from view)');
+  }
+
+  // Mirror-reflection leaks (crucial for salon, makeup_spa, photoshoot vanity, tattoo mirror check)
+  if (/\bmirror|reflection|glass\b/i.test(out)) {
+    out = out
+      .replace(/\b(?:meeting|locking)\s+(?:his|her|their)\s+eyes\s+in\s+the\s+(?:mirror|reflection|glass)\b/gi, 'keeping the back of her head turned naturally away from the mirror sightline')
+      .replace(/\b(?:checking|admiring)\s+(?:her\s+face|herself|symmetry)\s+in\s+the\s+(?:mirror|reflection|glass)\b/gi, 'showing only the back/side silhouette of her hair in the mirror with zero face visible')
+      .replace(/\b(?:calm|poised|warm|soft|candid|direct|confident|unforced)?\s*(?:smile|smirk|gaze|eyes|expression|eye\s+contact|reflection)\s+(?:visible\s+)?in\s+the\s+(?:framed\s+)?(?:vanity\s+|salon\s+|station\s+|studio\s+)?(?:mirror|reflection|glass)\b/gi, 'back-of-head hair silhouette in the mirror reflection with zero face visible')
+      .replace(/\bmirror\s+eye[- ]lock\b/gi, 'mirror-safe turned-away angle')
+      .replace(/\bmirror[- ]POV\b/gi, 'rear over-the-shoulder angle avoiding face reflection');
+  }
+
+  // Direct frontal / face-visibility / lip-bite / head-rotation cues
+  out = out
+    .replace(/\bkeeping\s+(?:her|the\s+model'?s?)\s+face\s+clearly\s+visible\b/gi, 'keeping her face naturally turned away and concealed')
+    .replace(/\b45°\s*side-front\s+angle\b/gi, 'rear three-quarter angle facing away from the lens')
+    .replace(/\b(?:rotates?|turns?|pivots?)\s+(?:her|the\s+model'?s?)\s+head\s+(?:deliberately\s+|slowly\s+|softly\s+|slightly\s+)?(?:\d+\s*degrees?\s+)?toward\s+(?:the\s+)?(?:camera|lens)(?:\s+key\s+light)?\b/gi, 'turns her head smoothly away from the camera lens')
+    .replace(/\bdirect,?\s*unflinching\s+eye\s+contact\b/gi, 'head turned naturally away from the camera')
+    .replace(/\bdirect\s+eye\s+contact\s+with\s+(?:the\s+)?(?:camera|lens)\b/gi, 'head angled naturally away from the lens')
+    .replace(/\bunobstructed\s+(?:clear\s+)?(?:full\s+)?(?:facial\s+visibility|eyes|face)\b/gi, 'naturally concealed face angled away from camera')
+    .replace(/\b(?:looking|gazing|staring|glancing|peeking)\s+(?:straight|directly|steadily|back|warmly|calmly|softly|coyly)?\s*(?:at|into|toward)\s+(?:the\s+)?(?:camera|lens|viewer)\b/gi, 'angled naturally away from the camera')
+    .replace(/\b(?:glancing|looking|turning|pivoting)\s+back\s+over\s+(?:her|one)\s+(?:bare\s+)?shoulder\s+(?:at|toward)\s+(?:the\s+)?(?:camera|lens)\b/gi, 'turned in rear three-quarter profile facing away from the camera')
+    .replace(/\bfacing\s+(?:straight\s+|directly\s+)?(?:the\s+)?(?:camera|lens|viewer)\b/gi, 'turned naturally away from the camera')
+    .replace(/\bpreserving\s+100%\s+of\s+the\s+subject\s+face\b/gi, 'preserving hair, outfit, and scene continuity while keeping her face completely concealed')
+    .replace(/\bkeep\s+the\s+face\s+and\s+hairstyle\s+in\s+clear\s+focus\b/gi, 'keep the hairstyle, posture, and outfit in clear focus while keeping her face concealed')
+    .replace(/\b(?:confident\s+|soft\s+|alluring\s+|coy\s+)?parted[- ]lip\s+expression\b/gi, 'calm concealed poise')
+    .replace(/\bveil\s+one\s+eye\b/gi, 'conceal her face cleanly')
+    .replace(/\b(?:soft\s+|playful\s+|subtle\s+|gentle\s+|teasing\s+)?(?:lower[- ]lip|lip)[- ]bite\b/gi, 'calm concealed posture')
+    .replace(/\bclosed[- ]lip\s+smile\b/gi, 'calm hidden stillness')
+    .replace(/\b(?:parted|glossy|soft|painted|tinted|red|crimson|satin|natural|full|plump)\s+(?:lower\s+|upper\s+)?lips?\b/gi, 'concealed facial area')
+    .replace(/\b(?:classic\s+red\s+lip|glossy\s+lip\s+macro|lip[- ]?gloss|lip\s+tint|lipstick)\b/gi, 'natural concealed poise')
+    .replace(/\b(?:playful\s+smirk\s+and\s+confident\s+eyes)\b/gi, 'poised natural posture with face concealed')
+    .replace(/\b(?:100%\s+unobstructed\s+full\s+facial\s+visibility|full\s+frontal\s+face\s+portrait|clear\s+frontal\s+face)\b/gi, 'naturally concealed face angled away from camera')
+    .replace(/\bone\s+organic\s+blink,\s*and\s+barely\s+perceptible\s+relaxation\s+of\s+(?:lips|mouth|veiled\s+stillness)\b/gi, 'subtle natural shoulder breathing and relaxed stillness')
+    .replace(/\b(?:natural\s+)?eye\s+(?:shape|spacing|color|direction)\b/gi, 'overall head silhouette')
+    .replace(/\b(?:warm|soft|gentle|bright|candid|genuine|subtle|coy|knowing|satisfied|playful|relaxed|self-assured|unforced|tiny)\s+(?:half[- ])?(?:smile|smirk|grin|laugh(?:ter)?)\b/gi, 'calm concealed stillness')
+    .replace(/\b(?:while\s+)?(?:smiling|smirking|grinning|laughing)(?:\s+(?:warmly|softly|gently|brightly|quietly|coyly|lightly|widely|shyly))?\b/gi, 'in calm concealed stillness');
+
+  // Existing deep-veil eye/brow sanitizer for remaining bare references
+  out = sanitizeHiddenFaceText(out, true, '95_100', 'turned_away');
+
+  // Fluent cleanup pass: fix any awkward doubled/stitched phrases produced by overlapping rules
+  return out
+    .replace(/\b(?:serene\s+composure)\s+spacing\b/gi, 'head silhouette')
+    .replace(/\b(?:serene\s+composure)\s+shape\b/gi, 'head silhouette')
+    .replace(/\b(?:serene\s+composure)\s+direction\b/gi, 'head angle')
+    .replace(/\b(?:serene\s+composure)\s+poise\b/gi, 'poised stillness')
+    .replace(/\block\s+cleanly\s+over\s+serene\s+composure\b/gi, 'concealing the side of her face cleanly')
+    .replace(/\b(?:direct|relaxed|soft|warm|focused|both|natural)\s+serene\s+composure\b/gi, 'calm concealed poise')
+    .replace(/\b(?:soft|warm|relaxed|gentle|subtle|calm|tiny|open|bright|wide|coy|parted)\s+veiled\s+stillness\b/gi, 'veiled stillness')
+    .replace(/\b(?:closed[- ]lip|quiet\s+knowing)\s+veiled\s+stillness\b/gi, 'calm concealed stillness')
+    .replace(/\bserene\s+composure(?:\s+(?:,|and)?\s*serene\s+composure)+\b/gi, 'serene composure')
+    .replace(/\bveiled\s+stillness(?:\s+(?:,|and)?\s*veiled\s+stillness)+\b/gi, 'veiled stillness')
+    .replace(/\bin\s+calm\s+concealed\s+stillness\s+(?:in\s+)?calm\s+concealed\s+stillness\b/gi, 'in calm concealed stillness')
+    .replace(/\bcalm\s+concealed\s+stillness(?:\s*(?:,|and)\s*(?:calm\s+concealed\s+stillness|veiled\s+stillness))+\b/gi, 'calm concealed stillness')
+    .replace(/\bconcealed\s+facial\s+area(?:\s*(?:,|and)\s*concealed\s+facial\s+area)+\b/gi, 'concealed facial area')
+    .replace(/,\s*,+/g, ',')
+    .replace(/\.\s*,/g, ',')
+    .replace(/,\s*\./g, '.')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s+([,.;])/g, '$1')
+    .replace(/ {2,}/g, ' ');
+}
+
+function isMultiPanelLine(line){
+  return /^[ \t]*(?:[•\-*]\s*)?(?:Panel\s+\d+\b|Frame\s+\d+\b|(?:BEFORE|AFTER|MID)\s*[:·—])/i.test(line);
+}
+
+function applySmartHideFace(fullText, opts = {}){
+  const text = String(fullText || '');
+  if (!text.trim()) {
+    const emptyStrat = selectHideFaceStrategy('', opts);
+    return { text, strategy: emptyStrat, panelStrategies: [], reason: emptyStrat.shortReason, panelCount: 0 };
+  }
+
+  const manualObf = String(opts.manualObfuscMode || 'none');
+  const hasManualObf = manualObf !== 'none' && manualObf !== 'hair_veil';
+  const override = opts.strategyOverride || 'auto';
+  const primaryCtx = analyzeHideFaceContext(text, opts);
+  const primaryStrategy = selectHideFaceStrategy(text, opts);
+
+  const baseNegs = [
+    'recognizable face',
+    'visible frontal face',
+    'visible eyes or pupils',
+    'clear facial features',
+    'head turned toward camera',
+    'direct eye contact with lens',
+    'identifiable facial profile',
+    ...(primaryCtx.hasMirror ? ['face visible in mirror reflection', 'clear reflection face in glass'] : []),
+    ...(primaryCtx.isVideo ? ['turning face toward camera mid-clip', 'revealing face at end of video'] : []),
+    ...(primaryCtx.isDualRole ? ['adult female model face clearly visible'] : []),
+    ...(primaryStrategy.negatives || [])
+  ];
+
+  // If user manually chose an explicit obfuscation mode AND kept strategy on Auto,
+  // respect their chosen obfuscation while adding mirror-safe, frontal-gaze, and panel enforcement.
+  const keepManualObf = hasManualObf && override === 'auto';
+
+  const lines = text.split('\n');
+  const out = [];
+  let inNeg = false;
+  let sawNeg = false;
+  let negBuf = [];
+  let lockAdded = false;
+  const panelStrategies = [];
+  let lastPanelStratId = '';
+  const panelNegSet = new Set();
+  const isStoryboardPack = /^[ \t]*(?:===+\s*SHOT\s+\d+|REFERENCE-IMAGE EDIT\s*—\s*STORYBOARD SHOT\s+\d+)/im.test(text);
+  let activeShotStrat = primaryStrategy;
+  let activeShotCtx = primaryCtx;
+  let lastShotStratId = '';
+
+  const headerTitleFor = (strat) => keepManualObf
+    ? 'HIDE FACE OF MODEL (Enforced with active Privacy Mode)'
+    : `HIDE FACE OF MODEL — ${strat.shortLabel}`;
+  const buildDirectiveBlock = (strat = activeShotStrat, sCtx = activeShotCtx) => {
+    const linesOut = [headerTitleFor(strat)];
+    if (keepManualObf) {
+      linesOut.push(`Keep ${sCtx.subjectRef}'s face 100% concealed using the active face concealment method throughout every frame/panel.${sCtx.hasMirror ? ' Ensure mirror reflections also hide her facial features completely.' : ''}${sCtx.isVideo ? ' Maintain full concealment continuously from 0.0s to final frame.' : ''}`);
+    } else if (!isStoryboardPack && panelStrategies.length >= 2 && override === 'auto') {
+      linesOut.push(`Every panel/shot keeps ${primaryCtx.subjectRef}'s face 100% hidden using a natural context-matched tactic: ${panelStrategies.map((p, i) => `P${i + 1}: ${p.shortLabel}`).join(' · ')}. Zero panels may show an identifiable face.`);
+      if (primaryCtx.hasMirror) linesOut.push('MIRROR RULE: In every mirror panel, angle the glass/camera so her reflection shows only the back/side silhouette of her hair — zero face in glass.');
+      if (primaryCtx.isDualRole) linesOut.push('DUAL-ROLE RULE: Conceal ONLY the adult female model\'s face; the male client remains naturally framed.');
+    } else {
+      linesOut.push(strat.clause);
+    }
+    return linesOut.join('\n');
+  };
+
+  const CONFLICT_NEG_LINE_RE = /^[ \t]*(?:•\s*)?(?:different\s+head\s+angle|changed\s+eye\s+gaze|altered\s+facial\s+expression|unrequested\s+smile\s+or\s+frown|wrong\s+face\s+angle)\s*$/i;
+  const CONFLICT_NEG_INLINE_RE = /\s*(?:,\s*)?\b(?:different\s+head\s+angle|changed\s+eye\s+gaze|altered\s+facial\s+expression|unrequested\s+smile\s+or\s+frown|wrong\s+face\s+angle)\b\s*(?:,)?/gi;
+  const flushNeg = () => {
+    const combinedNegs = dedupeNegatives([...baseNegs, ...(activeShotStrat.negatives || []), ...panelNegSet]);
+    const keptBuf = negBuf
+      .filter(l => !CONFLICT_NEG_LINE_RE.test(l.trim()))
+      .map(l => {
+        if (!CONFLICT_NEG_INLINE_RE.test(l)) return l;
+        CONFLICT_NEG_INLINE_RE.lastIndex = 0;
+        return l.replace(CONFLICT_NEG_INLINE_RE, (m) => (m.trim().startsWith(',') && m.trim().endsWith(',') ? ', ' : ''))
+          .replace(/^([•\-*]\s*),\s*/, '$1')
+          .replace(/,\s*,+/g, ',')
+          .replace(/,\s*$/, '')
+          .replace(/ {2,}/g, ' ');
+      });
+    const low = keptBuf.join('\n').toLowerCase();
+    keptBuf.forEach(l => out.push(l));
+    combinedNegs.forEach(n => {
+      if (n && !low.includes(n.toLowerCase())) out.push('• ' + n);
+    });
+    negBuf = [];
+    inNeg = false;
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (/^[ \t]*(?:AVOID \/ NEGATIVE GUIDANCE:?|Avoid:)[ \t]*$/i.test(line)) {
+      if (inNeg) flushNeg();
+      if (!lockAdded) {
+        out.push('', buildDirectiveBlock(activeShotStrat, activeShotCtx), '');
+        lockAdded = true;
+      }
+      sawNeg = true;
+      inNeg = true;
+      out.push(line);
+      continue;
+    }
+    if (inNeg) {
+      if (/^[ \t]*-{8,}[ \t]*$/.test(line) || /^[ \t]*(?:OUTPUT INSTRUCTIONS|OUTPUT|COLOR HARMONY|FINAL FACE-NOVELTY CHECK:|REFERENCE-IMAGE EDIT|AI-GENERATED FACE|Shot \d+)\b/.test(line)) {
+        flushNeg();
+        if (/^[ \t]*(?:===+\s*SHOT\s+\d+|REFERENCE-IMAGE EDIT\s*—\s*STORYBOARD SHOT\s+\d+)/i.test(line)) {
+          lockAdded = false;
+          if (isStoryboardPack) {
+            // Collect this shot's lines ahead up to next shot/AVOID for accurate per-shot strategy
+            let shotText = line;
+            for (let j = i + 1; j < lines.length; j++) {
+              if (/^[ \t]*(?:===+\s*SHOT\s+\d+|REFERENCE-IMAGE EDIT\s*—\s*STORYBOARD SHOT\s+\d+)/i.test(lines[j])) break;
+              shotText += '\n' + lines[j];
+            }
+            activeShotCtx = analyzeHideFaceContext(shotText, opts);
+            activeShotStrat = selectHideFaceStrategy(shotText, {
+              ...opts,
+              avoidIds: (override === 'auto' && lastShotStratId) ? [lastShotStratId] : []
+            });
+            lastShotStratId = activeShotStrat.id;
+            panelStrategies.push({ id: activeShotStrat.id, shortLabel: activeShotStrat.shortLabel, reason: activeShotStrat.shortReason });
+          }
+        }
+        out.push(sanitizeLineForHideFace(line, activeShotCtx));
+      } else if (line.trim() === '' && i + 1 < lines.length && /^[ \t]*-{8,}/.test(lines[i + 1])) {
+        flushNeg();
+        out.push('');
+      } else {
+        negBuf.push(line);
+      }
+    } else {
+      if (isMultiPanelLine(line)) {
+        const pCtx = analyzeHideFaceContext(line, { ...opts, hasPartner: primaryCtx.hasPartner, isDualRole: primaryCtx.isDualRole });
+        const pStrat = selectHideFaceStrategy(line, {
+          ...opts,
+          hasPartner: primaryCtx.hasPartner,
+          isDualRole: primaryCtx.isDualRole,
+          avoidIds: (override === 'auto' && lastPanelStratId) ? [lastPanelStratId] : []
+        });
+        lastPanelStratId = pStrat.id;
+        if (!isStoryboardPack) {
+          panelStrategies.push({ id: pStrat.id, shortLabel: pStrat.shortLabel, reason: pStrat.shortReason });
+        }
+        (pStrat.negatives || []).forEach(n => panelNegSet.add(n));
+        const cleanedPanel = sanitizeLineForHideFace(line, pCtx).replace(/\.+$/, '');
+        const cue = keepManualObf
+          ? `(${pCtx.subjectRef}'s face kept concealed)`
+          : buildHideFaceStrategyClause(pStrat.id, pCtx, true);
+        out.push(cleanedPanel.includes(cue) ? cleanedPanel : `${cleanedPanel} ${cue}.`);
+      } else {
+        // Pick per-shot context-aware strategy on storyboard multi-shot headers
+        if (/^[ \t]*(?:===+\s*SHOT\s+\d+|REFERENCE-IMAGE EDIT\s*—\s*STORYBOARD SHOT\s+\d+)/i.test(line)) {
+          lockAdded = false;
+          if (isStoryboardPack) {
+            let shotText = line;
+            for (let j = i + 1; j < lines.length; j++) {
+              if (/^[ \t]*(?:===+\s*SHOT\s+\d+|REFERENCE-IMAGE EDIT\s*—\s*STORYBOARD SHOT\s+\d+)/i.test(lines[j])) break;
+              shotText += '\n' + lines[j];
+            }
+            activeShotCtx = analyzeHideFaceContext(shotText, opts);
+            activeShotStrat = selectHideFaceStrategy(shotText, {
+              ...opts,
+              avoidIds: (override === 'auto' && lastShotStratId) ? [lastShotStratId] : []
+            });
+            lastShotStratId = activeShotStrat.id;
+            panelStrategies.push({ id: activeShotStrat.id, shortLabel: activeShotStrat.shortLabel, reason: activeShotStrat.shortReason });
+          }
+        }
+        out.push(sanitizeLineForHideFace(line, activeShotCtx));
+      }
+    }
+  }
+  if (inNeg) flushNeg();
+  if (!sawNeg) {
+    if (!lockAdded) out.push('', buildDirectiveBlock());
+    const combinedNegs = dedupeNegatives([...baseNegs, ...panelNegSet]);
+    out.push('', 'AVOID / NEGATIVE GUIDANCE:', ...combinedNegs.map(n => '• ' + n));
+  }
+
+  // Also catch "open eyeshadow palettes" being stripped? No, leave table props intact.
+  // Strip any accidental duplicate HIDE FACE lines when called on already-processed text
+  if (isStoryboardPack && panelStrategies.length > 0) {
+    // Use Shot 1's context-matched strategy as the summary readout
+    const first = panelStrategies[0];
+    return {
+      text: out.join('\n').replace(/\n{3,}/g, '\n\n').trim(),
+      strategy: { id: first.id, label: HIDE_FACE_STRATEGIES[first.id]?.label || first.shortLabel, shortLabel: first.shortLabel, shortReason: `${panelStrategies.length} shots varied per shot` },
+      panelStrategies,
+      reason: `${panelStrategies.length} shots varied per shot`,
+      panelCount: panelStrategies.length,
+      ctx: primaryCtx
+    };
+  }
+
+  const finalStrategy = keepManualObf
+    ? { id: manualObf, label: `Active Privacy Mode (${manualObf})`, shortLabel: 'Privacy + Mirror-Safe', shortReason: 'harmonized with active privacy mode' }
+    : primaryStrategy;
+
+  return {
+    text: out.join('\n').replace(/\n{3,}/g, '\n\n').trim(),
+    strategy: finalStrategy,
+    panelStrategies,
+    reason: finalStrategy.shortReason,
+    panelCount: panelStrategies.length,
+    ctx: primaryCtx
+  };
+}
+
 global.AfterglowVeil = {
   parseVeilTier,
   detectHairArchitecture,
@@ -355,6 +1003,11 @@ global.AfterglowVeil = {
   extractPositivePrompt,
   extractNegativePrompt,
   buildObfuscClause,
-  getObfuscNegatives
+  getObfuscNegatives,
+  HIDE_FACE_STRATEGIES,
+  getHideFaceStrategyOptions,
+  analyzeHideFaceContext,
+  selectHideFaceStrategy,
+  applySmartHideFace
 };
 })(window);

@@ -5430,3 +5430,90 @@ summary,
   .atelier-studio-btn { font-size: 11px; padding: 5px 6px; }
   .atelier-cmd-right .btn-small { padding: 5px; }
 }
+
+/* ==========================================================================
+   HIDE FACE OF MODEL — Universal Finish Card & Toolbar Chip
+   ========================================================================== */
+.hide-face-chip.active {
+  background: var(--amber-soft);
+  border-color: var(--amber-border);
+  color: var(--amber);
+}
+.ag-hide-face-card {
+  margin-top: 14px;
+  border-color: var(--border);
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.ag-hide-face-card.is-active {
+  border-color: var(--amber-border);
+  background: color-mix(in srgb, var(--amber-soft) 55%, var(--surface));
+}
+.ag-hide-face-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ag-hide-face-meta {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.ag-hide-face-title {
+  display: inline-block;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.ag-hide-face-desc {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.ag-hide-face-head .switch {
+  flex: 0 0 auto;
+}
+.ag-hide-face-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.ag-hide-face-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  color: var(--amber);
+}
+.ag-hide-face-select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ag-hide-face-select-row label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.ag-hide-face-select-row .select-wrap {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+@media (max-width: 480px) {
+  .ag-hide-face-head { align-items: flex-start; }
+  .ag-hide-face-select-row { flex-direction: column; align-items: stretch; gap: 4px; }
+  .ag-hide-face-select-row .select-wrap { flex: 1 1 auto; }
+}

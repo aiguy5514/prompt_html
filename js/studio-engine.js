@@ -300,6 +300,7 @@
                   <button type="button" class="ratio-chip posture-chip active" data-posture="auto" aria-pressed="true">Auto</button>
                   <button type="button" class="ratio-chip posture-chip" data-posture="sitting" aria-pressed="false">🪑 Sitting</button>
                   <button type="button" class="ratio-chip posture-chip" data-posture="standing" aria-pressed="false">🧍 Standing</button>
+                  <button type="button" class="ratio-chip hide-face-chip" id="hideFaceToolbarBtn" aria-pressed="false" title="Intelligently hide the model's face in a way that fits the scene">🙈 Hide Face</button>
                 </div>
               </div>
               ${cfg.hasFilmstrip ? `<div class="sb-filmstrip" id="sbFilmstrip"></div>` : ''}
@@ -367,6 +368,9 @@
     let roleNote = '';
     let hairMoisture = cfg.defaultMoisture || 'dry';
     let postureMode = 'auto'; // 'auto' | 'sitting' | 'standing'
+    let hideFaceModel = false;
+    let hideFaceStrategy = 'auto';
+    let hideFaceInfo = null;
     let wardrobeMode = cfg.defaultWardrobeMode || 'ensemble';
     let outputType = cfg.defaultOutputType || 'single';
     let detailLevel = cfg.defaultDetailLevel || 'full';
@@ -455,6 +459,15 @@
       setMoisture: (m) => { hairMoisture = m; },
       getPostureMode: () => postureMode,
       setPostureMode: (m) => { postureMode = (m === 'standing' || m === 'sitting') ? m : 'auto'; syncPostureChips(); syncRoleBar(); },
+      getHideFaceModel: () => hideFaceModel,
+      setHideFaceModel: (on, strat) => {
+        hideFaceModel = !!on;
+        if (typeof strat === 'string' && strat) hideFaceStrategy = strat;
+        syncHideFaceUi();
+      },
+      getHideFaceStrategy: () => hideFaceStrategy,
+      setHideFaceStrategy: (strat) => { hideFaceStrategy = typeof strat === 'string' && strat ? strat : 'auto'; syncHideFaceUi(); },
+      getHideFaceInfo: () => hideFaceInfo,
       getWardrobeMode: () => wardrobeMode,
       setWardrobeMode: (m) => { wardrobeMode = m; },
       getOutputType: () => outputType,
@@ -511,6 +524,97 @@
       });
     }
 
+    function syncHideFaceUi() {
+      const tb = el('hideFaceToolbarBtn');
+      if (tb) {
+        tb.classList.toggle('active', hideFaceModel);
+        tb.setAttribute('aria-pressed', String(hideFaceModel));
+      }
+      const card = el('hideFaceCard');
+      if (card) card.classList.toggle('is-active', hideFaceModel);
+      const chk = el('hideFaceModelToggle');
+      if (chk) {
+        chk.checked = hideFaceModel;
+        chk.setAttribute('aria-checked', String(hideFaceModel));
+      }
+      const details = el('hideFaceActiveControls');
+      if (details) details.style.display = hideFaceModel ? '' : 'none';
+      const sel = el('hideFaceStrategySelect');
+      if (sel && sel.value !== hideFaceStrategy) sel.value = hideFaceStrategy;
+      const pill = el('hideFaceStatusPill');
+      if (pill) {
+        if (hideFaceModel && hideFaceInfo) {
+          if (hideFaceStrategy !== 'auto') {
+            pill.textContent = `✦ Locked: ${hideFaceInfo.strategy?.label || hideFaceStrategy}`;
+          } else if (hideFaceInfo.panelCount >= 2) {
+            pill.textContent = `✦ ${hideFaceInfo.panelCount} panels hidden · varied per panel`;
+          } else {
+            const sLbl = hideFaceInfo.strategy?.shortLabel || 'Smart Auto';
+            const reason = hideFaceInfo.reason ? ` (${hideFaceInfo.reason})` : '';
+            pill.textContent = `✦ Auto chose: ${sLbl}${reason}`;
+          }
+          pill.style.display = '';
+        } else {
+          pill.style.display = 'none';
+        }
+      }
+    }
+
+    function createHideFaceCard() {
+      const card = document.createElement('div');
+      card.className = 'collage-director-card ag-hide-face-card' + (hideFaceModel ? ' is-active' : '');
+      card.id = 'hideFaceCard';
+      const opts = root.AfterglowVeil?.getHideFaceStrategyOptions?.() || [
+        { id: 'auto', label: 'Auto (Smart — matches scene & varies per panel)' }
+      ];
+      card.innerHTML = `
+        <div class="ag-hide-face-head">
+          <div class="ag-hide-face-meta">
+            <label for="hideFaceModelToggle" class="ag-hide-face-title">🙈 Hide face of model</label>
+            <p class="ag-hide-face-desc">Intelligently conceals the model's face in a natural way that fits your scene, posture, mirror reflection, collage panels, video timeline, or premade scene.</p>
+          </div>
+          <input type="checkbox" role="switch" class="switch" id="hideFaceModelToggle" aria-label="Hide face of model" aria-checked="${hideFaceModel}" ${hideFaceModel ? 'checked' : ''}>
+        </div>
+        <div class="ag-hide-face-controls" id="hideFaceActiveControls" style="${hideFaceModel ? '' : 'display:none;'}">
+          <div class="ag-hide-face-status" id="hideFaceStatusPill" role="status" aria-live="polite"></div>
+          <div class="ag-hide-face-select-row">
+            <label for="hideFaceStrategySelect">Concealment method:</label>
+            <div class="select-wrap">
+              <select id="hideFaceStrategySelect" class="director-preset-select" aria-label="Hide face concealment method">
+                ${opts.map(o => `<option value="${escapeHtml(o.id)}" ${hideFaceStrategy === o.id ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+        </div>
+      `;
+      card.querySelector('#hideFaceModelToggle')?.addEventListener('change', (e) => {
+        pushUndoSnapshot();
+        hideFaceModel = !!e.target.checked;
+        buildPrompt();
+        syncHideFaceUi();
+        toast(hideFaceModel
+          ? `🙈 Hide face of model ON (${hideFaceInfo?.strategy?.shortLabel || 'Smart Auto'})`
+          : '👁️ Hide face of model OFF — normal visibility restored.');
+      });
+      card.querySelector('#hideFaceStrategySelect')?.addEventListener('change', (e) => {
+        pushUndoSnapshot();
+        hideFaceStrategy = e.target.value || 'auto';
+        buildPrompt();
+        syncHideFaceUi();
+        toast(`🙈 Concealment method: ${hideFaceInfo?.strategy?.shortLabel || hideFaceStrategy}`);
+      });
+      return card;
+    }
+
+    function detectDualRoleActive() {
+      const studioKey = document.body?.dataset?.studio || cfg.studioId || '';
+      if (typeof cfg.roleToggle?.getValue === 'function') {
+        const rv = String(cfg.roleToggle.getValue() || '');
+        if (/grooming_men|barber|artist|mua|facialist/i.test(rv)) return true;
+      }
+      return false;
+    }
+
     function buildPrompt() {
       const res = cfg.buildPrompt ? cfg.buildPrompt(ctx) : '';
       let text = (typeof res === 'string') ? res : (res?.text || '');
@@ -523,6 +627,24 @@
       text = sceneApplied.text;
       if ((postureMode === 'standing' || postureMode === 'sitting') && root.AfterglowCollages?.applyPostureToPrompt) {
         text = root.AfterglowCollages.applyPostureToPrompt(text, postureMode);
+      }
+      if (hideFaceModel && root.AfterglowVeil?.applySmartHideFace) {
+        const manualObfEntry = Object.entries(values).find(([k]) => /ObfuscMode$/i.test(k));
+        const manualObfMode = manualObfEntry?.[1]?.text || 'none';
+        const hairEntry = Object.entries(values).find(([k, v]) => /hair(?:cut)?$/i.test(k) && v && v.text);
+        const isDualRole = detectDualRoleActive();
+        const hfRes = root.AfterglowVeil.applySmartHideFace(text, {
+          studioId: studioKey,
+          mode: outputType,
+          strategyOverride: hideFaceStrategy,
+          manualObfuscMode: manualObfMode,
+          hairObj: hairEntry?.[1] || null,
+          isDualRole
+        });
+        text = hfRes.text;
+        hideFaceInfo = hfRes;
+      } else {
+        hideFaceInfo = null;
       }
       text = text.replace(/\.,(?=\s|$)/g, ',').replace(/(?<!\.)\.\.(?!\.)/g, '.');
       const promptEl = el('prompt');
@@ -544,6 +666,12 @@
         tags.unshift({
           label: sceneApplied.active.overrideAll ? 'Scene (Override)' : 'Scene (Mix)',
           value: sceneApplied.active.label
+        });
+      }
+      if (Array.isArray(tags) && hideFaceModel && hideFaceInfo) {
+        tags.unshift({
+          label: 'Face',
+          value: `Hidden (${hideFaceInfo.strategy?.shortLabel || 'Auto'})`
         });
       }
       lastFieldStatus = (typeof res === 'object' && res?.fieldStatus && typeof res.fieldStatus === 'object') ? res.fieldStatus : {};
@@ -572,6 +700,7 @@
       }
       syncRatioChips();
       syncPostureChips();
+      syncHideFaceUi();
       syncPrivacyWarningBanner();
       syncMonoWarningBanner();
       if (!buildPrompt._skipSave) {
@@ -1467,6 +1596,10 @@
         if (typeof cfg.renderSpecialSection === 'function') {
           cfg.renderSpecialSection(activeSection, specArea, ctx);
         }
+        if (isFinishSec) {
+          specArea.appendChild(createHideFaceCard());
+          syncHideFaceUi();
+        }
       }
       if (root.AfterglowTools && typeof root.AfterglowTools.syncIgnoredOptionIndicators === 'function') {
         root.AfterglowTools.syncIgnoredOptionIndicators();
@@ -1879,6 +2012,8 @@
         rn: roleNote,
         hm: hairMoisture,
         pmode: postureMode,
+        hf: hideFaceModel,
+        hfs: hideFaceStrategy,
         wm: wardrobeMode,
         o: outputType,
         dl: detailLevel,
@@ -1920,6 +2055,8 @@
       if (typeof o.rn === 'string') roleNote = o.rn;
       if (typeof o.hm === 'string') hairMoisture = o.hm;
       if (o.pmode === 'auto' || o.pmode === 'sitting' || o.pmode === 'standing') postureMode = o.pmode;
+      if (typeof o.hf === 'boolean') hideFaceModel = o.hf;
+      if (typeof o.hfs === 'string' && o.hfs) hideFaceStrategy = o.hfs;
       if (o.wm === 'ensemble' || o.wm === 'separates') wardrobeMode = o.wm;
       if (typeof o.o === 'string') outputType = o.o;
       if (typeof o.dl === 'string') detailLevel = o.dl;
@@ -1973,6 +2110,12 @@
 
     function getActivePrivacyReasons() {
       const reasons = [];
+      if (hideFaceModel) {
+        reasons.push({
+          id: '__hideFaceModel__',
+          text: `Hide face of model: ${hideFaceInfo?.strategy?.shortLabel || 'Smart Auto'}`
+        });
+      }
       Object.entries(fields).forEach(([id, f]) => {
         if (!f || !Array.isArray(f.opts) || !values[id]) return;
         const opt = values[id];
@@ -2019,12 +2162,18 @@
       banner.querySelector('#agClearPrivacyBtn')?.addEventListener('click', () => {
         pushUndoSnapshot();
         reasons.forEach(({ id }) => {
+          if (id === '__hideFaceModel__') {
+            hideFaceModel = false;
+            hideFaceStrategy = 'auto';
+            return;
+          }
           const f = fields[id];
           if (!f || !Array.isArray(f.opts) || !f.opts.length) return;
           const safe = f.opts[f.def || 0];
           const isSafeDef = safe && !/concealed/i.test(safe.cat || '');
           values[id] = isSafeDef ? safe : (f.opts.find(o => !/concealed/i.test(o.cat || '')) || f.opts[0]);
         });
+        syncHideFaceUi();
         renderFields();
         buildPrompt();
         toast('👁️ Face concealment cleared — full face visible.');
@@ -2088,6 +2237,9 @@
       roleNote = '';
       hairMoisture = cfg.defaultMoisture || 'dry';
       postureMode = 'auto';
+      hideFaceModel = false;
+      hideFaceStrategy = 'auto';
+      hideFaceInfo = null;
       wardrobeMode = cfg.defaultWardrobeMode || 'ensemble';
       outputType = cfg.defaultOutputType || 'single';
       detailLevel = cfg.defaultDetailLevel || 'full';
@@ -2173,6 +2325,15 @@
           buildPrompt();
           toast(postureMode === 'auto' ? 'Posture set to Auto.' : `Posture locked to ${postureMode === 'standing' ? 'Standing' : 'Sitting'}.`);
         });
+      });
+      el('hideFaceToolbarBtn')?.addEventListener('click', () => {
+        pushUndoSnapshot();
+        hideFaceModel = !hideFaceModel;
+        buildPrompt();
+        syncHideFaceUi();
+        toast(hideFaceModel
+          ? `🙈 Hide face of model ON (${hideFaceInfo?.strategy?.shortLabel || 'Smart Auto'})`
+          : '👁️ Hide face of model OFF — normal visibility restored.');
       });
       el('openHistoryBtn')?.addEventListener('click', openHistory);
       el('closeHistoryBtn')?.addEventListener('click', closeHistory);
@@ -2417,6 +2578,23 @@
         renderFields();
         buildPrompt();
       },
+      getHideFaceModel: () => hideFaceModel,
+      setHideFaceModel: (on, strat) => {
+        pushUndoSnapshot();
+        hideFaceModel = !!on;
+        if (typeof strat === 'string' && strat) hideFaceStrategy = strat;
+        syncHideFaceUi();
+        renderFields();
+        buildPrompt();
+      },
+      getHideFaceStrategy: () => hideFaceStrategy,
+      setHideFaceStrategy: (strat) => {
+        pushUndoSnapshot();
+        hideFaceStrategy = typeof strat === 'string' && strat ? strat : 'auto';
+        syncHideFaceUi();
+        buildPrompt();
+      },
+      getHideFaceInfo: () => hideFaceInfo,
       getWardrobeMode: () => wardrobeMode,
       setWardrobeMode: (m) => { pushUndoSnapshot(); wardrobeMode = m; cfg.wardrobeSeparates?.onChange?.(m, ctx); renderFields(); buildPrompt(); },
       getOutputType: () => outputType,

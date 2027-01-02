@@ -1246,6 +1246,7 @@
     if (sceneApplies && activeScene?.label) activeModes.push({ label: `🎬 Scene: ${activeScene.label}`, target: 'finish' });
     if (root.AfterglowRefPicker?.getFaceMode?.() === 'ai_generated') activeModes.push({ label: '✨ AI Fresh Face', target: '' });
     if (api?.getPostureMode?.() === 'standing') activeModes.push({ label: '🧍 Standing Lock', target: '' });
+    if (api?.getHideFaceModel?.()) activeModes.push({ label: `🙈 Hide Face (${api?.getHideFaceInfo?.()?.strategy?.shortLabel || 'Auto'})`, target: api?.ctx?.cfg?.finishConfig?.sectionId || 'finish' });
     if (isFlux) activeModes.push({ label: '⚠ Flux (no negatives)', target: '' });
 
     const stepCardEl = document.getElementById('stepCard');
