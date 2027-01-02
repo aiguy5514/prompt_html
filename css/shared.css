@@ -2924,6 +2924,11 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
 .premade-scene-wrap {
   margin-top: 4px;
 }
+.ag-scene-card,
+#finishPremadeSceneWrap {
+  grid-column: 1 / -1;
+  width: 100%;
+}
 .ag-scene-card.is-active {
   border-color: var(--accent);
 }
@@ -3731,13 +3736,13 @@ a:focus-visible, summary:focus-visible, [tabindex]:focus-visible, button:focus-v
   width: 28px;
   height: 28px;
   padding: 0;
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-.ag-undo-group button:disabled { opacity: 0.35; cursor: default; }
+.ag-undo-group button:disabled { opacity: 0.48; cursor: default; }
 
 .ag-adapter-bar {
   display: flex;
@@ -4428,13 +4433,21 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
 .ag-field-override-note {
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: nowrap;
   margin: 2px 0 4px;
   font-size: 11px;
   color: var(--amber);
 }
+.ag-field-override-note > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .ag-note-jump-btn {
+  flex-shrink: 0;
   border: 1px solid var(--amber-border);
   background: var(--surface);
   color: var(--amber);
@@ -4905,6 +4918,7 @@ mark.ag-diff-del { background: rgba(224,93,93,0.26); color: inherit; border-radi
   .step-head .step-icon { display: none; }
   .hair-texture-protect-card {
     flex-direction: row !important;
+    flex-wrap: wrap !important;
     align-items: center !important;
     gap: 8px !important;
   }

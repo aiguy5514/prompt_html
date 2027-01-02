@@ -1081,8 +1081,8 @@
       const wrap = document.createElement('span');
       wrap.className = 'ag-undo-group';
       wrap.innerHTML = `
-        <button type="button" class="btn btn-quiet btn-small" id="agUndoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶</button>
-        <button type="button" class="btn btn-quiet btn-small" id="agRedoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷</button>
+        <button type="button" class="btn btn-quiet btn-small" id="agUndoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↩</button>
+        <button type="button" class="btn btn-quiet btn-small" id="agRedoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↪</button>
       `;
       topAct.insertBefore(wrap, topAct.firstChild);
       document.getElementById('agUndoBtn')?.addEventListener('click', () => getApi()?.undo?.());
@@ -1552,6 +1552,7 @@
     buildIdentityText,
     getActiveProTransformLabels,
     syncProActivePill,
+    syncIgnoredOptionIndicators,
     openDiffModal,
     openVariationsModal,
     openPinsModal,

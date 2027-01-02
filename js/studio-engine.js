@@ -454,7 +454,7 @@
       getMoisture: () => hairMoisture,
       setMoisture: (m) => { hairMoisture = m; },
       getPostureMode: () => postureMode,
-      setPostureMode: (m) => { postureMode = (m === 'standing' || m === 'sitting') ? m : 'auto'; syncPostureChips(); },
+      setPostureMode: (m) => { postureMode = (m === 'standing' || m === 'sitting') ? m : 'auto'; syncPostureChips(); syncRoleBar(); },
       getWardrobeMode: () => wardrobeMode,
       setWardrobeMode: (m) => { wardrobeMode = m; },
       getOutputType: () => outputType,
@@ -469,7 +469,7 @@
       setActiveShot: (s) => { activeShot = s; },
       getCustomPresets: () => customPresets,
       getStarterPresets: () => (typeof cfg.starterPresets === 'function' ? cfg.starterPresets(ctx) : (cfg.starterPresets || [])),
-      save, load, buildPrompt, renderFields, renderTabs, renderPresets, goSection, toggleLock, applyPreset, recordHistory
+      save, load, buildPrompt, renderFields, renderTabs, renderPresets, goSection, toggleLock, applyPreset, recordHistory, syncRoleBar
     };
 
     // Precompute ratio regexes once
@@ -1468,6 +1468,9 @@
           cfg.renderSpecialSection(activeSection, specArea, ctx);
         }
       }
+      if (root.AfterglowTools && typeof root.AfterglowTools.syncIgnoredOptionIndicators === 'function') {
+        root.AfterglowTools.syncIgnoredOptionIndicators();
+      }
     }
 
     // --- Presets ---
@@ -2165,6 +2168,7 @@
           postureMode = (m === 'standing' || m === 'sitting') ? m : 'auto';
           cfg.onPostureChange?.(postureMode, ctx);
           syncPostureChips();
+          syncRoleBar();
           renderFields();
           buildPrompt();
           toast(postureMode === 'auto' ? 'Posture set to Auto.' : `Posture locked to ${postureMode === 'standing' ? 'Standing' : 'Sitting'}.`);
@@ -2409,6 +2413,7 @@
         postureMode = (m === 'standing' || m === 'sitting') ? m : 'auto';
         cfg.onPostureChange?.(postureMode, ctx);
         syncPostureChips();
+        syncRoleBar();
         renderFields();
         buildPrompt();
       },

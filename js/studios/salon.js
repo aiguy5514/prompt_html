@@ -2712,6 +2712,7 @@
         if (toStand) { if (salonStation !== 'standing') salonLastSeatedStation = salonStation; salonStation = 'standing'; ctx.setPostureMode?.('standing'); }
         else { salonStation = salonLastSeatedStation === 'stool' ? 'stool' : 'chair'; ctx.setPostureMode?.('sitting'); }
         syncSalonStageWithSeatingMode(ctx);
+        ctx.syncRoleBar?.();
         renderSalonCollageDirector(wrap, ctx);
         ctx.buildPrompt();
       };
@@ -2895,6 +2896,7 @@
         else if (k === 'standing') {
           salonStation = salonLastSeatedStation === 'stool' ? 'stool' : 'chair';
           ctx.setPostureMode?.('sitting');
+          ctx.syncRoleBar?.();
         }
         renderSalonCollageDirector(wrap, ctx);
         ctx.buildPrompt();
@@ -3064,6 +3066,7 @@
         ctx.setPostureMode?.('sitting');
       }
       syncSalonStageWithSeatingMode(ctx);
+      ctx.syncRoleBar?.();
       renderSalonCollageDirector(wrap, ctx);
       ctx.buildPrompt();
     };
@@ -4403,6 +4406,7 @@
       setRole: (r) => {
         salonRole = (r === 'barber') ? 'barber' : 'client';
         syncSalonStageWithSeatingMode(ctx);
+        ctx.syncRoleBar?.();
         ctx.renderFields();
         ctx.buildPrompt();
       },
@@ -4410,6 +4414,7 @@
       setStation: (st) => {
         salonStation = (st === 'stool' || st === 'standing') ? st : 'chair';
         syncSalonStageWithSeatingMode(ctx);
+        ctx.syncRoleBar?.();
         ctx.renderFields();
         ctx.buildPrompt();
       },
@@ -4420,6 +4425,7 @@
         else if (m === 'standing') { salonStation = 'standing'; }
         else { salonRole = 'client'; salonStation = 'chair'; }
         syncSalonStageWithSeatingMode(ctx);
+        ctx.syncRoleBar?.();
         ctx.renderFields();
         ctx.buildPrompt();
       },
